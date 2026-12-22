@@ -1,0 +1,48 @@
+{
+  "name": "@crownforms/host",
+  "version": "2.0.0-alpha.0",
+  "private": true,
+  "description": "Default CrownForms host: SQLite-backed authoritative service, built-in browser UI, outbox worker, session retention, CLI and deployment helpers.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "crownforms-host": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts src/cli.ts --format esm --dts --clean --sourcemap && node scripts/build-client.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@crownforms/core": "workspace:*",
+    "@crownforms/renderer": "workspace:*",
+    "@crownforms/server": "workspace:*",
+    "govuk-frontend": "6.6.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "tsup": "9.0.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

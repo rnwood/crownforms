@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import { parseArgs } from "node:util";
+import { createCrownFormsHost } from "./host";
+
+const HELP = `Usage: crownforms-host [options]
+
+Options:
+  --port <number>        Port to listen on (default: 3000, env CROWN_FORMS_PORT)
+  --host <hostname>      Hostname to bind (default: 127.0.0.1, env CROWN_FORMS_HOST)
+  --database <path>      SQLite database file (default: ./crownforms.sqlite, env CROWN_FORMS_DATABASE)
+  --forms <directory>    Publish every *.form.json in this directory (default: ./forms, env CROWN_FORMS_DIR)
+  --base-path <path>     URL prefix for pages and /v1 API (default: "", env CROWN_FORMS_BASE_PATH)
+  --no-ui                Do not serve the built-in browser application
+  --no-outbox            Run flow actions inline instead of using the durable outbox worker
+  -h, --help             Show this help
+`;
+
+async function main(): Promise<void> {
+  const { values } = parseArgs({
+    options: {
+      port: { type: "string" },
+      host: { type: "string" },
+      database: { type: "string" },
+      forms: { type: "string" },
+      "base-path": { type: "string" },
+      "no-ui": { type: "boolean" },
+      "no-outbox": { type: "boolean" },
+      help: { type: "boolean", short: "h" },
+    },
+    allowPositionals: false,
+  });
+  if (values.help) {
+    process.stdout.write(HELP);
+    return;
+  }
+  const portValue = values.port ?? process.env.CROWN_FORMS_PORT ?? "3000";
+  const port = Number(portValue);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error(`Invalid port "${portValue}".`);
+  const hostname = values.host ?? process.env.CROWN_FORMS_HOST ?? "127.0.0.1";
+  const databasePath = values.database ?? process.env.CROWN_FORMS_DATABASE ?? "./crownforms.sqlite";
+  const formsDirectory = values.forms ?? process.env.CROWN_FORMS_DIR ?? "./forms";
+  const basePath = values["base-path"] ?? process.env.CROWN_FORMS_BASE_PATH ?? "";
+
+  const host = createCrownFormsHost({
+    databasePath,
+    basePath,
+    ui: !values["no-ui"],
+    ...(values["no-outbox"] ? { outbox: false as const } : {}),
+    onAction: async (action, context) => {
+      console.log(
+        `[crownforms] action ${action.type}${action.id ? ` (${action.id})` : ""} for session ${context.session.id}`,
+      );
+    },
+    service: {
+      onSubmit: async (context) => {
+        console.log(`[crownforms] submission for session ${context.session.id} from ${context.principal.id}`);
+        return context.definition.submission?.message ? { message: context.definition.submission.message } : undefined;
+      },
+    },
+  });
+
+  if (fs.existsSync(formsDirectory) && fs.statSync(formsDirectory).isDirectory()) {
+    const published = await host.publishFormsFromDirectory(formsDirectory);
+    console.log(`[crownforms] published ${published.length} form file(s) from ${formsDirectory}`);
+  } else {
+    console.warn(`[crownforms] forms directory not found: ${formsDirectory} (starting with no forms)`);
+  }
+
+  const listening = await host.listen(port, hostname);
+  console.log(`[crownforms] host ready at ${listening.url}`);
+  console.log(`[crownforms] database: ${databasePath}`);
+
+  let stopping = false;
+  const shutdown = async (signal: string): Promise<void> => {
+    if (stopping) return;
+    stopping = true;
+    console.log(`[crownforms] ${signal} received, shutting down`);
+    await host.close();
+  };
+  process.once("SIGINT", () => {
+    void shutdown("SIGINT").then(() => process.exit(0));
+  });
+  process.once("SIGTERM", () => {
+    void shutdown("SIGTERM").then(() => process.exit(0));
+  });
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+});

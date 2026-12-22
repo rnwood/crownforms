@@ -25,7 +25,12 @@ import {
 } from "@crownforms/core";
 import {
   MemoryFormAuthorityStore,
+  FormAuthorityVersionConflictError,
+  type FormAuthorityOutboxEvent,
+  type FormAuthorityOutboxEventInput,
   type FormAuthorityStore,
+  type FormAuthoritySubmissionCommit,
+  type FormAuthoritySubmissionRecord,
   type Principal,
   type PublishedFormVersion,
 } from "./store";
@@ -90,6 +95,13 @@ export interface FormAuthorityServiceOptions {
   /** Server clock. */
   now?: () => Date;
   idGenerator?: () => string;
+  /**
+   * How flow actions on successful submission are performed.
+   * `inline` (default) calls `onAction` in-process before committing.
+   * `outbox` writes action events transactionally with the submitted session
+   * via the store; a host worker calls `dispatchOutboxEvent` with retries.
+   */
+  actionMode?: "inline" | "outbox";
   /** Max JSON body bytes accepted by the HTTP handler (default 1 MiB). */
   maxBodyBytes?: number;
 }
@@ -124,6 +136,9 @@ export class FormAuthorityService {
   constructor(options: FormAuthorityServiceOptions = {}) {
     this.options = options;
     this.store = options.store ?? new MemoryFormAuthorityStore();
+    if (this.options.actionMode === "outbox" && !this.store.commitSubmission) {
+      throw new Error('actionMode "outbox" requires a FormAuthorityStore with commitSubmission().');
+    }
     this.now = options.now ?? (() => new Date());
     this.idGenerator = options.idGenerator ?? (() => crypto.randomUUID());
   }
@@ -198,7 +213,14 @@ export class FormAuthorityService {
       definition: structuredClone(definition),
       publishedAt: this.now().toISOString(),
     };
-    await this.store.saveFormVersion(record);
+    try {
+      await this.store.saveFormVersion(record);
+    } catch (error) {
+      if (error instanceof FormAuthorityVersionConflictError) {
+        throw new FormAuthorityError(409, "version_exists", error.message);
+      }
+      throw error;
+    }
     return record;
   }
 
@@ -273,9 +295,36 @@ export class FormAuthorityService {
     }
     if (session.revision !== expected) {
       // Include the current authoritative view so clients can resynchronise.
-      const context = await this.contextFor(session, principal, published.definition);
-      const view = renderAuthoritativeView(session, published.definition, context);
-      throw new FormAuthorityError(409, "revision_conflict", "The form state changed. Reload and try again.", { currentRevision: session.revision }, view);
+      throw await this.revisionConflict(session, principal, published);
+    }
+  }
+
+  private async revisionConflict(
+    session: AuthoritativeSessionRecord,
+    principal: Principal,
+    published: PublishedFormVersion,
+    message = "The form state changed. Reload and try again.",
+  ): Promise<FormAuthorityError> {
+    const context = await this.contextFor(session, principal, published.definition);
+    const view = renderAuthoritativeView(session, published.definition, context);
+    return new FormAuthorityError(409, "revision_conflict", message, { currentRevision: session.revision }, view);
+  }
+
+  /**
+   * Save with optimistic concurrency. When the store reports a mismatch, reload
+   * the current record and throw a 409 including the authoritative view.
+   */
+  private async saveSessionChecked(
+    next: AuthoritativeSessionRecord,
+    expectedRevision: number,
+    principal: Principal,
+    published: PublishedFormVersion,
+  ): Promise<void> {
+    const saved = await this.store.saveSession(next, { expectedRevision });
+    if (saved === false) {
+      const current = await this.store.getSession(next.id);
+      if (!current) throw new FormAuthorityError(404, "session_not_found", "The form session was not found.");
+      throw await this.revisionConflict(current, principal, published);
     }
   }
 
@@ -298,7 +347,7 @@ export class FormAuthorityService {
     }
     const context = await this.contextFor(session, principal, published.definition);
     const result = applyAuthoritativeInputs(session, published.definition, changes, context, this.now().toISOString());
-    if (result.ok) await this.store.saveSession(result.session);
+    if (result.ok) await this.saveSessionChecked(result.session, session.revision, principal, published);
     return result;
   }
 
@@ -326,7 +375,9 @@ export class FormAuthorityService {
       context,
       now: this.now().toISOString(),
     });
-    if (result.session.revision !== session.revision) await this.store.saveSession(result.session);
+    if (result.session.revision !== session.revision) {
+      await this.saveSessionChecked(result.session, session.revision, principal, published);
+    }
     return result;
   }
 
@@ -371,13 +422,27 @@ export class FormAuthorityService {
       engineState: engine.exportSnapshot(),
       updatedAt: this.now().toISOString(),
     };
-    await this.store.saveSession(nextSession);
+    await this.saveSessionChecked(nextSession, session.revision, principal, published);
     return {
       fieldKey,
       choices: engine.getFieldChoices(field),
       status: engine.getLookupStatus(fieldKey),
       error: engine.getLookupError(fieldKey),
     };
+  }
+
+  private async submittedReplayOrConflict(
+    session: AuthoritativeSessionRecord,
+    principal: Principal,
+    published: PublishedFormVersion,
+    idempotencyKey?: string,
+  ): Promise<AuthoritativeMutationResult> {
+    const context = await this.contextFor(session, principal, published.definition);
+    const view = renderAuthoritativeView(session, published.definition, context);
+    if (idempotencyKey && session.idempotencyKey === idempotencyKey) {
+      return { ok: true, session, view };
+    }
+    throw new FormAuthorityError(409, "already_submitted", "This session has already been submitted.", undefined, view);
   }
 
   async submit(
@@ -389,21 +454,7 @@ export class FormAuthorityService {
     const session = await this.loadSessionOwned(sessionId, principal);
     const published = await this.loadDefinition(session.formId, session.formVersion);
     if (session.status === "submitted") {
-      if (idempotencyKey && session.idempotencyKey === idempotencyKey) {
-        const context = await this.contextFor(session, principal, published.definition);
-        return {
-          ok: true,
-          session,
-          view: renderAuthoritativeView(session, published.definition, context),
-        };
-      }
-      throw new FormAuthorityError(
-        409,
-        "already_submitted",
-        "This session has already been submitted.",
-        undefined,
-        await (async () => renderAuthoritativeView(session, published.definition, await this.contextFor(session, principal, published.definition)))(),
-      );
+      return this.submittedReplayOrConflict(session, principal, published, idempotencyKey);
     }
     await this.assertRevision(session, revision, principal, published);
     await this.authorize("submit", principal, { session, definition: published.definition, principal });
@@ -418,7 +469,7 @@ export class FormAuthorityService {
         engineState: evaluation.engineState,
         errors: evaluation.errors,
       };
-      await this.store.saveSession(failed);
+      await this.saveSessionChecked(failed, session.revision, principal, published);
       return { ok: false, session: failed, view: evaluation.view, errors: evaluation.errors };
     }
     const payload = evaluation.payload!;
@@ -429,8 +480,12 @@ export class FormAuthorityService {
       payload,
       view: evaluation.view,
     };
-    for (const action of payload.actions ?? []) {
-      if (this.options.onAction) await this.options.onAction(action, submitContext);
+    const actions = payload.actions ?? [];
+    const outboxMode = this.options.actionMode === "outbox";
+    if (!outboxMode) {
+      for (const action of actions) {
+        if (this.options.onAction) await this.options.onAction(action, submitContext);
+      }
     }
     let outcome: Partial<AuthoritativeConfirmation> | void = undefined;
     if (this.options.onSubmit) outcome = await this.options.onSubmit(submitContext);
@@ -441,6 +496,7 @@ export class FormAuthorityService {
           ? outcome.reference
           : defaultReference(),
     };
+    const submittedPayload: FormSubmitPayload = { ...payload, reference: confirmation.reference };
     const submitted: AuthoritativeSessionRecord = {
       ...session,
       revision: session.revision + 1,
@@ -451,12 +507,74 @@ export class FormAuthorityService {
       updatedAt: now,
       submittedAt: now,
       confirmation,
-      payload: { ...payload, reference: confirmation.reference },
+      payload: submittedPayload,
       ...(idempotencyKey ? { idempotencyKey } : {}),
     };
-    await this.store.saveSession(submitted);
+    const submission: FormAuthoritySubmissionRecord = {
+      sessionId: session.id,
+      formId: session.formId,
+      formVersion: session.formVersion,
+      ownerId: session.ownerId,
+      reference: confirmation.reference,
+      ...(idempotencyKey ? { idempotencyKey } : {}),
+      payload: submittedPayload,
+      confirmation,
+      submittedAt: now,
+    };
+    const outboxEvents: FormAuthorityOutboxEventInput[] = outboxMode
+      ? actions.map((action) => ({
+          type: "action",
+          sessionId: session.id,
+          data: { action, payload: submittedPayload },
+        }))
+      : [];
+    let saved: boolean | void;
+    if (this.store.commitSubmission) {
+      const commit: FormAuthoritySubmissionCommit = {
+        expectedRevision: session.revision,
+        submission,
+        outbox: outboxEvents,
+      };
+      saved = await this.store.commitSubmission(submitted, commit);
+    } else {
+      saved = await this.store.saveSession(submitted, { expectedRevision: session.revision });
+    }
+    if (saved === false) {
+      const current = await this.store.getSession(session.id);
+      if (!current) throw new FormAuthorityError(404, "session_not_found", "The form session was not found.");
+      if (current.status === "submitted") {
+        return this.submittedReplayOrConflict(current, principal, published, idempotencyKey);
+      }
+      throw await this.revisionConflict(current, principal, published);
+    }
     const view = renderAuthoritativeView(submitted, published.definition, context);
     return { ok: true, session: submitted, view };
+  }
+
+  /**
+   * Execute one claimed outbox event. Hosts call this from their outbox worker;
+   * failures are retried by completing/failing the event in the store.
+   */
+  async dispatchOutboxEvent(event: FormAuthorityOutboxEvent): Promise<void> {
+    if (event.type !== "action") return;
+    if (!this.options.onAction) return;
+    const data = event.data as { action?: FormAction; payload?: FormSubmitPayload } | null | undefined;
+    if (!data?.action) throw new Error(`Outbox event "${event.id}" has no action.`);
+    const session = await this.store.getSession(event.sessionId);
+    if (!session) throw new Error(`Outbox event "${event.id}" references missing session "${event.sessionId}".`);
+    const published = await this.loadDefinition(session.formId, session.formVersion);
+    const principal: Principal = { id: session.ownerId };
+    const context = await this.contextFor(session, principal, published.definition);
+    const payload = data.payload ?? session.payload;
+    if (!payload) throw new Error(`Outbox event "${event.id}" has no submission payload.`);
+    const view = renderAuthoritativeView(session, published.definition, context);
+    await this.options.onAction(data.action, {
+      session,
+      definition: published.definition,
+      principal,
+      payload,
+      view,
+    });
   }
 
   /** Look up the published definition for a session (used by the HTTP handler to wrap success responses). */

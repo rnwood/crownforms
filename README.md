@@ -7,7 +7,8 @@ A GDS-first e-forms platform built on one **common form format**, one **expressi
 - **Reverse export:** common-format forms can be exported as AchieveForms trees or as Power Pages packages in classic or modern layout (ZIP or files).
 - **Default rendering:** GOV.UK Design System / GOV.UK Frontend 6.6.0 — one-thing-per-page flow, GDS error summary, check-your-answers, confirmation panel and canonical components. `FormRenderer` renders converted forms and flows, including lookup-backed choices; the AchieveForms renderer keeps GDS and an opt-in **compatibility layout**.
 - **Designers:** a Fluent UI v9 workspace to inspect and edit AchieveForms definitions, and a **React Flow flow designer** for common-format services: tidy layered layout, separate handles for default and conditional routes, the syntax-highlighted Crown Expression editor for conditions/routes/field logic, field editing, local drafts, import/export, live preview and live form-state inspection in the preview panel.
-- **Evidence:** a sample library of real public AchieveForms forms, GOSS iCM exports, Jadu Library exports and Power Pages ALM forms, verified by core, sample-library, renderer, accessibility and Playwright tests.
+- **Default host:** `@crownforms/host` runs production-ready public forms with a SQLite authoritative store, built-in `ServerFormRenderer` UI, outbox worker, retention, backups and CLI; the common engine and renderer packages remain optional for embedding into other contexts.
+- **Evidence:** a sample library of real public AchieveForms forms, GOSS iCM exports, Jadu Library exports and Power Pages ALM forms, verified by core, sample-library, renderer, host, accessibility and Playwright tests.
 
 > This repository is a re-imagining and extension of the original CrownForms proof of concept. Legacy code remains in git history (master through October 2022). **No open-source licence applies to this repository**; see [Licence](#licence).
 
@@ -51,8 +52,10 @@ More captures (validation, confirmation, compatibility layout, mobile) are in [`
 
 - **[docs/compatibility.md](docs/compatibility.md)** — feature-by-feature compatibility for each platform, with links to its own documentation: every AchieveForms field type, operator and function; the GOSS field and helper-function library; Jadu XFP components, logic, branching, rules, actions and prefills; and Power Pages classic and enhanced data model properties, step types and condition operators.
 - **[docs/form-format.md](docs/form-format.md)** — the common form format, flow model, Crown Expression, converter/exporter behaviour, flow designer and remaining boundaries.
-- **[docs/architecture.md](docs/architecture.md)** — repository design, runtime rendering rules, security notes and verification.
-- **[docs/designer.md](docs/designer.md)** — using the AchieveForms designer.
+- **[docs/architecture.md](docs/architecture.md)** - repository design, runtime rendering rules, security notes and verification.
+- **[docs/authoritative-backend.md](docs/authoritative-backend.md)** - server-authoritative API, store contract, outbox, client and `ServerFormRenderer`.
+- **[docs/host.md](docs/host.md)** - default host: SQLite store, built-in UI, CLI, outbox worker, retention, backups and deployment notes.
+- **[docs/designer.md](docs/designer.md)** - using the AchieveForms designer.
 
 ## Sample library
 
@@ -74,7 +77,7 @@ The checked-in sample library in [`corpus/`](corpus) has two parts.
 
 ## Quick start
 
-Requires Node.js 22+ and pnpm 10.18.3.
+Requires Node.js 24+ and pnpm 10.18.3.
 
 ```sh
 pnpm install
@@ -82,12 +85,13 @@ pnpm dev               # playground at http://localhost:5173
 ```
 
 ```sh
-pnpm build             # build core, renderer and playground
+pnpm build             # build core, server, renderer, host and playground
 pnpm preview           # serve production playground at http://localhost:4173
-pnpm test              # core, formula-builder and renderer tests
+pnpm host -- --database ./crownforms.sqlite --forms ./forms --port 3000  # default host
+pnpm test              # core, server, renderer, host, formula-builder and playground tests
 pnpm test:corpus       # public AchieveForms sample suite
 pnpm test:e2e          # Playwright journeys + axe scans (run pnpm build first)
-pnpm form:build     # convert all source definitions into corpus/converted/ + manifest
+pnpm form:build        # convert all source definitions into corpus/converted/ + manifest
 pnpm matrix            # regenerate docs/compatibility.md and docs/compatibility.json
 pnpm corpus:refresh    # re-fetch public AchieveForms definitions (network)
 ```
@@ -116,7 +120,8 @@ See [`docs/designer.md`](docs/designer.md) for the AchieveForms designer and [`d
 
 ```text
 packages/core       @crownforms/core      - AchieveForms runtime, common format, Crown Expression, converters, script plans, FormEngine/FormApi and authority session logic
-packages/server     @crownforms/server    - authoritative backend service, HTTP handler, sessions, server lookups/actions/submissions
+packages/server     @crownforms/server    - authoritative backend service, HTTP handler, sessions, server lookups/actions/submissions, store contract and outbox types
+packages/host       @crownforms/host      - default host: SQLite store, built-in ServerFormRenderer UI, cookie/pluggable auth, outbox worker, retention, backups, CLI
 packages/renderer   @crownforms/renderer  - GOV.UK components, page chrome, AchieveForms renderer, FormRenderer and ServerFormRenderer
 apps/playground     @crownforms/playground - landing, previews, state inspector, Fluent UI designer, React Flow flow designer
 corpus/             public AchieveForms definitions, platform examples (GOSS/Jadu/Power Pages), converted examples + manifests
@@ -202,7 +207,7 @@ pnpm test:corpus             # all public AchieveForms forms: expressions, subfo
 pnpm build && pnpm test:e2e  # browser journeys, converted imports, flow designer, visual builder, drafts, axe WCAG 2.2 AA scans
 ```
 
-For production forms where users must not bypass conditions, calculations or flow steps, see [`docs/authoritative-backend.md`](docs/authoritative-backend.md): run `@crownforms/server` as the authority and render with `ServerFormRenderer` plus `createFormAuthorityClient`.
+For production forms where users must not bypass conditions, calculations or flow steps, use the [default host](docs/host.md) (`@crownforms/host`): SQLite persistence, built-in `ServerFormRenderer` UI and the authoritative `/v1` API. For embedding into an existing app, see [`docs/authoritative-backend.md`](docs/authoritative-backend.md): run `@crownforms/server` as the authority and render with `ServerFormRenderer` plus `createFormAuthorityClient`.
 
 Automated evidence does not replace a manual accessibility and content audit before live use. [`docs/compatibility.md`](docs/compatibility.md) lists supported features and deliberate gaps for each source platform.
 

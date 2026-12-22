@@ -5,7 +5,7 @@ import { SUPPORT_MATRIX } from "../packages/core/dist/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(await fs.readFile(path.join(ROOT, "corpus/manifest.json"), "utf8"));
-const convertedManifest = JSON.parse(await fs.readFile(path.join(ROOT, "corpus/neutral/manifest.json"), "utf8"));
+const convertedManifest = JSON.parse(await fs.readFile(path.join(ROOT, "corpus/converted/manifest.json"), "utf8"));
 
 const LEVEL_LABEL = {
   supported: "Supported",

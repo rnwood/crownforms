@@ -107,7 +107,7 @@ same source page, rule number and target are treated as alternatives (OR).
 | Page-visited clause | `PageClauseType` / legacy hash `fb0627…`, `{page, action}` | **Preserved only** — no page-visit state in the common runtime; disabled route with warning. |
 | Submission-channel clause | `ChannelClauseType` / legacy hash `66d319…`, `{channel}` | **Preserved only** — disabled route with warning. |
 | Date, day-of-week and time clauses (`clauseType` + `data`) | Date/day/time clause payloads | **Converted and runs** where they compare a question/today: date comparisons wrap `formatDate(..., 'yyyy-MM-dd')`, day clauses use `lower(dayName(...))` (full/short names, comma lists, numeric weekdays), time clauses use `formatDate(now(), 'HH:mm')`; section clauses reuse the same translator. |
-| User type, signed-in/administrator/on-behalf conditions | Documented in branching UI | **Preserved only** if an export contains them (no standard neutral user-identity concept); disabled route/section with a warning. |
+| User type, signed-in/administrator/on-behalf conditions | Documented in branching UI | **Preserved only** if an export contains them (no standard common user-identity concept); disabled route/section with a warning. |
 | Repeatable answers | Docs: only `IS ANSWERED` supported | **Converted** via `was answered`/`notEmpty` when present. |
 
 ### Logic
@@ -160,7 +160,7 @@ same source page, rule number and target are treated as alternatives (OR).
 
 Jadu exports describe questions, logics, branching, prefills and actions rather
 than shipping executable client script. Hosts that need equivalent in-browser
-behaviour can use [`NeutralFormApi`](form-format.md#javascript-api):
+behaviour can use [`FormApi`](form-format.md#javascript-api):
 
 | Jadu capability | Common-format equivalent |
 | --- | --- |
@@ -174,12 +174,9 @@ behaviour can use [`NeutralFormApi`](form-format.md#javascript-api):
 
 ### Reverse export (common format → Jadu)
 
-Not implemented. There is no public XFP schema or official writer to validate
-against, and the two observed generations differ in structure.
-
-`exportNeutralToJaduFiles(form, { shape?: "builder" })` returns `{ files, issues }`;
-`exportNeutralToJaduZip(form, options)` returns ZIP bytes. The writer emits the
-builder package layout accepted by `jaduFilesToNeutral`:
+`exportToJaduFiles(form, { shape?: "builder" })` returns `{ files, issues }`;
+`exportToJaduZip(form, options)` returns ZIP bytes. The writer emits the
+builder package layout accepted by `convertJaduFiles`:
 
 - `form.json` with title, form id and description;
 - `structure/pages.json` and `page-templates/<id>-<slug>.json` with page
@@ -196,4 +193,4 @@ builder package layout accepted by `jaduFilesToNeutral`:
 All template/rule/action/logic ids and component GUIDs are deterministic
 functions of the form id and field/action keys. Unsupported features are
 reported as conversion issues; the supported subset round-trips through
-`jaduFilesToNeutral`. The legacy PHP `.tar` layout is not exported.
+`convertJaduFiles`. The legacy PHP `.tar` layout is not exported.

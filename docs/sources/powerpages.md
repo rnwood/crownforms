@@ -10,7 +10,7 @@ Power Pages has two Dataverse data models. Both are supported:
 | Normal CLI download / upload | `pac pages download --modelVersion 1` produces `adx_*` YAML records in `basic-forms/` and `advanced-forms/` | `pac pages download --modelVersion 2` produces the **same `adx_*` YAML layout**; the CLI reads `powerpagecomponent.content` and writes classic field names back. |
 | Git-integration / `.powerpages-site` / raw component layout | — | Flat records with `id` and unprefixed property names (`name`, `entityname`, `formname`, `startstep`, …), wrapper `content` JSON/objects, and metadata that can be embedded or split into one file per metadata record. |
 | Converter input | **Supported** (`.basicform.yml`, `.advancedform.yml`, `.advancedformstep.yml`, metadata files, `.yaml` too) | **Supported** (`id`/unprefixed keys, `content` object or JSON string, embedded `webFormSteps`, embedded metadata arrays, folder-linked metadata, separate metadata files) |
-| Converter / exporter output | **Supported** — `exportNeutralToPowerPages(form, { schema: "classic" })` | **Supported** — `exportNeutralToPowerPages(form, { schema: "modern" })` |
+| Converter / exporter output | **Supported** — `exportToPowerPages(form, { schema: "classic" })` | **Supported** — `exportToPowerPages(form, { schema: "modern" })` |
 
 The modern YAML format (unprefixed keys and `id`) is the layout used by the Git
 integration and documented for `powerpagecomponent.content`; normal PAC downloads
@@ -206,9 +206,10 @@ become selects with choice options; lookup types become lookup fields.
 
 | Feature | Handling |
 | --- | --- |
-| Custom JavaScript on basic forms / steps (`adx_registerstartupscript` or sidecar JS) | **Preserved only** in metadata; never executed. |
-| `entityFormClientValidate` / `webFormClientValidate` global validation hooks | **Out of scope** — user JavaScript is not run. |
-| Modern `$pages` Client API (`onPagesClientApiReady`, form/tab/section/control methods, validators, Dataverse Web API helpers) | **Out of scope** — host page concern; the CrownForms renderer has its own UI. |
+| Custom JavaScript on basic forms / steps (`adx_registerstartupscript`, modern `registerstartupscript`/content properties or `.custom_javascript.js` sidecars) | **Parsed with Acorn and mapped to `FormApi` script plans** in `form.metadata.scripts` (raw text preserved in `metadata.extensions.powerPages.rawScripts`); recognised calls run automatically on `ready`/`load`/`change`/`submit` triggers. Unmapped calls produce `powerpages-script-unmapped` warnings and are listed with jump links in the flow designer. |
+| `entityFormClientValidate` / `webFormClientValidate` global validation hooks | **Mapped** to a validation plan (`trigger: "validate"`, usually `setError`/`clearError`) and run before Continue/Submit; unmapped JavaScript is preserved with warnings. |
+| Modern `$pages` Client API (`onPagesClientApiReady`, form/tab/section/control methods, validators, Dataverse Web API helpers) | **Mapped subset** via AST plans (`$pages.onPagesClientApiReady`, `$pages.entityForm` get/set value, visibility, disabled/read-only, required level, notifications, hints, section visibility, save); Dataverse Web API helpers and other SDK calls stay unmapped/host concerns. |
+| External navigation (`$pages.navigateToWebPage`, `Xrm.Navigation.openUrl`, `Xrm.Utility.openWebPage`) | Optional `powerPages.navigate` **provider call**; register a `powerPages` script provider on `FormRenderer`/`FormApi` to handle it. Without one the plan records an error and continues. |
 | Dataverse plug-ins / synchronous workflows computing condition flags | **Out of scope** — host platform; the converter only translates the condition expression. |
 | Power Pages server logic (`powerpagecomponent` type 35) | **Out of scope**. |
 | Table permissions, web roles, column permissions, web/page access control | **Out of scope** — not read or exported; host must enforce access separately. |
@@ -218,28 +219,32 @@ become selects with choice options; lookup types become lookup fields.
 ### Scripting with the JavaScript API
 
 Power Pages customisations use `$pages`, `executionContext` / `formContext` and
-client validation hooks. Those scripts are never executed by the common runtime;
-[`NeutralFormApi`](form-format.md#javascript-api) is the portable equivalent bound
-by `NeutralFormRenderer` (`onReady`, `apiRef`, DOM `neutralFormApi` /
-`getNeutralFormApi()`):
+client validation hooks. Their JavaScript is parsed with Acorn and mapped into
+`ScriptPlan`s of [`FormApi`](form-format.md#javascript-api) calls (never run as
+raw JavaScript); mapped plans built by the converter run automatically through
+`FormRenderer` (`onReady`, `apiRef`, DOM `formApi` / `getFormApi()`). Every
+unmapped function/statement is reported in the flow designer's implementation
+warnings with a jump link to the affected stage or field.
 
 | Power Pages client API / hook | Common-format equivalent |
 | --- | --- |
-| `$pages.onPagesClientApiReady(...)`, startup scripts | `onReady(api)` prop, `apiRef`, or `getNeutralFormApi()` after render; attach listeners with `api.on(...)` |
+| `$pages.onPagesClientApiReady(...)`, startup scripts | `onReady(api)` prop, `apiRef`, or `getFormApi()` after render; attach listeners with `api.on(...)` |
 | `formContext.getAttribute(name).getValue()`, reading step/field values | `getFieldValue(fieldKey, instance?)`, `getFieldValues`, `getValues` / `getSectionValues` (calculated fields resolved) |
 | `attribute.setValue(value)` + `fireOnChange()` | `setFieldValue(fieldKey, value, instance?)`, `setValues(patch)`; UI updates immediately and emits `change` / `fieldChange` / `stateChange` |
 | `control.setVisible` / `setDisabled`, `attribute.setRequiredLevel`, `setNotification` / `clearNotification`, `setLabel`/`setDescription` hints | `showField` / `hideField` / `setFieldVisible`, `disableField` / `enableField` / `setFieldReadOnly`, `setFieldRequired`, `setError` / `clearError` / `clearErrors`, `setFieldHint`; `getFieldState` reads effective state |
 | Tab/section visibility (`tab.setVisible`, section display) | `showSection` / `hideSection` / `setSectionVisible`, `isSectionVisible`, `getVisibleSections` |
 | `entityFormClientValidate` / `webFormClientValidate` and field validators | `addValidator(fieldKey, id, validator, message?)`, `setError`, `validateField` / `validateSection` / `validate`; the `validation` event reports displayed errors |
 | Multistep next/previous, wizard buttons and step conditions | Flow stages/routes; `next()`, `previous()`, `goToStage(stageId)`, `submit()`, `getFlowProgress()`, `getStage()`, `currentStageId`; `stageChange` / `phaseChange` events |
-| `formContext.data.entity.save()`, success message/redirect, web API calls, plug-ins, Power Automate, server logic | Out of scope for the standalone runtime: `submit()` validates and invokes `onSubmit(payload)`; `submitted` / `getResult()` expose the returned reference/message/redirect; Dataverse calls, plug-ins, server logic and permissions are host responsibilities |
-| `executionContext.getEventArgs()`, `preventDefault()` / `setSaveMode()` and global DOM helpers | Host-specific; implement pre-submit cancellation in `onSubmit` (throw or return an error) and use `api.on("submit", ...)` / `api.on("submitted", ...)` for lifecycle |
+| `formContext.data.entity.save()` / `formContext.data.save()` / `$pages.entityForm.data.entity.save()` | **`submit()`** — the engine submission lifecycle (validation, submit events, payload/onSubmit); nothing is persisted until a host supplies `onSubmit`, but the logical operation is the same |
+| `attribute.addOnChange(fn)` / `attribute.addOnSave(fn)` | Converted into additional `change` (field-scoped) or `submit` trigger plans for the callback body; `removeOnChange` is a mapped no-op |
+| Success message/redirect, web API calls, plug-ins, Power Automate, server logic | Host responsibilities: `submit()` validates and invokes `onSubmit(payload)`; `submitted` / `getResult()` expose the returned reference/message/redirect. Unknown platform calls are either optional provider calls or unmapped warnings |
+| `executionContext.getEventArgs()`, `preventDefault()` / `setSaveMode()` and global DOM helpers | Host-specific; implement pre-submit cancellation in `onSubmit` (throw or return an error) and use `api.on("submit", ...)` / `api.on("submitted", ...)` for lifecycle. These remain unmapped/implementation warnings where they have no common engine equivalent |
 
 ### Reverse export (common format → Power Pages)
 
 | Supported | Notes |
 | --- | --- |
-| Basic forms, multistep forms, steps, metadata, conditions, redirects and `entity-schema.json` | Deterministic ids. `schema: "classic"` writes `adx_*` keys; `schema: "modern"` writes flat `id`/unprefixed keys. ZIP export is produced by `exportNeutralToPowerPagesZip`. Both shapes round-trip through the converter. |
+| Basic forms, multistep forms, steps, metadata, conditions, redirects and `entity-schema.json` | Deterministic ids. `schema: "classic"` writes `adx_*` keys; `schema: "modern"` writes flat `id`/unprefixed keys. ZIP export is produced by `exportToPowerPagesZip`. Both shapes round-trip through the converter. |
 | Form fields | Labels, types, required/required message, options, pattern/message, min/max, max length, default value and read-only become basic/advanced metadata rows; the schema lists all attributes. |
 | Flow stages | Form stages with sections become steps; condition stages export `type: 100000000` with `adx_condition`, true `adx_nextstep` and default `adx_conditiondefaultnextstep`; redirect actions export as `type: 100000003` steps; messages become step/basic form success messages; the success message/redirect from the form's confirmation/submission settings populate basic form `adx_successmessage`/`adx_redirecturl`. |
 | Limits | A Power Pages condition supports only one true/false branch: extra routes on one condition stage are truncated with a warning. Action-only stages have no step representation and are skipped with a warning. Nested groups/repeaters are omitted from Power Pages metadata with a warning. Subgrids/notes/tabs, web roles, table permissions, web templates, Liquid, client scripts and process integrations are not exported. Equivalence of classic vs modern export to Microsoft's Git integration layout has not been tested against a live Power Pages environment in this repository. |

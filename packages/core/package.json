@@ -2,7 +2,7 @@
   "name": "@crownforms/core",
   "version": "2.0.0-alpha.0",
   "private": true,
-  "description": "Framework-neutral neutral form model, Crown Expression language, neutral runtime and AchieveForms/GOSS/Jadu adapters.",
+  "description": "Common form model, Crown Expression, FormApi/FormEngine runtime, AST script mapping and AchieveForms/GOSS/Jadu/Power Pages adapters.",
   "license": "UNLICENSED",
   "type": "module",
   "main": "./dist/index.js",
@@ -29,6 +29,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "acorn": "^8.19.2",
     "fflate": "^0.8.4",
     "sanitize-html": "2.19.0",
     "yaml": "^2.9.1"

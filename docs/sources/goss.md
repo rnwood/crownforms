@@ -89,7 +89,7 @@ placeholder. Empty option lists produce a warning.
 | `LABEL`, `HINT`/`HELPTEXT`, `SHOWLABEL`, `READONLY`, `ERRMSG` | **Converted** — label, hint, hidden label layout, read-only, required message. |
 | `CHECKREQUIRED`, `REQUIRED` | **Converted** to required flag. |
 | `DEFAULT` (string, boolean) | **Converted** to `defaultValue`. |
-| `TICKEDVALUE` | **Preserved** and used to translate checkbox comparisons correctly to neutral booleans. |
+| `TICKEDVALUE` | **Preserved** and used to translate checkbox comparisons correctly to common booleans. |
 | `MAXLENGTH`, `ROWS`, `COLUMNS`, `WIDTH`, `TYPE` (radio display style) | **Converted** to validation/layout/extensions. |
 | `VALIDATION`/`PATTERN`/regex and `VALIDATIONMESSAGE` (text/textarea) | **Converted** for documented text/textarea properties; see `buildValidation` in `goss.ts`. |
 | `VALFUNC` (validation script) | **Preserved only** with `goss-validation-script` warning; never executed. |
@@ -105,8 +105,11 @@ placeholder. Empty option lists produce a warning.
 
 GOSS forms use JavaScript handlers on fields and pages, validation/default
 scripts, button scripts and initialisation scripts. CrownForms parses
-JavaScript as data and symbolically executes a documented subset; **no
-JavaScript is ever run**.
+JavaScript with Acorn into an AST and symbolically interprets a documented
+subset for declarative rules; **no JavaScript is ever run**. Every script
+property is also mapped into a `ScriptPlan` of `FormApi` calls (recognised
+helpers map to the matching API method; unsupported statements are listed in
+`plan.unmapped`) and stored in `form.metadata.scripts`.
 
 | Helper / feature | Docs | Handling |
 | --- | --- | --- |
@@ -119,10 +122,10 @@ JavaScript is ever run**.
 | `helper.disableField` / `enableField` | [Form Field Functions](https://docs.gossinteractive.com/article/8994/Form-Field-Functions) | **Translated** into `readOnlyWhen` conditions (combined across `if`/`else` branches). |
 | `helper.showFieldRequired` / `hideFieldRequired` | [Form Field Functions](https://docs.gossinteractive.com/article/8994/Form-Field-Functions) | **Translated** into `requiredWhen` conditions. |
 | `helper.focusField` | [Form Field Functions](https://docs.gossinteractive.com/article/8994/Form-Field-Functions) | **Not translated**; script preserved. |
-| `helper.getFieldValues`, `getPageValues`, `setPageValues` | [getPageValues](https://docs.gossinteractive.com/article/9865/helper.getPageValuespageNamepageInstance), [setPageValues](https://docs.gossinteractive.com/article/12324/helper-setPageValues-pageName-pageData) | **Preserved only** (page-array data not modelled). |
+| `helper.getFieldValues`, `getPageValues`, `setPageValues` | [getPageValues](https://docs.gossinteractive.com/article/9865/helper.getPageValuespageNamepageInstance), [setPageValues](https://docs.gossinteractive.com/article/12324/helper-setPageValues-pageName-pageData) | **Mapped in `ScriptPlan`** to `getFieldValues` / `getValues` / `setValues`; page-array values are not converted into declarative rules. |
 | `helper.getVariable` and other variable helpers | [formhelperfunctions](https://docs.gossinteractive.com/formhelperfunctions) | **Preserved only** in handlers; host scripts use the JavaScript API's `getVariable` / `setVariable` / `variable("name")` instead of a handler variable store. |
 | Button helpers (`showButton`, `hideButton`, `enableButton`, `disableButton`, `triggerButton`, etc.) | [Form Button Functions](https://docs.gossinteractive.com/article/8995/Form-Button-Functions) | **Not translated**; script buttons are preserved as metadata. |
-| `if`/`else`, blocks, local `var` declarations, ternary `?:`, `&&`/`||`/`!`, comparisons, arithmetic, string/number/boolean literals, field comparisons against `TICKEDVALUE` | [Function signature parameters](https://docs.gossinteractive.com/article/10765/Function-Signature-Parameters), [Common Field Properties](https://docs.gossinteractive.com/article/6631/Common-Field-Properties) | **Translated** symbolically to Crown Expression for visibility; checkbox comparisons normalised to neutral booleans. |
+| `if`/`else`, blocks, local `var` declarations, ternary `?:`, `&&`/`||`/`!`, comparisons, arithmetic, string/number/boolean literals, field comparisons against `TICKEDVALUE` | [Function signature parameters](https://docs.gossinteractive.com/article/10765/Function-Signature-Parameters), [Common Field Properties](https://docs.gossinteractive.com/article/6631/Common-Field-Properties) | **Translated** symbolically to Crown Expression for visibility; checkbox comparisons normalised to common booleans. |
 | Any other statement or helper call | — | **Preserved only** with a warning; handler ignored for runtime logic. |
 
 Example translated from `RWRBINORDERV2`: a checkbox handler in
@@ -186,21 +189,24 @@ inside handlers is symbolically translated.
 ### Scripting with the JavaScript API
 
 GOSS forms rely on `helper.*` functions in JavaScript event handlers. The
-converter translates the documented subset symbolically (never executing
-vendor script); the remaining client-side surface maps onto
-[`NeutralFormApi`](form-format.md#javascript-api) for hosts that migrate
-handlers or write new scripts:
+converter parses handlers with Acorn, translates the documented subset
+symbolically (never executing vendor script) and produces `FormApi` script
+plans for hosts that migrate handlers or write new scripts. Handler plans whose
+effects are already declarative carry `autoRun: false`; other mapped script
+properties (validation, default, button and init scripts) are marked `autoRun`
+and execute their mapped subset through the renderer; unmapped statements are
+listed in the designer's implementation warnings with jump links:
 
 | GOSS helper family | Common-format equivalent |
 | --- | --- |
-| Visibility and state: `showField`, `hideField`, `showFieldRequired`, `hideFieldRequired`, `showFieldHint`, `hideFieldHint`, `updateFieldHint`, `disableField`, `enableField` | `setFieldVisible` / `showField` / `hideField`, `setFieldRequired` / `showFieldRequired` / `hideFieldRequired`, `setFieldHint`, `setFieldReadOnly` / `disableField` / `enableField` (or `setFieldState`); declarative `visibleWhen` / `requiredWhen` / `readOnlyWhen` cover translated handlers |
+| Visibility and state: `showField`, `hideField`, `showFieldRequired`, `hideFieldRequired`, `showFieldHint`, `hideFieldHint`, `updateFieldHint`, `showFieldOptional`, `hideFieldOptional`, `disableField`, `enableField` | `setFieldVisible` / `showField` / `hideField`, `setFieldRequired` / `showFieldRequired` / `hideFieldRequired` / `showFieldOptional` / `hideFieldOptional`, `setFieldHint` / `clearFieldHint`, `setFieldReadOnly` / `disableField` / `enableField` (or `setFieldState`); declarative `visibleWhen` / `requiredWhen` / `readOnlyWhen` cover translated handlers |
 | Field values: `getFieldValue`, `getFieldValues`, `queryFieldValue`, `setFieldValue`, `updateFieldValue` | `getFieldValue(fieldKey, instance?)`, `getFieldValues(fieldKey)`, `setFieldValue(fieldKey, value, instance?)`, `getFieldState`; repeaters via instance indices |
 | Page values: `getPageValues`, `setPageValues` | `getValues()` / `getSectionValues(sectionId)` and `setValues(patch)` (also `getRawValues`, `resetValues`) |
 | Validation and errors: `validateField`, `validatePage`, `errorDisplay`, `errorClear`, `errorClearAll`, `isAsYouTypeValidation`, `isSubmitOnlyValidation` | `validateField`, `validateSection` / `validate`, `setError` / `clearError` / `clearErrors`, `getFieldErrors`, `addValidator`, and the `validation` event |
 | Variables and custom functions: `getVariable`, `setVariable`, `deleteVariable`, `createPersistentVariable*`, `createCustomFn`, `invokeCustomFn`, `getCallableCustomFnNames` | `getVariable` / `setVariable` / `setVariables` / `deleteVariable` / `clearVariables` (persistent storage is host storage), `registerFunction` / `unregisterFunction` / `getFunctionNames`, `evaluateExpression` / `evaluateCondition`, `variable("name")` in expressions |
 | Repeating pages: `getPageInstance*`, `isPageRepeatable`, `validatePageInstanceCount`, `utilAddNewPageInstance`, instance counts and navigation | `getRepeaterCount`, `getRepeaterItems`, `getRepeaterItem`, `addRepeaterItem`, `removeRepeaterItem`, `setRepeaterItems`, `clearRepeater`, `getFieldValue(fieldKey, instance)`, `getFieldValues` |
 | Navigation and flow: `getPageName`, `getPageTitle`, `getPageNames`, `getPreviousPageName`, `getNextPage*`, wizard/button navigation, page display conditions | `currentStageId`, `getStage()`, `getFlowProgress()`, `goToStage(stageId)`, `next()`, `previous()`, `submit()`, `stageChange` / `phaseChange` events; conditional page navigation is modelled with flow stages and routes |
-| Action buttons and actions: `triggerActionButton`, `showActionButton`, `hideActionButton`, `enableActionButton`, `disableActionButton`, `focusActionButton`, `utilCreateAction*`, `utilAddAction*`, `utilRemoveAction*` | Button fields via `onAction` and the `action` event plus state methods; actions are declarative `NeutralAction` data on flow stages, included in `payload.actions` for the host to perform; action buttons' visibility uses field overrides |
+| Action buttons and actions: `triggerActionButton`, `showActionButton`, `hideActionButton`, `enableActionButton`, `disableActionButton`, `focusActionButton`, `utilCreateAction*`, `utilAddAction*`, `utilRemoveAction*` | `showActionButton` / `hideActionButton` / `enableActionButton` / `disableActionButton` map to `showField` / `hideField` / `enableField` / `disableField` in plans; button fields also emit `onAction` / the `action` event; actions are declarative `FormAction` data on flow stages, included in `payload.actions` for the host to perform. `focusActionButton` and `util*Action*` remain unmapped/preserved |
 | Runtime/DOM utilities: `isClient`, `isServer`, `isSkeleton`, `isRenderedInIcm`, `isAssisted`, `getServerid`, `trace`, `showBusy`, `hideBusy`, `utilTriggerClickEvent`, focus/scroll helpers | Out of scope / host DOM concern; `stateChange` and renderer lifecycle hooks cover UI synchronisation |
 
 Handlers that use syntax outside the statically translated subset stay preserved
@@ -208,13 +214,10 @@ in metadata with warnings; no GOSS JavaScript is executed by the runtime.
 
 ### Reverse export (common format → GOSS)
 
-Not implemented; there is no public XSD or schema for the full JSON inside the
-XML wrapper.
-
-`exportNeutralToGoss(form, { pretty? })` returns `{ xml, issues }`;
-`exportNeutralToGossXml(form, { pretty? })` returns the XML string. The writer
+`exportToGoss(form, { pretty? })` returns `{ xml, issues }`;
+`exportToGossXml(form, { pretty? })` returns the XML string. The writer
 produces the same `<icm><form><description><data><![CDATA[JSON]]>` envelope
-accepted by `gossXmlToNeutral`:
+accepted by `convertGossXml`:
 
 - pages become sections and fields use native GOSS `TYPENAME` values for the
   supported field types; `group`/`repeater` containers become GOSS containers

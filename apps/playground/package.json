@@ -2,7 +2,7 @@
   "name": "@crownforms/playground",
   "version": "2.0.0-alpha.0",
   "private": true,
-  "description": "Playground for CrownForms neutral, AchieveForms, GOSS and Jadu forms with GDS previews and a Fluent designer.",
+  "description": "Playground for CrownForms common-format, AchieveForms, GOSS, Jadu and Power Pages forms with GDS previews and Fluent UI/React Flow designers.",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {

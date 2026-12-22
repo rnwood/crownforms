@@ -234,7 +234,7 @@ export interface GovUkPageProps {
 
 /**
  * Full GOV.UK page chrome. Render this at the root of a service (or use the
- * `CrownForm` convenience component, which includes it by default).
+ * `AchieveForm` convenience component, which includes it by default).
  */
 export function GovUkPage({
   serviceName,

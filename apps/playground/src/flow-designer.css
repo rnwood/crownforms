@@ -375,3 +375,110 @@
     border-top: 1px solid #d2d0ce;
   }
 }
+
+/* Implementation warnings for imported forms/scripts */
+.cf-flow-warnings {
+  flex: 0 0 auto;
+  max-height: 190px;
+  overflow-y: auto;
+  background: #fff4e5;
+  border-bottom: 1px solid #f0b429;
+  padding: 8px 16px;
+  box-sizing: border-box;
+}
+
+.cf-flow-warnings-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cf-flow-warnings-header h2 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #7a4b00;
+}
+
+.cf-flow-warnings-header p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: #5c3b00;
+}
+
+.cf-flow-warning-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cf-flow-warning {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 7px;
+  background: #ffffff;
+  border: 1px solid #f0b429;
+  border-radius: 2px;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.cf-flow-warning--active {
+  outline: 2px solid #7a4b00;
+  outline-offset: 1px;
+}
+
+.cf-flow-warning-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cf-flow-warning-location {
+  color: #616161;
+}
+
+.cf-flow-warning-detail {
+  color: #424242;
+  overflow-wrap: anywhere;
+}
+
+.cf-flow-warning-jump {
+  flex: 0 0 auto;
+  border: 1px solid #7a4b00;
+  background: #ffffff;
+  color: #7a4b00;
+  border-radius: 2px;
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.cf-flow-warning-jump:hover {
+  background: #fff4e5;
+}
+
+.cf-flow-warning-jump:focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 1px;
+}
+
+.cf-flow-card--warning {
+  outline: 2px solid #d4351c;
+  outline-offset: 1px;
+  background: #fff4e5;
+}
+
+.cf-flow-card:focus {
+  outline: 2px solid #000000;
+  outline-offset: 1px;
+}

@@ -12,46 +12,86 @@ platform's documentation is [compatibility.md](compatibility.md).
 
 | Package | Responsibility |
 | --- | --- |
-| `@crownforms/core` (`packages/core`) | AchieveForms types and runtime (`FormEngine`, expression engine), the common form/flow model, Crown Expression, converters (AchieveForms, GOSS iCM, Jadu XFP, Power Pages), reverse exporters, lookup adapter contract, public form resolver and the runtime support registry. No React dependency. |
-| `@crownforms/renderer` (`packages/renderer`) | GOV.UK Frontend 6.6.0 React renderer: page chrome, GDS wizard, error summary, check-your-answers, confirmation, file/date/choice controls, HTML sanitising, AchieveForms renderer (GDS or compatibility layout) and `NeutralFormRenderer` for common-format forms and flows. Server-renderable. |
+| `@crownforms/core` (`packages/core`) | AchieveForms types and runtime (`AchieveFormEngine`, expression engine), the common form/flow model, Crown Expression, converters (AchieveForms, GOSS iCM, Jadu XFP, Power Pages), reverse exporters, lookup adapter contract, public form resolver and the runtime support registry. No React dependency. |
+| `@crownforms/renderer` (`packages/renderer`) | GOV.UK Frontend 6.6.0 React renderer: page chrome, GDS wizard, error summary, check-your-answers, confirmation, file/date/choice controls, HTML sanitising, AchieveForms renderer (GDS or compatibility layout) and `FormRenderer` for common-format forms and flows. Server-renderable. |
 | `@crownforms/playground` (`apps/playground`) | Landing page, previews (GDS, compatibility and converted), state inspectors, Fluent UI v9 AchieveForms designer, React Flow flow designer, local drafts and live public-form retrieval middleware. |
 
 Supporting folders:
 
 - `corpus/` — real public AchieveForms definitions, GOSS iCM exports, Jadu
   packages, Power Pages ALM files, converted examples and manifests.
-- `scripts/` — refresh/sample scripts, `build-neutral-corpus.mjs`,
+- `scripts/` — refresh/sample scripts, `build-form-corpus.mjs`,
   `generate-matrix.mjs`, screenshot capture.
 - `docs/` — this file, `form-format.md`, `designer.md`, generated
   `compatibility.md` / `compatibility.json` and screenshots.
 
+## Source layout
+
+```text
+packages/core/src/
+  achieve/        legacy AchieveForms runtime: engine, expressions, source resolver, types
+  form/
+    model/        common form/flow model types and helpers (crownforms/form v1)
+    expression/   Crown Expression (formula parser/evaluator/functions) and AchieveForms translation
+    runtime/      FormEngine and FormApi (values, state, validation, flows, events)
+    script/       Acorn AST parsing, FormApi script plans, mapper and safe plan executor
+    adapters/     AchieveForms, GOSS, Jadu and Power Pages converters/exporters + format detection
+  compatibility.ts  runtime support registry
+packages/renderer/src/
+  achieve/        AchieveForms renderer modules (fields, summary, submission, sanitising)
+  form/           common-format FormRenderer, FormField, validation and FormApi host binding
+  components/     GOV.UK components
+  layout/         GOV.UK page chrome
+apps/playground/src/
+  expression-editor/  Crown/Achieve expression editor modules
+  designer/           Fluent UI AchieveForms designer modules
+  flow-designer/      React Flow flow designer modules
+  AchieveFormPage.tsx / FormPage.tsx / LandingPage.tsx / App.tsx
+```
+
 ## Common form and flow model
 
-The canonical JSON format (`crownforms/neutral` v1) and engine live in
-`packages/core/src/neutral/`:
+The canonical JSON format (`crownforms/form` v1), expression language, runtime,
+script bridge and adapters live under `packages/core/src/form/`:
 
-- **`types.ts`** — forms, sections, typed fields (`text`, `textarea`, `number`,
+- **`model/types.ts`** - `FormDefinition`, sections, typed fields (`text`, `textarea`, `number`,
   `date`, `datetime`, `time`, `richText`, `radio`, `checkboxes`, `checkbox`,
   `select`, `file`, `hidden`, `html`, `static`, `heading`, `divider`,
   `calculated`, `group`, `repeater`, `map`, `button`, `lookup`, `unknown`),
   choices, validation, lookup descriptors, submission config, flows
-  (`NeutralFlow`: `form`/`condition`/`redirect`/`action`/`confirmation` stages,
-  conditional/default routes and actions) and vendor extensions.
-- **`formula.ts`** — Crown Expression: lexer, parser, canonical formatter,
+  (`FormFlow`: `form`/`condition`/`redirect`/`action`/`confirmation` stages,
+  conditional/default routes and actions), metadata and vendor extensions.
+- **`expression/`** - Crown Expression: lexer, parser, canonical formatter,
   typed evaluator, lazy `if`, lists, casts, regex/text/number/date/collection
   built-ins and cross-instance aggregates (`sumBy`, `avgBy`, `minBy`, `maxBy`,
   `countBy`, `joinBy`, `valuesBy`). Hosts can supply functions and tokens.
-- **`engine.ts`** — `NeutralFormEngine`: seeded values, reactive
+  `achieve-translation.ts` translates AchieveForms expressions into Crown
+  Expression ASTs with AchieveForms semantics.
+- **`runtime/engine.ts`** - `FormEngine`: seeded values, reactive
   visibility/required/read-only conditions, validation, calculated and hidden
   formula fields (including inside repeaters), repeaters, dynamic lookup
   loading/status, summary rows, flow traversal (`getInitialFormStageId`,
   `getNextFormStageId`, `resolveFlowPath`, `getFlowProgress`,
   `getActiveFlowActions`) and payload building with active flow actions.
-- **Converters** — `achieve.ts` + `achieve-expression.ts`; `goss.ts` +
-  `goss-handler.ts`; `jadu.ts`; `powerpages.ts` + `powerpages-condition.ts`.
-  `export.ts` writes AchieveForms trees and Power Pages packages (classic or
-  modern). `index.ts` detects input formats and unpacks ZIP archives.
-- **Lookup adapter** — `NeutralLookupAdapter` is a host callback receiving the
+- **`runtime/api.ts`** - `FormApi`: scripting interface for values, field/section
+  state overrides, repeaters, validation and script errors, variables, custom
+  functions, flow navigation, submission and events. `FormRenderer` binds it
+  through `onReady`/`apiRef`/`getFormApi()`.
+- **`script/`** - Acorn AST parsing (`ast.ts`), serialisable `FormApi` script
+  plans (`plan.ts`), AST-to-plan mapper helpers (`mapper.ts`) and safe plan
+  execution (`execute.ts`). Vendor adapters map recognised JavaScript calls to
+  `FormApi` methods; unmapped statements stay inert metadata.
+- **`adapters/`** - modular adapters: `achieve/` (conversion, action scripts),
+  `goss/` (conversion, AST script translation, XML export), `jadu/` (conversion,
+  logic/branching/prefills/actions, package/ZIP export), `powerpages/`
+  (classic/modern records, fields, flows, AST custom scripts, classic/modern
+  YAML/ZIP export), `achieve-export.ts`, `export.ts` (compatibility re-exports)
+  and `index.ts` (format detection, ZIP unpacking and `convertToForm` /
+  `convertAllToForm`).
+- **`achieve/` (legacy)** - the original AchieveForms runtime
+  (`AchieveFormEngine`, `expressions.ts`, `source.ts`, `types.ts`) retained for
+  the AchieveForms designer/renderer and expression dialect.
+- **Lookup adapter** - `FormLookupAdapter` is a host callback receiving the
   field, lookup descriptor, form, current values and a resolver, and returning
   choices. The engine caches choices per field and exposes idle/loading/loaded/
   error status to the renderer.
@@ -76,39 +116,45 @@ suites. Supported and unsupported functions are listed in
 
 ## Rendering
 
-- **`CrownForm` / `FormRenderer`** render AchieveForms trees. GDS mode shows one
+- **`AchieveForm` / `AchieveFormRenderer`** render AchieveForms trees. GDS mode shows one
   section per step with GOV.UK components, error summary and check-your-answers;
   compatibility mode shows all sections on one page and applies AchieveForms
   layout hints. Validation and logic behaviour are shared.
-- **`NeutralFormRenderer`** renders common-format forms and flows. It follows
+- **`FormRenderer`** renders common-format forms and flows. It follows
   the flow: skips condition/action/redirect stages when displaying steps, shows
   one visible form section per step, includes flow progress and back
   navigation, renders check-your-answers and the confirmation panel (with
   message interpolation), handles repeaters, groups and lookup-backed choices,
   and exposes the active flow actions to `onSubmit`. It is server-renderable
   (no browser globals during render). Each mounted renderer binds a
-  `NeutralFormApi` (`@crownforms/core`) for scripting: `onReady` / `apiRef`
-  props, a `neutralFormApi` DOM property on `[data-neutral-form-id]` and
-  `getNeutralFormApi()`, with values, field/section state overrides, repeaters,
+  `FormApi` (`@crownforms/core`) for scripting: `onReady` / `apiRef`
+  props, a `formApi` DOM property on `[data-form-id]` and
+  `getFormApi()`, with values, field/section state overrides, repeaters,
   validation/script errors, variables, custom functions, flow navigation,
   submission and events. See
   [form-format.md](form-format.md#javascript-api).
 - **Sanitising** — vendor HTML (AchieveForms HTML fields, GOSS guidance,
   Jadu instructions, Power Pages instructions, confirmation messages) is
   sanitised before rendering with `dangerouslySetInnerHTML`.
-- **Accessibility** — GOV.UK markup, labels/legends, hints, error linking and
+- **Designer warnings:** imported forms list unimplemented formula functions
+  and unmapped vendor script functions in an Implementation warnings banner
+  above the flow canvas; each warning jumps to its stage/route and scrolls to
+  and highlights the affected field, route or action card.
+
+- **Accessibility** - GOV.UK markup, labels/legends, hints, error linking and
   focus management; automated axe scans run in Playwright for landing, form
-  stages, compatibility mode, neutral previews, flow designer and a new form.
+  stages, compatibility mode, common previews, flow designer (including the
+  warnings banner and jump targets) and a new form.
 
 ## Designers
 
-- **AchieveForms designer** (`DesignerPage.tsx`, Fluent UI v9): tree view of
+- **AchieveForms designer** (`apps/playground/src/designer/DesignerPage.tsx`, Fluent UI v9): tree view of
   the working form, structured field/section/choice editing, JSON export,
   import, drafts in `localStorage`, and an expression editor with highlighting,
   autocomplete, live validation/preview, formula help and a visual builder.
   Details: [designer.md](designer.md).
-- **React Flow flow designer** (`FlowDesignerPage.tsx`, lazy-loaded at
-  `?view=flow`): layered flow layout (`flow-layout.ts`), separate handles for
+- **React Flow flow designer** (`apps/playground/src/flow-designer/FlowDesignerPage.tsx`, lazy-loaded at
+  `?view=flow`): layered flow layout (`flow-designer/layout.ts`), separate handles for
   default and conditional routes, inspector for stages/routes/actions/fields and
   service details, Crown Expression editor wired to all conditions and field
   expressions, drafts in `localStorage`, import/export of common-format JSON,
@@ -125,9 +171,10 @@ rules:
   expression-safe field keys once and maps all source references (subform
   tokens, answer identifiers, placeholders, trigger questions, branch targets)
   onto those keys.
-- **Adapters do not execute vendor code.** GOSS JavaScript and Jadu handlers
-  are parsed as text/AST and symbolically interpreted for a documented subset;
-  no vendor script is run at any point.
+- **JavaScript is parsed, never executed.** GOSS, Power Pages and
+  AchieveForms scripts are parsed with Acorn (`form/script/`) and recognised
+  calls are mapped to `FormApi` script plans; unmapped statements are preserved
+  as inert metadata and reported. No vendor script is run at any point.
 - **Lossy or unsupported constructs are preserved, not dropped.** Source
   metadata, unknown fields, rules, prefills, scripts and clauses are kept in
   `extensions` with conversion warnings where they cannot be executed.
@@ -143,17 +190,20 @@ rules:
 ## Security and trust boundaries
 
 - No vendor JavaScript is executed by converters, the engine or the renderer.
-  GOSS handlers outside the supported subset, script buttons, form-init scripts
-  and validation scripts, AchieveForms button actions/custom scripts, Jadu
-  button/integration code and Power Pages client JavaScript are preserved as
-  inert metadata. HTML content is sanitised before display.
+  GOSS, Power Pages and AchieveForms scripts are parsed with Acorn and mapped to
+  vendor-independent `FormApi` script plans (`form/script/`); unmapped
+  statements, script buttons, form-init scripts, validation scripts, Jadu
+  button/integration code and other unsupported scripts are preserved as inert
+  metadata. Plans can be run by hosts with `executeScriptPlan` (whitelisted
+  plan operations and `FormApi` calls only, no `eval`/`Function`/DOM access).
+  HTML content is sanitised before display.
 - Uploaded files, submissions and drafts stay in the browser. The playground's
   mock submit handler returns a local reference and sends nothing. Actions
   (email/webhook/database/redirect) in converted flows are data for the host to
   execute.
 - Live public-form retrieval runs only through the playground server middleware
   and fetches public URLs; nothing is written back.
-- React Flow designer drafts and neutral previews are stored only in browser
+- React Flow designer drafts and common previews are stored only in browser
   `localStorage`.
 
 ## Verification
@@ -176,6 +226,6 @@ rules:
   (layout, expression editing, building a new service, preview/submit),
   common-format import/export, AchieveForms designer authoring/drafts/formula
   builder and axe accessibility scans.
-- **Corpus build** (`pnpm neutral:build`) regenerates all converted examples
+- **Corpus build** (`pnpm form:build`) regenerates all converted examples
   and the manifest with hashes, counts and warnings; `pnpm matrix` regenerates
   the compatibility documentation.

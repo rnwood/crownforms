@@ -2,7 +2,7 @@
 
 These files exercise the non-AchieveForms converters. They are kept in their
 original source formats under `corpus/vendor/` and converted on load into the
-common CrownForms format; converted examples live in `corpus/neutral/` with a
+common CrownForms format; converted examples live in `corpus/converted/` with a
 manifest of counts and warnings.
 
 See [`sources.json`](sources.json) for repository URLs, branches, commits and
@@ -88,10 +88,10 @@ were copied.
 
 ```sh
 pnpm --filter @crownforms/core build
-node scripts/build-neutral-corpus.mjs
+pnpm form:build
 ```
 
 The script converts the 17 public AchieveForms forms, both GOSS exports and all
-four Jadu packages into `corpus/neutral/` and rewrites
-`corpus/neutral/manifest.json`; Power Pages packages produce several forms each.
+four Jadu packages into `corpus/converted/` and rewrites
+`corpus/converted/manifest.json`; Power Pages packages produce several forms each.
 It never modifies the source files.

@@ -3,9 +3,9 @@ import { initAll } from "govuk-frontend";
 import type { RendererMode } from "@crownforms/core";
 import { GovUkPage } from "@crownforms/renderer";
 import { LandingPage } from "./LandingPage";
-import { FormPage, type RemoteState } from "./FormPage";
-import { NeutralFormPage } from "./NeutralFormPage";
-import { isNeutralSlug, type RemoteFormResult } from "./corpus";
+import { AchieveFormPage, type RemoteState } from "./AchieveFormPage";
+import { FormPage } from "./FormPage";
+import { isFormSlug, type RemoteFormResult } from "./corpus";
 
 const LIVE_STORAGE_KEY = "crownforms.playground.live";
 
@@ -148,8 +148,8 @@ export default function App() {
   );
 
   const handleOpenFlow = useCallback(
-    (neutralId: string) => {
-      pushRoute({ slug: `neutral:${neutralId}`, mode: "gds", view: "flow", remote: null });
+    (formId: string) => {
+      pushRoute({ slug: `form:${formId}`, mode: "gds", view: "flow", remote: null });
     },
     [pushRoute],
   );
@@ -196,7 +196,7 @@ export default function App() {
     return <RemoteMissing onExit={handleExit} />;
   }
 
-  if (isNeutralSlug(route.slug)) {
+  if (isFormSlug(route.slug)) {
     if (route.view === "flow") {
       return (
         <Suspense
@@ -210,14 +210,14 @@ export default function App() {
         </Suspense>
       );
     }
-    return <NeutralFormPage slug={route.slug} onExit={handleExit} />;
+    return <FormPage slug={route.slug} onExit={handleExit} />;
   }
 
-  // Keep the workspace mounted across form/draft switches. FormPage reloads its
+  // Keep the workspace mounted across form/draft switches. AchieveFormPage reloads its
   // definition when the slug changes, which lets Fluent dialogs finish closing
   // cleanly instead of being abruptly unmounted during a modal transition.
   return (
-    <FormPage
+    <AchieveFormPage
       slug={route.slug}
       mode={route.mode}
       view={route.view}

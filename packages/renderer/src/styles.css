@@ -393,8 +393,8 @@ body {
   }
 }
 
-/* Neutral renderer */
-.cf-neutral-repeater__item { border-left: 4px solid #b1b4b6; margin-bottom: 20px; padding-left: 15px; }
-.cf-neutral-static p:last-child, .cf-neutral-html > :last-child { margin-bottom: 0; }
-.cf-neutral-message > :first-child { margin-top: 0; }
+/* Converted renderer */
+.cf-form-repeater__item { border-left: 4px solid #b1b4b6; margin-bottom: 20px; padding-left: 15px; }
+.cf-form-static p:last-child, .cf-form-html > :last-child { margin-bottom: 0; }
+.cf-form-message > :first-child { margin-top: 0; }
 

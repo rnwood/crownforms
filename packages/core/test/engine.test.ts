@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { FormEngine, type AchieveField, type AchieveForm, type AchieveSection, type FormTree } from "../src";
+import { AchieveFormEngine, type AchieveField, type AchieveForm, type AchieveSection, type FormTree } from "../src";
 
 function field(type: string, dataName: string, props: Record<string, unknown> = {}): AchieveField {
   return { type, props: { dataName, label: dataName, ...props } } as AchieveField;
@@ -17,13 +17,13 @@ function tree(sections: AchieveSection[], subforms: Record<string, AchieveForm> 
   return { root: form("Test form", sections, props), subforms };
 }
 
-function setup(sections: AchieveSection[], options: ConstructorParameters<typeof FormEngine>[1] = {}, subforms: Record<string, AchieveForm> = {}) {
-  return new FormEngine(tree(sections, subforms), { now: "2026-12-22T10:30:45Z", ...options });
+function setup(sections: AchieveSection[], options: ConstructorParameters<typeof AchieveFormEngine>[1] = {}, subforms: Record<string, AchieveForm> = {}) {
+  return new AchieveFormEngine(tree(sections, subforms), { now: "2026-12-22T10:30:45Z", ...options });
 }
 
-function visibleFields(engine: FormEngine) {
-  const result: ReturnType<FormEngine["getSnapshot"]>["sections"][number]["fields"] = [];
-  const walk = (sections: ReturnType<FormEngine["getSnapshot"]>["sections"]) => {
+function visibleFields(engine: AchieveFormEngine) {
+  const result: ReturnType<AchieveFormEngine["getSnapshot"]>["sections"][number]["fields"] = [];
+  const walk = (sections: ReturnType<AchieveFormEngine["getSnapshot"]>["sections"]) => {
     for (const s of sections) {
       if (!s.visible) continue;
       for (const f of s.fields) {
@@ -37,7 +37,7 @@ function visibleFields(engine: FormEngine) {
   return result;
 }
 
-describe("FormEngine defaults and visibility", () => {
+describe("AchieveFormEngine defaults and visibility", () => {
   it("applies literal, token, today and expression defaults", () => {
     const engine = setup(
       [
@@ -141,7 +141,7 @@ describe("FormEngine defaults and visibility", () => {
   });
 });
 
-describe("FormEngine validation", () => {
+describe("AchieveFormEngine validation", () => {
   it("does not reveal errors until a field is touched or validation runs", () => {
     const engine = setup([section("One", [field("text", "name", { mandatory: true, mandatoryMessage: "Enter your name" })])]);
     expect(engine.getSnapshot().errorList).toEqual([]);
@@ -304,7 +304,7 @@ describe("FormEngine validation", () => {
   });
 });
 
-describe("FormEngine subforms and tokens", () => {
+describe("AchieveFormEngine subforms and tokens", () => {
   const addressForm = form("Address", [
     section("Address details", [
       field("text", "line1", { mandatory: true }),
@@ -360,7 +360,7 @@ describe("FormEngine subforms and tokens", () => {
   }
 
   it("initializes nested subforms, repeatable instances and tokens", () => {
-    const engine = new FormEngine(subformTree(), { now: "2026-12-22T12:00:00Z" });
+    const engine = new AchieveFormEngine(subformTree(), { now: "2026-12-22T12:00:00Z" });
     const snap = engine.getSnapshot();
     expect(snap.values["home/town"]).toBe("Defaulttown");
     expect(snap.values["delivery/town"]).toBe("Defaulttown");
@@ -387,14 +387,14 @@ describe("FormEngine subforms and tokens", () => {
         field("text", "top", { defaultValue: "TOP" }),
       ]),
     ], { "AF-Form-inner": inner });
-    const engine = new FormEngine(t, { now: "2026-12-22T12:00:00Z", initialValues: { "outer/child": "INITIAL" } });
+    const engine = new AchieveFormEngine(t, { now: "2026-12-22T12:00:00Z", initialValues: { "outer/child": "INITIAL" } });
     expect(engine.getValue("outer/mirror")).toBe("INITIAL");
     engine.setValue("outer/child", "VALUE");
     expect(engine.resolveToken("child", "outer")).toBe("VALUE");
   });
 
   it("adds and removes repeatable instances with min/max enforcement and cleans values", () => {
-    const engine = new FormEngine(subformTree(), { now: "2026-12-22T12:00:00Z" });
+    const engine = new AchieveFormEngine(subformTree(), { now: "2026-12-22T12:00:00Z" });
     expect(engine.canRemoveInstance("items")).toBe(false); // minimumRepeats = 1
     expect(engine.canAddInstance("items")).toBe(true);
     const id2 = engine.addInstance("items");
@@ -417,7 +417,7 @@ describe("FormEngine subforms and tokens", () => {
   });
 
   it("validates subform children, required repeat counts and conditional sibling subforms", () => {
-    const engine = new FormEngine(subformTree(), { now: "2026-12-22T12:00:00Z" });
+    const engine = new AchieveFormEngine(subformTree(), { now: "2026-12-22T12:00:00Z" });
     engine.setValue("separate", ["yes"], { touch: true });
     expect(engine.getSnapshot().sections[0]!.fields.find((f) => f.key === "delivery")!.visible).toBe(true);
 
@@ -439,7 +439,7 @@ describe("FormEngine subforms and tokens", () => {
       ],
       { "AF-Form-item": itemForm },
     );
-    const requiredEngine = new FormEngine(requiredItemsTree, { now: "2026-12-22T12:00:00Z" });
+    const requiredEngine = new AchieveFormEngine(requiredItemsTree, { now: "2026-12-22T12:00:00Z" });
     // Minimum repeat count is enforced by the runtime, including the cap.
     expect(requiredEngine.resolveToken("items")).toHaveLength(2);
     expect(requiredEngine.canRemoveInstance("items")).toBe(false);
@@ -471,7 +471,7 @@ describe("FormEngine subforms and tokens", () => {
       ],
       { "AF-Form-item": itemForm },
     );
-    const lowMinEngine = new FormEngine(lowMinTree, { now: "2026-12-22T12:00:00Z" });
+    const lowMinEngine = new AchieveFormEngine(lowMinTree, { now: "2026-12-22T12:00:00Z" });
     lowMinTree.root.sections[0]!.fields[0]!.props.minimumRepeats = "3";
     const countErrors = lowMinEngine.validateAll();
     expect(countErrors.some((e) => e.key === "items" && e.message === "Add at least 3 items")).toBe(true);
@@ -487,7 +487,7 @@ describe("FormEngine subforms and tokens", () => {
   });
 });
 
-describe("FormEngine summary, lookups and submission", () => {
+describe("AchieveFormEngine summary, lookups and submission", () => {
   it("uses explicit summary fields when present and falls back to all visible answerable fields", () => {
     const explicit = setup([
       section("One", [

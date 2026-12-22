@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   SUPPORT_MATRIX,
-  FormEngine,
+  AchieveFormEngine,
   KNOWN_FIELD_TYPES,
   compileExpression,
   supportForFieldType,
@@ -173,7 +173,7 @@ describe("public AchieveForms corpus", () => {
     const tree = loadTree(form.file);
 
     it("builds a complete snapshot without missing subforms or unsupported fields", () => {
-      const engine = new FormEngine(tree, {
+      const engine = new AchieveFormEngine(tree, {
         now: "2026-12-22T12:00:00Z",
         query: queryFromSource(form.sourceUrl),
         tokens: { product1: "self" },
@@ -208,7 +208,7 @@ describe("public AchieveForms corpus", () => {
     });
 
     it("accepts representative values for every visible field type without throwing", () => {
-      const engine = new FormEngine(tree, {
+      const engine = new AchieveFormEngine(tree, {
         now: "2026-12-22T12:00:00Z",
         query: queryFromSource(form.sourceUrl),
         tokens: { product1: "self" },
@@ -236,7 +236,7 @@ describe("public AchieveForms corpus", () => {
     let defaultErrors = 0;
     let lookupErrors = 0;
     for (const form of MANIFEST.forms) {
-      const engine = new FormEngine(loadTree(form.file), {
+      const engine = new AchieveFormEngine(loadTree(form.file), {
         now: "2026-12-22T12:00:00Z",
         query: queryFromSource(form.sourceUrl),
       });
@@ -259,7 +259,7 @@ describe("corpus interactions", () => {
     const manifestForm = MANIFEST.forms.find((form) => form.slug === "form-004");
     expect(manifestForm).toBeTruthy();
     const tree = loadTree(manifestForm!.file);
-    const engine = new FormEngine(tree, { now: "2026-12-22T12:00:00Z" });
+    const engine = new AchieveFormEngine(tree, { now: "2026-12-22T12:00:00Z" });
     const firstValues = engine.getSnapshot().values;
     expect(Object.keys(firstValues).length).toBeGreaterThan(0);
 

@@ -419,7 +419,7 @@ test.describe("CrownForms playground", () => {
     expect(await seriousViolations(page)).toEqual([]);
   });
 
-  test("converts GOSS and Jadu definitions into the neutral model and completes a neutral wizard", async ({ page }) => {
+  test("converts GOSS and Jadu definitions into the common model and completes a common-format wizard", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     const imports = page.locator("#platform-imports");
@@ -432,17 +432,17 @@ test.describe("CrownForms playground", () => {
     expect(await seriousViolations(page)).toEqual([]);
 
     await imports.getByRole("link", { name: "Blue Badge Application", exact: true }).click();
-    await expect(page).toHaveURL(/\/\?form=neutral%3Ajadu-blue-badge$/);
+    await expect(page).toHaveURL(/\/\?form=form%3Ajadu-blue-badge$/);
     await expect(page).toHaveTitle(/Blue Badge Application - CrownForms preview/);
     await expect(page.getByRole("heading", { level: 1, name: "Your details" })).toBeVisible();
-    await expect(page.getByText("Jadu XFP converted on load to crownforms/neutral v1.0")).toBeVisible();
+    await expect(page.getByText("Jadu XFP converted on load to crownforms/form v1.0")).toBeVisible();
     await expect(page.getByRole("button", { name: "Restart form" })).toBeVisible();
     expect(
       await page.evaluate(
         () => typeof (window as unknown as { crownForms?: { setFieldValue?: unknown } }).crownForms?.setFieldValue,
       ),
     ).toBe("function");
-    expect(await page.evaluate(() => document.querySelector("[data-neutral-form-id]") !== null)).toBe(true);
+    expect(await page.evaluate(() => document.querySelector("[data-form-id]") !== null)).toBe(true);
 
     await page.getByRole("button", { name: "Continue" }).click();
     const summary = page.locator(".govuk-error-summary");
@@ -489,13 +489,13 @@ test.describe("CrownForms playground", () => {
     await expect(page.getByText(/^CF-\d{6}$/)).toBeVisible();
     await expect(page.getByText("This preview runs entirely in your browser.")).toBeVisible();
     await page.getByText("Submission payload").click();
-    await expect(page.locator("#neutral-submission pre")).toContainText('"full_name": "Ada Lovelace"');
-    await expect(page.locator("#neutral-submission pre")).toContainText('"which_benefits_do_you_receive"');
+    await expect(page.locator("#form-submission pre")).toContainText('"full_name": "Ada Lovelace"');
+    await expect(page.locator("#form-submission pre")).toContainText('"which_benefits_do_you_receive"');
     expect(await seriousViolations(page)).toEqual([]);
   });
 
   test("renders converted GOSS iCM forms with handler-derived visibility", async ({ page }) => {
-    await page.goto(`/?form=${encodeURIComponent("neutral:goss-rwrbinorderv2")}`);
+    await page.goto(`/?form=${encodeURIComponent("form:goss-rwrbinorderv2")}`);
     await expect(page.getByRole("heading", { level: 1, name: "CUSTOMERDETAILS" })).toBeVisible();
     await expect(page.getByText(/GOSS iCM converted on load/)).toBeVisible();
     await expect(page.getByLabel("Other Title")).toHaveCount(0);
@@ -505,7 +505,7 @@ test.describe("CrownForms playground", () => {
     await expect(page.getByLabel("Other Title")).toHaveCount(0);
     expect(await seriousViolations(page)).toEqual([]);
 
-    await page.goto(`/?form=${encodeURIComponent("neutral:goss-cchsonlineassesmentv2")}`);
+    await page.goto(`/?form=${encodeURIComponent("form:goss-cchsonlineassesmentv2")}`);
     await expect(page.getByRole("heading", { level: 1, name: "Questions" })).toBeVisible();
     await expect(page.getByText("Getting ready to go in")).toHaveCount(0);
     await page.getByRole("checkbox", { name: "Planning for a stay in hospital" }).check();
@@ -514,7 +514,7 @@ test.describe("CrownForms playground", () => {
 
   test("visualises converted Power Pages flows in the React Flow designer and edits conditions", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
-    await page.goto("/?form=neutral%3Apowerpages-service-application&view=flow");
+    await page.goto("/?form=form%3Apowerpages-service-application&view=flow");
     await expect(page.getByRole("heading", { level: 1, name: "Service Application" })).toBeVisible();
     await expect(page.getByTestId(/^flow-node-/)).toHaveCount(5);
     await expect(page.locator(".react-flow__node").filter({ hasText: "1 - Applicant Details" })).toBeVisible();
@@ -558,11 +558,11 @@ test.describe("CrownForms playground", () => {
     expect(await seriousViolations(page)).toEqual([]);
   });
 
-  test("builds a neutral multi-stage service with fields, a condition and an action in React Flow", async ({ page }) => {
+  test("builds a common multi-stage service with fields, a condition and an action in React Flow", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/");
     await page.getByRole("link", { name: "New service flow (React Flow)" }).click();
-    await expect(page).toHaveURL(/form=neutral%3Anew&view=flow/);
+    await expect(page).toHaveURL(/form=form%3Anew&view=flow/);
     await expect(page.locator(".react-flow__node")).toHaveCount(2);
 
     const formNode = page.locator(".react-flow__node").filter({ hasText: "Your details" });
@@ -594,7 +594,7 @@ test.describe("CrownForms playground", () => {
     await page.getByRole("button", { name: "Save draft" }).click();
     await expect(page.getByText(/Draft saved/)).toBeVisible();
     await page.getByRole("button", { name: "Preview flow" }).click();
-    await expect(page).toHaveURL(/form=neutral%3Alocal%3A/);
+    await expect(page).toHaveURL(/form=form%3Alocal%3A/);
     await expect(page.getByRole("heading", { level: 1, name: "Your details" })).toBeVisible();
     await page.getByLabel("Applicant name").fill("Ada Lovelace");
     await page.getByLabel("Additional details").fill("Prefers email contact");
@@ -607,32 +607,76 @@ test.describe("CrownForms playground", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Application complete" })).toBeVisible();
     await expect(page.getByText("Thank you for submitting New service.")).toBeVisible();
     await page.getByText("Submission payload").click();
-    await expect(page.locator("#neutral-submission pre")).toContainText('"type": "message"');
-    await expect(page.locator("#neutral-submission pre")).toContainText("Your application has been received.");
-    await expect(page.locator("#neutral-submission pre")).toContainText("stage-condition-1");
+    await expect(page.locator("#form-submission pre")).toContainText('"type": "message"');
+    await expect(page.locator("#form-submission pre")).toContainText("Your application has been received.");
+    await expect(page.locator("#form-submission pre")).toContainText("stage-condition-1");
     expect(await seriousViolations(page)).toEqual([]);
   });
 
-  test("imports a neutral JSON definition into the React Flow designer", async ({ page }) => {
-    await page.goto("/?form=neutral%3Anew&view=flow");
+  test("imports a common-format JSON definition into the React Flow designer and jumps to implementation warnings", async ({ page }) => {
+    await page.goto("/?form=form%3Anew&view=flow");
     await expect(page.locator(".react-flow__node")).toHaveCount(2);
     const imported = {
-      format: "crownforms/neutral",
+      format: "crownforms/form",
       version: "1.0",
       id: "imported-service",
       name: "Imported service",
       title: "Imported service",
-      sections: [{ id: "imported_section", title: "Imported step", fields: [] }],
+      sections: [
+        {
+          id: "imported_section",
+          title: "Imported step",
+          fields: [{ key: "applicant", type: "text", label: "Applicant", visibleWhen: "coords(applicant) != ''" }],
+        },
+      ],
+      flow: {
+        start: "imported_stage",
+        stages: [
+          { id: "imported_stage", title: "Imported step", type: "form", sectionId: "imported_section", next: "done" },
+          { id: "done", title: "Done", type: "confirmation" },
+        ],
+      },
+      metadata: {
+        scripts: [
+          {
+            language: "crownforms/form-script/1",
+            source: { vendor: "powerpages", scriptName: "custom.js", fieldKey: "applicant", path: "basic-forms/custom.js" },
+            trigger: "change",
+            statements: [],
+            unmapped: ["unsupportedCall(applicant);"],
+            issues: [],
+          },
+        ],
+      },
     };
     await page.getByLabel("Import form JSON file").setInputFiles({
-      name: "imported.neutral.json",
+      name: "imported.form.json",
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(imported)),
     });
     await expect(page.getByRole("heading", { level: 1, name: "Imported service" })).toBeVisible();
-    await expect(page.getByText("Imported imported.neutral.json")).toBeVisible();
+    await expect(page.getByText("Imported imported.form.json")).toBeVisible();
     await expect(page.locator(".react-flow__node")).toHaveCount(2);
     await expect(page.locator(".react-flow__node").filter({ hasText: "Imported step" })).toBeVisible();
+
+    // Unimplemented formula functions and script calls are listed with jump links.
+    const warnings = page.getByRole("region", { name: /Implementation warnings/ });
+    await expect(warnings).toBeVisible();
+    await expect(warnings.getByText('Implementation warnings (2)')).toBeVisible();
+    await expect(warnings.getByText('Unimplemented function "coords" in visibility condition')).toBeVisible();
+    await expect(warnings.getByText("unsupportedCall(applicant);", { exact: false })).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+
+    const functionWarning = warnings.locator("li").filter({ hasText: 'Unimplemented function "coords"' });
+    await functionWarning.getByRole("button", { name: /Show in designer: Question "Applicant"/ }).click();
+    await expect(page.locator(".cf-flow-card--warning")).toContainText("applicant");
+    await expect(page.locator(".cf-flow-card--warning")).toBeFocused();
+    await expect(page.getByRole("heading", { level: 2, name: "Imported step" })).toBeVisible();
+
+    const scriptWarning = warnings.locator("li").filter({ hasText: "unsupportedCall(applicant);" });
+    await scriptWarning.getByRole("button", { name: /Show in designer: Script "custom.js"/ }).click();
+    await expect(warnings.locator(".cf-flow-warning--active")).toContainText("unsupportedCall(applicant);");
+    await expect(page.locator(".cf-flow-card--warning")).toContainText("applicant");
   });
 
   test("works on a narrow mobile viewport without horizontal overflow", async ({ page }) => {

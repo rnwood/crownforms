@@ -23,8 +23,8 @@ Evidence levels: official documentation links are given for each platform. Achie
 | Source platform | Formats accepted | Handlers/logic | Reverse export | Primary documentation | Sample evidence |
 | --- | --- | --- | --- | --- | --- |
 | **AchieveForms** (Granicus / Firmstep) | Definition JSON tree with root form + referenced subforms | Expressions, conditions, validation, lookups | Yes — single form tree JSON | Granicus support articles + training PDF + shipped runtime | 17 real public government forms |
-| **GOSS iCM** | XML export embedding JSON form data | Symbolic translation of a JavaScript handler subset; no JavaScript executed | No | docs.gossinteractive.com | 2 real GOSS exports from West Berkshire Council |
-| **Jadu XFP** (Jadu Central) | ZIP or unpacked JSON package, both public export generations | Math/literal/conditional logics, branching, action rules | No | docs.jadu.net + Jadu Library real packages | 3 real Jadu Library exports + 1 generated package |
+| **GOSS iCM** | XML export embedding JSON form data | Symbolic translation of a JavaScript handler subset; no JavaScript executed | Yes - XML (supported subset) | docs.gossinteractive.com | 2 real GOSS exports from West Berkshire Council |
+| **Jadu XFP** (Jadu Central) | ZIP or unpacked JSON package, both public export generations | Math/literal/conditional logics, branching, action rules | Yes - builder-shape package/ZIP (supported subset) | docs.jadu.net + Jadu Library real packages | 3 real Jadu Library exports + 1 generated package |
 | **Power Pages** (Microsoft Dataverse) | Classic/standard `adx_*` ALM YAML; modern/enhanced `id` + unprefixed keys, `content` wrappers, embedded steps/metadata; optional `entity-schema.json` | Condition steps (infix and LIKE grammar), branching/redirect actions | Yes — classic or modern YAML package/ZIP | Microsoft Learn | 3 real starter-portal ALM forms + 2 authored metadata examples |
 
 See [form-format.md](form-format.md) for the common format, flow model, expressions, converters, flow designer and known boundaries.
@@ -142,7 +142,7 @@ converted.)
 | `match`, `matches`, `notmatch`, `notmatches` | **Converted and runs** — null inputs evaluate false. |
 | `in`, `notin`, `instring`, `inarray` | **Converted and runs**. |
 | `hasvaluelist`, `hasnovaluelist` (postfix) | **Converted and runs** — `notEmpty(...)` / `empty(...)`. |
-| Date-unit postfix expressions (`{date}+7 days`, `workdays`, `months`, …) | **Not converted** — translation emits a warning and the condition is left unapplied. |
+| Date-unit postfix expressions (`{date}+7 days`, `-3 workdays`, `+1 month`, `+2 years`, `hours`/`minutes`/`seconds`/`weeks` and abbreviations) | **Converted and runs** - translated to `addDays`, `addWeeks`, `addWorkdays`, `addWorkweeks`, `addMonths`, `addYears`, `addHours`, `addMinutes`, `addSeconds` or `addMilliseconds`; works in conditions and calculated formulas (including nested/parenthesised amounts). |
 | Ternary `a ? b : c` | **Not an AchieveForms operator** — CrownForms-only syntax emitted by reverse export; does not exist in the shipped AchieveForms runtime. |
 
 ### Functions
@@ -157,27 +157,27 @@ function and the condition/validation fails.
 | AchieveForms function (official/runtime) | Handling |
 | --- | --- |
 | `if(condition, a, b)` | **Converted and runs** — lazy `if`. |
-| `not(condition, falseValue, trueValue)` | Carried by name (no built-in implementation). |
+| `not(condition, falseValue, trueValue)` | Carried by name (no built-in implementation; the AchieveForms parser treats `not` as unary, so the 3-argument form is not translated). |
 | `valid()`, `invalid()` | Carried by name (validation-specific tokens). |
 | `count(value)` | **Converted and runs**. |
 | `length(value)` | **Converted and runs**. |
 | `sum(...)`, `total(...)` | **Converted and runs** (arrays flattened). |
 | `min(...)`, `max(...)`, `round(value, places)`, `floor(...)`, `ceil(...)` | **Converted and runs**. |
 | `number(value)` | **Converted and runs** (`number` cast). |
-| `n(value)`, `decimal(value, places)`, `pad(string, count)`, `roundUsingExponent(value, places)` | Carried by name. |
+| `n(value)`, `decimal(value, places)`, `pad(string, count)`, `roundUsingExponent(value, places)` | **Converted and runs**. |
 | `concat(a, b, …)`, `trim(text)`, `ucfirst(text)` | **Converted and runs**. |
 | `lowerstr`, `upperstr` (and case aliases) | **Converted and runs**. |
-| `toCamelCase`, `fromCamelCase`, `toUnderScore`, `fromUnderScore` | Carried by name. |
+| `toCamelCase`, `fromCamelCase`, `toUnderScore`, `fromUnderScore` | **Converted and runs**. |
 | `startsWith`, `endsWith`, `replace`, `replaceAll`, `substr`, `substring` | **Converted and runs**. |
 | `contains(array, text)` / `contains(text, part)` | **Converted and runs** via the `contains` built-in. |
-| `instr`, `inString`, `inArray` | Binary operator forms are converted; function-call forms are carried by name. |
-| `entry(subformField, rowNumber)` | Carried by name. |
-| `getDay`, `getWeek`, `getMonth`, `getYear`, `dayofweek`, `dayofyear`, `weekofyear`, `dow`, `monthName`, `isLeapYear` | Carried by name. `dayName` is converted and runs. |
-| `datediff(unit, from, to)` | **Partly converted** — order is rewritten to Crown `dateDiff(from, to, unit)` for day/week/hour/minute/second/millisecond units. Month/year/full-month/full-year units are not built in. |
-| `timediff(unit, from, to)` | **Partly converted** — mapped to `dateDiff` for hour/minute/second units (`h`, `min`, `s`, `fh`, `fm`). |
-| `dateFormat(date, format)` | **Converted** to `formatDate`; common `yyyy`, `MM`, `dd`, `HH`, `mm`, `ss` tokens are supported; AchieveForms single-letter tokens (`d`, `M`, `yy`, `ddd`, `MMMM`) are not fully equivalent. |
-| `timeFormat(time, format)` | Carried by name. |
-| `format(value, format, type)`, `split`, `coords`, `array`, `hidden`, `isValid`, `isInvalid` | Carried by name (runtime-only helpers). |
+| `instr`, `inString`, `inArray` | **Converted and runs** in both binary operator and function-call forms. |
+| `entry(subformField, rowNumber)` | **Converted and runs** (1-based over flattened arguments). |
+| `getDay`, `getWeek`, `getMonth`, `getYear`, `dayofweek`, `dayofyear`, `weekofyear`, `dow`, `monthName`, `isLeapYear`, `dayName` | **Converted and runs**. |
+| `datediff(unit, from, to)` | **Converted and runs** - argument order rewritten to Crown `dateDiff(to, from, unit)`; supports day/week/hour/minute/second/millisecond, month, year, full-month (`fm`) and full-year (`fy`) units and abbreviations. |
+| `timediff(unit, from, to)` | **Converted and runs** - mapped to `dateDiff` for time units (`h`, `min`, `s`, `ms`, `fh`, `fm`, `fs`). |
+| `dateFormat(date, format)` / `timeFormat(time, format)` | **Converted and runs** via `formatDate`; supports `yyyy`, `yy`, `MMMM`, `MMM`, `MM`, `M`, `dddd`, `ddd`, `dd`, `d`, `HH`, `H`, `hh`, `h`, `mm`, `m`, `ss`, `s`, `SSS`, `tt`, `t`. |
+| `format(value, format, type)`, `split`, `array` | **Converted and runs** (`format` handles `{0}` placeholders and date/time formats when the third argument is `date`/`time`/`datetime`). |
+| `coords`, `hidden`, `isValid`, `isInvalid` | Carried by name (runtime-only validation/geolocation helpers). |
 | `abs(value)` | **Converted and runs** (also a Crown Forms built-in). |
 | `and(...)`, `or(...)`, `any(...)` | **Converted and runs** as logical AND/OR. |
 | `add(a, b)` | **Converted and runs**. |
@@ -207,11 +207,30 @@ function and the condition/validation fails.
 | reCAPTCHA (`requireRecaptcha`, messages), geolocation, ClamAV upload scanning, server-side lookup validation | **Preserved or out of scope** — host/platform concerns. |
 | Process/stage routing (`AF-Process-…`, `AF-Stage-…`), route conditions, escalations/timers, parallel routing, case/task statuses, Task API/FillTask API | **Out of scope** — a published form definition is one form; multi-stage services are modelled by the common flow format and authored in the flow designer. |
 
+### Scripting with the JavaScript API
+
+AchieveForms definitions carry declarative rules, lookups and custom script/permission
+settings. The common runtime exposes the equivalent of its client-side scripting
+surface through [`FormApi`](form-format.md#javascript-api), bound to
+`FormRenderer` (`onReady`, `apiRef`, DOM `formApi` /
+`getFormApi()`):
+
+| AchieveForms capability | Common-format equivalent |
+| --- | --- |
+| Show/hide, required and read-only rules from field/section definitions | Evaluated declaratively by `FormEngine`; scripts can read `isFieldVisible` / `isFieldRequired` / `isFieldReadOnly` / `getFieldState` or override with `showField`, `hideField`, `setFieldRequired`, `disableField`, `enableField`, `setFieldVisible`, `setFieldState` |
+| Calculated fields and expression logic | `getFieldValue` resolves formulas automatically; `evaluateExpression` / `evaluateCondition` evaluate ad-hoc Crown Expression with current values |
+| Lookup choice loading and filtering (`enableFilter`, lookup conditions, `autoLookup`) | Host `lookupAdapter` (engine option) / `engine.loadFieldLookup` supplies choices for lookup descriptors; values are read with `getFieldValue`, validation messages with `setError` |
+| Custom button `action` JavaScript and custom HTML scripts | Button `action` scripts are **parsed with Acorn and mapped** to `FormApi` plans (DOM `getElementById`/`querySelector` reads/writes and jQuery `.val()`/`.trigger()` become `getFieldValue`/`setFieldValue`, functions are mapped, `.trim()`/safe value methods are evaluated); mapped plans run automatically on click after resolving raw names to field keys. Unmapped statements are reported with `achieve-action-script-unmapped` warnings and shown in the designer. No raw vendor JavaScript is executed; HTML content is sanitised |
+| Custom validation messages and client validation hooks | `addValidator(fieldKey, id, validator, message?)`, `setError` / `clearError`, `validateField` / `validateSection` / `validate`, and the `validation` event |
+| URL/query-string tokens, form tokens and host values | `getVariable` / `setVariable` / `setVariables` and `variable("name")` in Crown Expression; `token("NAME")` resolves tokens supplied through `engineOptions.tokens` |
+| Submission, messages, redirects and integration hooks | `onSubmit` receives the typed payload (including flow `actions`); `submit` / `submitted` events and `getResult()` expose lifecycle state; integrations, email, PDFs, payments and reCAPTCHA remain host responsibilities |
+| Save/resume/session and process/task APIs | Out of scope in the standalone runtime; hosts persist `getValues()` and restore via `engineOptions.initialValues` / `setValues` |
+
 ### Reverse export (common format → AchieveForms)
 
 | Supported | Notes / limits |
 | --- | --- |
-| Form title/description, sections, fields, choices, required/read-only/display conditions, validation (regex masks, lengths, bounds, choice counts, file limits), layout hints, groups/repeaters as generated subforms, lookup descriptors, submission message/continue/redirect/API | Exported tree is accepted by the AchieveForms `FormEngine`. |
+| Form title/description, sections, fields, choices, required/read-only/display conditions, validation (regex masks, lengths, bounds, choice counts, file limits), layout hints, groups/repeaters as generated subforms, lookup descriptors, submission message/continue/redirect/API | Exported tree is accepted by the AchieveForms `AchieveFormEngine`. |
 | Crown Expression → AchieveForms syntax | Common comparisons/booleans/strings/lists/functions are printed in AchieveForms syntax; Crown-only features (for example `sumBy` aggregates, conditionals on exported routes) have no native AchieveForms equivalent. |
 | Flow stages and actions | A single AchieveForms form definition has no native multi-stage workflow; reverse export produces the form definition and submission settings only. |
 | Not round-trippable | Source-specific process stages, lookup/data adapters, custom JavaScript, printable/payment integrations, table/popup subform presentation and localisation resources. |
@@ -264,10 +283,10 @@ Component type names in the exports that the converter maps:
 | `TEXT` | Text Input | **Converted and runs** → `text`; max length, width, validation (required, regex, length) and hints. |
 | `TEXTAREA` | Text Area | **Converted and runs** → `textarea`; rows/columns, max length, validation and hints. |
 | `CHECKBOX` | Checkbox | **Converted and runs** → `checkbox` with `TICKEDVALUE` preserved (used when normalising handler comparisons); default false/true mapped. |
-| `CHECKBOXGROUP` / `CHECKGROUP` | Checkbox Group | **Converted** where present as a choice field (options parsed from `OPTIONS`); see option format below. |
+| `CHECKBOXGROUP` / `CHECKGROUP` | Checkbox Group | **Converted and runs** `checkboxes` (options parsed from `OPTIONS`; see option format below). |
 | `SELECT` | Drop-down List | **Converted and runs** → `select` with choice groups flattened and empty option label. |
 | `RADIOGROUP` | Radio Button Group | **Converted and runs** → `radio`, `TYPE` display style preserved in layout. |
-| `DATE` / `DATEINPUT` | Date picker / Date Input (day/month/year boxes) | **Unknown field with properties preserved** (`FORMAT`, `AFTERDATE`, `BEFOREDATE`, `RANGE`, `VALIDDAYS`). |
+| `DATE` / `DATEINPUT` | Date picker / Date Input (day/month/year boxes) | **Converted and runs** `date` (or `datetime` when `FORMAT`/time properties indicate time). `MINDATE`/`AFTERDATE` and `MAXDATE`/`BEFOREDATE` become validation min/max; `REGEX`, `DEFAULT`, `WIDTH`, required/error message mapped; `FORMAT`, `RANGE`, `VALIDDAYS` preserved in metadata. |
 | `HIDDEN` | Hidden field | **Converted** → `hidden` with its `VALUE` as default. |
 | `GUIDANCETEXT` | Guidance Text | **Converted** → `html` when `ALLOWHTML` is true, otherwise `static`; `SHOW`/`JUSTIFICATION` preserved. |
 | `HTML` | HTML content | **Converted and runs** → `html` (sanitised before rendering). |
@@ -279,13 +298,16 @@ Component type names in the exports that the converter maps:
 | `SCRIPTBUTTON` | Script button (custom JavaScript) | **Preserved only** with a warning; script never executed. |
 | `ACTIONEMAIL`, `ACTIONMESSAGE`, `ACTIONDATABASE`, `ACTIONCUSTOM` | Submission actions | **Converted** — email/message become flow actions; database/custom become `database`/`custom` actions with raw type/properties preserved. |
 | `UPLOAD` | File Upload | **Converted as unknown fields** with all properties preserved and a warning (no dedicated upload mapping). Properties include `REQUIRED`, `UPLOADLIMIT`, `ACCEPT`, `ACCEPTVALIDATED`, `MULTIUPLOADTOZIP`, `MULTIUPLOADFILES`, `MULTIUPLOADLIMIT`, `CAPTURE`. |
-| `NUMBER` | Number Input | **Unknown field with all properties preserved** and a warning (properties include `NUMBERTYPE`, `MINVAL`, `MAXVAL`, `PREFIX`, `SUFFIX`, `REGEX`, `MAXLENGTH`). |
-| `MULTISELECT` | List Box (multi-select) | **Unknown field with properties preserved**; value is a comma-separated string, `MINREQUIRED`/`MAXREQUIRED`, `OPTIONS`. |
+| `NUMBER` | Number Input | **Converted and runs** `number`: `NUMBERTYPE`, `MINVAL`/`MAXVAL` validation bounds, `MAXLENGTH`, `REGEX`, parsed `DEFAULT`, `PREFIX`/`SUFFIX` preserved in metadata. |
+| `MULTISELECT` | List Box (multi-select) | **Converted and runs** `select` with `multiple: true`; options parsed from `OPTIONS`; `MINREQUIRED`/`MAXREQUIRED` become selected-count validation; comma-separated `DEFAULT` converted to an array and original string format noted in metadata. |
 | `COND` | Conditional Fields layout | **Not executed** — server-side `CONDFUNCTION` controls whether contained fields exist at all; the container becomes an unknown field with properties (`SHOW`, `CONDFUNCTION`) and its children preserved in metadata if not handled as a container. |
-| `VERTACCORDION`, `CHECKGROUPACCORDION`, `RADIOGROUPACCORDION` | Accordion layouts / option accordions | **Unknown field with properties preserved**. |
-| `ALERTBOX`, `HTMLTEMPLATE`, `HTMLSERVERTEMPLATE`, `HTMLAJAXTEMPLATE`, `D3CHART`, `DIMPLECHART`, `CHARTJSCHART`, `PASSWORDGUIDANCETEXT` | Display/content fields | **Unknown field with properties preserved** and a warning; Handlebars/chart content is not rendered. |
-| `HELPERVARIABLE`, `HELPERVARIABLELOOKUP`, `VALIDATOR`, `TIMER`, `FORMMESSAGE`, `GOOGLEANALYTICEVENT`, `USERPROFILE`, `USERPROFILESAVE`, `APISERVERAJAX` | Miscellaneous fields / helper variables / validators | **Unknown field with properties preserved** and a warning; not executed. |
-| `LOCATION`, `CLIENTLOCATION`, `HIDDENLOCATION`, `LOCATIONPICKER`, `ADDRESSLOOKUP`, `PASSWORD`, `PASSWORDNOSTORE`, `TEXTNOSTORE`, `SIGNATURE`, `RECAPTCHA`, `RECAPTCHAV2`, `WYSIWYG`, `CODEEDITOR` and any other type | — | **Unknown field with all properties preserved** and a `goss-field-type-unsupported` warning. |
+| `VERTACCORDION`, `CHECKGROUPACCORDION`, `RADIOGROUPACCORDION` | Accordion layouts / option accordions | **Converted** `group` with `layout.displayStyle: "accordion"` and recursive children (original type/properties preserved). Option-only checkbox/radio accordions become `checkboxes`/`radio`. |
+| `ALERTBOX`, `HTMLTEMPLATE`, `HTMLSERVERTEMPLATE`, `HTMLAJAXTEMPLATE`, `D3CHART`, `DIMPLECHART`, `CHARTJSCHART`, `PASSWORDGUIDANCETEXT` | Display/content fields | **Converted** as inert `static` (or `html` for alert boxes when `ALLOWHTML` is true) with template/chart metadata preserved; Handlebars/chart content is not rendered or executed. |
+| `HELPERVARIABLE`, `HELPERVARIABLELOOKUP`, `VALIDATOR`, `FORMMESSAGE`, `GOOGLEANALYTICEVENT`, `USERPROFILE`, `USERPROFILESAVE`, `APISERVERAJAX` and any other unrecognised type | Miscellaneous fields / helper variables / validators | **Unknown field with properties preserved** and a warning; not executed. `TIMER` is omitted from fields and recorded in `actions.skipped` metadata. |
+| `LOCATION`, `CLIENTLOCATION`, `LOCATIONPICKER` | Location / map fields | **Converted** `map` with `lat,long` value format metadata. |
+| `PASSWORD`, `PASSWORDNOSTORE` | Password fields | **Converted** `text` with password display style and store/autocomplete metadata; value handling remains host-defined. |
+| `RECAPTCHA`, `RECAPTCHAV2` | CAPTCHA | **Converted** inert `static` with captcha metadata preserved; not executed. |
+| `HIDDENLOCATION`, `ADDRESSLOOKUP`, `TEXTNOSTORE`, `SIGNATURE`, `WYSIWYG`, `CODEEDITOR` and any other type | - | **Unknown field with all properties preserved** and a `goss-field-type-unsupported` warning. |
 
 `TYPENAME` strings for types not seen in the two seed exports are the upper-case
 form of the documented designer slug and are treated as inferred; any type name
@@ -304,7 +326,7 @@ placeholder. Empty option lists produce a warning.
 | `LABEL`, `HINT`/`HELPTEXT`, `SHOWLABEL`, `READONLY`, `ERRMSG` | **Converted** — label, hint, hidden label layout, read-only, required message. |
 | `CHECKREQUIRED`, `REQUIRED` | **Converted** to required flag. |
 | `DEFAULT` (string, boolean) | **Converted** to `defaultValue`. |
-| `TICKEDVALUE` | **Preserved** and used to translate checkbox comparisons correctly to neutral booleans. |
+| `TICKEDVALUE` | **Preserved** and used to translate checkbox comparisons correctly to common booleans. |
 | `MAXLENGTH`, `ROWS`, `COLUMNS`, `WIDTH`, `TYPE` (radio display style) | **Converted** to validation/layout/extensions. |
 | `VALIDATION`/`PATTERN`/regex and `VALIDATIONMESSAGE` (text/textarea) | **Converted** for documented text/textarea properties; see `buildValidation` in `goss.ts`. |
 | `VALFUNC` (validation script) | **Preserved only** with `goss-validation-script` warning; never executed. |
@@ -320,8 +342,11 @@ placeholder. Empty option lists produce a warning.
 
 GOSS forms use JavaScript handlers on fields and pages, validation/default
 scripts, button scripts and initialisation scripts. CrownForms parses
-JavaScript as data and symbolically executes a documented subset; **no
-JavaScript is ever run**.
+JavaScript with Acorn into an AST and symbolically interprets a documented
+subset for declarative rules; **no JavaScript is ever run**. Every script
+property is also mapped into a `ScriptPlan` of `FormApi` calls (recognised
+helpers map to the matching API method; unsupported statements are listed in
+`plan.unmapped`) and stored in `form.metadata.scripts`.
 
 | Helper / feature | Docs | Handling |
 | --- | --- | --- |
@@ -331,12 +356,13 @@ JavaScript is ever run**.
 | `helper.getFieldValue(fieldName [, pageInstance])` | [getFieldValue](https://docs.gossinteractive.com/article/9221/helper.getFieldValuefieldName-pageInstance) | **Translated** as a value reference in simple expressions (repeating page instance argument not supported). |
 | `helper.updateFieldValue([pageName,] fieldName, value)` | [updateFieldValue](https://docs.gossinteractive.com/article/6981/helper-updateFieldValue-pageName-fieldName-value) | **Translated** into a hidden read-only calculated field formula (`field.formula`) when the assignment can be expressed symbolically; otherwise preserved with a warning. |
 | `helper.setFieldValue(fieldName, value [, pageInstance])` | [setFieldValue](https://docs.gossinteractive.com/article/9220/helper-setFieldValue-fieldName-fieldValue-pageInstance) | **Translated** the same way as `updateFieldValue`. |
-| `helper.disableField` / `enableField` | [Form Field Functions](https://docs.gossinteractive.com/article/8994/Form-Field-Functions) | **Not translated** (no conditional read-only from handlers); script preserved if present. |
+| `helper.disableField` / `enableField` | [Form Field Functions](https://docs.gossinteractive.com/article/8994/Form-Field-Functions) | **Translated** into `readOnlyWhen` conditions (combined across `if`/`else` branches). |
+| `helper.showFieldRequired` / `hideFieldRequired` | [Form Field Functions](https://docs.gossinteractive.com/article/8994/Form-Field-Functions) | **Translated** into `requiredWhen` conditions. |
 | `helper.focusField` | [Form Field Functions](https://docs.gossinteractive.com/article/8994/Form-Field-Functions) | **Not translated**; script preserved. |
-| `helper.getFieldValues`, `getPageValues`, `setPageValues` | [getPageValues](https://docs.gossinteractive.com/article/9865/helper.getPageValuespageNamepageInstance), [setPageValues](https://docs.gossinteractive.com/article/12324/helper-setPageValues-pageName-pageData) | **Preserved only** (page-array data not modelled). |
-| `helper.getVariable` and other variable helpers | [formhelperfunctions](https://docs.gossinteractive.com/formhelperfunctions) | **Preserved only** (no runtime variable store). |
+| `helper.getFieldValues`, `getPageValues`, `setPageValues` | [getPageValues](https://docs.gossinteractive.com/article/9865/helper.getPageValuespageNamepageInstance), [setPageValues](https://docs.gossinteractive.com/article/12324/helper-setPageValues-pageName-pageData) | **Mapped in `ScriptPlan`** to `getFieldValues` / `getValues` / `setValues`; page-array values are not converted into declarative rules. |
+| `helper.getVariable` and other variable helpers | [formhelperfunctions](https://docs.gossinteractive.com/formhelperfunctions) | **Preserved only** in handlers; host scripts use the JavaScript API's `getVariable` / `setVariable` / `variable("name")` instead of a handler variable store. |
 | Button helpers (`showButton`, `hideButton`, `enableButton`, `disableButton`, `triggerButton`, etc.) | [Form Button Functions](https://docs.gossinteractive.com/article/8995/Form-Button-Functions) | **Not translated**; script buttons are preserved as metadata. |
-| `if`/`else`, blocks, local `var` declarations, ternary `?:`, `&&`/`||`/`!`, comparisons, arithmetic, string/number/boolean literals, field comparisons against `TICKEDVALUE` | [Function signature parameters](https://docs.gossinteractive.com/article/10765/Function-Signature-Parameters), [Common Field Properties](https://docs.gossinteractive.com/article/6631/Common-Field-Properties) | **Translated** symbolically to Crown Expression for visibility; checkbox comparisons normalised to neutral booleans. |
+| `if`/`else`, blocks, local `var` declarations, ternary `?:`, `&&`/`||`/`!`, comparisons, arithmetic, string/number/boolean literals, field comparisons against `TICKEDVALUE` | [Function signature parameters](https://docs.gossinteractive.com/article/10765/Function-Signature-Parameters), [Common Field Properties](https://docs.gossinteractive.com/article/6631/Common-Field-Properties) | **Translated** symbolically to Crown Expression for visibility; checkbox comparisons normalised to common booleans. |
 | Any other statement or helper call | — | **Preserved only** with a warning; handler ignored for runtime logic. |
 
 Example translated from `RWRBINORDERV2`: a checkbox handler in
@@ -347,22 +373,23 @@ the converter emits a computed read-only `EMAILCCTO` field with formula
 ### Complete documented helper function inventory
 
 GOSS documents roughly 150 `helper.*` functions; the ones CrownForms
-symbolically executes are the five listed above (`showField`, `hideField`,
-`queryFieldValue`/`getFieldValue`, `updateFieldValue`/`setFieldValue`). Every
-other helper call is preserved as part of its handler script and is not
-executed. Reference pages follow the pattern
+symbolically executes are `showField`, `hideField`, `showFieldRequired`,
+`hideFieldRequired`, `disableField`/`enableField`, `queryFieldValue`/
+`getFieldValue` and `updateFieldValue`/`setFieldValue`. Every other helper call
+is preserved as part of its handler script and is not executed (the JavaScript
+API covers equivalent host scripting). Reference pages follow the pattern
 `https://docs.gossinteractive.com/article/<id>/…` and the index is
 [formhelperfunctions](https://docs.gossinteractive.com/formhelperfunctions).
 
 | Family | Documented functions | Handling |
 | --- | --- | --- |
-| Field visibility and state | `showField` ([6973](https://docs.gossinteractive.com/article/6973)), `hideField` ([6918](https://docs.gossinteractive.com/article/6918)), `disableField` ([6893](https://docs.gossinteractive.com/article/6893)), `enableField` ([6896](https://docs.gossinteractive.com/article/6896)), `focusField`, `canFocusField`, `disableAutoFocus`, `enableAutoFocus`, `filterOptions`, `getDisplayedOptions` | `showField`/`hideField` **translated**; others **preserved only**. |
-| Hints, markers and required state | `showFieldHint`, `hideFieldHint`, `showFieldHints`, `hideFieldHints`, `updateFieldHint`, `showFieldRequired`, `hideFieldRequired`, `showFieldOptional`, `hideFieldOptional`, `showFieldWhen`, `hideFieldWhen`, `showFieldRequiredWhen`, `showFieldOptionalWhen`, `validateRequiredWhen` (2026 conditional helpers) | **Preserved only** — no dynamic hint/marker state in the common runtime. |
+| Field visibility and state | `showField` ([6973](https://docs.gossinteractive.com/article/6973)), `hideField` ([6918](https://docs.gossinteractive.com/article/6918)), `disableField` ([6893](https://docs.gossinteractive.com/article/6893)), `enableField` ([6896](https://docs.gossinteractive.com/article/6896)), `focusField`, `canFocusField`, `disableAutoFocus`, `enableAutoFocus`, `filterOptions`, `getDisplayedOptions` | `showField`/`hideField` **translated** to visibility rules; `disableField`/`enableField` **translated** to `readOnlyWhen`; others **preserved only**. |
+| Hints, markers and required state | `showFieldHint`, `hideFieldHint`, `showFieldHints`, `hideFieldHints`, `updateFieldHint`, `showFieldRequired`, `hideFieldRequired`, `showFieldOptional`, `hideFieldOptional`, `showFieldWhen`, `hideFieldWhen`, `showFieldRequiredWhen`, `showFieldOptionalWhen`, `validateRequiredWhen` (2026 conditional helpers) | `showFieldRequired`/`hideFieldRequired` **translated** to `requiredWhen`; other hint/marker helpers **preserved only** (host scripts can use `setFieldHint`/`setFieldState`). |
 | Field values and identity | `getFieldValue` ([9221](https://docs.gossinteractive.com/article/9221)), `setFieldValue` ([9220](https://docs.gossinteractive.com/article/9220)), `getFieldValues`, `getPageValues` ([9865](https://docs.gossinteractive.com/article/9865)), `setPageValues` ([12324](https://docs.gossinteractive.com/article/12324)), `getCurrentFieldName`, `getCurrentFieldID`, `getFieldID`, `getFieldIDOuter`, `getFieldsIDOuter`, `getFormID`, `getFormName`, `getFormDescription`, `getVersion`, deprecated `queryFieldValue` ([6935](https://docs.gossinteractive.com/article/6935)) and `updateFieldValue` ([6981](https://docs.gossinteractive.com/article/6981)) | Getters used in expressions and simple `updateFieldValue`/`setFieldValue` assignments **translated**; page-array and set-all (`setPageValues`) helpers **preserved only**. |
 | Validation and errors | `errorDisplay`, `errorClear`, `errorClearAll`, `validateField`, `validatePage`, `isAsYouTypeValidation`, `isSubmitOnlyValidation`, `isHighlightValidFields`, `isInFormSubmission` | **Preserved only** — custom validation scripts are never run; static validation properties are converted where documented. |
-| Variables and custom functions | `getVariable`, `setVariable`, `createPersistentVariable`, `deleteVariable`, `createCustomFn`, `invokeCustomFn`, `getCallableCustomFnNames`, `registerCustomFieldFn`, `invokeCustomFieldFn`, `getOptionVariableDisplayValue`, `getSiteVariable` | **Preserved only**. |
+| Variables and custom functions | `getVariable`, `setVariable`, `createPersistentVariable`, `deleteVariable`, `createCustomFn`, `invokeCustomFn`, `getCallableCustomFnNames`, `registerCustomFieldFn`, `invokeCustomFieldFn`, `getOptionVariableDisplayValue`, `getSiteVariable` | **Preserved only** in handlers; equivalent scripting is available through the JavaScript API (`getVariable`/`setVariable`, `registerFunction`, `evaluateExpression`). |
 | Buttons, submission and action introspection | `triggerActionButton`, `showActionButton`, `hideActionButton`, `enableActionButton`, `disableActionButton`, `focusActionButton`, `querySubmissionAction`, `querySubmissionActionLabel`, `querySubmissionActionFieldName`, `querySubmissionActionIdentifier`, `getSubmissionHistory` | **Preserved only**. |
-| Pages, navigation and repeating pages | `getPageName`, `getPageTitle`, `getPageNames`, `getPageInstance`, `getPageInstanceDisplay`, `getPageInstanceCount`, `getPageInstanceMin`, `getPageInstanceMax`, `validatePageInstanceCount`, `isPageRepeatable`, `isPageInstanceCountValidated`, `getRepeatingPageState`, `isFirstTimeOnCurrentPage`, `isFirstTimeOnCurrentPageInstance`, `getPreviousPageName`, `getPreviousPageInstance`, `getPreviousNavigablePageInstance`, `getPageMode`, `utilAddNewPageInstance`, `utilRemovePageData` | **Preserved only** — repeating pages are not converted to repeaters and navigation scripts are not executed. |
+| Pages, navigation and repeating pages | `getPageName`, `getPageTitle`, `getPageNames`, `getPageInstance`, `getPageInstanceDisplay`, `getPageInstanceCount`, `getPageInstanceMin`, `getPageInstanceMax`, `validatePageInstanceCount`, `isPageRepeatable`, `isPageInstanceCountValidated`, `getRepeatingPageState`, `isFirstTimeOnCurrentPage`, `isFirstTimeOnCurrentPageInstance`, `getPreviousPageName`, `getPreviousPageInstance`, `getPreviousNavigablePageInstance`, `getPageMode`, `utilAddNewPageInstance`, `utilRemovePageData` | **Preserved only** in page/handler metadata - repeating pages are not expanded into repeaters and navigation scripts are not executed; host scripts can use the JavaScript API repeater and flow methods. |
 | Actions and API Server | `utilCreateAction`, `utilAddAction`, `utilAddActionProperty`, `utilCreateConfMessageAction`, `utilRemoveAction`, `utilRemoveAllActions`, `utilRemoveActionProperty`, `utilQueryActions`, `utilQueryActionProperties`, `utilQueryActionExecuteSkeleton`, `utilRemoveActionExecuteSkeleton`, `utilSetActionExecuteSkeleton`, `utilSetNotificationActionExecuteSkeleton`, `utilGetActionResults`, `utilGetActionFailure`, `utilSetActionFailure`, `utilSetActionResults`, `utilCreateAPIServer`, `utilInvokeAPIServer`, `utilServerAPIServerCall`, `utilGetFieldNames` | **Preserved only**; server-side scripts and endpoint definitions are not run. |
 | Runtime state and DOM utilities | `isClient`, `isServer`, `isSkeleton`, `isRenderedInIcm`, `isAssisted`, `getServerid`, `trace`, `showBusy`, `hideBusy`, `isBusyDisplayed`, `setBusyOptions`, `setSubmissionBusyField`, `utilFieldSizeChanged`, `utilHash`, `utilHtmlEsc`, `utilEscValueSelector`, `utilArrayToList`, `utilListToArray`, `utilExpandTemplate`, `utilExpandJSONTemplate`, `utilExpandFieldVariableTemplate`, `utilLoadCSS`, `utilLoadScript`, `utilLoadScripts`, and the low-level jQuery DOM wrappers (`utilShowHideField`, `utilEnableDisableField`, `utilEnableDisableButtonField`, `utilMakeReadOnlyField`, `utilFocusField`, `utilFocusCheckedField`, `utilClearErrorBlock`, `utilDisplayErrorBlock`, `utilGetInputValue`, `utilSetInputValue`, `utilGetCheckedInputValue`, `utilSetCheckedInputValue`, `utilGetSelectedInputValue`, `utilSetSelectedInputValue`, `utilRefreshSelectOptions`, `utilFilterSelectOptions`, `utilShowHideActionButtonField`, `utilTriggerClickEvent`) | **Preserved only**. |
 
@@ -396,10 +423,56 @@ inside handlers is symbolically translated.
 | Page order / conditional navigation / wizard handlers | **Converted as a linear flow** in page order (form stages then confirmation); conditional page branching implemented in JavaScript is preserved as script metadata, not as routes. |
 | Form/page access, external types, workflow/case integration, session data, iCM article extras | **Preserved in metadata or out of scope**. |
 
+### Scripting with the JavaScript API
+
+GOSS forms rely on `helper.*` functions in JavaScript event handlers. The
+converter parses handlers with Acorn, translates the documented subset
+symbolically (never executing vendor script) and produces `FormApi` script
+plans for hosts that migrate handlers or write new scripts. Handler plans whose
+effects are already declarative carry `autoRun: false`; other mapped script
+properties (validation, default, button and init scripts) are marked `autoRun`
+and execute their mapped subset through the renderer; unmapped statements are
+listed in the designer's implementation warnings with jump links:
+
+| GOSS helper family | Common-format equivalent |
+| --- | --- |
+| Visibility and state: `showField`, `hideField`, `showFieldRequired`, `hideFieldRequired`, `showFieldHint`, `hideFieldHint`, `updateFieldHint`, `showFieldOptional`, `hideFieldOptional`, `disableField`, `enableField` | `setFieldVisible` / `showField` / `hideField`, `setFieldRequired` / `showFieldRequired` / `hideFieldRequired` / `showFieldOptional` / `hideFieldOptional`, `setFieldHint` / `clearFieldHint`, `setFieldReadOnly` / `disableField` / `enableField` (or `setFieldState`); declarative `visibleWhen` / `requiredWhen` / `readOnlyWhen` cover translated handlers |
+| Field values: `getFieldValue`, `getFieldValues`, `queryFieldValue`, `setFieldValue`, `updateFieldValue` | `getFieldValue(fieldKey, instance?)`, `getFieldValues(fieldKey)`, `setFieldValue(fieldKey, value, instance?)`, `getFieldState`; repeaters via instance indices |
+| Page values: `getPageValues`, `setPageValues` | `getValues()` / `getSectionValues(sectionId)` and `setValues(patch)` (also `getRawValues`, `resetValues`) |
+| Validation and errors: `validateField`, `validatePage`, `errorDisplay`, `errorClear`, `errorClearAll`, `isAsYouTypeValidation`, `isSubmitOnlyValidation` | `validateField`, `validateSection` / `validate`, `setError` / `clearError` / `clearErrors`, `getFieldErrors`, `addValidator`, and the `validation` event |
+| Variables and custom functions: `getVariable`, `setVariable`, `deleteVariable`, `createPersistentVariable*`, `createCustomFn`, `invokeCustomFn`, `getCallableCustomFnNames` | `getVariable` / `setVariable` / `setVariables` / `deleteVariable` / `clearVariables` (persistent storage is host storage), `registerFunction` / `unregisterFunction` / `getFunctionNames`, `evaluateExpression` / `evaluateCondition`, `variable("name")` in expressions |
+| Repeating pages: `getPageInstance*`, `isPageRepeatable`, `validatePageInstanceCount`, `utilAddNewPageInstance`, instance counts and navigation | `getRepeaterCount`, `getRepeaterItems`, `getRepeaterItem`, `addRepeaterItem`, `removeRepeaterItem`, `setRepeaterItems`, `clearRepeater`, `getFieldValue(fieldKey, instance)`, `getFieldValues` |
+| Navigation and flow: `getPageName`, `getPageTitle`, `getPageNames`, `getPreviousPageName`, `getNextPage*`, wizard/button navigation, page display conditions | `currentStageId`, `getStage()`, `getFlowProgress()`, `goToStage(stageId)`, `next()`, `previous()`, `submit()`, `stageChange` / `phaseChange` events; conditional page navigation is modelled with flow stages and routes |
+| Action buttons and actions: `triggerActionButton`, `showActionButton`, `hideActionButton`, `enableActionButton`, `disableActionButton`, `focusActionButton`, `utilCreateAction*`, `utilAddAction*`, `utilRemoveAction*` | `showActionButton` / `hideActionButton` / `enableActionButton` / `disableActionButton` map to `showField` / `hideField` / `enableField` / `disableField` in plans; button fields also emit `onAction` / the `action` event; actions are declarative `FormAction` data on flow stages, included in `payload.actions` for the host to perform. `focusActionButton` and `util*Action*` remain unmapped/preserved |
+| Runtime/DOM utilities: `isClient`, `isServer`, `isSkeleton`, `isRenderedInIcm`, `isAssisted`, `getServerid`, `trace`, `showBusy`, `hideBusy`, `utilTriggerClickEvent`, focus/scroll helpers | Out of scope / host DOM concern; `stateChange` and renderer lifecycle hooks cover UI synchronisation |
+
+Handlers that use syntax outside the statically translated subset stay preserved
+in metadata with warnings; no GOSS JavaScript is executed by the runtime.
+
 ### Reverse export (common format → GOSS)
 
-Not implemented; there is no public XSD or schema for the full JSON inside the
-XML wrapper.
+`exportToGoss(form, { pretty? })` returns `{ xml, issues }`;
+`exportToGossXml(form, { pretty? })` returns the XML string. The writer
+produces the same `<icm><form><description><data><![CDATA[JSON]]>` envelope
+accepted by `convertGossXml`:
+
+- pages become sections and fields use native GOSS `TYPENAME` values for the
+  supported field types; `group`/`repeater` containers become GOSS containers
+  (`VERT`/`HORZ`), with empty containers as headings;
+- required, max length, regex/pattern and error messages become GOSS
+  properties; choices/options and defaults are emitted in GOSS format;
+- simple `visibleWhen` conditions become field `HANDLERS` (`helper.hideField` /
+  `helper.showField` subset); calculated/read-only formula fields become
+  `helper.updateFieldValue` handlers where expressible in the translated subset;
+- confirmation message, email and database/custom actions become GOSS
+  submission action fields (`ACTIONMESSAGE`, `ACTIONEMAIL`, `ACTIONDATABASE`,
+  `ACTION*`).
+
+Identifiers are deterministic. Conversion issues report anything outside that
+subset with a best-effort representation or omission: conditional
+required/read-only rules, section-level visibility, multi-stage flow branching,
+repeater repetition and complex formulas are not fully round-tripped. The
+exported XML is accepted again by the GOSS converter for the supported subset.
 
 ## Jadu XFP (Jadu Central / Jadu Forms)
 
@@ -437,7 +510,7 @@ templates/rules under `actions/`, and optional files under `misc/`.
 | `actions/rules/*.json` | `clauseStructure`, `actions[{actionType, data}]`, `title`, `runTime`, `enabled` | `actions[{id,actionType,template,inputs}]`, `title`, `runtime`, `enabled`, `clauseGroups` | Enabled rules are followed; question-clause conditions become action guards; unsupported clauses are preserved with warnings. |
 | `misc/placeholders.json` | Records `{contentIdentifier:"<templateId>_<field>", field, type, value, secondaryValue}` | Inline `contentPlaceholders` | **Converted** into action `placeholders` metadata with field keys resolved for answer/logic placeholders where possible. |
 | `misc/logics/*.json` | `id`, `name`, `type` (`maths`, `literal`, `predefined`, `conditional`), `formula`, `decimalPlaces`, `inputs`, `conditional` | Not generated | **Converted** to hidden calculated fields for `maths`, `literal` and `conditional`; `predefined` preserved. |
-| `misc/prefills.json` | Array `{pageID, sectionName, questionName, sourceType, sourceValue}` | Not generated | **Preserved only** in metadata (not applied to runtime values). |
+| `misc/prefills.json` | Array `{pageID, sectionName, questionName, sourceType, sourceValue}` | Not generated (real packages may contain it) | **Converted** into field formula/defaults or token formulas where resolvable (raw records preserved in metadata); see Prefills and variables below. |
 | `misc/logic_definitions.json`, `misc/pdfs.json`, `misc/ic_inputs.json`, `misc/data-retention.json`, `misc/images.json` | Reusable definitions, PDF mappings, integrated input mappings, retention policy, image metadata | Not generated | **Preserved only** in metadata. |
 | `checksums.json`, `version.json` | Library packages contain `checksums.json` (SHA-1 per file) and no `version.json`. Builder adds placeholder `version.json`. | — | **Not needed for conversion**; preserved as package files in metadata. |
 | Legacy `.tar` export | PHP-serialised `forms/form_structure.txt` etc. | — | **Out of scope** (no public schema and superseded by the ZIP format). |
@@ -509,7 +582,8 @@ same source page, rule number and target are treated as alternatives (OR).
 | Clause-based question branching (`clauseType` + `data` JSON) | Question clause payload `{question, action, answer}` | **Converted and runs** for question clauses. |
 | Page-visited clause | `PageClauseType` / legacy hash `fb0627…`, `{page, action}` | **Preserved only** — no page-visit state in the common runtime; disabled route with warning. |
 | Submission-channel clause | `ChannelClauseType` / legacy hash `66d319…`, `{channel}` | **Preserved only** — disabled route with warning. |
-| Date/day/time, user type, signed-in/administrator/on-behalf conditions | Documented in branching UI | **Preserved only** if an export contains them; not translated. |
+| Date, day-of-week and time clauses (`clauseType` + `data`) | Date/day/time clause payloads | **Converted and runs** where they compare a question/today: date comparisons wrap `formatDate(..., 'yyyy-MM-dd')`, day clauses use `lower(dayName(...))` (full/short names, comma lists, numeric weekdays), time clauses use `formatDate(now(), 'HH:mm')`; section clauses reuse the same translator. |
+| User type, signed-in/administrator/on-behalf conditions | Documented in branching UI | **Preserved only** if an export contains them (no standard common user-identity concept); disabled route/section with a warning. |
 | Repeatable answers | Docs: only `IS ANSWERED` supported | **Converted** via `was answered`/`notEmpty` when present. |
 
 ### Logic
@@ -528,7 +602,7 @@ same source page, rule number and target are treated as alternatives (OR).
 
 | Feature | Handling | Jadu docs |
 | --- | --- | --- |
-| Prefills (`misc/prefills.json`: source types `answer`, `logic`, `variable`; optional secondary field) | **Preserved only** in metadata; not applied as field defaults. Secondary fields and target lookup are kept in raw records. | [Prefills](https://docs.jadu.net/central/form-management/forms/prefills/) |
+| Prefills (`misc/prefills.json`: source types `answer`, `logic`, `variable`; optional secondary field) | **Converted**: `answer`/`logic` prefills become a `formula` reference (and static source answers become `defaultValue`); `variable` prefills become a `token('...')` formula. Targets are resolved by `pageID`/`sectionName`/`questionName` to field keys; all raw records and `clearable`/page-load flags are preserved in field and form metadata. Conditional prefills, secondary-field targets/sources and unknown source types stay metadata-only; missing/unsupported targets emit a warning. | [Prefills](https://docs.jadu.net/central/form-management/forms/prefills/) |
 | URL parameter injection, previous answer/repeatable/matrix prefills, Jadu Connect value prefills | **Preserved only** (their serialized `sourceType` values are not fully documented publicly). | [URL injection](https://docs.jadu.net/central/form-management/forms/prefills/url-prefill), [Repeatable prefills](https://docs.jadu.net/central/form-management/forms/prefills/prefill-repeatables) |
 | Variables (answer/label, metadata, user, form, case/task, PayBridge, OnBase, etc.) | **Preserved in formulas/placeholders where present**; runtime metadata variables (`Form - Reference No`, `User - *`, etc.) are not populated automatically. | [Variables](https://docs.jadu.net/central/form-management/forms/variables/) |
 
@@ -558,10 +632,44 @@ same source page, rule number and target are treated as alternatives (OR).
 | Shared page approval workflow, page versioning, datasets, data export, connectors | **Out of scope** — platform features not part of the converter's form model. | [Visibility of a page](https://docs.jadu.net/central/form-management/forms/templates/shared-specific) |
 | Integrated components (address/LLPG lookups, Bartec, Blue Badge, OnBase, PayBridge check digit, etc.) | **Preserved only** in field metadata; lookup execution is not implemented. | [Integrated components](https://docs.jadu.net/central/form-management/forms/templates/elements/integrated-components/) |
 
+### Scripting with the JavaScript API
+
+Jadu exports describe questions, logics, branching, prefills and actions rather
+than shipping executable client script. Hosts that need equivalent in-browser
+behaviour can use [`FormApi`](form-format.md#javascript-api):
+
+| Jadu capability | Common-format equivalent |
+| --- | --- |
+| Question and section visibility (`triggerQuestion*`, `hideInitially`, conditional sections, repeatable sections) | Declarative `visibleWhen` on groups/repeaters and flow routes; runtime overrides with `showField` / `hideField` / `showSection` / `hideSection`; state via `getFieldState` |
+| Maths, literal, conditional and predefined logics | Maths/literal logics become calculated fields, conditional logics become `if(...)` formulas; read with `getFieldValue` / `getValues`, extend with `registerFunction` and `evaluateExpression`; predefined (GUID) logics remain metadata and can be supplied as host functions |
+| Prefills (answer/logic/variable sources) | Static answer/logic prefills map to defaults/formulas (or preserved metadata where conditional); hosts can apply runtime prefills with `setFieldValue` / `setValues` and store settings with `getVariable` / `setVariable` |
+| Branching rules and page routing | Flow stages/routes; navigate or inspect with `getFlowProgress`, `getStage`, `goToStage`, `next`, `previous`, `currentStageId`, `stageChange` |
+| Rule conditions, action templates, notifications, payments and CRM integrations | Rule guards become action `when` expressions; actions are declarative `payload.actions` performed by the host via `onSubmit`; lifecycle via `submit` / `submitted` events and `getResult()`; payment/CRM/PDF integrations remain host adapters |
+| Variables, placeholders and data retention | Placeholders resolve through values/formulas and `getVariables`; host variables via `setVariable` / `variable("name")`; retention policies remain metadata (host storage concern) |
+| Page-visited, channel, user-type and date/time clauses | Field/date clauses translate to Crown Expression where supported; runtime-only clauses stay disabled/preserved metadata and can be enforced by host scripts using state/variables |
+
 ### Reverse export (common format → Jadu)
 
-Not implemented. There is no public XFP schema or official writer to validate
-against, and the two observed generations differ in structure.
+`exportToJaduFiles(form, { shape?: "builder" })` returns `{ files, issues }`;
+`exportToJaduZip(form, options)` returns ZIP bytes. The writer emits the
+builder package layout accepted by `convertJaduFiles`:
+
+- `form.json` with title, form id and description;
+- `structure/pages.json` and `page-templates/<id>-<slug>.json` with page
+  sections/questions, nested sections for groups, repeatable sections for
+  repeaters and section triggers for simple conditional visibility;
+- `structure/branching.json` for page order, the start page and route
+  conditions;
+- `actions/rules/*.json` and `actions/templates/*.json` with inline
+  `contentPlaceholders` for supported action mappings (completion message,
+  email, create-case/integration and custom actions);
+- `misc/logics/*.json` for calculated fields whose formulas fit the Jadu logic
+  subset.
+
+All template/rule/action/logic ids and component GUIDs are deterministic
+functions of the form id and field/action keys. Unsupported features are
+reported as conversion issues; the supported subset round-trips through
+`convertJaduFiles`. The legacy PHP `.tar` layout is not exported.
 
 ## Power Pages (Microsoft Dataverse)
 
@@ -575,7 +683,7 @@ Power Pages has two Dataverse data models. Both are supported:
 | Normal CLI download / upload | `pac pages download --modelVersion 1` produces `adx_*` YAML records in `basic-forms/` and `advanced-forms/` | `pac pages download --modelVersion 2` produces the **same `adx_*` YAML layout**; the CLI reads `powerpagecomponent.content` and writes classic field names back. |
 | Git-integration / `.powerpages-site` / raw component layout | — | Flat records with `id` and unprefixed property names (`name`, `entityname`, `formname`, `startstep`, …), wrapper `content` JSON/objects, and metadata that can be embedded or split into one file per metadata record. |
 | Converter input | **Supported** (`.basicform.yml`, `.advancedform.yml`, `.advancedformstep.yml`, metadata files, `.yaml` too) | **Supported** (`id`/unprefixed keys, `content` object or JSON string, embedded `webFormSteps`, embedded metadata arrays, folder-linked metadata, separate metadata files) |
-| Converter / exporter output | **Supported** — `exportNeutralToPowerPages(form, { schema: "classic" })` | **Supported** — `exportNeutralToPowerPages(form, { schema: "modern" })` |
+| Converter / exporter output | **Supported** — `exportToPowerPages(form, { schema: "classic" })` | **Supported** — `exportToPowerPages(form, { schema: "modern" })` |
 
 The modern YAML format (unprefixed keys and `id`) is the layout used by the Git
 integration and documented for `powerpagecomponent.content`; normal PAC downloads
@@ -771,20 +879,45 @@ become selects with choice options; lookup types become lookup fields.
 
 | Feature | Handling |
 | --- | --- |
-| Custom JavaScript on basic forms / steps (`adx_registerstartupscript` or sidecar JS) | **Preserved only** in metadata; never executed. |
-| `entityFormClientValidate` / `webFormClientValidate` global validation hooks | **Out of scope** — user JavaScript is not run. |
-| Modern `$pages` Client API (`onPagesClientApiReady`, form/tab/section/control methods, validators, Dataverse Web API helpers) | **Out of scope** — host page concern; the CrownForms renderer has its own UI. |
+| Custom JavaScript on basic forms / steps (`adx_registerstartupscript`, modern `registerstartupscript`/content properties or `.custom_javascript.js` sidecars) | **Parsed with Acorn and mapped to `FormApi` script plans** in `form.metadata.scripts` (raw text preserved in `metadata.extensions.powerPages.rawScripts`); recognised calls run automatically on `ready`/`load`/`change`/`submit` triggers. Unmapped calls produce `powerpages-script-unmapped` warnings and are listed with jump links in the flow designer. |
+| `entityFormClientValidate` / `webFormClientValidate` global validation hooks | **Mapped** to a validation plan (`trigger: "validate"`, usually `setError`/`clearError`) and run before Continue/Submit; unmapped JavaScript is preserved with warnings. |
+| Modern `$pages` Client API (`onPagesClientApiReady`, form/tab/section/control methods, validators, Dataverse Web API helpers) | **Mapped subset** via AST plans (`$pages.onPagesClientApiReady`, `$pages.entityForm` get/set value, visibility, disabled/read-only, required level, notifications, hints, section visibility, save); Dataverse Web API helpers and other SDK calls stay unmapped/host concerns. |
+| External navigation (`$pages.navigateToWebPage`, `Xrm.Navigation.openUrl`, `Xrm.Utility.openWebPage`) | Optional `powerPages.navigate` **provider call**; register a `powerPages` script provider on `FormRenderer`/`FormApi` to handle it. Without one the plan records an error and continues. |
 | Dataverse plug-ins / synchronous workflows computing condition flags | **Out of scope** — host platform; the converter only translates the condition expression. |
 | Power Pages server logic (`powerpagecomponent` type 35) | **Out of scope**. |
 | Table permissions, web roles, column permissions, web/page access control | **Out of scope** — not read or exported; host must enforce access separately. |
 | reCAPTCHA, geolocation maps, portal comments, attachments/notes storage, subgrids, timeline, forms authentication, resume/save sessions | **Preserved as metadata or out of scope**; not reproduced by the common renderer. |
 | Liquid tags (`{% entityform %}`, `{% webform %}`), web templates, page content, web files, site settings, deployment profiles, solution packaging | **Out of scope** — only form metadata is converted. |
 
+### Scripting with the JavaScript API
+
+Power Pages customisations use `$pages`, `executionContext` / `formContext` and
+client validation hooks. Their JavaScript is parsed with Acorn and mapped into
+`ScriptPlan`s of [`FormApi`](form-format.md#javascript-api) calls (never run as
+raw JavaScript); mapped plans built by the converter run automatically through
+`FormRenderer` (`onReady`, `apiRef`, DOM `formApi` / `getFormApi()`). Every
+unmapped function/statement is reported in the flow designer's implementation
+warnings with a jump link to the affected stage or field.
+
+| Power Pages client API / hook | Common-format equivalent |
+| --- | --- |
+| `$pages.onPagesClientApiReady(...)`, startup scripts | `onReady(api)` prop, `apiRef`, or `getFormApi()` after render; attach listeners with `api.on(...)` |
+| `formContext.getAttribute(name).getValue()`, reading step/field values | `getFieldValue(fieldKey, instance?)`, `getFieldValues`, `getValues` / `getSectionValues` (calculated fields resolved) |
+| `attribute.setValue(value)` + `fireOnChange()` | `setFieldValue(fieldKey, value, instance?)`, `setValues(patch)`; UI updates immediately and emits `change` / `fieldChange` / `stateChange` |
+| `control.setVisible` / `setDisabled`, `attribute.setRequiredLevel`, `setNotification` / `clearNotification`, `setLabel`/`setDescription` hints | `showField` / `hideField` / `setFieldVisible`, `disableField` / `enableField` / `setFieldReadOnly`, `setFieldRequired`, `setError` / `clearError` / `clearErrors`, `setFieldHint`; `getFieldState` reads effective state |
+| Tab/section visibility (`tab.setVisible`, section display) | `showSection` / `hideSection` / `setSectionVisible`, `isSectionVisible`, `getVisibleSections` |
+| `entityFormClientValidate` / `webFormClientValidate` and field validators | `addValidator(fieldKey, id, validator, message?)`, `setError`, `validateField` / `validateSection` / `validate`; the `validation` event reports displayed errors |
+| Multistep next/previous, wizard buttons and step conditions | Flow stages/routes; `next()`, `previous()`, `goToStage(stageId)`, `submit()`, `getFlowProgress()`, `getStage()`, `currentStageId`; `stageChange` / `phaseChange` events |
+| `formContext.data.entity.save()` / `formContext.data.save()` / `$pages.entityForm.data.entity.save()` | **`submit()`** — the engine submission lifecycle (validation, submit events, payload/onSubmit); nothing is persisted until a host supplies `onSubmit`, but the logical operation is the same |
+| `attribute.addOnChange(fn)` / `attribute.addOnSave(fn)` | Converted into additional `change` (field-scoped) or `submit` trigger plans for the callback body; `removeOnChange` is a mapped no-op |
+| Success message/redirect, web API calls, plug-ins, Power Automate, server logic | Host responsibilities: `submit()` validates and invokes `onSubmit(payload)`; `submitted` / `getResult()` expose the returned reference/message/redirect. Unknown platform calls are either optional provider calls or unmapped warnings |
+| `executionContext.getEventArgs()`, `preventDefault()` / `setSaveMode()` and global DOM helpers | Host-specific; implement pre-submit cancellation in `onSubmit` (throw or return an error) and use `api.on("submit", ...)` / `api.on("submitted", ...)` for lifecycle. These remain unmapped/implementation warnings where they have no common engine equivalent |
+
 ### Reverse export (common format → Power Pages)
 
 | Supported | Notes |
 | --- | --- |
-| Basic forms, multistep forms, steps, metadata, conditions, redirects and `entity-schema.json` | Deterministic ids. `schema: "classic"` writes `adx_*` keys; `schema: "modern"` writes flat `id`/unprefixed keys. ZIP export is produced by `exportNeutralToPowerPagesZip`. Both shapes round-trip through the converter. |
+| Basic forms, multistep forms, steps, metadata, conditions, redirects and `entity-schema.json` | Deterministic ids. `schema: "classic"` writes `adx_*` keys; `schema: "modern"` writes flat `id`/unprefixed keys. ZIP export is produced by `exportToPowerPagesZip`. Both shapes round-trip through the converter. |
 | Form fields | Labels, types, required/required message, options, pattern/message, min/max, max length, default value and read-only become basic/advanced metadata rows; the schema lists all attributes. |
 | Flow stages | Form stages with sections become steps; condition stages export `type: 100000000` with `adx_condition`, true `adx_nextstep` and default `adx_conditiondefaultnextstep`; redirect actions export as `type: 100000003` steps; messages become step/basic form success messages; the success message/redirect from the form's confirmation/submission settings populate basic form `adx_successmessage`/`adx_redirecturl`. |
 | Limits | A Power Pages condition supports only one true/false branch: extra routes on one condition stage are truncated with a warning. Action-only stages have no step representation and are skipped with a warning. Nested groups/repeaters are omitted from Power Pages metadata with a warning. Subgrids/notes/tabs, web roles, table permissions, web templates, Liquid, client scripts and process integrations are not exported. Equivalence of classic vs modern export to Microsoft's Git integration layout has not been tested against a live Power Pages environment in this repository. |
@@ -944,5 +1077,5 @@ Automated axe checks cover the landing page, representative form stages, compati
 - **File storage and malware scanning:** File objects stay in browser memory until a host submission handler persists them.
 - AchieveForms process/stage definitions beyond a single published form tree are not modelled. A new service in the AchieveForms designer is one self-contained form definition; multi-stage services use the common flow format and the React Flow designer.
 - Source-platform lookups, authentication, payment, case-management and integration services are only available through host adapters; the runtime does not call external services.
-- GOSS and Jadu reverse export are not implemented; AchieveForms and Power Pages (classic and modern) reverse export are implemented.
+- Reverse export covers the documented subset for all four platforms: AchieveForms tree, Power Pages (classic and modern) YAML/ZIP, GOSS XML and Jadu builder-shape package/ZIP. Source-only features that a target format cannot represent are reported in export issues or skipped with warnings.
 - Power Pages modern YAML export follows the documented enhanced-data-model content shape; it has not been imported into a live Power Pages environment in this repository.

@@ -1,0 +1,1212 @@
+{
+  "format": "crownforms/form",
+  "version": "1.0",
+  "id": "100",
+  "name": "Blue Badge Application",
+  "title": "Blue Badge Application",
+  "sections": [
+    {
+      "id": "page_500",
+      "title": "Your details",
+      "fields": [
+        {
+          "key": "full_name",
+          "type": "text",
+          "label": "Full Name",
+          "hint": "Enter your full name as it appears on your ID",
+          "required": true,
+          "extensions": {
+            "jadu": {
+              "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\TextField\\TextFieldComponent",
+              "component": "TextField",
+              "originalName": "full_name",
+              "pageId": "500",
+              "pageSection": "main"
+            }
+          }
+        },
+        {
+          "key": "email_address",
+          "type": "text",
+          "label": "Email Address",
+          "hint": "We will reply to this address",
+          "required": true,
+          "validation": {
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "patternMessage": "Enter a valid email address"
+          },
+          "extensions": {
+            "jadu": {
+              "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\TextField\\TextFieldComponent",
+              "component": "TextField",
+              "originalName": "email_address",
+              "pageId": "500",
+              "pageSection": "main",
+              "validationCode": "4"
+            }
+          }
+        },
+        {
+          "key": "date_of_birth",
+          "type": "date",
+          "label": "Date of Birth",
+          "required": true,
+          "extensions": {
+            "jadu": {
+              "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\Date\\DateComponent",
+              "component": "Date",
+              "originalName": "date_of_birth",
+              "pageId": "500",
+              "pageSection": "main"
+            }
+          }
+        },
+        {
+          "key": "proof_of_identity",
+          "type": "file",
+          "label": "Proof of Identity",
+          "extensions": {
+            "jadu": {
+              "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\FileUpload\\FileUploadComponent",
+              "component": "FileUpload",
+              "originalName": "proof_of_identity",
+              "pageId": "500",
+              "pageSection": "main"
+            }
+          }
+        }
+      ],
+      "extensions": {
+        "jadu": {
+          "pageId": 500,
+          "templateId": 1000,
+          "metadata": {
+            "id": 1,
+            "title": "Your details",
+            "instructions": "",
+            "contentPlaceholders": []
+          },
+          "templateMetadata": {
+            "id": 1,
+            "title": "Your details",
+            "instructions": "",
+            "contentPlaceholders": []
+          },
+          "sections": [
+            {
+              "pageSection": "main",
+              "title": "main",
+              "pageSectionTitle": "main",
+              "repeatableSettings": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "page_501",
+      "title": "Your address",
+      "fields": [
+        {
+          "key": "address_line_1",
+          "type": "text",
+          "label": "Address Line 1",
+          "required": true,
+          "extensions": {
+            "jadu": {
+              "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\TextField\\TextFieldComponent",
+              "component": "TextField",
+              "originalName": "address_line_1",
+              "pageId": "501",
+              "pageSection": "main"
+            }
+          }
+        },
+        {
+          "key": "postcode",
+          "type": "text",
+          "label": "Postcode",
+          "required": true,
+          "extensions": {
+            "jadu": {
+              "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\TextField\\TextFieldComponent",
+              "component": "TextField",
+              "originalName": "postcode",
+              "pageId": "501",
+              "pageSection": "main"
+            }
+          }
+        },
+        {
+          "key": "country",
+          "type": "select",
+          "label": "Country",
+          "hint": "Choose your country",
+          "required": true,
+          "options": [
+            {
+              "value": "England",
+              "label": "England"
+            },
+            {
+              "value": "Scotland",
+              "label": "Scotland"
+            },
+            {
+              "value": "Wales",
+              "label": "Wales"
+            },
+            {
+              "value": "Northern_Ireland",
+              "label": "Northern Ireland"
+            }
+          ],
+          "selectLabel": "Please select...",
+          "extensions": {
+            "jadu": {
+              "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\Dropdown\\DropdownComponent",
+              "component": "Dropdown",
+              "originalName": "country",
+              "pageId": "501",
+              "pageSection": "main"
+            }
+          }
+        }
+      ],
+      "extensions": {
+        "jadu": {
+          "pageId": 501,
+          "templateId": 1010,
+          "metadata": {
+            "id": 1,
+            "title": "Your address",
+            "instructions": "",
+            "contentPlaceholders": []
+          },
+          "templateMetadata": {
+            "id": 1,
+            "title": "Your address",
+            "instructions": "",
+            "contentPlaceholders": []
+          },
+          "sections": [
+            {
+              "pageSection": "main",
+              "title": "main",
+              "pageSectionTitle": "main",
+              "repeatableSettings": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "page_502",
+      "title": "Your circumstances",
+      "fields": [
+        {
+          "key": "do_you_receive_any_benefits",
+          "type": "radio",
+          "label": "Do you receive any benefits?",
+          "hint": "Select one",
+          "required": true,
+          "options": [
+            {
+              "value": "Yes",
+              "label": "Yes"
+            },
+            {
+              "value": "No",
+              "label": "No"
+            }
+          ],
+          "extensions": {
+            "jadu": {
+              "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\RadioButtons\\RadioButtonsComponent",
+              "component": "RadioButtons",
+              "originalName": "do_you_receive_any_benefits?",
+              "pageId": "502",
+              "pageSection": "main"
+            }
+          }
+        },
+        {
+          "key": "which_benefits_do_you_receive",
+          "type": "checkboxes",
+          "label": "Which benefits do you receive?",
+          "hint": "Select all that apply",
+          "options": [
+            {
+              "value": "Universal_Credit",
+              "label": "Universal Credit"
+            },
+            {
+              "value": "PIP",
+              "label": "PIP"
+            },
+            {
+              "value": "DLA",
+              "label": "DLA"
+            },
+            {
+              "value": "Attendance_Allowance",
+              "label": "Attendance Allowance"
+            }
+          ],
+          "extensions": {
+            "jadu": {
+              "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\Checkboxes\\CheckboxesComponent",
+              "component": "Checkboxes",
+              "originalName": "which_benefits_do_you_receive?",
+              "pageId": "502",
+              "pageSection": "main"
+            }
+          }
+        },
+        {
+          "key": "additional_information",
+          "type": "textarea",
+          "label": "Additional information",
+          "hint": "Tell us anything else",
+          "layout": {
+            "rows": 4,
+            "columns": 40
+          },
+          "extensions": {
+            "jadu": {
+              "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\TextArea\\TextAreaComponent",
+              "component": "TextArea",
+              "originalName": "additional_information",
+              "pageId": "502",
+              "pageSection": "main"
+            }
+          }
+        }
+      ],
+      "extensions": {
+        "jadu": {
+          "pageId": 502,
+          "templateId": 1020,
+          "metadata": {
+            "id": 1,
+            "title": "Your circumstances",
+            "instructions": "",
+            "contentPlaceholders": []
+          },
+          "templateMetadata": {
+            "id": 1,
+            "title": "Your circumstances",
+            "instructions": "",
+            "contentPlaceholders": []
+          },
+          "sections": [
+            {
+              "pageSection": "main",
+              "title": "main",
+              "pageSectionTitle": "main",
+              "repeatableSettings": []
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "submission": {
+    "message": "<p>Thank you for submitting this {{1}}.</p>\r\n\r\n<p>Your reference number is: {{0}}.</p>\r\n\r\n",
+    "emailRecipients": [
+      "blue.badge@example.gov.uk",
+      "replace.me@email.co.uk"
+    ],
+    "replyTo": "noreply@email.co.uk",
+    "continueLabel": "Submit"
+  },
+  "metadata": {
+    "source": {
+      "vendor": "jadu",
+      "formId": "100",
+      "formName": "Blue Badge Application",
+      "sourceUrl": "https://github.com/rf00132/JaduAutomatedFormBuilder",
+      "retrievedAt": "2026-12-22"
+    },
+    "extensions": {
+      "jadu": {
+        "formId": "100",
+        "metadataId": "772",
+        "language": "en",
+        "instructions": "",
+        "categories": [
+          {
+            "id": "4804",
+            "categoryType": "LGNL",
+            "itemID": 100,
+            "categoryID": "100004"
+          }
+        ],
+        "branching": [
+          {
+            "pageID": "Start",
+            "clause": null,
+            "ruleNumber": 1,
+            "conditionNumber": 1,
+            "goToPageID": "500"
+          },
+          {
+            "pageID": "500",
+            "clause": null,
+            "ruleNumber": 1,
+            "conditionNumber": 1,
+            "goToPageID": "501"
+          },
+          {
+            "pageID": "501",
+            "clause": null,
+            "ruleNumber": 1,
+            "conditionNumber": 1,
+            "goToPageID": "502"
+          },
+          {
+            "pageID": "502",
+            "clause": null,
+            "ruleNumber": 1,
+            "conditionNumber": 1,
+            "goToPageID": "Confirmation"
+          }
+        ],
+        "rules": [
+          {
+            "title": "On Submit",
+            "position": 0,
+            "runtime": "on-submit",
+            "actions": [
+              {
+                "id": 1001,
+                "actionType": "Jadu\\XFormsPro\\Form\\Rules\\Actions\\CompletePage\\CompletePageActionType",
+                "inputs": [],
+                "actionNotifications": [],
+                "template": 2001
+              },
+              {
+                "id": 1002,
+                "actionType": "Jadu\\XFormsPro\\Form\\Rules\\Actions\\Email\\EmailActionType",
+                "inputs": [],
+                "actionNotifications": [],
+                "template": 2003
+              },
+              {
+                "id": 1003,
+                "actionType": "Jadu\\XFormsPro\\Form\\Rules\\Actions\\Email\\EmailActionType",
+                "inputs": [],
+                "actionNotifications": [],
+                "template": 2002
+              }
+            ],
+            "enabled": true,
+            "clauseGroups": []
+          }
+        ],
+        "emails": [
+          {
+            "title": "Email to service",
+            "to": "blue.badge@example.gov.uk",
+            "from": "noreply@email.co.uk",
+            "subject": "{{1}}: {{0}}",
+            "content": "{{1}} submitted.\n\nReference: {{0}}\n\n"
+          },
+          {
+            "title": "Email to user",
+            "to": "replace.me@email.co.uk",
+            "from": "noreply@email.co.uk",
+            "subject": "{{1}}: {{0}}",
+            "content": "{{1}} submitted.\n\nReference: {{0}}\n\n"
+          }
+        ],
+        "actionTemplates": [
+          {
+            "id": 2001,
+            "actionType": "Jadu\\XFormsPro\\Form\\Rules\\Actions\\CompletePage\\CompletePageActionType",
+            "title": "Submission message",
+            "mappings": [
+              {
+                "destination": "content",
+                "source": {
+                  "formID": 100,
+                  "value": "<p>Thank you for submitting this {{1}}.</p>\r\n\r\n<p>Your reference number is: {{0}}.</p>\r\n\r\n",
+                  "type": "formstaticmapping"
+                },
+                "label": "Content",
+                "contentPlaceholders": [
+                  {
+                    "field": "0",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  },
+                  {
+                    "field": "1",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": 2003,
+            "actionType": "Jadu\\XFormsPro\\Form\\Rules\\Actions\\Email\\EmailActionType",
+            "title": "Email to service",
+            "mappings": [
+              {
+                "destination": "template-to",
+                "source": {
+                  "formID": 100,
+                  "value": "blue.badge@example.gov.uk",
+                  "type": "formstaticmapping"
+                },
+                "label": "To",
+                "contentPlaceholders": []
+              },
+              {
+                "destination": "template-from",
+                "source": {
+                  "formID": 100,
+                  "value": "noreply@email.co.uk",
+                  "type": "formstaticmapping"
+                },
+                "label": "From",
+                "contentPlaceholders": []
+              },
+              {
+                "destination": "template-subject",
+                "source": {
+                  "formID": 100,
+                  "value": "{{1}}: {{0}}",
+                  "type": "formstaticmapping"
+                },
+                "label": "Subject",
+                "contentPlaceholders": [
+                  {
+                    "field": "1",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  },
+                  {
+                    "field": "0",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  }
+                ]
+              },
+              {
+                "destination": "format",
+                "source": {
+                  "formID": 100,
+                  "value": "HTML",
+                  "type": "formstaticmapping"
+                },
+                "label": "Format",
+                "contentPlaceholders": []
+              },
+              {
+                "destination": "content",
+                "source": {
+                  "formID": 100,
+                  "value": "{{1}} submitted.\n\nReference: {{0}}\n\n",
+                  "type": "formstaticmapping"
+                },
+                "label": "Content",
+                "contentPlaceholders": [
+                  {
+                    "field": "1",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  },
+                  {
+                    "field": "0",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  }
+                ]
+              },
+              {
+                "destination": "contentPlain",
+                "source": {
+                  "formID": 100,
+                  "value": "",
+                  "type": "formstaticmapping"
+                },
+                "label": "Content",
+                "contentPlaceholders": []
+              },
+              {
+                "destination": "attachmentType",
+                "source": {
+                  "formID": 100,
+                  "value": "File",
+                  "type": "formstaticmapping"
+                },
+                "label": "Attachment",
+                "contentPlaceholders": []
+              },
+              {
+                "destination": "attachmentFormat",
+                "source": {
+                  "formID": 100,
+                  "value": "PDF",
+                  "type": "formstaticmapping"
+                },
+                "label": "Attachment format",
+                "contentPlaceholders": []
+              },
+              {
+                "destination": "attachmentContent",
+                "source": {
+                  "formID": 100,
+                  "value": "<h1>{{1}}</h1><p>Reference: {{0}}</p><p>Date: {{5}}</p><p>{{4}}</p>",
+                  "type": "formstaticmapping"
+                },
+                "label": "Attachment content",
+                "contentPlaceholders": [
+                  {
+                    "field": "4",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\AllQuestionAnswers\\FrontEndLabelsAndVisible",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  },
+                  {
+                    "field": "1",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  },
+                  {
+                    "field": "0",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  },
+                  {
+                    "field": "5",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\UserFormSubmittedDateDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  }
+                ]
+              },
+              {
+                "destination": "attachmentPlain",
+                "source": {
+                  "formID": 100,
+                  "value": "",
+                  "type": "formstaticmapping"
+                },
+                "label": "Attachment content",
+                "contentPlaceholders": []
+              }
+            ]
+          },
+          {
+            "id": 2002,
+            "actionType": "Jadu\\XFormsPro\\Form\\Rules\\Actions\\Email\\EmailActionType",
+            "title": "Email to user",
+            "mappings": [
+              {
+                "destination": "template-to",
+                "source": {
+                  "formID": 100,
+                  "value": "replace.me@email.co.uk",
+                  "type": "formstaticmapping"
+                },
+                "label": "To",
+                "contentPlaceholders": []
+              },
+              {
+                "destination": "template-from",
+                "source": {
+                  "formID": 100,
+                  "value": "noreply@email.co.uk",
+                  "type": "formstaticmapping"
+                },
+                "label": "From",
+                "contentPlaceholders": []
+              },
+              {
+                "destination": "template-subject",
+                "source": {
+                  "formID": 100,
+                  "value": "{{1}}: {{0}}",
+                  "type": "formstaticmapping"
+                },
+                "label": "Subject",
+                "contentPlaceholders": [
+                  {
+                    "field": "1",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  },
+                  {
+                    "field": "0",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  }
+                ]
+              },
+              {
+                "destination": "format",
+                "source": {
+                  "formID": 100,
+                  "value": "HTML",
+                  "type": "formstaticmapping"
+                },
+                "label": "Format",
+                "contentPlaceholders": []
+              },
+              {
+                "destination": "content",
+                "source": {
+                  "formID": 100,
+                  "value": "{{1}} submitted.\n\nReference: {{0}}\n\n",
+                  "type": "formstaticmapping"
+                },
+                "label": "Content",
+                "contentPlaceholders": [
+                  {
+                    "field": "1",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  },
+                  {
+                    "field": "0",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  }
+                ]
+              },
+              {
+                "destination": "contentPlain",
+                "source": {
+                  "formID": 100,
+                  "value": "",
+                  "type": "formstaticmapping"
+                },
+                "label": "Content",
+                "contentPlaceholders": []
+              },
+              {
+                "destination": "attachmentType",
+                "source": {
+                  "formID": 100,
+                  "value": "None",
+                  "type": "formstaticmapping"
+                },
+                "label": "Attachment",
+                "contentPlaceholders": []
+              },
+              {
+                "destination": "attachmentFormat",
+                "source": {
+                  "formID": 100,
+                  "value": "",
+                  "type": "formstaticmapping"
+                },
+                "label": "Attachment format",
+                "contentPlaceholders": []
+              },
+              {
+                "destination": "attachmentContent",
+                "source": {
+                  "formID": 100,
+                  "value": "<h1>{{1}}</h1><p>Reference: {{0}}</p><p>Date: {{5}}</p><p>{{4}}</p>",
+                  "type": "formstaticmapping"
+                },
+                "label": "Attachment content",
+                "contentPlaceholders": [
+                  {
+                    "field": "4",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\AllQuestionAnswers\\FrontEndLabelsAndVisible",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  },
+                  {
+                    "field": "1",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  },
+                  {
+                    "field": "0",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  },
+                  {
+                    "field": "5",
+                    "mapping": {
+                      "formID": 100,
+                      "guid": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\UserFormSubmittedDateDefinition",
+                      "type": "formvariablemapping",
+                      "page": null,
+                      "questionName": "",
+                      "secondaryField": "",
+                      "sectionName": ""
+                    },
+                    "contentType": "ActionTemplateMapping"
+                  }
+                ]
+              },
+              {
+                "destination": "attachmentPlain",
+                "source": {
+                  "formID": 100,
+                  "value": "",
+                  "type": "formstaticmapping"
+                },
+                "label": "Attachment content",
+                "contentPlaceholders": []
+              }
+            ]
+          }
+        ],
+        "prefills": [],
+        "prefillResolutions": [],
+        "logics": [],
+        "templateIds": [
+          1000,
+          1010,
+          1020
+        ],
+        "templateMetadata": {
+          "1000": {
+            "id": 1,
+            "title": "Your details",
+            "instructions": "",
+            "contentPlaceholders": []
+          },
+          "1010": {
+            "id": 1,
+            "title": "Your address",
+            "instructions": "",
+            "contentPlaceholders": []
+          },
+          "1020": {
+            "id": 1,
+            "title": "Your circumstances",
+            "instructions": "",
+            "contentPlaceholders": []
+          }
+        },
+        "packageFiles": [
+          "actions/rules/0-On_Submit.json",
+          "actions/templates/2001-Submission_message.json",
+          "actions/templates/2002-Email_to_user.json",
+          "actions/templates/2003-Email_to_service.json",
+          "checksums.json",
+          "form.json",
+          "page-templates/1000-Your_details.json",
+          "page-templates/1010-Your_address.json",
+          "page-templates/1020-Your_circumstances.json",
+          "structure/branching.json",
+          "structure/pages.json",
+          "version.json"
+        ]
+      }
+    }
+  },
+  "flow": {
+    "id": "100-flow",
+    "name": "Blue Badge Application flow",
+    "start": "stage-page_500",
+    "stages": [
+      {
+        "id": "stage-page_500",
+        "title": "Your details",
+        "type": "form",
+        "sectionId": "page_500",
+        "next": "stage-page_501",
+        "layout": {
+          "x": 80,
+          "y": 120
+        },
+        "extensions": {
+          "jadu": {
+            "pageId": 500,
+            "templateId": 1000
+          }
+        }
+      },
+      {
+        "id": "stage-page_501",
+        "title": "Your address",
+        "type": "form",
+        "sectionId": "page_501",
+        "next": "stage-page_502",
+        "layout": {
+          "x": 360,
+          "y": 120
+        },
+        "extensions": {
+          "jadu": {
+            "pageId": 501,
+            "templateId": 1010
+          }
+        }
+      },
+      {
+        "id": "stage-page_502",
+        "title": "Your circumstances",
+        "type": "form",
+        "sectionId": "page_502",
+        "next": "confirmation",
+        "layout": {
+          "x": 640,
+          "y": 120
+        },
+        "extensions": {
+          "jadu": {
+            "pageId": 502,
+            "templateId": 1020
+          }
+        }
+      },
+      {
+        "id": "confirmation",
+        "title": "Confirmation",
+        "type": "confirmation",
+        "next": null,
+        "actions": [
+          {
+            "id": "jadu-action-2001-On_Submit",
+            "type": "message",
+            "title": "Submission message",
+            "config": {
+              "actionType": "Jadu\\XFormsPro\\Form\\Rules\\Actions\\CompletePage\\CompletePageActionType",
+              "mappings": {
+                "content": "<p>Thank you for submitting this {{1}}.</p>\r\n\r\n<p>Your reference number is: {{0}}.</p>\r\n\r\n"
+              },
+              "placeholders": {
+                "content": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  }
+                ]
+              },
+              "ruleTitle": "On Submit",
+              "runtime": "on-submit"
+            }
+          },
+          {
+            "id": "jadu-action-2003-On_Submit",
+            "type": "email",
+            "title": "Email to service",
+            "config": {
+              "actionType": "Jadu\\XFormsPro\\Form\\Rules\\Actions\\Email\\EmailActionType",
+              "mappings": {
+                "template-to": "blue.badge@example.gov.uk",
+                "template-from": "noreply@email.co.uk",
+                "template-subject": "{{1}}: {{0}}",
+                "format": "HTML",
+                "content": "{{1}} submitted.\n\nReference: {{0}}\n\n",
+                "contentPlain": "",
+                "attachmentType": "File",
+                "attachmentFormat": "PDF",
+                "attachmentContent": "<h1>{{1}}</h1><p>Reference: {{0}}</p><p>Date: {{5}}</p><p>{{4}}</p>",
+                "attachmentPlain": ""
+              },
+              "placeholders": {
+                "template-subject": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  }
+                ],
+                "content": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  }
+                ],
+                "attachmentContent": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  },
+                  {
+                    "field": "4",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\AllQuestionAnswers\\FrontEndLabelsAndVisible"
+                  },
+                  {
+                    "field": "5",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\UserFormSubmittedDateDefinition"
+                  }
+                ]
+              },
+              "ruleTitle": "On Submit",
+              "runtime": "on-submit"
+            }
+          },
+          {
+            "id": "jadu-action-2002-On_Submit",
+            "type": "email",
+            "title": "Email to user",
+            "config": {
+              "actionType": "Jadu\\XFormsPro\\Form\\Rules\\Actions\\Email\\EmailActionType",
+              "mappings": {
+                "template-to": "replace.me@email.co.uk",
+                "template-from": "noreply@email.co.uk",
+                "template-subject": "{{1}}: {{0}}",
+                "format": "HTML",
+                "content": "{{1}} submitted.\n\nReference: {{0}}\n\n",
+                "contentPlain": "",
+                "attachmentType": "None",
+                "attachmentFormat": "",
+                "attachmentContent": "<h1>{{1}}</h1><p>Reference: {{0}}</p><p>Date: {{5}}</p><p>{{4}}</p>",
+                "attachmentPlain": ""
+              },
+              "placeholders": {
+                "template-subject": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  }
+                ],
+                "content": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  }
+                ],
+                "attachmentContent": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  },
+                  {
+                    "field": "4",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\AllQuestionAnswers\\FrontEndLabelsAndVisible"
+                  },
+                  {
+                    "field": "5",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\UserFormSubmittedDateDefinition"
+                  }
+                ]
+              },
+              "ruleTitle": "On Submit",
+              "runtime": "on-submit"
+            }
+          }
+        ],
+        "layout": {
+          "x": 920,
+          "y": 120
+        }
+      }
+    ],
+    "metadata": {
+      "sourceVendor": "jadu",
+      "branching": [
+        {
+          "pageID": "Start",
+          "clause": null,
+          "ruleNumber": 1,
+          "conditionNumber": 1,
+          "goToPageID": "500"
+        },
+        {
+          "pageID": "500",
+          "clause": null,
+          "ruleNumber": 1,
+          "conditionNumber": 1,
+          "goToPageID": "501"
+        },
+        {
+          "pageID": "501",
+          "clause": null,
+          "ruleNumber": 1,
+          "conditionNumber": 1,
+          "goToPageID": "502"
+        },
+        {
+          "pageID": "502",
+          "clause": null,
+          "ruleNumber": 1,
+          "conditionNumber": 1,
+          "goToPageID": "Confirmation"
+        }
+      ]
+    }
+  }
+}

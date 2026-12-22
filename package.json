@@ -2,7 +2,7 @@
   "name": "crownforms",
   "version": "2.0.0-alpha.0",
   "private": true,
-  "description": "GDS-first forms platform with a neutral model, Crown Expression and AchieveForms, GOSS and Jadu adapters.",
+  "description": "GDS-first forms platform with a common model, Crown Expression and AchieveForms, GOSS and Jadu adapters.",
   "license": "UNLICENSED",
   "packageManager": "pnpm@10.18.3",
   "engines": {
@@ -18,7 +18,7 @@
     "test:e2e": "pnpm --filter @crownforms/playground test:e2e",
     "test:all": "pnpm test && pnpm build && pnpm test:e2e",
     "matrix": "node scripts/generate-matrix.mjs",
-    "neutral:build": "pnpm --filter @crownforms/core build && node scripts/build-neutral-corpus.mjs",
+    "form:build": "pnpm --filter @crownforms/core build && node scripts/build-form-corpus.mjs",
     "corpus:refresh": "node scripts/refresh-corpus.mjs",
     "screenshots": "node apps/playground/scripts/capture-screenshots.mjs"
   }

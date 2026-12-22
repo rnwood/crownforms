@@ -2,10 +2,10 @@
 
 A GDS-first e-forms platform built on one **common form format**, one **expression language (Crown Expression)**, and converters for **AchieveForms**, **GOSS iCM**, **Jadu XFP** and **Power Pages** definitions.
 
-- **Common form format:** `crownforms/neutral v1` is the canonical model, with typed fields, repeaters, lookups, validation, submission settings, Crown Expression formulas and general multi-stage flows (form steps, conditions, redirects, actions and confirmation). Source definitions are converted when loaded or imported; platform quirks stay in the converters.
+- **Common form format:** `crownforms/form v1` is the canonical model, with typed fields, repeaters, lookups, validation, submission settings, Crown Expression formulas and general multi-stage flows (form steps, conditions, redirects, actions and confirmation). Source definitions are converted when loaded or imported; platform quirks stay in the converters.
 - **Converters:** AchieveForms JSON trees; GOSS iCM XML exports (including symbolic translation of JavaScript handlers and `updateFieldValue` assignments); Jadu XFP packages from both the real Jadu Library exports and the builder format, including ZIP archives; Power Pages ALM YAML for the classic/standard data model and the modern/enhanced-data-model layouts (simple and multistep forms, metadata, optional entity schema).
 - **Reverse export:** common-format forms can be exported as AchieveForms trees or as Power Pages packages in classic or modern layout (ZIP or files).
-- **Default rendering:** GOV.UK Design System / GOV.UK Frontend 6.6.0 — one-thing-per-page flow, GDS error summary, check-your-answers, confirmation panel and canonical components. `NeutralFormRenderer` renders converted forms and flows, including lookup-backed choices; the AchieveForms renderer keeps GDS and an opt-in **compatibility layout**.
+- **Default rendering:** GOV.UK Design System / GOV.UK Frontend 6.6.0 — one-thing-per-page flow, GDS error summary, check-your-answers, confirmation panel and canonical components. `FormRenderer` renders converted forms and flows, including lookup-backed choices; the AchieveForms renderer keeps GDS and an opt-in **compatibility layout**.
 - **Designers:** a Fluent UI v9 workspace to inspect and edit AchieveForms definitions, and a **React Flow flow designer** for common-format services: tidy layered layout, separate handles for default and conditional routes, the syntax-highlighted Crown Expression editor for conditions/routes/field logic, field editing, local drafts, import/export and live preview.
 - **Evidence:** a sample library of real public AchieveForms forms, GOSS iCM exports, Jadu Library exports and Power Pages ALM forms, verified by core, sample-library, renderer, accessibility and Playwright tests.
 
@@ -27,19 +27,19 @@ A GDS-first e-forms platform built on one **common form format**, one **expressi
 
 | Imports from other platforms | Converted Jadu Library form in the common renderer |
 | --- | --- |
-| ![Imports from other platforms](docs/screenshots/17-neutral-vendor-imports.png) | ![Converted Jadu form preview](docs/screenshots/18-neutral-jadu-preview.png) |
+| ![Imports from other platforms](docs/screenshots/17-form-vendor-imports.png) | ![Converted Jadu form preview](docs/screenshots/18-form-jadu-preview.png) |
 
 | GOSS conditional fields derived from handlers | Confirmation |
 | --- | --- |
-| ![GOSS converted preview](docs/screenshots/19-neutral-goss-visibility.png) | ![Check answers and confirmation](docs/screenshots/20-neutral-confirmation.png) |
+| ![GOSS converted preview](docs/screenshots/19-form-goss-visibility.png) | ![Check answers and confirmation](docs/screenshots/20-form-confirmation.png) |
 
 | Converted Power Pages multistep flow in React Flow | Converted Power Pages form in the common renderer |
 | --- | --- |
-| ![React Flow flow designer for a converted Power Pages multistep form](docs/screenshots/21-flow-designer-powerpages.png) | ![Converted Power Pages multistep form preview](docs/screenshots/22-neutral-powerpages-flow.png) |
+| ![React Flow flow designer for a converted Power Pages multistep form](docs/screenshots/21-flow-designer-powerpages.png) | ![Converted Power Pages multistep form preview](docs/screenshots/22-form-powerpages-flow.png) |
 
 | Power Pages condition branch (eligible step) | New service in the React Flow designer |
 | --- | --- |
-| ![Converted form after taking the Power Pages condition branch](docs/screenshots/23-neutral-powerpages-eligible-step.png) | ![React Flow designer for a new service](docs/screenshots/24-flow-designer-new-service.png) |
+| ![Converted form after taking the Power Pages condition branch](docs/screenshots/23-form-powerpages-eligible-step.png) | ![React Flow designer for a new service](docs/screenshots/24-flow-designer-new-service.png) |
 
 | Flow designer condition with the expression editor | Modern Power Pages export option |
 | --- | --- |
@@ -70,7 +70,7 @@ The checked-in sample library in [`corpus/`](corpus) has two parts.
 - **4 Jadu packages**: **3 real exports from the Jadu Library** ([jadu/Library](https://github.com/jadu/Library), CC BY-SA 4.0) — Basic Complaints Form, Antisocial Behaviour Nuisance Report and Coronavirus business grant — covering hashed component ids, nested and conditional sections, a repeatable section, maths logic, rule conditions, placeholders and action templates; plus **1 generated package** from `rf00132/JaduAutomatedFormBuilder` covering the builder export shape.
 - **5 Power Pages forms**: **3 real forms from the ALM starter-portal sample** in `sundayaz400/az400additionalfiles` (MIT) — two basic forms (`Job posting`, `New ticket`) and one multistep `Application` form with a conditional branch — plus **2 authored examples** (`Contact Us`, `Service Application`) that add metadata, entity schema, typed fields, conditions, redirects and success messages. The starter portal references Dataverse forms by name and contains no field metadata, so those three forms convert with flow but zero fields.
 
-`pnpm neutral:build` converts everything into `corpus/neutral/` and writes a manifest. Current totals: **28 forms** (17 AchieveForms, 2 GOSS, 4 Jadu, 5 Power Pages), **109 sections**, **3,146 fields** (2,431 input fields), **1,156 Crown Expression formulas**, **140 flow stages**, **72 actions**, **77 conversion warnings** and **0 formula compilation errors**. See [`docs/form-format.md`](docs/form-format.md) and [`corpus/vendor/README.md`](corpus/vendor/README.md).
+`pnpm form:build` converts everything into `corpus/converted/` and writes a manifest. Current totals: **28 forms** (17 AchieveForms, 2 GOSS, 4 Jadu, 5 Power Pages), **109 sections**, **3,146 fields** (2,431 input fields), **1,156 Crown Expression formulas**, **140 flow stages**, **72 actions**, **77 conversion warnings** and **0 formula compilation errors**. See [`docs/form-format.md`](docs/form-format.md) and [`corpus/vendor/README.md`](corpus/vendor/README.md).
 
 ## Quick start
 
@@ -87,7 +87,7 @@ pnpm preview           # serve production playground at http://localhost:4173
 pnpm test              # core, formula-builder and renderer tests
 pnpm test:corpus       # public AchieveForms sample suite
 pnpm test:e2e          # Playwright journeys + axe scans (run pnpm build first)
-pnpm neutral:build     # convert all source definitions into corpus/neutral/ + manifest
+pnpm form:build     # convert all source definitions into corpus/converted/ + manifest
 pnpm matrix            # regenerate docs/compatibility.md and docs/compatibility.json
 pnpm corpus:refresh    # re-fetch public AchieveForms definitions (network)
 ```
@@ -98,8 +98,8 @@ pnpm corpus:refresh    # re-fetch public AchieveForms definitions (network)
 
 - **Landing** — sample library statistics, filterable AchieveForms list, a table of GOSS/Jadu/Power Pages imports with conversion totals and warnings, live public URL loader, and a **New service flow (React Flow)** button.
 - **Preview** — full GOV.UK page chrome, GDS wizard or compatibility layout, mock submission and a collapsible live-state inspector. Nothing is sent to the original service.
-- **Converted preview** — GOSS, Jadu and Power Pages forms (plus all converted examples and local drafts) render through `NeutralFormRenderer` at `/?form=neutral:<id>`, with flow steps, lookup choices and a submission-payload inspector.
-- **Flow designer** — `/?form=neutral:<id>&view=flow` (or `/?form=neutral:new&view=flow`) opens the React Flow designer: drag stages, connect default and conditional routes, edit conditions and field logic with the expression editor, edit fields and actions, save drafts, import/export JSON, export AchieveForms JSON or a Power Pages ZIP (classic or modern), and preview the live flow.
+- **Converted preview** — GOSS, Jadu and Power Pages forms (plus all converted examples and local drafts) render through `FormRenderer` at `/?form=form:<id>`, with flow steps, lookup choices and a submission-payload inspector.
+- **Flow designer** - `/?form=form:<id>&view=flow` (or `/?form=form:new&view=flow`) opens the React Flow designer: drag stages, connect default and conditional routes, edit conditions and field logic with the expression editor, edit fields and actions, save drafts, import/export JSON, export AchieveForms JSON or a Power Pages ZIP (classic or modern), and preview the live flow. Imported forms with unimplemented functions or unmapped scripts show an Implementation warnings banner; each warning jumps to and highlights its stage, field, route or action in the designer.
 - **AchieveForms designer** — `Inspect` from the landing table, `Open designer` from preview, or `/?form=form-006&view=designer`.
 
 ### AchieveForms designer capabilities
@@ -116,7 +116,7 @@ See [`docs/designer.md`](docs/designer.md) for the AchieveForms designer and [`d
 
 ```text
 packages/core       @crownforms/core      - AchieveForms runtime, common format, Crown Expression, converters, runtime engine, resolver, support registry
-packages/renderer   @crownforms/renderer  - GOV.UK components, page chrome, AchieveForms renderer and NeutralFormRenderer
+packages/renderer   @crownforms/renderer  - GOV.UK components, page chrome, AchieveForms renderer and FormRenderer
 apps/playground     @crownforms/playground - landing, previews, state inspector, Fluent UI designer, React Flow flow designer
 corpus/             public AchieveForms definitions, platform examples (GOSS/Jadu/Power Pages), converted examples + manifests
 scripts/            refresh sample sources, convert the sample library, generate compatibility matrix, capture screenshots
@@ -126,12 +126,12 @@ docs/               architecture, format/adapters, designer guide, generated com
 ## Use as a library
 
 ```tsx
-import { CrownForm } from "@crownforms/renderer";
+import { AchieveForm } from "@crownforms/renderer";
 import type { FormTree } from "@crownforms/core";
 
 const tree: FormTree = await fetch("/my-form.tree.json").then((response) => response.json());
 
-<CrownForm
+<AchieveForm
   tree={tree}
   mode="gds" // or "compatibility"
   onSubmit={async ({ payload }) => {
@@ -142,20 +142,20 @@ const tree: FormTree = await fetch("/my-form.tree.json").then((response) => resp
 />
 ```
 
-`CrownForm` renders the full GOV.UK page. Use `FormRenderer` with `chrome={false}` to embed the form without page chrome. `FormEngine` and the expression helpers can be used without React. No data leaves the browser unless you provide `onSubmit` (and a lookup adapter for lookup-backed fields).
+`AchieveForm` renders the full GOV.UK page. Use `AchieveFormRenderer` with `chrome={false}` to embed the form without page chrome. `AchieveFormEngine` and the expression helpers can be used without React. No data leaves the browser unless you provide `onSubmit` (and a lookup adapter for lookup-backed fields).
 
-Common-format forms (from JSON, an AchieveForms tree, GOSS XML, a Jadu package or Power Pages files) use `convertToNeutral` / `convertAllToNeutral` and `NeutralFormRenderer`:
+Common-format forms (from JSON, an AchieveForms tree, GOSS XML, a Jadu package or Power Pages files) use `convertToForm` / `convertAllToForm` and `FormRenderer`:
 
 ```tsx
-import { convertAllToNeutral, convertToNeutral, exportNeutralToPowerPagesZip } from "@crownforms/core";
-import { NeutralFormRenderer } from "@crownforms/renderer";
+import { convertAllToForm, convertToForm, exportToPowerPagesZip } from "@crownforms/core";
+import { FormRenderer } from "@crownforms/renderer";
 
 // Accepts common-format JSON, an AchieveForms tree, GOSS XML text, an unpacked
 // or zipped Jadu package, or an unpacked Power Pages source map.
-const { form, issues } = convertToNeutral(achieveTreeOrGossXmlOrJaduFilesOrPowerPagesFiles);
+const { form, issues } = convertToForm(achieveTreeOrGossXmlOrJaduFilesOrPowerPagesFiles);
 console.warn(`${issues.length} conversion warning(s)`);
 
-<NeutralFormRenderer
+<FormRenderer
   form={form}
   engineOptions={{ lookupAdapter: async ({ lookup }) => loadChoices(lookup.source) }}
   onSubmit={async ({ payload }) => {
@@ -167,16 +167,16 @@ console.warn(`${issues.length} conversion warning(s)`);
 />
 ```
 
-Power Pages packages can contain several forms: use `convertAllToNeutral(files)`. Reverse export functions are `exportNeutralToAchieveTree(form)`, `exportNeutralToPowerPages(form, { schema: "classic" | "modern" })` / `exportNeutralToPowerPagesZip(...)`, `exportNeutralToGoss(form)` / `exportNeutralToGossXml(form)`, and `exportNeutralToJaduFiles(form)` / `exportNeutralToJaduZip(form)`. See [`docs/form-format.md`](docs/form-format.md) for Crown Expression, flows, the JavaScript API, converters and export details.
+Power Pages packages can contain several forms: use `convertAllToForm(files)`. Reverse export functions are `exportToAchieveTree(form)`, `exportToPowerPages(form, { schema: "classic" | "modern" })` / `exportToPowerPagesZip(...)`, `exportToGoss(form)` / `exportToGossXml(form)`, and `exportToJaduFiles(form)` / `exportToJaduZip(form)`. See [`docs/form-format.md`](docs/form-format.md) for Crown Expression, flows, the JavaScript API, converters and export details.
 
 ### Scripting a rendered form
 
-`NeutralFormRenderer` binds a framework-neutral `NeutralFormApi` from `@crownforms/core` (values, field state, repeaters, validation, variables, custom functions, flow navigation, events and submission):
+`FormRenderer` binds a framework-independent `FormApi` from `@crownforms/core` (values, field state, repeaters, validation, variables, custom functions, flow navigation, events and submission):
 
 ```tsx
-import { getNeutralFormApi, NeutralFormRenderer } from "@crownforms/renderer";
+import { getFormApi, FormRenderer } from "@crownforms/renderer";
 
-<NeutralFormRenderer
+<FormRenderer
   form={form}
   onReady={(api) => {
     api.on("change", ({ changed }) => console.log("changed", changed));
@@ -186,12 +186,12 @@ import { getNeutralFormApi, NeutralFormRenderer } from "@crownforms/renderer";
 />;
 
 // Later, outside React:
-const api = getNeutralFormApi(); // reads the neutralFormApi property on [data-neutral-form-id]
+const api = getFormApi(); // reads the formApi property on [data-form-id]
 api?.setFieldValue("fullName", "Ada Lovelace");
 api?.on("submitted", ({ result }) => console.log(result));
 ```
 
-The same API is available through the `onReady` prop, an `apiRef`, and the DOM `neutralFormApi` property; the playground exposes it as `window.crownForms`. The full method, state and event list, plus vendor API mappings, is in [`docs/form-format.md`](docs/form-format.md#javascript-api) and [`docs/compatibility.md`](docs/compatibility.md).
+The same API is available through the `onReady` prop, an `apiRef`, and the DOM `formApi` property; the playground exposes it as `window.crownForms`. The full method, state and event list, plus vendor API mappings, is in [`docs/form-format.md`](docs/form-format.md#javascript-api) and [`docs/compatibility.md`](docs/compatibility.md).
 
 ## Verification
 

@@ -180,16 +180,16 @@ function and the condition/validation fails.
 
 AchieveForms definitions carry declarative rules, lookups and custom script/permission
 settings. The common runtime exposes the equivalent of its client-side scripting
-surface through [`NeutralFormApi`](form-format.md#javascript-api), bound to
-`NeutralFormRenderer` (`onReady`, `apiRef`, DOM `neutralFormApi` /
-`getNeutralFormApi()`):
+surface through [`FormApi`](form-format.md#javascript-api), bound to
+`FormRenderer` (`onReady`, `apiRef`, DOM `formApi` /
+`getFormApi()`):
 
 | AchieveForms capability | Common-format equivalent |
 | --- | --- |
-| Show/hide, required and read-only rules from field/section definitions | Evaluated declaratively by `NeutralFormEngine`; scripts can read `isFieldVisible` / `isFieldRequired` / `isFieldReadOnly` / `getFieldState` or override with `showField`, `hideField`, `setFieldRequired`, `disableField`, `enableField`, `setFieldVisible`, `setFieldState` |
+| Show/hide, required and read-only rules from field/section definitions | Evaluated declaratively by `FormEngine`; scripts can read `isFieldVisible` / `isFieldRequired` / `isFieldReadOnly` / `getFieldState` or override with `showField`, `hideField`, `setFieldRequired`, `disableField`, `enableField`, `setFieldVisible`, `setFieldState` |
 | Calculated fields and expression logic | `getFieldValue` resolves formulas automatically; `evaluateExpression` / `evaluateCondition` evaluate ad-hoc Crown Expression with current values |
 | Lookup choice loading and filtering (`enableFilter`, lookup conditions, `autoLookup`) | Host `lookupAdapter` (engine option) / `engine.loadFieldLookup` supplies choices for lookup descriptors; values are read with `getFieldValue`, validation messages with `setError` |
-| Custom button `action` JavaScript and custom HTML scripts | Never executed. Wire button fields through `onAction` or `api.on("action", ...)` and mutate state with the API methods; HTML content is sanitised |
+| Custom button `action` JavaScript and custom HTML scripts | Button `action` scripts are **parsed with Acorn and mapped** to `FormApi` plans (DOM `getElementById`/`querySelector` reads/writes and jQuery `.val()`/`.trigger()` become `getFieldValue`/`setFieldValue`, functions are mapped, `.trim()`/safe value methods are evaluated); mapped plans run automatically on click after resolving raw names to field keys. Unmapped statements are reported with `achieve-action-script-unmapped` warnings and shown in the designer. No raw vendor JavaScript is executed; HTML content is sanitised |
 | Custom validation messages and client validation hooks | `addValidator(fieldKey, id, validator, message?)`, `setError` / `clearError`, `validateField` / `validateSection` / `validate`, and the `validation` event |
 | URL/query-string tokens, form tokens and host values | `getVariable` / `setVariable` / `setVariables` and `variable("name")` in Crown Expression; `token("NAME")` resolves tokens supplied through `engineOptions.tokens` |
 | Submission, messages, redirects and integration hooks | `onSubmit` receives the typed payload (including flow `actions`); `submit` / `submitted` events and `getResult()` expose lifecycle state; integrations, email, PDFs, payments and reCAPTCHA remain host responsibilities |
@@ -199,7 +199,7 @@ surface through [`NeutralFormApi`](form-format.md#javascript-api), bound to
 
 | Supported | Notes / limits |
 | --- | --- |
-| Form title/description, sections, fields, choices, required/read-only/display conditions, validation (regex masks, lengths, bounds, choice counts, file limits), layout hints, groups/repeaters as generated subforms, lookup descriptors, submission message/continue/redirect/API | Exported tree is accepted by the AchieveForms `FormEngine`. |
+| Form title/description, sections, fields, choices, required/read-only/display conditions, validation (regex masks, lengths, bounds, choice counts, file limits), layout hints, groups/repeaters as generated subforms, lookup descriptors, submission message/continue/redirect/API | Exported tree is accepted by the AchieveForms `AchieveFormEngine`. |
 | Crown Expression → AchieveForms syntax | Common comparisons/booleans/strings/lists/functions are printed in AchieveForms syntax; Crown-only features (for example `sumBy` aggregates, conditionals on exported routes) have no native AchieveForms equivalent. |
 | Flow stages and actions | A single AchieveForms form definition has no native multi-stage workflow; reverse export produces the form definition and submission settings only. |
 | Not round-trippable | Source-specific process stages, lookup/data adapters, custom JavaScript, printable/payment integrations, table/popup subform presentation and localisation resources. |

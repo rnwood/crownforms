@@ -1,6 +1,6 @@
 import manifestJson from "../../../corpus/manifest.json";
-import neutralManifestJson from "../../../corpus/neutral/manifest.json";
-import type { FormTree, NeutralForm } from "@crownforms/core";
+import formManifestJson from "../../../corpus/converted/manifest.json";
+import type { FormTree, FormDefinition } from "@crownforms/core";
 
 export interface CorpusForm {
   slug: string;
@@ -35,16 +35,16 @@ export interface CorpusManifest {
 
 export const manifest = manifestJson as unknown as CorpusManifest;
 
-export interface NeutralCorpusEntry {
+export interface FormCorpusEntry {
   id: string;
   vendor: "achieveforms" | "goss" | "jadu" | "powerpages" | "crownforms";
   kind: string;
   name: string;
   title: string;
   raw: string;
-  neutral: string;
+  form: string;
   rawSha256: string;
-  neutralSha256: string;
+  formSha256: string;
   sections: number;
   fields: number;
   inputFields: number;
@@ -55,7 +55,7 @@ export interface NeutralCorpusEntry {
   issues: Array<{ severity: string; code: string; message: string; path?: string }>;
 }
 
-export interface NeutralCorpusManifest {
+export interface FormCorpusManifest {
   schemaVersion: number;
   format: string;
   version: string;
@@ -72,32 +72,32 @@ export interface NeutralCorpusManifest {
     formulaErrors: number;
     issues: number;
   };
-  entries: NeutralCorpusEntry[];
+  entries: FormCorpusEntry[];
 }
 
-export const neutralManifest = neutralManifestJson as unknown as NeutralCorpusManifest;
+export const formManifest = formManifestJson as unknown as FormCorpusManifest;
 
-/** URL slug for a neutral-format snapshot, e.g. `neutral:jadu-blue-badge`. */
-export function neutralSlug(id: string): string {
-  return `neutral:${id}`;
+/** URL slug for a form-format snapshot, e.g. `form:jadu-blue-badge`. */
+export function formSlug(id: string): string {
+  return `form:${id}`;
 }
 
-export function isNeutralSlug(slug: string): boolean {
-  return slug.startsWith("neutral:");
+export function isFormSlug(slug: string): boolean {
+  return slug.startsWith("form:");
 }
 
-export function neutralIdFromSlug(slug: string): string {
-  return slug.slice("neutral:".length);
+export function formIdFromSlug(slug: string): string {
+  return slug.slice("form:".length);
 }
 
-const neutralModules = import.meta.glob<NeutralForm>("../../../corpus/neutral/**/*.neutral.json", { import: "default" });
+const formModules = import.meta.glob<FormDefinition>("../../../corpus/converted/**/*.form.json", { import: "default" });
 
-export async function loadNeutralCorpusForm(id: string): Promise<NeutralForm> {
-  const entry = neutralManifest.entries.find((candidate) => candidate.id === id);
-  if (!entry) throw new Error(`No neutral form named "${id}".`);
-  const suffix = `/${entry.neutral}`;
-  const match = Object.entries(neutralModules).find(([key]) => key.replaceAll("\\", "/").endsWith(suffix));
-  if (!match) throw new Error(`Neutral snapshot "${entry.neutral}" is not bundled in this build.`);
+export async function loadForm(id: string): Promise<FormDefinition> {
+  const entry = formManifest.entries.find((candidate) => candidate.id === id);
+  if (!entry) throw new Error(`No converted form named "${id}".`);
+  const suffix = `/${entry.form}`;
+  const match = Object.entries(formModules).find(([key]) => key.replaceAll("\\", "/").endsWith(suffix));
+  if (!match) throw new Error(`Converted snapshot "${entry.form}" is not bundled in this build.`);
   return match[1]();
 }
 

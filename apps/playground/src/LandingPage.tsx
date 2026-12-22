@@ -1,13 +1,13 @@
 import { useMemo, useState, type FormEvent, type MouseEvent } from "react";
 import { GovUkPage } from "@crownforms/renderer";
-import { VENDOR_LABELS, hostLabel, loadRemoteForm, manifest, neutralManifest, neutralSlug, type CorpusForm, type NeutralCorpusEntry, type RemoteFormResult } from "./corpus";
+import { VENDOR_LABELS, hostLabel, loadRemoteForm, manifest, formManifest, formSlug, type CorpusForm, type FormCorpusEntry, type RemoteFormResult } from "./corpus";
 
 const GITHUB_BASE = "https://github.com/rnwood/crownforms/blob/master";
 
 interface LandingPageProps {
   onOpenForm: (slug: string) => void;
   onOpenDesigner: (slug: string) => void;
-  onOpenFlow: (neutralId: string) => void;
+  onOpenFlow: (formId: string) => void;
   onOpenRemote: (result: RemoteFormResult, sourceUrl: string) => void;
 }
 
@@ -80,7 +80,7 @@ function FormRow({ form, onOpen, onInspect, onFlow }: { form: CorpusForm; onOpen
         </a>
         <a
           className="govuk-link"
-          href={`?form=${encodeURIComponent(`neutral:${form.slug}`)}&view=flow`}
+          href={`?form=${encodeURIComponent(`form:${form.slug}`)}&view=flow`}
           onClick={(event) => openWithSpa(event, onFlow)}
         >
           Flow designer<span className="govuk-visually-hidden"> for {form.formName}</span>
@@ -108,8 +108,8 @@ export function LandingPage({ onOpenForm, onOpenDesigner, onOpenFlow, onOpenRemo
   }, [filter]);
 
   const typeCount = Object.keys(manifest.totals.byFieldType).length;
-  const vendorEntries = useMemo<NeutralCorpusEntry[]>(
-    () => neutralManifest.entries.filter((entry) => entry.vendor !== "achieveforms"),
+  const vendorEntries = useMemo<FormCorpusEntry[]>(
+    () => formManifest.entries.filter((entry) => entry.vendor !== "achieveforms"),
     [],
   );
 
@@ -197,7 +197,7 @@ export function LandingPage({ onOpenForm, onOpenDesigner, onOpenFlow, onOpenRemo
           <span className="cf-stat__label">distinct field types</span>
         </div>
         <div className="cf-stat">
-          <span className="cf-stat__number">{formatNumber(neutralManifest.totals.formulas)}</span>
+          <span className="cf-stat__number">{formatNumber(formManifest.totals.formulas)}</span>
           <span className="cf-stat__label">Crown Expression formulas compiled</span>
         </div>
       </div>
@@ -356,7 +356,7 @@ export function LandingPage({ onOpenForm, onOpenDesigner, onOpenFlow, onOpenRemo
               </h2>
               <a
                 className="govuk-button govuk-button--secondary govuk-!-margin-bottom-2"
-                href={`?form=${encodeURIComponent("neutral:new")}&view=flow`}
+                href={`?form=${encodeURIComponent("form:new")}&view=flow`}
                 onClick={(event) => openWithSpa(event, () => onOpenFlow("new"))}
               >
                 New service flow (React Flow)
@@ -364,18 +364,18 @@ export function LandingPage({ onOpenForm, onOpenDesigner, onOpenFlow, onOpenRemo
             </div>
             <p className="govuk-body">
               Source definitions stay in their original format and are converted in the browser into CrownForms format
-              (<code>crownforms/neutral v{neutralManifest.version}</code>) with Crown Expression logic and multi-stage flows
+              (<code>crownforms/form v{formManifest.version}</code>) with Crown Expression logic and multi-stage flows
               (forms, conditions, redirects and actions). Converters cover all {manifest.totals.rootForms} public AchieveForms trees,
               GOSS iCM exports, Jadu XFP packages (including real Jadu Library forms) and Power Pages ALM YAML for both the
               classic and enhanced data model layouts, simple and multistep. Converted examples, warnings and formula checks
               are listed in the{" "}
-              <a className="govuk-link" href={`${GITHUB_BASE}/corpus/neutral/manifest.json`}>
+              <a className="govuk-link" href={`${GITHUB_BASE}/corpus/converted/manifest.json`}>
                 converted forms manifest
               </a>
               .
             </p>
             <div className="cf-table-scroll">
-              <table className="govuk-table cf-neutral-table">
+              <table className="govuk-table cf-form-table">
                 <caption className="govuk-visually-hidden">
                   GOSS, Jadu and Power Pages definitions converted to the CrownForms format
                 </caption>
@@ -397,8 +397,8 @@ export function LandingPage({ onOpenForm, onOpenDesigner, onOpenFlow, onOpenRemo
                 </thead>
                 <tbody className="govuk-table__body">
                   {vendorEntries.map((entry) => {
-                    const slug = neutralSlug(entry.id);
-                    const flowSlug = `neutral:${entry.id}`;
+                    const slug = formSlug(entry.id);
+                    const flowSlug = `form:${entry.id}`;
                     const issues = entry.issues.length;
                     return (
                       <tr className="govuk-table__row" key={entry.id}>
@@ -463,11 +463,11 @@ export function LandingPage({ onOpenForm, onOpenDesigner, onOpenFlow, onOpenRemo
               </table>
             </div>
             <p className="govuk-body-s cf-corpus-meta">
-              Converted totals: {neutralManifest.totals.forms} forms ({Object.entries(neutralManifest.totals.byVendor)
+              Converted totals: {formManifest.totals.forms} forms ({Object.entries(formManifest.totals.byVendor)
                 .map(([vendor, count]) => `${count} ${VENDOR_LABELS[vendor] ?? vendor}`)
-                .join(", ")}) · {formatNumber(neutralManifest.totals.fields)} fields ·{" "}
-              {formatNumber(neutralManifest.totals.formulas)} formulas · {neutralManifest.totals.formulaErrors} formula compilation errors ·{" "}
-              {neutralManifest.totals.stages} flow stages · {neutralManifest.totals.actions} actions. See{" "}
+                .join(", ")}) · {formatNumber(formManifest.totals.fields)} fields ·{" "}
+              {formatNumber(formManifest.totals.formulas)} formulas · {formManifest.totals.formulaErrors} formula compilation errors ·{" "}
+              {formManifest.totals.stages} flow stages · {formManifest.totals.actions} actions. See{" "}
               <a className="govuk-link" href={`${GITHUB_BASE}/docs/form-format.md`}>
                 the format, flow and adapter notes
               </a>

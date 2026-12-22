@@ -40,9 +40,9 @@ The directory also holds definitions from other platforms (details and provenanc
 
 ### Converted examples
 
-`neutral/` contains generated common-format JSON for all **28 forms** (17 AchieveForms, 2 GOSS, 4 Jadu, 5 Power Pages) and `neutral/manifest.json` with field/formula/flow/action counts, warnings and SHA-256 hashes. Totals: 109 sections, 3,146 fields, 1,156 Crown Expression formulas, 140 flow stages, 72 actions, 77 conversion warnings, 0 formula compilation errors. Regenerate with `pnpm neutral:build`. Mapping details and limitations are in [`../docs/form-format.md`](../docs/form-format.md) and [`../docs/compatibility.md`](../docs/compatibility.md).
+`converted/` contains generated common-format JSON for all **28 forms** (17 AchieveForms, 2 GOSS, 4 Jadu, 5 Power Pages) and `converted/manifest.json` with field/formula/flow/action counts, warnings and SHA-256 hashes. Totals: 109 sections, 3,146 fields, 1,156 Crown Expression formulas, 140 flow stages, 72 actions, 77 conversion warnings, 0 formula compilation errors. Regenerate with `pnpm form:build`. Mapping details and limitations are in [`../docs/form-format.md`](../docs/form-format.md) and [`../docs/compatibility.md`](../docs/compatibility.md).
 
-Source definitions are kept in their original formats; convert on load with `convertToNeutral` / `convertAllToNeutral` from `@crownforms/core`.
+Source definitions are kept in their original formats; convert on load with `convertToForm` / `convertAllToForm` from `@crownforms/core`.
 
 ## AchieveForms forms
 

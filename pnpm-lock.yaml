@@ -65,6 +65,9 @@ importers:
 
   packages/core:
     dependencies:
+      acorn:
+        specifier: ^8.19.2
+        version: 8.19.2
       fflate:
         specifier: ^0.8.4
         version: 0.8.4

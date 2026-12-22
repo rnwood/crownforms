@@ -3,7 +3,7 @@
 The playground includes two editors:
 
 - the **AchieveForms designer** (`/?form=form-006&view=designer`), built with Fluent UI v9, for AchieveForms definitions; and
-- the **React Flow flow designer** (`/?form=neutral:<id>&view=flow` or `/?form=neutral:new&view=flow`), for common-format multi-stage services.
+- the **React Flow flow designer** (`/?form=form:<id>&view=flow` or `/?form=form:new&view=flow`), for common-format multi-stage services.
 
 Both run entirely in the browser. Drafts live in `localStorage`; nothing is uploaded.
 The React Flow designer is described in [form-format.md](form-format.md#react-flow-flow-designer).

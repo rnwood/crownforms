@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { NeutralFlow } from "@crownforms/core";
+import type { FormFlow } from "@crownforms/core";
 import {
   FLOW_NODE_WIDTH,
   ensureFlowLayout,
@@ -8,7 +8,7 @@ import {
   stageTargets,
 } from "../src/flow-layout";
 
-function flow(stages: NeutralFlow["stages"], start: string): NeutralFlow {
+function flow(stages: FormFlow["stages"], start: string): FormFlow {
   return { start, stages };
 }
 

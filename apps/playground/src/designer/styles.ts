@@ -127,7 +127,9 @@ export const useDesignerStyles = makeStyles({
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
+    flexWrap: "wrap",
     columnGap: "8px",
+    rowGap: "8px",
     ...shorthands.padding("12px", "14px", "10px", "14px"),
     borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
     backgroundColor: tokens.colorNeutralBackground1,
@@ -239,6 +241,14 @@ export const useDesignerStyles = makeStyles({
   },
   previewMeta: {
     color: tokens.colorNeutralForeground3,
+  },
+  previewActions: {
+    display: "flex",
+    alignItems: "center",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    columnGap: "4px",
+    rowGap: "4px",
   },
   sectionDivider: {
     ...shorthands.margin("4px", "0", "0", "0"),

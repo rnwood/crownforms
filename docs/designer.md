@@ -40,6 +40,7 @@ In the AchieveForms designer the editor uses AchieveForms dialect (`{field}` tok
 - **Import** accepts an AchieveForms tree (`{ root, subforms }`) or a single form definition.
 - **Export** downloads the working definition as a JSON tree.
 - **Preview** opens the current working copy as a live GDS or compatibility preview (and saves a draft).
+- **Inspect live form state** toggles the preview panel from the live preview to the state inspector for the same current preview engine instance: diagnostics, values, visible validation errors and summary model. Answers entered in the preview are preserved when switching back, and **Reset preview** clears the state and returns to the preview.
 
 ### Keyboard and accessibility notes
 

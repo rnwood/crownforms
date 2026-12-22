@@ -333,6 +333,44 @@ test.describe("CrownForms playground", () => {
     await expect(page.locator(".cf-mode-compatibility")).toHaveCount(0);
   });
 
+  test("inspects the current preview form instance inside the designer preview panel", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/?form=form-006&view=designer");
+    await expect(page.getByText("CrownForms designer")).toBeVisible();
+    const preview = page.getByTestId("live-preview");
+    await expect(preview).toBeVisible();
+
+    // Enter data in the live preview instance, including a conditional field.
+    await preview.getByLabel("Number and ages of occupants").fill("2 adults, 3 children");
+    await preview.getByRole("radio", { name: "Yes" }).check();
+    await expect(preview.getByRole("group", { name: "What date?" })).toBeVisible();
+
+    // The inspector replaces the preview area and reads the same preview engine instance.
+    await page.getByRole("button", { name: "Inspect live form state" }).click();
+    await expect(preview).toBeHidden();
+    const inspector = page.getByTestId("designer-live-state");
+    await expect(inspector).toBeVisible();
+    await expect(page.getByText("Current preview form instance")).toBeVisible();
+    await expect(inspector).toContainText("sections visible");
+    const values = inspector.getByLabel("Current form values as JSON");
+    await expect(values).toContainText('"occupant": "2 adults, 3 children"');
+    await expect(values).toContainText('"contact": "yes"');
+    await expect(page.getByRole("button", { name: "Back to live preview" })).toBeVisible();
+
+    // Returning to live preview keeps the current answers.
+    await page.getByRole("button", { name: "Back to live preview" }).click();
+    await expect(preview).toBeVisible();
+    await expect(preview.getByLabel("Number and ages of occupants")).toHaveValue("2 adults, 3 children");
+    await expect(preview.getByRole("group", { name: "What date?" })).toBeVisible();
+
+    // Reset preview from the inspector returns to a clean preview.
+    await page.getByRole("button", { name: "Inspect live form state" }).click();
+    await page.getByRole("button", { name: "Reset preview" }).click();
+    await expect(preview).toBeVisible();
+    await expect(inspector).toHaveCount(0);
+    await expect(preview.getByLabel("Number and ages of occupants")).toHaveValue("");
+  });
+
   test("creates a new form/service, edits fields, saves a draft, reloads it and previews it", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto("/?form=form-006&view=designer");

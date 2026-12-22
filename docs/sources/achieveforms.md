@@ -174,7 +174,7 @@ function and the condition/validation fails.
 | Email/printable/HTTP/database/file integrations, PDFs, payment gateways (PayBridge-style) | **Host adapters / out of scope** — never called by the runtime. |
 | Custom JavaScript (`entityFormClientValidate`, field `action`, form init scripts, custom HTML scripts) | **Never executed**. HTML content is sanitised before display. |
 | reCAPTCHA (`requireRecaptcha`, messages), geolocation, ClamAV upload scanning, server-side lookup validation | **Preserved or out of scope** — host/platform concerns. |
-| Process/stage routing (`AF-Process-…`, `AF-Stage-…`), route conditions, escalations/timers, parallel routing, case/task statuses, Task API/FillTask API | **Out of scope** — a published form definition is one form; multi-stage services are modelled by the common flow format and authored in the flow designer. |
+| Process/stage routing (`AF-Process-…`, `AF-Stage-…`), route conditions, escalations/timers, parallel routing, case/task statuses, Task API/FillTask API | **Out of scope** — a published form definition is one form; multi-stage services can be expressed with the common flow format and rendered by the common FormRenderer. |
 
 ### Scripting with the JavaScript API
 

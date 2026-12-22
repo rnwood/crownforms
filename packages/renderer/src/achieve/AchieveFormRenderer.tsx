@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useMemo,
   useRef,
@@ -11,7 +12,7 @@ import { GovUkErrorSummary } from "../components/GovUkComponents";
 import { GovUkPage, type GovUkPageProps } from "../layout/GovUkPage";
 import { cx, errorSummaryText } from "./helpers";
 import type { AchieveFormProps, AchieveFormRendererProps } from "./types";
-import { SectionFields } from "./AchieveFieldRenderer";
+import { HiddenPreview, SectionFields } from "./AchieveFieldRenderer";
 import { AnswersSummary } from "./summary";
 import { ConfirmationView, FormHeading } from "./views";
 import { createSubmitContext, defaultEngineOptions, defaultSubmitHandler } from "./submission";
@@ -30,6 +31,10 @@ export function AchieveFormRenderer({
   renderMap,
   wizard,
   showSummary = true,
+  showHidden = false,
+  previewSelection = false,
+  previewSelectedField,
+  previewSelectedSection,
   backHref,
   onRestart,
   onEngineCreated,
@@ -84,6 +89,7 @@ export function AchieveFormRenderer({
   }, [focusSignal, focusTarget]);
 
   const visibleSections = snapshot.visibleSections;
+  const sectionsToRender = showHidden ? snapshot.sections : visibleSections;
   const activeSection =
     visibleSections.find((section) => section.key === activeSectionKey) ?? visibleSections[0] ?? null;
 
@@ -323,6 +329,10 @@ export function AchieveFormRenderer({
                   mode={mode}
                   renderMap={renderMap}
                   onAction={onAction}
+                  showHidden={showHidden}
+                  previewSelection={previewSelection}
+                  previewSelectedField={previewSelectedField}
+                  previewSelectedSection={previewSelectedSection}
                 />
               ) : (
                 <p className="govuk-body">This form has no visible sections.</p>
@@ -339,18 +349,37 @@ export function AchieveFormRenderer({
                 {snapshot.name}
               </h1>
               {snapshot.description ? <p className="govuk-body-l">{snapshot.description}</p> : null}
-              {visibleSections.map((section) =>
-                mode === "gds" && totalVisible === 1 && section.key === visibleSections[0]?.key ? (
+              {sectionsToRender.map((section) => {
+                const isHidden = !section.visible;
+                const isSingleVisibleGds =
+                  !showHidden &&
+                  !previewSelection &&
+                  !isHidden &&
+                  mode === "gds" &&
+                  totalVisible === 1 &&
+                  section.key === visibleSections[0]?.key;
+                const selectedSection = previewSelectedSection === section.templateKey;
+                const content = isSingleVisibleGds ? (
                   <SectionFields
-                    key={section.key}
                     section={section}
                     engine={engine}
                     mode={mode}
                     renderMap={renderMap}
                     onAction={onAction}
+                    showHidden={showHidden}
+                    previewSelection={previewSelection}
+                    previewSelectedField={previewSelectedField}
+                    previewSelectedSection={previewSelectedSection}
                   />
                 ) : (
-                  <section key={section.key} aria-labelledby={`${section.errorDomId}-heading`}>
+                  <section
+                    aria-labelledby={`${section.errorDomId}-heading`}
+                    className={`cf-preview-section${selectedSection ? " cf-preview-section--selected" : ""}`}
+                    data-cf-section-template={
+                      showHidden || previewSelection ? section.templateKey : undefined
+                    }
+                    data-preview-selected={selectedSection ? "true" : undefined}
+                  >
                     <h2 className="govuk-heading-l" id={`${section.errorDomId}-heading`}>
                       {section.title}
                     </h2>
@@ -367,10 +396,22 @@ export function AchieveFormRenderer({
                       mode={mode}
                       renderMap={renderMap}
                       onAction={onAction}
+                      showHidden={showHidden}
+                      previewSelection={previewSelection}
+                      previewSelectedField={previewSelectedField}
+                      previewSelectedSection={previewSelectedSection}
                     />
                   </section>
-                ),
-              )}
+                );
+                if (isHidden) {
+                  return (
+                    <HiddenPreview key={section.key} kind="Section" reason={section.hiddenReason}>
+                      {content}
+                    </HiddenPreview>
+                  );
+                }
+                return <Fragment key={section.key}>{content}</Fragment>;
+              })}
               {showSummaryStage ? (
                 <section className="cf-summary-section" aria-labelledby="cf-inline-summary-heading">
                   <h2 className="govuk-heading-l" id="cf-inline-summary-heading">

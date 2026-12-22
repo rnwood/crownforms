@@ -33,8 +33,9 @@ The implementation is in [`packages/core/src/common/`](../packages/core/src/comm
 | `index.ts` | `convertToForm`, `convertAllToForm`, `detectFormFormat`, ZIP handling and re-exports |
 
 The renderer adds `FormRenderer` (GOV.UK Design System, flow-aware and
-lookup-aware), and the playground adds converted previews plus the React Flow
-flow designer.
+lookup-aware), and the default host renders published forms through
+`ServerFormRenderer`; the admin designer edits AchieveForms trees and examples
+are imported through the **Import example** dialog.
 
 ## The common form format
 
@@ -125,7 +126,7 @@ The renderer creates the API per engine and exposes it in three ways:
 - an `apiRef` holding the current `FormApi` (cleared on unmount);
 - a `formApi` property on the DOM root
   (`[data-form-id="<form id>"]`), retrieved with
-  `getFormApi(elementOrSelector?)`. In the playground preview the bound
+  `getFormApi(elementOrSelector?)`. In the admin Examples preview the bound
   API is also available as `window.crownForms` for console experiments.
 
 Headless use (`new FormApi(engine)` or
@@ -246,13 +247,10 @@ plan. GOSS handler scripts whose effects are already converted to declarative
 visibility/required/read-only/formula rules carry `autoRun: false`; their plans
 remain available in metadata for hosts that want to run them directly.
 
-**Designer warnings.** The React Flow flow designer lists every unimplemented
-formula function and every unmapped script snippet in an "Implementation
-warnings" banner above the canvas. Each warning shows the affected stage,
-route, action or question and a **Show in designer** button that selects the
-stage/route and scrolls to and highlights the field, route or action card.
-`collectFormImplementationWarnings(form, { knownFunctions? })` from
-`@crownforms/core` computes the same list for hosts and tests.
+**Implementation warnings.** `collectFormImplementationWarnings(form, { knownFunctions? })`
+from `@crownforms/core` lists every unimplemented formula function and every
+unmapped script snippet. The AchieveForms designer surfaces these as per-node
+issues in the inspector; hosts can use the same helper for their own warnings UI.
 
 Features outside the mapped subset remain inert metadata rather than executable
 code.
@@ -346,15 +344,16 @@ only the parentheses needed to preserve meaning.
 
 ### The expression editor
 
-The playground's expression editor (`apps/playground/src/expression-editor/ExpressionEditor.tsx`,
+The expression editor (`packages/designer/src/expression-editor/ExpressionEditor.tsx`,
 with shared logic split into dialect, parser, highlighting, builder and style modules)
 supports two dialects:
 
 - **AchieveForms** (used in the AchieveForms designer): `{field}` tokens,
   AchieveForms functions and operators, including its shared `and`/`or`
   precedence.
-- **Crown Expression** (used in the flow designer): plain identifiers,
-  `==`/`!=`, `and`/`or`/`not`, lists and the Crown functions above.
+- **Crown Expression** (available through the expression engine and for
+  common-format flows): plain identifiers, `==`/`!=`, `and`/`or`/`not`, lists
+  and the Crown functions above.
 
 In both modes it provides syntax highlighting, autocomplete for fields,
 functions and operators, live validation with an error message, a live "currently"
@@ -362,9 +361,8 @@ result when preview values exist, formula help tabs (fields, functions,
 operators, examples) and a visual builder for comparisons, nested AND/OR/NOT
 groups, calculations and function calls. The builder opens with the current
 expression parsed; anything it cannot represent is flagged and left untouched
-unless you apply the builder. In the flow designer it is wired to stage
-conditions, route conditions, action guards, field visibility, required-when and
-calculated-value expressions.
+unless you apply the builder. In the AchieveForms designer it edits field and
+section display, required, read-only and validation conditions.
 
 ## Importing and conversion
 
@@ -534,57 +532,6 @@ in [compatibility.md](compatibility.md#power-pages).
   `issues` and either simplified or omitted. Some source-specific flow steps,
   platform integrations and non-field metadata do not round-trip.
 
-## React Flow flow designer
-
-The playground route `/?form=form:<id>&view=flow` (or
-`/?form=form:new&view=flow`) opens the lazy-loaded flow designer
-(`apps/playground/src/flow-designer/FlowDesignerPage.tsx`). It is built with
-Fluent UI v9 controls and `@xyflow/react` (React Flow).
-
-- **Canvas**: stages are laid out top-to-bottom by a layered layout
-  (`flow-designer/layout.ts`): rows follow the longest path from predecessors (loops are
-  detected and ignored for layering), rows are ordered by barycentre sweeps to
-  reduce crossings and centred under the flow above them. Each stage card shows
-  its type, title, a Start badge, field/section info, a condition preview and
-  action badges.
-- **Connectors**: a top target handle, a bottom source handle for the default
-  next step, and separate right-edge source handles for each conditional route.
-  Route edges are colour-coded and labelled with their condition (shortened on
-  the canvas, full in the inspector); the default edge is grey. Edges are
-  selected independently, so a route can be edited from either its edge or the
-  source stage. Dragging from the bottom handle sets the default next step;
-  dragging from a route handle sets or adds that route.
-- **Inspector**: edit the stage title, form section and section title, fields
-  (label, type, required, plus visibility/required-when/calculated expressions),
-  stage condition, default next step, conditional routes (expression, label,
-  target), actions (type, title, type-specific settings such as redirect URL,
-  message, recipient or JSON config, plus an optional run-only-when guard) and
-  delete stages. Service title/name/description and the stage list are edited
-  from the empty-selection view. Saved drafts from this browser can be loaded
-  from the inspector.
-- **Expressions**: every condition, route, action guard and field expression uses
-  the Crown Expression mode of the expression editor, with live values from a
-  preview engine for field names.
-- **Toolbar**: Save draft, Preview flow, Add form step / condition / redirect /
-  action, Auto layout, New flow, Import JSON, Export form JSON, Export
-  AchieveForms JSON, and Export Power Pages ZIP in either classic or modern
-  schema. Exports download files; imports accept a common-format JSON file.
-- **Drafts**: drafts are stored in browser `localStorage`
-  (`crownforms.flow.drafts.v1`) and can be previewed at
-  `/?form=form:local:<draftId>`.
-- **Implementation warnings**: imported forms with unimplemented formula
-  functions or unmapped vendor script functions show an **Implementation
-  warnings** banner above the canvas. Each warning names the affected stage,
-  route, action or question; **Show in designer** selects the target stage or
-  route, fits the canvas to it and scrolls to/focuses the highlighted field,
-  route or action card. `collectFormImplementationWarnings(form)` exposes the
-  same list from `@crownforms/core`.
-
-Known limits: the field editor is deliberately compact (basic properties); for
-complex choices or validation, edit the form JSON and re-import. The canvas
-layout is automatic when flows are loaded/imported or when Auto layout is used,
-and manual positions are kept otherwise.
-
 ## Sample library and evidence
 
 `pnpm form:build` converts everything under `corpus/` and writes JSON
@@ -617,10 +564,10 @@ Provenance and licences are recorded in `corpus/vendor/sources.json`,
   `FormApi` script plans; only the mapped subset runs automatically via the
   plan interpreter. Unmapped statements, arbitrary custom scripts, DOM/timers,
   SDK calls without a common engine operation and complex JavaScript remain
-  inert metadata with warnings, and the flow designer lists them with jump
-  links. Power Pages external navigation uses an optional host provider;
-  server logic, plug-ins, Web API/Dataverse writes and plug-ins remain host
-  concerns.
+  inert metadata with warnings exposed through
+  `collectFormImplementationWarnings`. Power Pages external navigation uses an
+  optional host provider; server logic, plug-ins, Web API/Dataverse writes and
+  plug-ins remain host concerns.
 - **Jadu:** section-level and branching clauses that depend on runtime concepts
   not available in the common format (submission channel, user type, page
   visited, date/time) are preserved but not executed. Predefined (GUID)
@@ -651,13 +598,11 @@ Provenance and licences are recorded in `corpus/vendor/sources.json`,
   function table in [compatibility.md](compatibility.md#achieveforms).
 - **Expressions and calculation warnings:** `FormRenderer`/`FormEngine` evaluate
   Crown Expression formulas; functions outside the built-in set require host
-  functions. The flow designer's Implementation warnings banner lists every
-  unknown function in section/field/stage/route/action expressions and every
-  unmapped vendor script snippet, with **Show in designer** jump buttons that
-  select the stage/route and scroll to and focus/highlight the question, route
-  or action card. `collectFormImplementationWarnings(form)` exposes the same
-  data to hosts/tests.
-- **Flow designer field editing:** compact field authoring on the canvas;
-  advanced validation/choice properties are edited through form JSON import.
+  functions. `collectFormImplementationWarnings(form)` lists every unknown
+  function in section/field/stage/route/action expressions and every unmapped
+  vendor script snippet for hosts and tests to surface.
+- **Designer scope:** the embedded designer edits AchieveForms definitions,
+  conditions, choices, lookups and form metadata; common-format multistage flows
+  can be rendered but are not authored in this UI.
 - **Validation evidence:** automated tests and axe accessibility scans are
   extensive but do not replace a manual accessibility audit before live use.

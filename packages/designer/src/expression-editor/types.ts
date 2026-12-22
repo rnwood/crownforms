@@ -18,6 +18,8 @@ export interface ExpressionEditorProps {
   evaluateToken?: (path: string) => unknown;
   /** Present the visual builder in a modal dialog (default) or inline inside a hosting dialog/panel. */
   builderMode?: "dialog" | "inline";
+  /** Hide the built-in Visual builder button/dialog when a host dialog provides its own mode switch. Default true. */
+  showVisualBuilder?: boolean;
 }
 
 export interface Trigger {

@@ -26,18 +26,23 @@
   "scripts": {
     "build": "tsup src/index.ts src/cli.ts --format esm --dts --clean --sourcemap && node scripts/build-client.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@crownforms/core": "workspace:*",
+    "@crownforms/designer": "workspace:*",
     "@crownforms/renderer": "workspace:*",
     "@crownforms/server": "workspace:*",
+    "@fluentui/react-components": "9.75.3",
+    "@fluentui/react-icons": "2.0.348",
     "govuk-frontend": "6.6.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "@crownforms/designer": "workspace:*"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

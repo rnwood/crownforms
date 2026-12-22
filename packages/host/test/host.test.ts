@@ -52,6 +52,13 @@ function createTestHost(overrides: Partial<CrownFormsHostOptions> = {}) {
       ...serviceOverrides,
     },
   });
+  host.auth.addGrant({
+    scopeType: "global",
+    scopeId: "global",
+    subjectType: "team",
+    subjectId: "anonymous",
+    permission: "forms.complete",
+  });
   hosts.push(host);
   return {
     host,

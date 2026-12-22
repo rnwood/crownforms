@@ -1,10 +1,14 @@
 import { createRoot } from "react-dom/client";
+import { FluentProvider } from "@fluentui/react-components";
 import "govuk-frontend/dist/govuk/govuk-frontend.min.css";
 import "@crownforms/renderer/styles.css";
 import "./host-client.css";
 import { readBootstrap } from "./bootstrap";
 import { PublicApp } from "./PublicApp";
+import { PublicLoginPage } from "./PublicLoginPage";
+import { EmbeddedFormApp } from "./EmbeddedFormApp";
 import { AdminApp } from "./admin/AdminApp";
+import { adminTheme } from "./admin/adminTheme";
 
 const bootstrap = readBootstrap();
 
@@ -14,7 +18,16 @@ function App() {
   const isAdmin = bootstrap.basePath
     ? pathname === adminPrefix || pathname.startsWith(`${adminPrefix}/`)
     : pathname === "/admin" || pathname.startsWith("/admin/");
-  return isAdmin ? <AdminApp bootstrap={bootstrap} /> : <PublicApp bootstrap={bootstrap} />;
+  if (isAdmin) {
+    return (
+      <FluentProvider theme={adminTheme} style={{ minHeight: "100vh" }}>
+        <AdminApp bootstrap={bootstrap} />
+      </FluentProvider>
+    );
+  }
+  if (bootstrap.page === "login") return <PublicLoginPage bootstrap={bootstrap} />;
+  if (bootstrap.embed) return <EmbeddedFormApp bootstrap={bootstrap} />;
+  return <PublicApp bootstrap={bootstrap} />;
 }
 
 const container = document.getElementById("root");

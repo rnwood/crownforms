@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { AchieveFormEngine, FieldView, RendererMode, SectionView } from "@crownforms/core";
 import type { AchieveFormProps, AchieveRenderMapContext, ControlProps } from "../types";
 import { cx, errorId, sourceClass, stringValue } from "../helpers";
-import { AchieveFieldRenderer } from "../AchieveFieldRenderer";
+import { AchieveFieldRenderer, HiddenPreview } from "../AchieveFieldRenderer";
 
 /* -------------------------------------------------------------------------- */
 /* Subforms                                                                   */
@@ -15,6 +15,10 @@ export function SubformField({
   renderMap,
   onAction,
   headingLevel = 2,
+  showHidden = false,
+  previewSelection = false,
+  previewSelectedField,
+  previewSelectedSection,
 }: ControlProps) {
   const headingTag = `h${Math.min(Math.max(headingLevel, 2), 6)}` as "h2" | "h3" | "h4" | "h5" | "h6";
   const HeadingTag = headingTag;
@@ -82,19 +86,22 @@ export function SubformField({
                   ) : null}
                 </div>
               ) : null}
-              {instance.sections
-                .filter((section) => section.visible)
-                .map((section) => (
-                  <SubformSection
-                    key={section.key}
-                    section={section}
-                    engine={engine}
-                    mode={mode}
-                    renderMap={renderMap}
-                    onAction={onAction}
-                    headingLevel={Math.min(headingLevel + (repeatable ? 2 : 1), 6)}
-                  />
-                ))}
+              {(showHidden ? instance.sections : instance.sections.filter((section) => section.visible)).map((section) => (
+                <SubformSection
+                  key={section.key}
+                  section={section}
+                  engine={engine}
+                  mode={mode}
+                  renderMap={renderMap}
+                  onAction={onAction}
+                  headingLevel={Math.min(headingLevel + (repeatable ? 2 : 1), 6)}
+                  showHidden={showHidden}
+                  previewSelection={previewSelection}
+                  previewSelectedField={previewSelectedField}
+                  previewSelectedSection={previewSelectedSection}
+                  suppressHidden={!field.visible}
+                />
+              ))}
             </section>
           );
         })}
@@ -120,6 +127,11 @@ function SubformSection({
   renderMap,
   onAction,
   headingLevel,
+  showHidden,
+  previewSelection,
+  previewSelectedField,
+  previewSelectedSection,
+  suppressHidden,
 }: {
   section: SectionView;
   engine: AchieveFormEngine;
@@ -127,11 +139,23 @@ function SubformSection({
   renderMap?: (context: AchieveRenderMapContext) => ReactNode;
   onAction?: AchieveFormProps["onAction"];
   headingLevel: number;
+  showHidden: boolean;
+  previewSelection: boolean;
+  previewSelectedField?: string;
+  previewSelectedSection?: string;
+  suppressHidden: boolean;
 }) {
   const HeadingTag = `h${Math.min(Math.max(headingLevel, 3), 6)}` as "h3" | "h4" | "h5" | "h6";
   const showTitle = section.title.trim() !== "" && !/^section\s*\d+$/i.test(section.title.trim());
-  return (
-    <div className="cf-subform-section">
+  const fields = showHidden ? section.fields : section.fields.filter((child) => child.visible);
+  const wrapForPreview = showHidden || previewSelection;
+  const selectedSection = previewSelectedSection === section.templateKey;
+  const content = (
+    <div
+      className={`cf-subform-section cf-preview-section${selectedSection ? " cf-preview-section--selected" : ""}`}
+      data-cf-section-template={wrapForPreview ? section.templateKey : undefined}
+      data-preview-selected={selectedSection ? "true" : undefined}
+    >
       {showTitle ? <HeadingTag className="govuk-heading-s">{section.title}</HeadingTag> : null}
       {section.error ? (
         <div className="govuk-form-group govuk-form-group--error" id={section.errorDomId}>
@@ -140,19 +164,52 @@ function SubformSection({
           </p>
         </div>
       ) : null}
-      {section.fields
-        .filter((child) => child.visible)
-        .map((child) => (
+      {fields.map((child) => {
+        const renderer = (
           <AchieveFieldRenderer
-            key={child.key}
             field={child}
             engine={engine}
             mode={mode}
             renderMap={renderMap}
             onAction={onAction}
             headingLevel={headingLevel + 1}
+            showHidden={showHidden}
+            previewSelection={previewSelection}
+            previewSelectedField={previewSelectedField}
+            previewSelectedSection={previewSelectedSection}
           />
-        ))}
+        );
+        if (wrapForPreview) {
+          const selected = previewSelectedField === child.templateKey;
+          const wrapped = (
+            <div
+              className={`cf-preview-field${selected ? " cf-preview-field--selected" : ""}`}
+              data-cf-field-template={child.templateKey}
+              data-cf-section-template={section.templateKey}
+              data-preview-selected={selected ? "true" : undefined}
+            >
+              {renderer}
+            </div>
+          );
+          if (showHidden && !suppressHidden && section.visible && !child.visible) {
+            return (
+              <HiddenPreview key={child.key} kind="Field" reason={child.hiddenReason}>
+                {wrapped}
+              </HiddenPreview>
+            );
+          }
+          return <Fragment key={child.key}>{wrapped}</Fragment>;
+        }
+        return <Fragment key={child.key}>{renderer}</Fragment>;
+      })}
     </div>
   );
+  if (showHidden && !suppressHidden && !section.visible) {
+    return (
+      <HiddenPreview kind="Section" reason={section.hiddenReason}>
+        {content}
+      </HiddenPreview>
+    );
+  }
+  return content;
 }

@@ -8,7 +8,7 @@ import {
   type TreeOpenChangeData,
   type TreeOpenChangeEvent,
 } from "@fluentui/react-components";
-import { AddRegular, PanelLeftRegular, SearchRegular } from "@fluentui/react-icons";
+import { AddRegular, DismissRegular, PanelLeftRegular, SearchRegular } from "@fluentui/react-icons";
 import { countTreeNodes, type DesignerNode } from "./designer-model";
 import { DesignerTree } from "./DesignerTree";
 import type { DesignerStyles } from "./styles";
@@ -18,26 +18,24 @@ export function StructurePanel({
   selectedNodeId,
   filter,
   onFilterChange,
-  onAddField,
-  onAddSection,
   onExpandAll,
   onCollapseAll,
   openItems,
   onOpenChange,
   onSelectNode,
+  onClose,
   styles,
 }: {
   filteredNodes: DesignerNode[];
   selectedNodeId: string;
   filter: string;
   onFilterChange: (value: string) => void;
-  onAddField: () => void;
-  onAddSection: () => void;
   onExpandAll: () => void;
   onCollapseAll: () => void;
   openItems: string[];
   onOpenChange: (event: TreeOpenChangeEvent, data: TreeOpenChangeData) => void;
   onSelectNode: (id: string) => void;
+  onClose?: () => void;
   styles: DesignerStyles;
 }) {
   return (
@@ -47,9 +45,20 @@ export function StructurePanel({
           <PanelLeftRegular />
           <Subtitle2>Structure</Subtitle2>
         </div>
-        <Badge appearance="tint" color="informative" size="small">
-          {countTreeNodes(filteredNodes)} nodes
-        </Badge>
+        <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <Badge appearance="tint" color="informative" size="small">
+            {countTreeNodes(filteredNodes)} nodes
+          </Badge>
+          {onClose ? (
+            <Button
+              appearance="subtle"
+              size="small"
+              icon={<DismissRegular />}
+              aria-label="Close structure"
+              onClick={onClose}
+            />
+          ) : null}
+        </div>
       </div>
       <div className={styles.treeTools}>
         <Input
@@ -59,14 +68,6 @@ export function StructurePanel({
           value={filter}
           onChange={(_event, data) => onFilterChange(data.value)}
         />
-        <div className={styles.treeButtonRow}>
-          <Button size="small" appearance="subtle" icon={<AddRegular />} onClick={onAddField}>
-            Add field
-          </Button>
-          <Button size="small" appearance="subtle" icon={<AddRegular />} onClick={onAddSection}>
-            Add section
-          </Button>
-        </div>
         <div className={styles.treeButtonRow}>
           <Button size="small" appearance="subtle" onClick={onExpandAll}>
             Expand all

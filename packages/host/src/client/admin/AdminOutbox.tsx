@@ -1,24 +1,44 @@
 import { useState } from "react";
+import {
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+  AccordionPanel,
+  Button,
+  Text,
+  Toolbar,
+  ToolbarButton,
+  ToggleButton,
+  makeStyles,
+  tokens,
+} from "@fluentui/react-components";
+import { ArrowClockwiseRegular, ArrowSyncRegular, PlayRegular } from "@fluentui/react-icons";
 import type { AdminOutboxEventItem, AdminOutboxResponse } from "../../admin-types";
 import { adminApi, getErrorMessage } from "../api";
 import { useLoader } from "../hooks";
-import {
-  EmptyState,
-  ErrorPanel,
-  JsonBlock,
-  LoadingPanel,
-  Notice,
-  PageHeader,
-  Panel,
-  StatusBadge,
-} from "../components";
-import { Icon } from "../icons";
+import { EmptyState, ErrorPanel, JsonBlock, LoadingPanel, Notice, PageHeader, Panel, StatusBadge } from "../components";
 import { adminHref, navigate, useLocation } from "../router";
 import { formatDateTime, shortId } from "../format";
+import { DataTable, type DataTableColumn } from "./DataTable";
+import { RowActionsMenu } from "./GridActions";
 
 const STATUS_FILTERS = ["", "pending", "processing", "delivered", "failed"] as const;
 
+const useStyles = makeStyles({
+  filters: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "6px",
+  },
+  mono: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
+  primary: { fontWeight: tokens.fontWeightSemibold },
+  subtle: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
+  errorText: { color: tokens.colorPaletteRedForeground1, fontSize: tokens.fontSizeBase200, overflowWrap: "anywhere" },
+  accordion: { marginTop: "4px" },
+});
+
 export function AdminOutbox({ basePath }: { basePath: string }) {
+  const styles = useStyles();
   const location = useLocation();
   const [status, setStatus] = useState<string>(() => new URLSearchParams(location.search).get("status") ?? "");
   const [notice, setNotice] = useState<string | null>(null);
@@ -72,8 +92,105 @@ export function AdminOutbox({ basePath }: { basePath: string }) {
   const counts = data?.counts;
   const totalCount = counts ? counts.pending + counts.processing + counts.delivered + counts.failed : 0;
   const listTotal = data?.items.length ?? 0;
+  const countFor = (value: string): number =>
+    value === ""
+      ? totalCount
+      : value === "pending"
+        ? counts?.pending ?? 0
+        : value === "processing"
+          ? counts?.processing ?? 0
+          : value === "delivered"
+            ? counts?.delivered ?? 0
+            : counts?.failed ?? 0;
+  const labels: Record<string, string> = {
+    "": "All",
+    pending: "Pending",
+    processing: "Processing",
+    delivered: "Delivered",
+    failed: "Failed",
+  };
 
-  const filterLabel = (value: string, label: string, count: number): string => `${label} (${count})`;
+  const columns: DataTableColumn<AdminOutboxEventItem>[] = [
+    {
+      id: "event",
+      header: "Event",
+      render: (event) => (
+        <>
+          <code>{shortId(event.id, 12)}</code>
+          <div className={styles.mono} title={event.sessionId}>
+            session {shortId(event.sessionId, 12)}
+          </div>
+        </>
+      ),
+    },
+    {
+      id: "action",
+      header: "Action",
+      render: (event) => (
+        <>
+          {event.action ? (
+            <>
+              <div className={styles.primary}>
+                {event.action.title || event.action.type || event.action.id || event.type}
+              </div>
+              <div className={styles.subtle}>
+                {[event.action.type, event.action.id].filter(Boolean).join(" · ") || event.type}
+              </div>
+            </>
+          ) : (
+            <span className={styles.primary}>{event.type}</span>
+          )}
+          <Accordion collapsible className={styles.accordion}>
+            <AccordionItem value="payload">
+              <AccordionHeader size="small">Payload</AccordionHeader>
+              <AccordionPanel>
+                <JsonBlock value={event.data} label={`Outbox event ${event.id} payload`} />
+              </AccordionPanel>
+            </AccordionItem>
+          </Accordion>
+        </>
+      ),
+    },
+    { id: "status", header: "Status", render: (event) => <StatusBadge status={event.status} /> },
+    { id: "attempts", header: "Attempts", render: (event) => event.attempts },
+    { id: "created", header: "Created", render: (event) => formatDateTime(event.createdAt) },
+    { id: "available", header: "Available", render: (event) => formatDateTime(event.availableAt) },
+    {
+      id: "error",
+      header: "Last error",
+      render: (event) =>
+        event.lastError ? (
+          <span className={styles.errorText} title={event.lastError}>
+            {event.lastError.length > 80 ? `${event.lastError.slice(0, 80)}…` : event.lastError}
+          </span>
+        ) : (
+          <span className={styles.subtle}>–</span>
+        ),
+    },
+    {
+      id: "actionButton",
+      header: <span className="cf-visually-hidden">Actions</span>,
+      render: (event) =>
+        event.status === "failed" ? (
+          <RowActionsMenu
+            label={`outbox event ${shortId(event.id, 12)}`}
+            actions={[
+              {
+                id: "retry",
+                label: "Retry event",
+                icon: <ArrowSyncRegular />,
+                onSelect: () => void retryEvent(event),
+                disabled: busyAction !== null,
+              },
+            ]}
+          />
+        ) : event.deliveredAt ? (
+          <span className={styles.subtle}>Delivered {formatDateTime(event.deliveredAt)}</span>
+        ) : (
+          <span className={styles.subtle}>–</span>
+        ),
+    },
+  ];
 
   return (
     <div className="cf-admin-page">
@@ -81,21 +198,19 @@ export function AdminOutbox({ basePath }: { basePath: string }) {
         title="Outbox"
         description="Durable flow-action events queued with submissions and processed by the outbox worker."
         actions={
-          <>
-            <button type="button" className="cf-btn cf-btn--secondary" onClick={reload} disabled={loading}>
-              <Icon name="refresh" size={16} />
+          <Toolbar aria-label="Outbox actions">
+            <ToolbarButton icon={<ArrowClockwiseRegular />} onClick={reload} disabled={loading}>
               Refresh
-            </button>
-            <button
-              type="button"
-              className="cf-btn cf-btn--primary"
+            </ToolbarButton>
+            <Button
+              appearance="primary"
+              icon={<PlayRegular />}
               onClick={() => void processPending()}
               disabled={busyAction !== null}
             >
-              <Icon name="play" size={16} />
               {busyAction === "process" ? "Processing…" : "Process pending now"}
-            </button>
-          </>
+            </Button>
+          </Toolbar>
         }
       />
 
@@ -112,43 +227,21 @@ export function AdminOutbox({ basePath }: { basePath: string }) {
       {error ? <ErrorPanel message={error} onRetry={reload} /> : null}
 
       <Panel>
-        <div className="cf-filter-chips" role="group" aria-label="Filter outbox events by status">
-          {STATUS_FILTERS.map((value) => {
-            const label =
-              value === ""
-                ? "All"
-                : value === "pending"
-                  ? "Pending"
-                  : value === "processing"
-                    ? "Processing"
-                    : value === "delivered"
-                      ? "Delivered"
-                      : "Failed";
-            const count =
-              value === ""
-                ? totalCount
-                : value === "pending"
-                  ? counts?.pending ?? 0
-                  : value === "processing"
-                    ? counts?.processing ?? 0
-                    : value === "delivered"
-                      ? counts?.delivered ?? 0
-                      : counts?.failed ?? 0;
-            return (
-              <button
-                key={value || "all"}
-                type="button"
-                className={`cf-filter-chip${status === value ? " cf-filter-chip--active" : ""}`}
-                aria-pressed={status === value}
-                onClick={() => selectStatus(value)}
-              >
-                {filterLabel(value, label, count)}
-              </button>
-            );
-          })}
+        <div className={styles.filters} role="group" aria-label="Filter outbox events by status">
+          {STATUS_FILTERS.map((value) => (
+            <ToggleButton
+              key={value || "all"}
+              size="small"
+              appearance={status === value ? "primary" : "secondary"}
+              checked={status === value}
+              onClick={() => selectStatus(value)}
+            >
+              {labels[value]} ({countFor(value)})
+            </ToggleButton>
+          ))}
         </div>
 
-        {loading && !data ? <LoadingPanel label="Loading outbox events…" /> : null}
+        {loading && !data ? <LoadingPanel label="Loading outbox events." /> : null}
         {data && data.items.length === 0 ? (
           <EmptyState title="No outbox events">
             {status ? "No events match this status filter." : "Flow actions queued by submissions will appear here."}
@@ -156,84 +249,19 @@ export function AdminOutbox({ basePath }: { basePath: string }) {
         ) : null}
         {data && data.items.length > 0 ? (
           <>
-            <div className="cf-table-wrap">
-              <table className="cf-table">
-                <caption className="cf-visually-hidden">Outbox events</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Event</th>
-                    <th scope="col">Action</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Attempts</th>
-                    <th scope="col">Created</th>
-                    <th scope="col">Available</th>
-                    <th scope="col">Last error</th>
-                    <th scope="col">
-                      <span className="cf-visually-hidden">Actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.items.map((event) => (
-                    <tr key={event.id}>
-                      <td>
-                        <code className="cf-code-chip">{shortId(event.id, 12)}</code>
-                        <div className="cf-table-subtle cf-mono" title={event.sessionId}>
-                          session {shortId(event.sessionId, 12)}
-                        </div>
-                      </td>
-                      <td>
-                        {event.action ? (
-                          <>
-                            <div className="cf-table-primary">
-                              {event.action.title || event.action.type || event.action.id || event.type}
-                            </div>
-                            <div className="cf-table-subtle">
-                              {[event.action.type, event.action.id].filter(Boolean).join(" · ") || event.type}
-                            </div>
-                          </>
-                        ) : (
-                          <span className="cf-table-primary">{event.type}</span>
-                        )}
-                        <details className="cf-event-details">
-                          <summary>Payload</summary>
-                          <JsonBlock value={event.data} label={`Outbox event ${event.id} payload`} />
-                        </details>
-                      </td>
-                      <td>
-                        <StatusBadge status={event.status} />
-                      </td>
-                      <td>{event.attempts}</td>
-                      <td>{formatDateTime(event.createdAt)}</td>
-                      <td>{formatDateTime(event.availableAt)}</td>
-                      <td className="cf-error-text" title={event.lastError}>
-                        {event.lastError ? (event.lastError.length > 80 ? `${event.lastError.slice(0, 80)}…` : event.lastError) : "—"}
-                      </td>
-                      <td>
-                        {event.status === "failed" ? (
-                          <button
-                            type="button"
-                            className="cf-btn cf-btn--secondary cf-btn--small"
-                            onClick={() => void retryEvent(event)}
-                            disabled={busyAction !== null}
-                          >
-                            {busyAction === event.id ? "Retrying…" : "Retry"}
-                          </button>
-                        ) : event.deliveredAt ? (
-                          <span className="cf-table-subtle">Delivered {formatDateTime(event.deliveredAt)}</span>
-                        ) : (
-                          <span className="cf-table-subtle">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="cf-table-footnote">
+            <DataTable
+              ariaLabel="Outbox events"
+              rows={data.items}
+              getRowKey={(event) => event.id}
+              columns={columns}
+              onRowActivate={(event) => {
+                if (event.status === "failed") void retryEvent(event);
+              }}
+            />
+            <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
               Showing {listTotal} event{listTotal === 1 ? "" : "s"}
               {data.items.length >= 100 ? " (latest 100)" : ""} · {totalCount} total recorded.
-            </div>
+            </Text>
           </>
         ) : null}
       </Panel>

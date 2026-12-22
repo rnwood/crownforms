@@ -16,3 +16,6 @@ blob-report/
 playwright-report.json
 test-results.json
 *.tsbuildinfo
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal

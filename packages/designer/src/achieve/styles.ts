@@ -84,19 +84,20 @@ export const useDesignerStyles = makeStyles({
   },
   workspace: {
     display: "grid",
-    gridTemplateColumns: "300px minmax(0, 1fr) minmax(0, 1.05fr)",
+    gridTemplateColumns: "minmax(320px, 380px) minmax(0, 1fr)",
     columnGap: "12px",
     rowGap: "12px",
     ...shorthands.padding("12px", "16px", "16px", "16px"),
     boxSizing: "border-box",
     height: "calc(100vh - 168px)",
     minHeight: "560px",
-    "@media (max-width: 1280px)": {
-      gridTemplateColumns: "280px minmax(0, 1fr)",
-      height: "auto",
+    "@media (max-width: 1100px)": {
+      gridTemplateColumns: "minmax(280px, 320px) minmax(0, 1fr)",
     },
     "@media (max-width: 820px)": {
       gridTemplateColumns: "minmax(0, 1fr)",
+      height: "auto",
+      minHeight: 0,
     },
   },
   panel: {
@@ -108,7 +109,7 @@ export const useDesignerStyles = makeStyles({
     height: "100%",
     display: "flex",
     flexDirection: "column",
-    "@media (max-width: 1280px)": {
+    "@media (max-width: 820px)": {
       height: "620px",
     },
   },
@@ -118,9 +119,31 @@ export const useDesignerStyles = makeStyles({
     },
   },
   previewPanel: {
-    "@media (max-width: 1280px)": {
-      gridColumn: "1 / -1",
-      height: "620px",
+    "@media (max-width: 820px)": {
+      height: "680px",
+    },
+  },
+  inspectorArea: {
+    position: "relative",
+    display: "flex",
+    flexDirection: "column",
+    minWidth: 0,
+    minHeight: 0,
+    height: "100%",
+  },
+  structureOverlay: {
+    position: "absolute",
+    inset: 0,
+    zIndex: 5,
+    display: "flex",
+    flexDirection: "column",
+    overflow: "hidden",
+    borderRadius: tokens.borderRadiusXLarge,
+    backgroundColor: tokens.colorNeutralBackground1,
+    boxShadow: tokens.shadow16,
+    "& > *": {
+      flex: 1,
+      minHeight: 0,
     },
   },
   panelHeader: {
@@ -185,6 +208,12 @@ export const useDesignerStyles = makeStyles({
     flexDirection: "column",
     rowGap: "4px",
     ...shorthands.padding("12px", "14px", "8px", "14px"),
+  },
+  nodeTitleRow: {
+    display: "flex",
+    alignItems: "center",
+    columnGap: "6px",
+    minWidth: 0,
   },
   nodeBadges: {
     display: "flex",
@@ -356,6 +385,19 @@ export const useDesignerStyles = makeStyles({
     flexWrap: "wrap",
     rowGap: "6px",
   },
+  conditionModeTabs: {
+    alignSelf: "flex-start",
+    marginBottom: "-6px",
+  },
+  conditionBuilderPane: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "10px",
+    ...shorthands.padding("10px"),
+    border: `1px solid ${tokens.colorNeutralStroke2}`,
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
   embeddedProvider: {
     height: "100%",
     minHeight: 0,
@@ -373,8 +415,9 @@ export const useDesignerStyles = makeStyles({
     height: "100%",
   },
   workspaceEmbedded: {
-    height: "calc(100vh - 330px)",
-    minHeight: "540px",
+    flex: "1 1 0",
+    height: "auto",
+    minHeight: 0,
     "@media (max-width: 1280px)": {
       height: "auto",
     },

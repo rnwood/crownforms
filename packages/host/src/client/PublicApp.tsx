@@ -10,6 +10,7 @@ export function PublicApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
   const formId = bootstrap.formId ?? query.get("form") ?? undefined;
   const form = bootstrap.forms.find((candidate) => candidate.id === formId);
   const homeHref = `${bootstrap.basePath}/`;
+  const authUser = bootstrap.auth?.user;
   const [client] = useState(() => createFormAuthorityClient({ baseUrl: bootstrap.basePath }));
 
   useEffect(() => {
@@ -26,6 +27,27 @@ export function PublicApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
         footerMetaLinks={[]}
       >
         <h1 className="govuk-heading-xl">Available forms</h1>
+        <p className="govuk-body-s cf-public-auth-bar">
+          {authUser ? (
+            <>
+              Signed in as <strong>{authUser.displayName}</strong>
+              {authUser.email ? <> ({authUser.email})</> : null}.{" "}
+              <a
+                className="govuk-link"
+                href={`${bootstrap.basePath}/auth/logout?returnTo=${encodeURIComponent(homeHref)}`}
+              >
+                Sign out
+              </a>
+            </>
+          ) : (
+            <>
+              <a className="govuk-link" href={`${bootstrap.basePath}/login?returnTo=${encodeURIComponent(homeHref)}`}>
+                Sign in
+              </a>{" "}
+              to access forms that are restricted to signed-in users.
+            </>
+          )}
+        </p>
         {bootstrap.forms.length === 0 ? (
           <p className="govuk-body">No forms are published yet.</p>
         ) : (
@@ -36,6 +58,9 @@ export function PublicApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
                   {item.title}
                 </Link>
                 {item.description ? <p className="govuk-body-s govuk-!-margin-bottom-0">{item.description}</p> : null}
+                <p className="govuk-body-s govuk-!-margin-bottom-0 cf-muted">
+                  {item.anonymousCompletable ? "Open to everyone" : "Sign in required"}
+                </p>
               </li>
             ))}
           </ul>

@@ -1,12 +1,108 @@
+import {
+  Body1,
+  Button,
+  Caption1,
+  Card,
+  Text,
+  Title3,
+  Toolbar,
+  ToolbarButton,
+  makeStyles,
+  tokens,
+} from "@fluentui/react-components";
+import { AddRegular, ArrowClockwiseRegular, OpenRegular } from "@fluentui/react-icons";
 import type { AdminOverview as OverviewData } from "../../admin-types";
 import { adminApi } from "../api";
 import { useLoader } from "../hooks";
-import { ErrorPanel, KeyValue, LoadingPanel, PageHeader, Panel, StatusBadge } from "../components";
+import { ErrorPanel, KeyValue, LinkButton, LoadingPanel, PageHeader, Panel, StatusBadge } from "../components";
 import { Icon } from "../icons";
-import { Link, adminHref } from "../router";
+import { adminHref } from "../router";
 import { formatBytes, formatDuration } from "../format";
 
+const useStyles = makeStyles({
+  statGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+    gap: "14px",
+  },
+  statLink: {
+    textDecoration: "none",
+    color: "inherit",
+    display: "block",
+    borderRadius: tokens.borderRadiusLarge,
+    ":focus-visible": {
+      outline: `2px solid ${tokens.colorStrokeFocus2}`,
+      outlineOffset: "2px",
+    },
+  },
+  statCard: {
+    height: "100%",
+    boxSizing: "border-box",
+    textDecoration: "none",
+    color: tokens.colorNeutralForeground1,
+    padding: "16px 18px",
+    rowGap: "4px",
+    cursor: "pointer",
+    ":hover": {
+      boxShadow: tokens.shadow8,
+      borderTopColor: tokens.colorBrandStroke1,
+    },
+  },
+  statCardDanger: {
+    borderTopColor: tokens.colorPaletteRedBorder2,
+  },
+  statLabel: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    fontWeight: tokens.fontWeightSemibold,
+    textTransform: "uppercase",
+    letterSpacing: "0.04em",
+  },
+  statValue: {
+    fontSize: tokens.fontSizeHero700,
+    lineHeight: tokens.lineHeightHero700,
+    fontWeight: tokens.fontWeightSemibold,
+    color: tokens.colorNeutralForeground1,
+  },
+  statMeta: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+  },
+  dashboardGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+    gap: "16px",
+    alignItems: "start",
+  },
+  inlineList: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "8px",
+    margin: 0,
+    padding: 0,
+    listStyle: "none",
+  },
+  inlineRow: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    columnGap: "10px",
+  },
+  kvGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+    gap: "12px 18px",
+    margin: 0,
+  },
+  quickActions: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "6px",
+  },
+});
+
 export function AdminOverview({ basePath }: { basePath: string }) {
+  const styles = useStyles();
   const { data, loading, error, reload } = useLoader(
     () => adminApi<OverviewData>(basePath, "/overview"),
     [basePath],
@@ -18,61 +114,51 @@ export function AdminOverview({ basePath }: { basePath: string }) {
         title="Overview"
         description="Operational summary for this CrownForms host."
         actions={
-          <>
-            <button type="button" className="cf-btn cf-btn--secondary" onClick={reload} disabled={loading}>
-              <Icon name="refresh" size={16} />
+          <Toolbar aria-label="Overview actions">
+            <ToolbarButton icon={<ArrowClockwiseRegular />} onClick={reload} disabled={loading}>
               Refresh
-            </button>
-            <Link className="cf-btn cf-btn--primary" href={adminHref(basePath, "/forms/publish")}>
-              <Icon name="plus" size={16} />
-              Publish a form
-            </Link>
-          </>
+            </ToolbarButton>
+            <LinkButton href={adminHref(basePath, "/designer?new=1")} appearance="primary" icon={<AddRegular />}>
+              New form
+            </LinkButton>
+          </Toolbar>
         }
       />
-      {loading && !data ? <LoadingPanel label="Loading overview…" /> : null}
+      {loading && !data ? <LoadingPanel label="Loading overview." /> : null}
       {error ? <ErrorPanel message={error} onRetry={reload} /> : null}
       {data ? (
         <>
-          <div className="cf-stat-grid">
-            <Link className="cf-stat-card" href={adminHref(basePath, "/forms")}>
-              <span className="cf-stat-card__label">Published forms</span>
-              <span className="cf-stat-card__value">{data.forms}</span>
-              <span className="cf-stat-card__meta">Current immutable versions</span>
-            </Link>
-            <Link className="cf-stat-card" href={adminHref(basePath, "/submissions")}>
-              <span className="cf-stat-card__label">Submissions</span>
-              <span className="cf-stat-card__value">{data.submissions}</span>
-              <span className="cf-stat-card__meta">Stored completed submissions</span>
-            </Link>
-            <Link className="cf-stat-card" href={adminHref(basePath, "/sessions?status=draft")}>
-              <span className="cf-stat-card__label">Draft sessions</span>
-              <span className="cf-stat-card__value">{data.sessions.draft}</span>
-              <span className="cf-stat-card__meta">{data.sessions.total} sessions in total</span>
-            </Link>
-            <Link className="cf-stat-card" href={adminHref(basePath, "/sessions?status=submitted")}>
-              <span className="cf-stat-card__label">Submitted sessions</span>
-              <span className="cf-stat-card__value">{data.sessions.submitted}</span>
-              <span className="cf-stat-card__meta">Pinned to submitted state</span>
-            </Link>
-            <Link className="cf-stat-card" href={adminHref(basePath, "/outbox")}>
-              <span className="cf-stat-card__label">Outbox pending</span>
-              <span className="cf-stat-card__value">{data.outbox.pending + data.outbox.processing}</span>
-              <span className="cf-stat-card__meta">Pending or processing actions</span>
-            </Link>
-            <Link
-              className={`cf-stat-card${data.outbox.failed > 0 ? " cf-stat-card--danger" : ""}`}
-              href={adminHref(basePath, "/outbox?status=failed")}
-            >
-              <span className="cf-stat-card__label">Outbox failed</span>
-              <span className="cf-stat-card__value">{data.outbox.failed}</span>
-              <span className="cf-stat-card__meta">{data.outbox.delivered} delivered</span>
-            </Link>
+          <div className={styles.statGrid}>
+            {[
+              { label: "Published forms", value: data.forms, meta: "Current immutable versions", href: adminHref(basePath, "/forms") },
+              { label: "Submissions", value: data.submissions, meta: "Stored completed submissions", href: adminHref(basePath, "/submissions") },
+              { label: "Draft sessions", value: data.sessions.draft, meta: `${data.sessions.total} sessions in total`, href: adminHref(basePath, "/sessions?status=draft") },
+              { label: "Submitted sessions", value: data.sessions.submitted, meta: "Pinned to submitted state", href: adminHref(basePath, "/sessions?status=submitted") },
+              { label: "Outbox pending", value: data.outbox.pending + data.outbox.processing, meta: "Pending or processing actions", href: adminHref(basePath, "/outbox") },
+            ].map((item) => (
+              <a key={item.label} href={item.href} className={styles.statLink}>
+                <Card className={styles.statCard} appearance="outline">
+                  <span className={styles.statLabel}>{item.label}</span>
+                  <span className={styles.statValue}>{item.value}</span>
+                  <span className={styles.statMeta}>{item.meta}</span>
+                </Card>
+              </a>
+            ))}
+            <a href={adminHref(basePath, "/outbox?status=failed")} className={styles.statLink}>
+              <Card
+                className={`${styles.statCard}${data.outbox.failed > 0 ? ` ${styles.statCardDanger}` : ""}`}
+                appearance="outline"
+              >
+                <span className={styles.statLabel}>Outbox failed</span>
+                <span className={styles.statValue}>{data.outbox.failed}</span>
+                <span className={styles.statMeta}>{data.outbox.delivered} delivered</span>
+              </Card>
+            </a>
           </div>
 
-          <div className="cf-dashboard-grid">
+          <div className={styles.dashboardGrid}>
             <Panel title="System" description="Host and database runtime information.">
-              <dl className="cf-kv-list">
+              <dl className={styles.kvGrid}>
                 <KeyValue label="Database" mono>
                   {data.database.path}
                 </KeyValue>
@@ -86,43 +172,44 @@ export function AdminOverview({ basePath }: { basePath: string }) {
             </Panel>
 
             <Panel title="Outbox health" description="Flow actions queued on submission.">
-              <ul className="cf-mini-list">
-                <li>
-                  <span>Pending</span>
-                  <StatusBadge status="pending" label={`${data.outbox.pending} pending`} />
-                </li>
-                <li>
-                  <span>Processing</span>
-                  <StatusBadge status="processing" label={`${data.outbox.processing} processing`} />
-                </li>
-                <li>
-                  <span>Delivered</span>
-                  <StatusBadge status="delivered" label={`${data.outbox.delivered} delivered`} />
-                </li>
-                <li>
-                  <span>Failed</span>
-                  <StatusBadge status="failed" label={`${data.outbox.failed} failed`} />
-                </li>
+              <ul className={styles.inlineList}>
+                {[
+                  ["Pending", data.outbox.pending, "pending"],
+                  ["Processing", data.outbox.processing, "processing"],
+                  ["Delivered", data.outbox.delivered, "delivered"],
+                  ["Failed", data.outbox.failed, "failed"],
+                ].map(([label, count, status]) => (
+                  <li key={String(label)} className={styles.inlineRow}>
+                    <Body1>{label}</Body1>
+                    <StatusBadge status={String(status)} label={`${count} ${String(label).toLowerCase()}`} />
+                  </li>
+                ))}
               </ul>
-              <Link className="cf-link cf-small-link" href={adminHref(basePath, "/outbox")}>
-                Open outbox monitor →
-              </Link>
+              <LinkButton href={adminHref(basePath, "/outbox")} appearance="secondary" size="small">
+                Open outbox monitor
+              </LinkButton>
             </Panel>
 
             <Panel title="Quick actions" description="Common administration tasks.">
-              <div className="cf-quick-actions">
-                <Link className="cf-quick-action" href={adminHref(basePath, "/forms/publish")}>
-                  <Icon name="plus" size={16} /> Publish a new form version
-                </Link>
-                <Link className="cf-quick-action" href={adminHref(basePath, "/submissions")}>
-                  <Icon name="submissions" size={16} /> Browse submissions
-                </Link>
-                <Link className="cf-quick-action" href={adminHref(basePath, "/maintenance")}>
-                  <Icon name="maintenance" size={16} /> Backups &amp; retention
-                </Link>
-                <a className="cf-quick-action" href={`${basePath}/`} target="_blank" rel="noreferrer">
-                  <Icon name="external" size={16} /> Open public forms site
-                </a>
+              <div className={styles.quickActions}>
+                <LinkButton href={adminHref(basePath, "/forms")} appearance="subtle" icon={<Icon name="forms" size={16} />}>
+                  Forms &amp; containers
+                </LinkButton>
+                <LinkButton href={adminHref(basePath, "/submissions")} appearance="subtle" icon={<Icon name="submissions" size={16} />}>
+                  Browse submissions
+                </LinkButton>
+                <LinkButton href={adminHref(basePath, "/maintenance")} appearance="subtle" icon={<Icon name="maintenance" size={16} />}>
+                  Backups &amp; retention
+                </LinkButton>
+                <LinkButton
+                  href={`${basePath}/`}
+                  appearance="subtle"
+                  icon={<OpenRegular />}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open public forms site
+                </LinkButton>
               </div>
             </Panel>
           </div>

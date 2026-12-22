@@ -202,6 +202,12 @@ export class SqliteFormAuthorityStore implements FormAuthorityStore {
   private readonly db: NodeSqlite.DatabaseSync;
   private closed = false;
 
+  /** Shared SQLite connection used by host auth/access tables. */
+  get database(): NodeSqlite.DatabaseSync {
+    this.assertOpen();
+    return this.db;
+  }
+
   constructor(options: SqliteFormAuthorityStoreOptions | string) {
     const opts = typeof options === "string" ? { filename: options } : options;
     const filename = opts.filename;

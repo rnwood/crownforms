@@ -1,5 +1,5 @@
 import {
-  Badge,
+  Button,
   Caption1,
   Card,
   MessageBar,
@@ -10,15 +10,21 @@ import {
   TabList,
   Text,
   Textarea,
+  Tooltip,
 } from "@fluentui/react-components";
-import { CodeRegular, DocumentRegular, FlashRegular, InfoRegular } from "@fluentui/react-icons";
+import {
+  CodeRegular,
+  DocumentRegular,
+  FlashRegular,
+  InfoRegular,
+  PanelLeftRegular,
+} from "@fluentui/react-icons";
 import type { FormTree } from "@crownforms/core";
-import { fieldTypeLabel, type DesignerNode, type collectFormulaTokens } from "./designer-model";
+import type { DesignerNode, collectFormulaTokens } from "./designer-model";
 import { ChoicesPanel } from "./ChoicesPanel";
 import { FieldOverview } from "./FieldOverview";
 import { LogicPanel } from "./LogicPanel";
 import { SectionOverview } from "./SectionOverview";
-import { nodeBadgeColor } from "./helpers";
 import type { DesignerStyles } from "./styles";
 import type { InspectorTab } from "./types";
 
@@ -38,6 +44,8 @@ export function NodeDetailsPanel({
   onDeleteSection,
   onMoveField,
   onDeleteField,
+  onMoveSection,
+  onOpenStructure,
   styles,
 }: {
   selectedNode: DesignerNode | undefined;
@@ -55,52 +63,80 @@ export function NodeDetailsPanel({
   onDeleteSection: () => void;
   onMoveField: (delta: -1 | 1) => void;
   onDeleteField: () => void;
+  onMoveSection: (delta: -1 | 1) => void;
+  onOpenStructure?: () => void;
   styles: DesignerStyles;
 }) {
+  const selectedForm = selectedNode
+    ? selectedNode.formRef
+      ? workingTree.subforms[selectedNode.formRef]
+      : workingTree.root
+    : undefined;
+  const sectionCount = selectedForm?.sections?.length ?? 0;
+  const fieldCount =
+    selectedNode?.sectionIndex !== undefined
+      ? (selectedForm?.sections?.[selectedNode.sectionIndex]?.fields?.length ?? 0)
+      : 0;
   return (
     <Card appearance="outline" className={styles.panel}>
       {selectedNode ? (
         <>
           <div className={styles.nodeHeading}>
-            <Caption1 className={styles.path}>{selectedNode.path}</Caption1>
-            <div className={styles.nodeBadges}>
-              <Badge appearance="tint" color={nodeBadgeColor(selectedNode)}>
+            <div className={styles.nodeTitleRow}>
+              <Tooltip content="Show structure" relationship="label" withArrow>
+                <Button
+                  appearance="outline"
+                  size="small"
+                  icon={<PanelLeftRegular />}
+                  aria-label="Show structure"
+                  aria-haspopup="dialog"
+                  onClick={onOpenStructure}
+                />
+              </Tooltip>
+              <Subtitle2>
                 {selectedNode.kind === "section"
                   ? "Section"
                   : selectedNode.kind === "subform"
-                    ? "Subform reference"
-                    : fieldTypeLabel(selectedNode.type)}
-              </Badge>
-              {selectedNode.dataName ? (
-                <Badge appearance="outline" color="informative">
-                  {selectedNode.dataName}
-                </Badge>
-              ) : null}
-              {selectedNode.flags.map((flag) => (
-                <Badge key={flag} appearance="tint" color="informative">
-                  {flag}
-                </Badge>
-              ))}
+                    ? "Subform"
+                    : "Field"}
+                : {selectedNode.label}
+              </Subtitle2>
             </div>
-            <Subtitle2>{selectedNode.label}</Subtitle2>
           </div>
           <div className={styles.tabs}>
             <TabList
               size="small"
+              style={{ flexWrap: "wrap", height: "auto", rowGap: 2 }}
               selectedValue={selectedTab}
               onTabSelect={(_event, data) => onTabChange(data.value as InspectorTab)}
               aria-label="Definition details"
             >
-              <Tab value="overview" icon={<InfoRegular />}>
+              <Tab
+                value="overview"
+                icon={<InfoRegular />}
+                style={{ fontSize: 12, minHeight: 26, paddingLeft: 8, paddingRight: 8 }}
+              >
                 Overview
               </Tab>
-              <Tab value="logic" icon={<FlashRegular />}>
+              <Tab
+                value="logic"
+                icon={<FlashRegular />}
+                style={{ fontSize: 12, minHeight: 26, paddingLeft: 8, paddingRight: 8 }}
+              >
                 Logic &amp; validation
               </Tab>
-              <Tab value="choices" icon={<DocumentRegular />}>
+              <Tab
+                value="choices"
+                icon={<DocumentRegular />}
+                style={{ fontSize: 12, minHeight: 26, paddingLeft: 8, paddingRight: 8 }}
+              >
                 Choices
               </Tab>
-              <Tab value="json" icon={<CodeRegular />}>
+              <Tab
+                value="json"
+                icon={<CodeRegular />}
+                style={{ fontSize: 12, minHeight: 26, paddingLeft: 8, paddingRight: 8 }}
+              >
                 JSON
               </Tab>
             </TabList>
@@ -126,7 +162,10 @@ export function NodeDetailsPanel({
                 onRootFormChange={onRootFormChange}
                 onSectionNameChange={onSectionNameChange}
                 onAddField={onAddField}
+                onMoveSection={onMoveSection}
                 onDeleteSection={onDeleteSection}
+                canMoveUp={(selectedNode.sectionIndex ?? 0) > 0}
+                canMoveDown={(selectedNode.sectionIndex ?? 0) < sectionCount - 1}
               />
             ) : null}
 
@@ -139,6 +178,8 @@ export function NodeDetailsPanel({
                 onFieldTypeChange={onFieldTypeChange}
                 onMoveField={onMoveField}
                 onDeleteField={onDeleteField}
+                canMoveUp={(selectedNode.fieldIndex ?? 0) > 0}
+                canMoveDown={(selectedNode.fieldIndex ?? 0) < fieldCount - 1}
               />
             ) : null}
 

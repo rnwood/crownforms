@@ -398,3 +398,94 @@ body {
 .cf-form-static p:last-child, .cf-form-html > :last-child { margin-bottom: 0; }
 .cf-form-message > :first-child { margin-top: 0; }
 
+
+/* Preview-only marker for sections and fields that are hidden at runtime. */
+.cf-preview-hidden {
+  position: relative;
+  margin: 0 0 20px;
+  padding: 10px 36px 6px 12px;
+  border: 2px dashed #b1b4b6;
+  border-radius: 6px;
+  background: #f8f8f8;
+}
+
+.cf-preview-hidden__content > section:first-child > h1:first-child,
+.cf-preview-hidden__content > section:first-child > h2:first-child {
+  margin-top: 0;
+}
+
+.cf-preview-hidden__icon-wrap {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+}
+
+.cf-preview-hidden__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #d0d5d9;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #6f777b;
+  cursor: help;
+  opacity: 0.75;
+}
+
+.cf-preview-hidden__icon:hover {
+  opacity: 1;
+  border-color: #505a5f;
+  color: #0b0c0c;
+}
+
+.cf-preview-hidden__icon:focus-visible {
+  opacity: 1;
+  outline: 3px solid #ffdd00;
+  outline-offset: 0;
+  color: #0b0c0c;
+}
+
+.cf-preview-hidden__tooltip {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: 280px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #0b0c0c;
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.cf-subform-section .cf-preview-hidden {
+  margin-bottom: 16px;
+}
+
+
+/* Designer preview: highlight the currently selected field or section. */
+.cf-preview-field {
+  border-radius: 2px;
+}
+
+.cf-preview-field--selected {
+  outline: 2px solid #1d70b8;
+  outline-offset: 3px;
+  background-color: #edf4fb;
+}
+
+.cf-preview-section--selected {
+  outline: 2px solid #1d70b8;
+  outline-offset: 4px;
+  background-color: #f3f8fd;
+  border-radius: 2px;
+}

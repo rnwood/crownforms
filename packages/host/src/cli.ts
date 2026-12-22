@@ -11,6 +11,8 @@ Options:
   --database <path>      SQLite database file (default: ./crownforms.sqlite, env CROWN_FORMS_DATABASE)
   --forms <directory>    Publish every *.form.json in this directory (default: ./forms, env CROWN_FORMS_DIR)
   --base-path <path>     URL prefix for pages and /v1 API (default: "", env CROWN_FORMS_BASE_PATH)
+  --corpus <directory>   Sample library directory for admin Examples (default: auto-detected corpus, env CROWN_FORMS_CORPUS_DIR)
+  --auth-config <file>   JSON file configuring identity providers, cookie name/session TTL (env CROWN_FORMS_AUTH_CONFIG)
   --no-ui                Do not serve the built-in browser application
   --no-outbox            Run flow actions inline instead of using the durable outbox worker
   -h, --help             Show this help
@@ -24,6 +26,8 @@ async function main(): Promise<void> {
       database: { type: "string" },
       forms: { type: "string" },
       "base-path": { type: "string" },
+      corpus: { type: "string" },
+      "auth-config": { type: "string" },
       "no-ui": { type: "boolean" },
       "no-outbox": { type: "boolean" },
       help: { type: "boolean", short: "h" },
@@ -41,11 +45,44 @@ async function main(): Promise<void> {
   const databasePath = values.database ?? process.env.CROWN_FORMS_DATABASE ?? "./crownforms.sqlite";
   const formsDirectory = values.forms ?? process.env.CROWN_FORMS_DIR ?? "./forms";
   const basePath = values["base-path"] ?? process.env.CROWN_FORMS_BASE_PATH ?? "";
+  const corpusDirectory = values.corpus ?? process.env.CROWN_FORMS_CORPUS_DIR;
+  const authConfigPath = values["auth-config"] ?? process.env.CROWN_FORMS_AUTH_CONFIG;
+  let authConfig: Record<string, unknown> | undefined;
+  if (authConfigPath) {
+    const parsed = JSON.parse(fs.readFileSync(authConfigPath, "utf8")) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error(`Auth config ${authConfigPath} must be a JSON object.`);
+    }
+    authConfig = parsed as Record<string, unknown>;
+  }
+  const globalAdminEmails = [
+    ...(Array.isArray(authConfig?.globalAdminEmails)
+      ? authConfig.globalAdminEmails.filter((item): item is string => typeof item === "string")
+      : []),
+    ...(process.env.CROWN_FORMS_GLOBAL_ADMIN_EMAILS ?? "").split(","),
+  ]
+    .map((email) => email.trim())
+    .filter(Boolean);
 
   const host = createCrownFormsHost({
     databasePath,
     basePath,
     ui: !values["no-ui"],
+    ...(authConfig
+      ? {
+          auth: {
+            ...(typeof authConfig.cookieName === "string" ? { cookieName: authConfig.cookieName } : {}),
+            ...(typeof authConfig.sessionTtlMs === "number" ? { sessionTtlMs: authConfig.sessionTtlMs } : {}),
+            ...(Array.isArray(authConfig.providers)
+              ? { providers: authConfig.providers as import("./auth-types").IdentityProviderInput[] }
+              : {}),
+            ...(globalAdminEmails.length > 0 ? { globalAdminEmails } : {}),
+          },
+        }
+      : globalAdminEmails.length > 0
+        ? { auth: { globalAdminEmails } }
+        : {}),
+    ...(corpusDirectory ? { examples: { corpusDirectory } } : {}),
     ...(values["no-outbox"] ? { outbox: false as const } : {}),
     onAction: async (action, context) => {
       console.log(

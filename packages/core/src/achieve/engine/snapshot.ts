@@ -32,8 +32,19 @@ export function rebuild(host: EngineHost, runLookups: boolean): void {
       const sectionKey = scope ? `${scope}::${sectionDescriptor.key}` : sectionDescriptor.key;
       const errorDomId = `${domIdFor(sectionKey)}-section-error`;
       let visible = parentVisible;
-      if (visible) {
-        visible = !parseBooleanProp(sectionDescriptor.section.props?.hidden) && host.evaluate(sectionDescriptor.section.props?.displayCondition, scope, true);
+      let hiddenReason: string | undefined;
+      if (!visible) {
+        hiddenReason = "Hidden because a parent section or field is hidden.";
+      } else if (parseBooleanProp(sectionDescriptor.section.props?.hidden)) {
+        visible = false;
+        hiddenReason = "Marked hidden in the form definition.";
+      } else if (!host.evaluate(sectionDescriptor.section.props?.displayCondition, scope, true)) {
+        visible = false;
+        const condition =
+          typeof sectionDescriptor.section.props?.displayCondition === "string"
+            ? sectionDescriptor.section.props.displayCondition.trim()
+            : "";
+        hiddenReason = condition ? `Display condition is false: ${condition}` : "Hidden by a display condition.";
       }
       const topKey = topSectionKey ?? sectionKey;
       const fields = sectionDescriptor.fields.map((fieldDescriptor) =>
@@ -59,6 +70,7 @@ export function rebuild(host: EngineHost, runLookups: boolean): void {
         templateKey: sectionDescriptor.key,
         title: interpolateString(getSectionTitle(sectionDescriptor.section), (path) => host.resolveToken(path, scope)),
         visible,
+        ...(hiddenReason ? { hiddenReason } : {}),
         fields,
         error,
         errorDomId,
@@ -118,10 +130,23 @@ export function rebuild(host: EngineHost, runLookups: boolean): void {
       (path) => host.resolveToken(path, scope),
     );
     let visible = parentVisible;
-    if (visible && parseBooleanProp(props.hidden)) visible = false;
-    if (visible && !host.evaluate(props.displayCondition, scope, true)) visible = false;
-    if (visible && typeof props.selectCondition === "string" && props.selectCondition.trim() !== "") {
-      if (!host.evaluateSelectCondition(props.selectCondition, scope)) visible = false;
+    let hiddenReason: string | undefined;
+    if (!visible) {
+      hiddenReason = "Hidden because a parent section or field is hidden.";
+    } else if (parseBooleanProp(props.hidden)) {
+      visible = false;
+      hiddenReason = "Marked hidden in the form definition.";
+    } else if (!host.evaluate(props.displayCondition, scope, true)) {
+      visible = false;
+      const condition = typeof props.displayCondition === "string" ? props.displayCondition.trim() : "";
+      hiddenReason = condition ? `Display condition is false: ${condition}` : "Hidden by a display condition.";
+    } else if (
+      typeof props.selectCondition === "string" &&
+      props.selectCondition.trim() !== "" &&
+      !host.evaluateSelectCondition(props.selectCondition, scope)
+    ) {
+      visible = false;
+      hiddenReason = `Select condition is false: ${props.selectCondition.trim()}`;
     }
     const readOnly = parseBooleanProp(props.readOnly) || host.evaluate(props.readonlyCondition, scope, false);
     const required =
@@ -154,6 +179,7 @@ export function rebuild(host: EngineHost, runLookups: boolean): void {
       rawLabel,
       hint,
       visible,
+      ...(hiddenReason ? { hiddenReason } : {}),
       required,
       readOnly,
       value,

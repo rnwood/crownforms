@@ -1,15 +1,46 @@
 import { useState } from "react";
+import {
+  Field,
+  Select,
+  Text,
+  Toolbar,
+  ToolbarButton,
+  makeStyles,
+  tokens,
+} from "@fluentui/react-components";
+import { ArrowClockwiseRegular, EyeRegular } from "@fluentui/react-icons";
 import type { AdminFormListItem, AdminSubmissionListResponse } from "../../admin-types";
 import { adminApi } from "../api";
 import { useLoader } from "../hooks";
-import { EmptyState, ErrorPanel, LoadingPanel, PageHeader, Panel } from "../components";
-import { Icon } from "../icons";
-import { Link, adminHref } from "../router";
+import { EmptyState, ErrorPanel, LoadingPanel, PageHeader, Pagination, Panel } from "../components";
+import { Link, adminHref, navigate } from "../router";
 import { formatDateTime, shortId } from "../format";
+import { DataTable, type DataTableColumn } from "./DataTable";
+import { RowActionsMenu } from "./GridActions";
 
 const PAGE_SIZE = 25;
 
+const useStyles = makeStyles({
+  filters: {
+    display: "flex",
+    alignItems: "flex-end",
+    gap: "12px",
+    flexWrap: "wrap",
+  },
+  title: {
+    color: tokens.colorBrandForegroundLink,
+    fontFamily: tokens.fontFamilyMonospace,
+    fontWeight: tokens.fontWeightSemibold,
+    textDecoration: "none",
+    ":hover": { textDecoration: "underline" },
+  },
+  primary: { fontWeight: tokens.fontWeightSemibold },
+  subtle: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
+  mono: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
+});
+
 export function AdminSubmissions({ basePath }: { basePath: string }) {
+  const styles = useStyles();
   const [formId, setFormId] = useState("");
   const [offset, setOffset] = useState(0);
 
@@ -27,8 +58,71 @@ export function AdminSubmissions({ basePath }: { basePath: string }) {
   );
 
   const total = data?.total ?? 0;
-  const canPrev = offset > 0;
-  const canNext = offset + PAGE_SIZE < total;
+  const submissionHref = (sessionId: string): string =>
+    adminHref(basePath, `/submissions/${encodeURIComponent(sessionId)}`);
+
+  const columns: DataTableColumn<AdminSubmissionListResponse["items"][number]>[] = [
+    {
+      id: "reference",
+      header: "Reference",
+      render: (submission) => (
+        <>
+          <Link
+            className={styles.title}
+            href={submissionHref(submission.sessionId)}
+          >
+            {submission.reference}
+          </Link>
+          <div className={styles.subtle}>{shortId(submission.sessionId, 14)}</div>
+        </>
+      ),
+    },
+    {
+      id: "form",
+      header: "Form",
+      render: (submission) => (
+        <>
+          <div className={styles.primary}>{submission.formTitle ?? submission.formId}</div>
+          <div className={styles.subtle}>
+            <span className={styles.mono}>{submission.formId}</span> · version{" "}
+            <code>{submission.formVersion}</code>
+          </div>
+        </>
+      ),
+    },
+    { id: "submitted", header: "Submitted", render: (submission) => formatDateTime(submission.submittedAt) },
+    {
+      id: "owner",
+      header: "Owner",
+      render: (submission) => (
+        <span className={styles.mono} title={submission.ownerId}>
+          {shortId(submission.ownerId, 12)}
+        </span>
+      ),
+    },
+    {
+      id: "idem",
+      header: "Idempotency key",
+      render: (submission) => <span className={styles.mono}>{submission.idempotencyKey ?? "–"}</span>,
+    },
+    {
+      id: "actions",
+      header: <span className="cf-visually-hidden">Actions</span>,
+      render: (submission) => (
+        <RowActionsMenu
+          label={submission.reference}
+          actions={[
+            {
+              id: "view",
+              label: "View submission",
+              icon: <EyeRegular />,
+              onSelect: () => navigate(submissionHref(submission.sessionId)),
+            },
+          ]}
+        />
+      ),
+    },
+  ];
 
   return (
     <div className="cf-admin-page">
@@ -36,19 +130,18 @@ export function AdminSubmissions({ basePath }: { basePath: string }) {
         title="Submissions"
         description="Completed submissions stored by the authoritative service."
         actions={
-          <button type="button" className="cf-btn cf-btn--secondary" onClick={reload} disabled={loading}>
-            <Icon name="refresh" size={16} />
-            Refresh
-          </button>
+          <Toolbar aria-label="Submissions actions">
+            <ToolbarButton icon={<ArrowClockwiseRegular />} onClick={reload} disabled={loading}>
+              Refresh
+            </ToolbarButton>
+          </Toolbar>
         }
       />
 
       <Panel>
-        <div className="cf-filter-bar">
-          <label className="cf-form-field cf-form-field--inline">
-            <span className="cf-form-field__label">Form</span>
-            <select
-              className="cf-select"
+        <div className={styles.filters}>
+          <Field label="Form">
+            <Select
               value={formId}
               onChange={(event) => {
                 setFormId(event.target.value);
@@ -61,14 +154,14 @@ export function AdminSubmissions({ basePath }: { basePath: string }) {
                   {form.title}
                 </option>
               ))}
-            </select>
-          </label>
-          <span className="cf-filter-summary">
+            </Select>
+          </Field>
+          <Text size={200} style={{ color: tokens.colorNeutralForeground3, paddingBottom: 6 }}>
             {data ? `${total} submission${total === 1 ? "" : "s"}` : "Loading…"}
-          </span>
+          </Text>
         </div>
 
-        {loading && !data ? <LoadingPanel label="Loading submissions…" /> : null}
+        {loading && !data ? <LoadingPanel label="Loading submissions." /> : null}
         {error ? <ErrorPanel message={error} onRetry={reload} /> : null}
 
         {data && data.items.length === 0 ? (
@@ -79,81 +172,20 @@ export function AdminSubmissions({ basePath }: { basePath: string }) {
 
         {data && data.items.length > 0 ? (
           <>
-            <div className="cf-table-wrap">
-              <table className="cf-table">
-                <caption className="cf-visually-hidden">Stored submissions</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Reference</th>
-                    <th scope="col">Form</th>
-                    <th scope="col">Submitted</th>
-                    <th scope="col">Owner</th>
-                    <th scope="col">Idempotency key</th>
-                    <th scope="col">
-                      <span className="cf-visually-hidden">Actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.items.map((submission) => (
-                    <tr key={submission.sessionId}>
-                      <td>
-                        <Link
-                          className="cf-link cf-table-title cf-mono"
-                          href={adminHref(basePath, `/submissions/${encodeURIComponent(submission.sessionId)}`)}
-                        >
-                          {submission.reference}
-                        </Link>
-                        <div className="cf-table-subtle cf-mono" title={submission.sessionId}>
-                          {shortId(submission.sessionId, 14)}
-                        </div>
-                      </td>
-                      <td>
-                        <div className="cf-table-primary">{submission.formTitle ?? submission.formId}</div>
-                        <div className="cf-table-subtle">
-                          <span className="cf-mono">{submission.formId}</span> · version{" "}
-                          <code className="cf-code-chip">{submission.formVersion}</code>
-                        </div>
-                      </td>
-                      <td>{formatDateTime(submission.submittedAt)}</td>
-                      <td className="cf-mono cf-table-subtle" title={submission.ownerId}>
-                        {shortId(submission.ownerId, 12)}
-                      </td>
-                      <td className="cf-mono cf-table-subtle">{submission.idempotencyKey ?? "—"}</td>
-                      <td>
-                        <Link
-                          className="cf-btn cf-btn--secondary cf-btn--small"
-                          href={adminHref(basePath, `/submissions/${encodeURIComponent(submission.sessionId)}`)}
-                        >
-                          View
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="cf-pagination">
-              <button
-                type="button"
-                className="cf-btn cf-btn--secondary cf-btn--small"
-                disabled={!canPrev}
-                onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
-              >
-                Previous
-              </button>
-              <span className="cf-pagination__summary">
-                Showing {offset + 1}–{Math.min(offset + PAGE_SIZE, total)} of {total}
-              </span>
-              <button
-                type="button"
-                className="cf-btn cf-btn--secondary cf-btn--small"
-                disabled={!canNext}
-                onClick={() => setOffset(offset + PAGE_SIZE)}
-              >
-                Next
-              </button>
-            </div>
+            <DataTable
+              ariaLabel="Stored submissions"
+              rows={data.items}
+              getRowKey={(submission) => submission.sessionId}
+              columns={columns}
+              onRowActivate={(submission) => navigate(submissionHref(submission.sessionId))}
+            />
+            <Pagination
+              offset={offset}
+              pageSize={PAGE_SIZE}
+              total={total}
+              onPrevious={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+              onNext={() => setOffset(offset + PAGE_SIZE)}
+            />
           </>
         ) : null}
       </Panel>

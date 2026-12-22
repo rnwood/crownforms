@@ -9,20 +9,19 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "pnpm --filter @crownforms/playground dev",
-    "build": "pnpm --filter @crownforms/core build && pnpm --filter @crownforms/server build && pnpm --filter @crownforms/renderer build && pnpm --filter @crownforms/designer build && pnpm --filter @crownforms/host build && pnpm --filter @crownforms/playground build",
-    "preview": "pnpm --filter @crownforms/playground preview",
+    "dev": "pnpm --filter @crownforms/core build && pnpm --filter @crownforms/server build && pnpm --filter @crownforms/renderer build && pnpm --filter @crownforms/designer build && node packages/host/scripts/dev.mjs --database ./crownforms.sqlite --forms ./corpus/converted --port 3000",
+    "build": "pnpm --filter @crownforms/core build && pnpm --filter @crownforms/server build && pnpm --filter @crownforms/renderer build && pnpm --filter @crownforms/designer build && pnpm --filter @crownforms/host build",
     "host": "node packages/host/dist/cli.js",
     "typecheck": "pnpm -r --if-present typecheck",
-    "test": "pnpm --filter @crownforms/core test && pnpm --filter @crownforms/server test && pnpm --filter @crownforms/renderer test && pnpm --filter @crownforms/host test && pnpm --filter @crownforms/playground test",
+    "test": "pnpm --filter @crownforms/core test && pnpm --filter @crownforms/server test && pnpm --filter @crownforms/renderer test && pnpm --filter @crownforms/designer test && pnpm --filter @crownforms/host test",
     "test:corpus": "pnpm --filter @crownforms/core test:corpus",
-    "test:e2e": "pnpm --filter @crownforms/playground test:e2e",
+    "test:e2e": "pnpm --filter @crownforms/host test:e2e",
     "test:all": "pnpm test && pnpm build && pnpm test:e2e",
     "matrix": "node scripts/generate-matrix.mjs",
     "form:build": "pnpm --filter @crownforms/core build && node scripts/build-form-corpus.mjs",
     "corpus:refresh": "node scripts/refresh-corpus.mjs",
-    "screenshots": "node apps/playground/scripts/capture-screenshots.mjs",
+    "screenshots": "node packages/host/scripts/capture-host-screenshots.mjs",
     "demo:authority": "node scripts/run-authority-demo.mjs",
-    "screenshots:host": "node apps/playground/scripts/capture-host-screenshots.mjs"
+    "screenshots:host": "node packages/host/scripts/capture-host-screenshots.mjs"
   }
 }

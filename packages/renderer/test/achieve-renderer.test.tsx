@@ -470,4 +470,47 @@ describe("AchieveForm field rendering", () => {
     expect(screen.getByText(/Lookup offline/)).toBeInTheDocument();
     expect(screen.getByLabelText("District")).toHaveClass("govuk-select");
   });
+
+  it("marks sections and fields hidden at runtime when showHidden is enabled", () => {
+    const form = tree([
+      section("Visible section", [
+        field("text", "show", { label: "Show details" }),
+        field("text", "conditional", { label: "Conditional detail", displayCondition: "{show} is 'yes'" }),
+        field("text", "alwaysHidden", { label: "Always hidden question", hidden: true }),
+      ]),
+      section(
+        "Conditional section",
+        [field("text", "inside_hidden", { label: "Inside hidden section" })],
+        { displayCondition: "{show} is 'yes'" },
+      ),
+    ]);
+
+    const hiddenPreview = render(
+      <AchieveForm tree={form} showHidden wizard={false} chrome={false} showSummary={false} />,
+    );
+    expect(screen.getByText("Conditional detail")).toBeInTheDocument();
+    expect(screen.getByText("Always hidden question")).toBeInTheDocument();
+    expect(screen.getByText("Inside hidden section")).toBeInTheDocument();
+    const markers = hiddenPreview.container.querySelectorAll(".cf-preview-hidden");
+    expect(markers).toHaveLength(3);
+    expect(screen.getAllByRole("button", { name: /Field hidden at runtime\./ })).toHaveLength(2);
+    expect(
+      screen.getByRole("button", { name: "Section hidden at runtime. Display condition is false: {show} is 'yes'" }),
+    ).toBeInTheDocument();
+    const conditionIcons = screen.getAllByRole("button", {
+      name: /Display condition is false: \{show\} is 'yes'/,
+    });
+    expect(conditionIcons).toHaveLength(2);
+    expect(screen.getByRole("button", { name: /Marked hidden in the form definition\./ })).toBeInTheDocument();
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    fireEvent.mouseEnter(conditionIcons[0]!);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Display condition is false: {show} is 'yes'");
+    hiddenPreview.unmount();
+
+    const normal = render(<AchieveForm tree={form} wizard={false} chrome={false} showSummary={false} />);
+    expect(normal.container.querySelectorAll(".cf-preview-hidden")).toHaveLength(0);
+    expect(screen.queryByText("Conditional detail")).not.toBeInTheDocument();
+    expect(screen.queryByText("Always hidden question")).not.toBeInTheDocument();
+    expect(screen.queryByText("Conditional section")).not.toBeInTheDocument();
+  });
 });

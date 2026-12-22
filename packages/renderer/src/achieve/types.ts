@@ -42,6 +42,14 @@ export interface AchieveFormProps {
   renderMap?: (context: AchieveRenderMapContext) => ReactNode;
   wizard?: boolean;
   showSummary?: boolean;
+  /** Preview aid: render sections and fields hidden at runtime with clear markers and control their visibility. */
+  showHidden?: boolean;
+  /** Preview aid: add data attributes to sections and fields so clicks map back to a designer structure tree. */
+  previewSelection?: boolean;
+  /** Preview aid: highlight the designer-selected field in the rendered form. */
+  previewSelectedField?: string;
+  /** Preview aid: highlight the designer-selected section in the rendered form. */
+  previewSelectedSection?: string;
   backHref?: string;
   onRestart?: () => void;
   /** Receive the live engine instance (for custom inspectors or integrations). Use a stable callback. */
@@ -65,4 +73,12 @@ export interface ControlProps {
   renderMap?: (context: AchieveRenderMapContext) => ReactNode;
   onAction?: AchieveFormProps["onAction"];
   headingLevel?: number;
+  /** Preview aid: render fields/sections that are hidden at runtime with markers. */
+  showHidden?: boolean;
+  /** Preview aid: annotate fields/sections for click-to-select mapping. */
+  previewSelection?: boolean;
+  /** Preview aid: highlight the designer-selected field. */
+  previewSelectedField?: string;
+  /** Preview aid: highlight the designer-selected section. */
+  previewSelectedSection?: string;
 }

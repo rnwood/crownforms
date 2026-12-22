@@ -82,6 +82,8 @@ export interface FieldView {
   rawLabel: string;
   hint: string;
   visible: boolean;
+  /** Human-readable explanation when the field is hidden at runtime. */
+  hiddenReason?: string;
   required: boolean;
   readOnly: boolean;
   value: unknown;
@@ -109,6 +111,8 @@ export interface SectionView {
   templateKey: string;
   title: string;
   visible: boolean;
+  /** Human-readable explanation when the section is hidden at runtime. */
+  hiddenReason?: string;
   fields: FieldView[];
   error?: string;
   errorDomId: string;

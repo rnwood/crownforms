@@ -1,4 +1,18 @@
 import { useEffect, useState } from "react";
+import {
+  Button,
+  Card,
+  MessageBar,
+  MessageBarActions,
+  MessageBarBody,
+  MessageBarTitle,
+  Spinner,
+  Text,
+  Title2,
+  makeStyles,
+  tokens,
+} from "@fluentui/react-components";
+import { ArrowClockwiseRegular, SignOutRegular } from "@fluentui/react-icons";
 import type { AdminSessionInfo } from "../../admin-types";
 import type { BootstrapConfig } from "../bootstrap";
 import { adminApi, getErrorMessage } from "../api";
@@ -7,15 +21,17 @@ import { EmptyState } from "../components";
 import { AdminLayout } from "./AdminLayout";
 import { AdminLogin } from "./AdminLogin";
 import { AdminOverview } from "./AdminOverview";
-import { AdminForms } from "./AdminForms";
+import { AdminBuildPage } from "./AdminBuildPage";
 import { AdminFormDesigner } from "./AdminFormDesigner";
-import { AdminPublishForm } from "./AdminPublishForm";
 import { AdminFormDetail } from "./AdminFormDetail";
 import { AdminSubmissions } from "./AdminSubmissions";
 import { AdminSubmissionDetail } from "./AdminSubmissionDetail";
 import { AdminOutbox } from "./AdminOutbox";
 import { AdminSessions } from "./AdminSessions";
 import { AdminMaintenance } from "./AdminMaintenance";
+import { AdminAccess } from "./AdminAccess";
+import { AdminPeople } from "./AdminPeople";
+import { AdminProviders } from "./AdminProviders";
 
 function decodeSegment(value: string): string {
   try {
@@ -33,6 +49,13 @@ function routeFromLocation(basePath: string, pathname: string): string {
     return rest || "/";
   }
   return "/";
+}
+
+function RedirectToBuild({ basePath }: { basePath: string }) {
+  useEffect(() => {
+    navigate(adminHref(basePath, "/forms"), { replace: true });
+  }, [basePath]);
+  return null;
 }
 
 export function AdminApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
@@ -71,8 +94,7 @@ export function AdminApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
   if (loadingAuth) {
     return (
       <div className="cf-admin-boot" role="status" aria-live="polite">
-        <span className="cf-spinner" aria-hidden="true" />
-        <span>Loading admin console…</span>
+        <Spinner label="Loading admin console…" />
       </div>
     );
   }
@@ -80,14 +102,19 @@ export function AdminApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
   if (authError) {
     return (
       <div className="cf-admin-boot">
-        <div className="cf-notice cf-notice--error" role="alert">
-          <div className="cf-notice__content">
-            <strong>Could not check the admin session.</strong> {authError}
-          </div>
-          <button type="button" className="cf-btn cf-btn--secondary cf-btn--small" onClick={() => window.location.reload()}>
-            Reload
-          </button>
-        </div>
+        <MessageBar intent="error" layout="multiline">
+          <MessageBarBody>
+            <MessageBarTitle>Could not check the admin session.</MessageBarTitle>
+            {authError}
+          </MessageBarBody>
+          <MessageBarActions
+            containerAction={
+              <Button appearance="secondary" size="small" icon={<ArrowClockwiseRegular />} onClick={() => window.location.reload()}>
+                Reload
+              </Button>
+            }
+          />
+        </MessageBar>
       </div>
     );
   }
@@ -113,6 +140,36 @@ export function AdminApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
   const user = sessionInfo.user;
   const search = new URLSearchParams(location.search);
 
+  const canAccessAdmin =
+    user.globalAdmin ||
+    (user.permissions ?? []).some((permission) => permission === "*" || permission === "admin.access");
+  if (!canAccessAdmin) {
+    return (
+      <div className="cf-admin-boot">
+        <Card style={{ maxWidth: 460, padding: 24, margin: 16 }}>
+          <Title2>No admin access</Title2>
+          <Text>
+            You are signed in as {user.displayName}, but your account does not have the admin.access permission. Ask a
+            Global Admin to grant admin.access to you, a team you belong to, or All Authenticated Users.
+          </Text>
+          <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+            <Button
+              appearance="secondary"
+              icon={<SignOutRegular />}
+              onClick={() => {
+                void adminApi(bootstrap.basePath, "/logout", { method: "POST" }).finally(() => {
+                  setSessionInfo({ ...sessionInfo, authenticated: false, user: undefined });
+                });
+              }}
+            >
+              Sign out
+            </Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
   const handleLogout = async (): Promise<void> => {
     try {
       await adminApi(bootstrap.basePath, "/logout", { method: "POST" });
@@ -128,12 +185,17 @@ export function AdminApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
   let submissionDetailMatch: RegExpExecArray | null = null;
   if (routePath === "/") {
     content = <AdminOverview basePath={bootstrap.basePath} />;
+  } else if (routePath === "/forms" || routePath === "/containers" || routePath === "/examples" || routePath === "/examples/preview" || routePath === "/examples/designer" || routePath === "/examples/flow") {
+    content = <AdminBuildPage basePath={bootstrap.basePath} openImportOnMount={routePath === "/examples"} />;
   } else if (routePath === "/designer") {
-    content = <AdminFormDesigner basePath={bootstrap.basePath} searchParams={search} />;
-  } else if (routePath === "/forms") {
-    content = <AdminForms basePath={bootstrap.basePath} />;
+    const designerTarget = search.get("form") || search.get("new") === "1" || search.get("import") === "1";
+    content = designerTarget ? (
+      <AdminFormDesigner basePath={bootstrap.basePath} searchParams={search} />
+    ) : (
+      <AdminBuildPage basePath={bootstrap.basePath} />
+    );
   } else if (routePath === "/forms/publish") {
-    content = <AdminPublishForm basePath={bootstrap.basePath} />;
+    content = <RedirectToBuild basePath={bootstrap.basePath} />;
   } else if ((formDetailMatch = /^\/forms\/([^/]+)$/.exec(routePath))) {
     content = (
       <AdminFormDetail
@@ -157,6 +219,12 @@ export function AdminApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
     content = <AdminOutbox basePath={bootstrap.basePath} />;
   } else if (routePath === "/sessions") {
     content = <AdminSessions basePath={bootstrap.basePath} />;
+  } else if (routePath === "/access" || routePath === "/roles") {
+    content = <AdminAccess basePath={bootstrap.basePath} />;
+  } else if (routePath === "/people") {
+    content = <AdminPeople basePath={bootstrap.basePath} />;
+  } else if (routePath === "/providers") {
+    content = <AdminProviders basePath={bootstrap.basePath} />;
   } else if (routePath === "/maintenance") {
     content = <AdminMaintenance basePath={bootstrap.basePath} />;
   } else {

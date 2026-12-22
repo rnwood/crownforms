@@ -15,6 +15,8 @@ export function FieldOverview({
   onFieldTypeChange,
   onMoveField,
   onDeleteField,
+  canMoveUp = true,
+  canMoveDown = true,
 }: {
   node: DesignerNode;
   subforms: Record<string, AchieveForm>;
@@ -23,6 +25,8 @@ export function FieldOverview({
   onFieldTypeChange: (type: string) => void;
   onMoveField: (delta: -1 | 1) => void;
   onDeleteField: () => void;
+  canMoveUp?: boolean;
+  canMoveDown?: boolean;
 }) {
   return (
     <div className={styles.fieldStack}>
@@ -142,10 +146,22 @@ export function FieldOverview({
       ) : null}
 
       <div className={styles.switchRow}>
-        <Button size="small" appearance="outline" icon={<ArrowUpRegular />} onClick={() => onMoveField(-1)}>
+        <Button
+          size="small"
+          appearance="outline"
+          icon={<ArrowUpRegular />}
+          disabled={!canMoveUp}
+          onClick={() => onMoveField(-1)}
+        >
           Move field up
         </Button>
-        <Button size="small" appearance="outline" icon={<ArrowDownRegular />} onClick={() => onMoveField(1)}>
+        <Button
+          size="small"
+          appearance="outline"
+          icon={<ArrowDownRegular />}
+          disabled={!canMoveDown}
+          onClick={() => onMoveField(1)}
+        >
           Move field down
         </Button>
         <Button size="small" appearance="outline" icon={<DeleteRegular />} onClick={onDeleteField}>

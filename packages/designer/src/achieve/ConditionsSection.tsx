@@ -9,9 +9,14 @@ import {
   DialogContent,
   DialogSurface,
   DialogTitle,
+  Tab,
+  TabList,
 } from "@fluentui/react-components";
 import { DeleteRegular, EditRegular } from "@fluentui/react-icons";
-import { ExpressionEditor } from "../expression-editor/ExpressionEditor";
+import {
+  ExpressionEditor,
+  VisualExpressionBuilderPanel,
+} from "../expression-editor/ExpressionEditor";
 import type { collectFormulaTokens } from "./designer-model";
 import type { DesignerStyles } from "./styles";
 
@@ -37,6 +42,7 @@ export function ConditionsSection({
 }) {
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const [mode, setMode] = useState<"formula" | "builder">("formula");
   const editing = editingKey ? conditions.find((condition) => condition.key === editingKey) ?? null : null;
 
   // Fluent's modal focus trap can leave tabster sentinels behind after close;
@@ -48,12 +54,14 @@ export function ConditionsSection({
 
   const openEditor = (condition: ConditionDefinition): void => {
     setDraft(condition.value);
+    setMode("formula");
     setEditingKey(condition.key);
   };
 
   const closeEditor = (): void => {
     setEditingKey(null);
     setDraft("");
+    setMode("formula");
   };
 
   const applyCondition = (): void => {
@@ -122,15 +130,41 @@ export function ConditionsSection({
               <DialogTitle>Edit {editing.label.toLowerCase()}</DialogTitle>
               <DialogContent className={styles.conditionDialogContent}>
                 <Caption1 className={styles.conditionDialogHelp}>{editing.help}</Caption1>
-                <ExpressionEditor
-                  label={editing.label}
-                  value={draft}
-                  onChange={setDraft}
-                  tokens={formulaTokens}
-                  helpText={editing.help}
-                  evaluateToken={evaluateToken}
-                  builderMode="inline"
-                />
+                <TabList
+                  size="small"
+                  className={styles.conditionModeTabs}
+                  selectedValue={mode}
+                  onTabSelect={(_event, data) => setMode(data.value === "builder" ? "builder" : "formula")}
+                  aria-label={`${editing.label} editor mode`}
+                >
+                  <Tab value="formula">Formula editor</Tab>
+                  <Tab value="builder">Visual builder</Tab>
+                </TabList>
+                {mode === "formula" ? (
+                  <ExpressionEditor
+                    label={editing.label}
+                    value={draft}
+                    onChange={setDraft}
+                    tokens={formulaTokens}
+                    helpText={editing.help}
+                    evaluateToken={evaluateToken}
+                    showVisualBuilder={false}
+                  />
+                ) : (
+                  <div
+                    className={styles.conditionBuilderPane}
+                    role="region"
+                    aria-label={`${editing.label} visual builder`}
+                  >
+                    <VisualExpressionBuilderPanel
+                      label={editing.label}
+                      value={draft}
+                      tokens={formulaTokens}
+                      dialect="achieve"
+                      onChange={setDraft}
+                    />
+                  </div>
+                )}
               </DialogContent>
               <DialogActions className={styles.conditionDialogActions}>
                 {editing.value.trim() !== "" || draft.trim() !== "" ? (

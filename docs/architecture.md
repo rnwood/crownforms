@@ -14,10 +14,10 @@ platform's documentation is [compatibility.md](compatibility.md).
 | --- | --- |
 | `@crownforms/core` (`packages/core`) | AchieveForms types and runtime (`AchieveFormEngine`, expression engine), the common form/flow model, Crown Expression, converters (AchieveForms, GOSS iCM, Jadu XFP, Power Pages), reverse exporters, lookup adapter contract, public form resolver and the runtime support registry. No React dependency. |
 | `@crownforms/server` (`packages/server`) | Authoritative backend service: immutable form versions, server sessions/revisions, server-only rules/calculations/script plans, authenticated Fetch/Node handlers, lookup adapter, server actions, idempotent submissions, optimistic concurrency, transactional submission/outbox extension and store contract. |
-| `@crownforms/host` (`packages/host`) | Default host: SQLite store (`node:sqlite`, WAL, migrations, `0600` file), built-in `ServerFormRenderer` browser UI, admin console with fake role login (admin), overview/forms/versions/submissions/outbox/sessions/maintenance screens, anonymous cookie or pluggable auth, outbox worker with retries, session retention cleanup, backups, health endpoint and CLI. |
+| `@crownforms/host` (`packages/host`) | Default host: SQLite store (`node:sqlite`, WAL, migrations, `0600` file), built-in `ServerFormRenderer` browser UI, admin Examples/previews/designers, configurable identity providers (fake, OIDC, Google, Microsoft consumer/Entra ID, Apple), unified sessions, roles, teams, containers, scoped per-container/per-form grants, embeddable iframe/web-component forms, overview/forms/versions/submissions/outbox/sessions/access/maintenance screens, outbox worker with retries, session retention cleanup, backups, health endpoint, CLI and hot-reload dev script. |
 | `@crownforms/renderer` (`packages/renderer`) | GOV.UK Frontend 6.6.0 React renderer: page chrome, GDS wizard, error summary, check-your-answers, confirmation, file/date/choice controls, HTML sanitising, AchieveForms renderer (GDS or compatibility layout), `FormRenderer` for common-format forms and flows and `ServerFormRenderer` for authoritative view state. Server-renderable. |
-| `@crownforms/designer` (`packages/designer`) | Shared designer workspace and expression editor: Fluent UI v9 AchieveForms form designer (structure tree, node details, compact conditions list with focused edit dialog and inline visual expression builder, choices, JSON, live preview), controlled `FormDesignerWorkspace` for embedding (used by playground and admin console), local draft helpers and import/export. |
-| `@crownforms/playground` (`apps/playground`) | Landing page, previews (GDS, compatibility and converted), state inspectors, Fluent UI v9 AchieveForms designer, React Flow flow designer, local drafts and live public-form retrieval middleware. |
+| `@crownforms/designer` (`packages/designer`) | Shared designer workspace and expression editor: Fluent UI v9 AchieveForms form designer (structure tree, node details, compact conditions list with focused edit dialog and Formula editor/Visual builder modes, choices, JSON, live preview), controlled `FormDesignerWorkspace` for embedding (used by admin Examples and the admin form designer), local draft helpers and import/export. |
+
 
 Supporting folders:
 
@@ -45,11 +45,15 @@ packages/server/src/
   store / service / http / node   authoritative sessions, evaluation, API handler and Node listener
 packages/host/src/
   sqlite-store.ts         SQLite FormAuthorityStore + migrations/outbox/backup/retention/admin queries
-  host.ts                 createCrownFormsHost: host lifecycle, cookie/pluggable auth, UI/API/asset server, outbox and retention workers
-  admin-auth.ts           fake role login/session manager and admin cookie handling
-  admin-api.ts            admin endpoints: session, overview, forms/versions, submissions, sessions, outbox, maintenance
+  host.ts                 createCrownFormsHost: host lifecycle, login/embed/API/UI server, access enforcement, outbox and retention workers
+  auth-store.ts           SQLite auth tables: users, teams, team members, containers, grants, form settings, sessions, providers, login states
+  auth-service.ts         login/session, built-in principals and teams, containers, scoped permissions, providers and OIDC/fake flows
+  auth-providers.ts       identity provider presets, OIDC discovery/token/JWKS validation and PKCE
+  auth-permissions.ts     admin permission catalogue and built-in team definitions
+  admin-api.ts            admin endpoints: session, overview, forms/versions, form access, submissions, sessions, outbox, maintenance, users/teams/containers/permissions/providers, examples
   admin-types.ts          shared admin API response types
-  client/                 built-in public UI + admin console, bundled to dist/client
+  client/                 built-in public UI, login, embed page, admin console and embedded designer, bundled to dist/client
+  embed/                  standalone crownforms-form web component script
   cli.ts                  crownforms-host CLI
 packages/designer/src/
   achieve/                AchieveForms form designer panels, conditions list/dialog, workspace, model, drafts and styles
@@ -61,11 +65,6 @@ packages/renderer/src/
   server/         ServerFormRenderer for authoritative view state
   components/     GOV.UK components
   layout/         GOV.UK page chrome
-apps/playground/src/
-  expression-editor/  Crown/Achieve expression editor modules
-  designer/           Fluent UI AchieveForms designer modules
-  flow-designer/      React Flow flow designer modules
-  AchieveFormPage.tsx / FormPage.tsx / LandingPage.tsx / App.tsx
 ```
 
 ## Common form and flow model
@@ -155,30 +154,24 @@ suites. Supported and unsupported functions are listed in
 - **Sanitising** — vendor HTML (AchieveForms HTML fields, GOSS guidance,
   Jadu instructions, Power Pages instructions, confirmation messages) is
   sanitised before rendering with `dangerouslySetInnerHTML`.
-- **Designer warnings:** imported forms list unimplemented formula functions
-  and unmapped vendor script functions in an Implementation warnings banner
-  above the flow canvas; each warning jumps to its stage/route and scrolls to
-  and highlights the affected field, route or action card.
+- **Designer warnings:** imported forms surface unimplemented formula
+  functions and unmapped vendor script functions as per-node issues in the
+  designer and through `collectFormImplementationWarnings(form)` for hosts.
 
 - **Accessibility** - GOV.UK markup, labels/legends, hints, error linking and
-  focus management; automated axe scans run in Playwright for landing, form
-  stages, compatibility mode, common previews, flow designer (including the
-  warnings banner and jump targets) and a new form.
+  focus management; automated axe scans run in Playwright for the public site,
+  admin console, combined tree grid, designer preview and a new form.
 
 ## Designers
 
-- **AchieveForms designer** (`apps/playground/src/designer/DesignerPage.tsx`, Fluent UI v9): tree view of
-  the working form, structured field/section/choice editing, JSON export,
-  import, drafts in `localStorage`, and an expression editor with highlighting,
-  autocomplete, live validation/preview, formula help and a visual builder.
+- **AchieveForms designer** (`@crownforms/designer`, embedded at
+  `/admin/designer` and in the combined `/admin/forms` grid): a full-width live
+  preview beside the selected item's inspector, a filterable floating
+  structure overlay, structured field/section/choice editing, conditions and
+  formulas with the unified expression dialog and visual builder, hidden-at-
+  runtime preview markers, click-to-select, selected-item highlight/scroll and
+  JSON import/export plus immutable version publishing.
   Details: [designer.md](designer.md).
-- **React Flow flow designer** (`apps/playground/src/flow-designer/FlowDesignerPage.tsx`, lazy-loaded at
-  `?view=flow`): layered flow layout (`flow-designer/layout.ts`), separate handles for
-  default and conditional routes, inspector for stages/routes/actions/fields and
-  service details, Crown Expression editor wired to all conditions and field
-  expressions, drafts in `localStorage`, import/export of common-format JSON,
-  AchieveForms JSON and Power Pages ZIPs (classic or modern), and live preview.
-  Details: [form-format.md](form-format.md#react-flow-flow-designer).
 
 ## Converter architecture
 
@@ -216,14 +209,13 @@ rules:
   metadata. Plans can be run by hosts with `executeScriptPlan` (whitelisted
   plan operations and `FormApi` calls only, no `eval`/`Function`/DOM access).
   HTML content is sanitised before display.
-- Uploaded files, submissions and drafts stay in the browser. The playground's
-  mock submit handler returns a local reference and sends nothing. Actions
-  (email/webhook/database/redirect) in converted flows are data for the host to
-  execute.
-- Live public-form retrieval runs only through the playground server middleware
-  and fetches public URLs; nothing is written back.
-- React Flow designer drafts and common previews are stored only in browser
-  `localStorage`.
+- Uploaded files, drafts and unpublished example imports live in the browser
+  until published; the default host's published forms use the authoritative
+  backend. Actions (email/webhook/database/redirect) in converted flows are
+  data for the host to execute.
+- Live public-form retrieval in the **Import example** dialog runs only through
+  the host admin API, which fetches public URLs; nothing is written back.
+- Unsaved designer working definitions stay in browser memory until published.
 
 ## Verification
 
@@ -239,12 +231,10 @@ rules:
   answers, compatibility mode, submission errors, conditional reveal, choices,
   dates/times/numbers, countdown, sanitised HTML, maps, repeaters, lookup
   errors, common-format flow rendering and server rendering of the sample forms.
-- **Playwright E2E** covers the landing page, SPA navigation/deep links, a full
-  public AchieveForms journey, compatibility mode, mobile overflow, live
-  retrieval, converted Jadu/GOSS/Power Pages previews, the React Flow designer
-  (layout, expression editing, building a new service, preview/submit),
-  common-format import/export, AchieveForms designer authoring/drafts/formula
-  builder and axe accessibility scans.
+- **Playwright E2E** covers the public form journey, combined containers/forms
+  tree grid, example import dialog, admin designer preview/selection/highlight/
+  scroll, expression editing and visual builder, access/permissions/provider
+  management, embedding, mobile layout and axe accessibility scans.
 - **Corpus build** (`pnpm form:build`) regenerates all converted examples
   and the manifest with hashes, counts and warnings; `pnpm matrix` regenerates
   the compatibility documentation.

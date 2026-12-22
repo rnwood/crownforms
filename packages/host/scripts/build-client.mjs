@@ -47,3 +47,16 @@ for (const directoryName of ["fonts", "images"]) {
     fs.cpSync(source, path.join(outdir, directoryName), { recursive: true });
   }
 }
+
+// Standalone web component embed script served from /embed/crownforms-form.js.
+fs.copyFileSync(
+  path.resolve(directory, "../src/embed/crownforms-form.js"),
+  path.resolve(outdir, "crownforms-form.js"),
+);
+// CrownForms v1 logo and crown mark.
+for (const asset of ["crownforms-logo.png", "crownforms-mark.png"]) {
+  fs.copyFileSync(
+    path.resolve(directory, "../src/client/assets", asset),
+    path.resolve(outdir, asset),
+  );
+}

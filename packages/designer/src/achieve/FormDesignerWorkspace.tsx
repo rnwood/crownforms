@@ -21,11 +21,60 @@ import { buildDesignerModel, collectBranchIds, collectFormulaTokens, filterDesig
 import { cloneTree, newSection, newTextField } from "./designer-store";
 import { blankPropsForType, findOwningSection } from "./helpers";
 import { NodeDetailsPanel } from "./NodeDetailsPanel";
-import { PreviewPanel } from "./PreviewPanel";
+import { PreviewPanel, type PreviewSelectionKeys } from "./PreviewPanel";
 import { StructurePanel } from "./StructurePanel";
 import { useDesignerStyles } from "./styles";
 import { updateFormInTree } from "./tree-mutations";
 import type { DesignerNotice, InspectorTab } from "./types";
+
+function slugifyForEngine(value: string): string {
+  return (
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || "item"
+  );
+}
+
+interface PreviewSelectionIndex {
+  fields: Map<string, string>;
+  sections: Map<string, string>;
+}
+
+/** Map runtime engine template keys back to designer structure-tree node ids. */
+function buildPreviewSelectionIndex(nodes: DesignerNode[]): PreviewSelectionIndex {
+  const fields = new Map<string, string>();
+  const sections = new Map<string, string>();
+  const walkSections = (sectionNodes: DesignerNode[], prefix: string | null): void => {
+    for (const sectionNode of sectionNodes) {
+      if (sectionNode.kind !== "section") continue;
+      const sectionNumber = (sectionNode.sectionIndex ?? 0) + 1;
+      const slug = slugifyForEngine(sectionNode.section?.name ?? "");
+      const sectionKey = prefix ? `${prefix}/s${sectionNumber}-${slug}` : `s${sectionNumber}-${slug}`;
+      sections.set(sectionKey, sectionNode.id);
+      for (const child of sectionNode.children) {
+        const dataName = (child.field?.props?.dataName ?? "").trim() || `field${(child.fieldIndex ?? 0) + 1}`;
+        const fieldKey = prefix ? `${prefix}/${dataName}` : dataName;
+        fields.set(fieldKey, child.id);
+        if (child.kind === "subform") {
+          walkSections(child.children, fieldKey);
+        }
+      }
+    }
+  };
+  walkSections(nodes, null);
+  return { fields, sections };
+}
+
+function findNodeAncestors(nodes: DesignerNode[], targetId: string, trail: string[] = []): string[] | null {
+  for (const node of nodes) {
+    if (node.id === targetId) return trail;
+    const found = findNodeAncestors(node.children, targetId, [...trail, node.id]);
+    if (found) return found;
+  }
+  return null;
+}
 
 export interface FormDesignerWorkspaceProps {
   tree: FormTree;
@@ -41,11 +90,13 @@ export interface FormDesignerWorkspaceProps {
  * node details (overview, logic/conditions, choices, JSON) and live preview.
  * Shared by the playground designer page and the default host admin console.
  */
+const EMPTY_QUERY: Record<string, string> = {};
+
 export function FormDesignerWorkspace({
   tree,
   onChange,
   mode = "gds",
-  query = {},
+  query = EMPTY_QUERY,
   embedded = false,
 }: FormDesignerWorkspaceProps) {
   const styles = useDesignerStyles();
@@ -55,8 +106,29 @@ export function FormDesignerWorkspace({
   const [manualOpenIds, setManualOpenIds] = useState<string[] | null>(null);
   const [previewNonce, setPreviewNonce] = useState(0);
   const [notice, setNotice] = useState<DesignerNotice | null>(null);
+  const [structureOpen, setStructureOpen] = useState(false);
+
+  useEffect(() => {
+    if (!structureOpen) return;
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === "Escape") setStructureOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [structureOpen]);
 
   const model = useMemo(() => buildDesignerModel(tree), [tree]);
+  const previewIndex = useMemo(() => buildPreviewSelectionIndex(model.nodes), [model.nodes]);
+  const selectedPreview = useMemo<PreviewSelectionKeys>(() => {
+    if (!selectedId) return {};
+    for (const [templateKey, nodeId] of previewIndex.fields) {
+      if (nodeId === selectedId) return { fieldTemplateKey: templateKey };
+    }
+    for (const [templateKey, nodeId] of previewIndex.sections) {
+      if (nodeId === selectedId) return { sectionTemplateKey: templateKey };
+    }
+    return {};
+  }, [previewIndex, selectedId]);
   const formulaTokens = useMemo(() => collectFormulaTokens(tree), [tree]);
   const allOpenIds = useMemo(() => collectBranchIds(model.nodes), [model.nodes]);
   const filteredNodes = useMemo(() => filterDesignerNodes(model.nodes, filter), [model.nodes, filter]);
@@ -174,6 +246,7 @@ export function FormDesignerWorkspace({
     setManualOpenIds((current) => [...new Set([...(current ?? allOpenIds), sectionNode.id])]);
     setSelectedId(`${sectionNode.id}/f${existingFieldCount}`);
     setSelectedTab("overview");
+    setStructureOpen(false);
   };
 
   const addRootSection = (): void => {
@@ -185,7 +258,27 @@ export function FormDesignerWorkspace({
     setManualOpenIds((current) => [...new Set([...(current ?? allOpenIds), "form"])]);
     setSelectedId(`form/s${newCount - 1}`);
     setSelectedTab("overview");
-    setNotice({ intent: "info", title: "Section added", body: "Select the new section and use Add field to add questions." });
+    setStructureOpen(false);
+  };
+
+  const moveSelectedSection = (delta: -1 | 1): void => {
+    if (!selectedNode || selectedNode.kind !== "section" || selectedNode.sectionIndex === undefined) return;
+    const node = selectedNode;
+    const formRef = node.formRef ?? null;
+    const sectionIndex = node.sectionIndex!;
+    const sourceForm = formRef ? tree.subforms[formRef] : tree.root;
+    const sections = sourceForm?.sections ?? [];
+    const nextIndex = sectionIndex + delta;
+    if (nextIndex < 0 || nextIndex >= sections.length) return;
+    const prefix = node.id.replace(/\/s\d+$/, "");
+    onChange(
+      updateFormInTree(tree, formRef, (form) => {
+        const list = form.sections;
+        if (!list) return;
+        [list[sectionIndex], list[nextIndex]] = [list[nextIndex]!, list[sectionIndex]!];
+      }),
+    );
+    setSelectedId(`${prefix}/s${nextIndex}`);
   };
 
   const deleteSelectedField = (): void => {
@@ -259,6 +352,20 @@ export function FormDesignerWorkspace({
   const handleSelectNode = (id: string): void => {
     setSelectedId(id);
     setSelectedTab("overview");
+    setStructureOpen(false);
+  };
+
+  const handleSelectPreviewNode = (keys: PreviewSelectionKeys): void => {
+    const targetId =
+      (keys.fieldTemplateKey ? previewIndex.fields.get(keys.fieldTemplateKey) : undefined) ??
+      (keys.sectionTemplateKey ? previewIndex.sections.get(keys.sectionTemplateKey) : undefined);
+    if (!targetId) return;
+    setFilter("");
+    const ancestors = findNodeAncestors(model.nodes, targetId) ?? [];
+    setManualOpenIds((current) => [...new Set([...(current ?? allOpenIds), ...ancestors])]);
+    setSelectedId(targetId);
+    setSelectedTab("overview");
+    setStructureOpen(false);
   };
 
   const handleSectionNameChange = (name: string): void => {
@@ -269,8 +376,12 @@ export function FormDesignerWorkspace({
   };
 
   return (
-    <FluentProvider theme={webLightTheme} className={embedded ? styles.embeddedProvider : styles.provider}>
-      <div className={embedded ? styles.embeddedShell : styles.shell}>
+    <FluentProvider theme={webLightTheme}>
+      <div
+        className={
+          embedded ? `${styles.embeddedProvider} ${styles.embeddedShell}` : `${styles.provider} ${styles.shell}`
+        }
+      >
         {notice ? (
           <MessageBar intent={notice.intent} className={styles.notice}>
             <MessageBarBody>
@@ -280,45 +391,51 @@ export function FormDesignerWorkspace({
           </MessageBar>
         ) : null}
         <div className={`${styles.workspace}${embedded ? ` ${styles.workspaceEmbedded}` : ""}`}>
-          <StructurePanel
-            filteredNodes={filteredNodes}
-            selectedNodeId={selectedNode?.id ?? ""}
-            filter={filter}
-            onFilterChange={setFilter}
-            onAddField={addFieldToOwningSection}
-            onAddSection={addRootSection}
-            onExpandAll={() => setManualOpenIds(allOpenIds)}
-            onCollapseAll={() => setManualOpenIds([])}
-            openItems={openItems}
-            onOpenChange={handleOpenChange}
-            onSelectNode={handleSelectNode}
-            styles={styles}
-          />
-
-          <NodeDetailsPanel
-            selectedNode={selectedNode}
-            selectedTab={selectedTab}
-            onTabChange={setSelectedTab}
-            workingTree={tree}
-            formulaTokens={formulaTokens}
-            evaluateToken={evaluateToken}
-            onRootFormChange={patchRootForm}
-            onSectionNameChange={handleSectionNameChange}
-            onFieldPatch={(patch) => {
-              if (selectedNode) patchFieldProps(selectedNode, patch);
-            }}
-            onSectionPatch={(patch) => {
-              if (selectedNode) patchSectionProps(selectedNode, patch);
-            }}
-            onFieldTypeChange={(type) => {
-              if (selectedNode) changeFieldType(selectedNode, type);
-            }}
-            onAddField={addFieldToOwningSection}
-            onDeleteSection={deleteSelectedSection}
-            onMoveField={moveSelectedField}
-            onDeleteField={deleteSelectedField}
-            styles={styles}
-          />
+          <div className={styles.inspectorArea}>
+            <NodeDetailsPanel
+              selectedNode={selectedNode}
+              selectedTab={selectedTab}
+              onTabChange={setSelectedTab}
+              workingTree={tree}
+              formulaTokens={formulaTokens}
+              evaluateToken={evaluateToken}
+              onRootFormChange={patchRootForm}
+              onSectionNameChange={handleSectionNameChange}
+              onFieldPatch={(patch) => {
+                if (selectedNode) patchFieldProps(selectedNode, patch);
+              }}
+              onSectionPatch={(patch) => {
+                if (selectedNode) patchSectionProps(selectedNode, patch);
+              }}
+              onFieldTypeChange={(type) => {
+                if (selectedNode) changeFieldType(selectedNode, type);
+              }}
+              onAddField={addFieldToOwningSection}
+              onDeleteSection={deleteSelectedSection}
+              onMoveField={moveSelectedField}
+              onDeleteField={deleteSelectedField}
+              onMoveSection={moveSelectedSection}
+              onOpenStructure={() => setStructureOpen(true)}
+              styles={styles}
+            />
+            {structureOpen ? (
+              <div className={styles.structureOverlay} role="dialog" aria-label="Form structure panel">
+                <StructurePanel
+                  filteredNodes={filteredNodes}
+                  selectedNodeId={selectedNode?.id ?? ""}
+                  filter={filter}
+                  onFilterChange={setFilter}
+                  onExpandAll={() => setManualOpenIds(allOpenIds)}
+                  onCollapseAll={() => setManualOpenIds([])}
+                  openItems={openItems}
+                  onOpenChange={handleOpenChange}
+                  onSelectNode={handleSelectNode}
+                  onClose={() => setStructureOpen(false)}
+                  styles={styles}
+                />
+              </div>
+            ) : null}
+          </div>
 
           <PreviewPanel
             deferredTree={deferredTree}
@@ -326,6 +443,10 @@ export function FormDesignerWorkspace({
             previewEngine={previewEngine}
             previewNonce={previewNonce}
             onResetPreview={() => setPreviewNonce((value) => value + 1)}
+            onAddField={addFieldToOwningSection}
+            onAddSection={addRootSection}
+            onSelectNode={handleSelectPreviewNode}
+            selectedPreview={selectedPreview}
             styles={styles}
           />
         </div>

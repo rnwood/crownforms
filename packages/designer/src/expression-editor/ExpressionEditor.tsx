@@ -28,14 +28,118 @@ import { examplesFor, functionsFor, operatorsFor, tokenSyntax } from "./dialects
 import { highlightExpression } from "./highlight";
 import { buildSuggestions, compileForDialect, detectTrigger, formatEvaluation } from "./parser";
 import { useStyles } from "./styles";
+import type { ExpressionEditorStyles } from "./styles";
 import { GroupEditor } from "./VisualBuilder";
 import type {
   BuilderGroup,
+  ExpressionDialect,
   ExpressionEditorProps,
   FormulaToken,
   Suggestion,
   Trigger,
 } from "./types";
+
+function BuilderEditorSurface({
+  group,
+  onChange,
+  tokens,
+  dialect,
+  styles,
+  unsupported,
+}: {
+  group: BuilderGroup;
+  onChange: (group: BuilderGroup) => void;
+  tokens: FormulaToken[];
+  dialect: ExpressionDialect;
+  styles: ExpressionEditorStyles;
+  unsupported: boolean;
+}) {
+  return (
+    <>
+      {unsupported ? (
+        <MessageBar intent="warning">
+          <MessageBarBody>
+            <MessageBarTitle>This expression uses syntax outside the visual builder</MessageBarTitle>
+            The visual builder edits comparisons, nested and/or groups and function calls with identifiers and values.
+            The existing expression could not be represented fully. Editing the builder will replace it; cancel to keep
+            the original.
+          </MessageBarBody>
+        </MessageBar>
+      ) : null}
+
+      <div className={styles.builderToolbar}>
+        <Caption1 className={styles.builderHint}>
+          Build nested groups with and/or. Each operand can be an identifier, a value or a function call.
+        </Caption1>
+      </div>
+
+      <div className={styles.builderScroll} data-testid="builder-scroll">
+        <GroupEditor
+          group={group}
+          depth={0}
+          root
+          tokens={tokens}
+          dialect={dialect}
+          styles={styles}
+          onChange={onChange}
+        />
+      </div>
+
+      <Field
+        label="Generated expression"
+        hint={
+          dialect === "crown"
+            ? "Outer brackets are added automatically. Numbers are written as numbers; text is quoted."
+            : "Text values are wrapped in quotes automatically."
+        }
+      >
+        <Input readOnly aria-label="Generated expression" value={nodeToExpression(group, dialect)} />
+      </Field>
+      <Caption1 className={styles.builderHint}>
+        {dialect === "crown"
+          ? "The builder writes Crown Expression, including nested groups and function calls. You can refine it further in the code editor after applying."
+          : "The builder writes plain AchieveForms syntax, including nested groups and function calls. You can refine it further in the code editor after applying."}
+      </Caption1>
+    </>
+  );
+}
+
+/**
+ * Mode panel for embedding the visual expression builder alongside the
+ * formula editor in a host dialog. Changes are emitted immediately as formula
+ * text so switching modes stays on the same draft.
+ */
+export function VisualExpressionBuilderPanel({
+  value,
+  tokens,
+  dialect = "achieve",
+  onChange,
+}: {
+  label?: string;
+  value: string;
+  tokens: FormulaToken[];
+  dialect?: ExpressionDialect;
+  onChange: (value: string) => void;
+}) {
+  const styles = useStyles();
+  const [parsed] = useState(() => parseFormulaForBuilder(value, tokens[0]?.path, dialect));
+  const [group, setGroup] = useState<BuilderGroup>(parsed.root);
+  return (
+    <div className={styles.builderBody}>
+      <BuilderEditorSurface
+        group={group}
+        onChange={(next) => {
+          setGroup(next);
+          onChange(nodeToExpression(next, dialect));
+        }}
+        tokens={tokens}
+        dialect={dialect}
+        styles={styles}
+        unsupported={!parsed.supported}
+      />
+    </div>
+  );
+}
 
 export function ExpressionEditor({
   label,
@@ -46,6 +150,7 @@ export function ExpressionEditor({
   evaluateToken,
   dialect = "achieve",
   builderMode = "dialog",
+  showVisualBuilder = true,
 }: ExpressionEditorProps) {
   const styles = useStyles();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -215,55 +320,17 @@ export function ExpressionEditor({
   };
 
   const builderContent = (
-    <>
-      {builderUnsupported ? (
-        <MessageBar intent="warning">
-          <MessageBarBody>
-            <MessageBarTitle>This expression uses syntax outside the visual builder</MessageBarTitle>
-            The visual builder edits comparisons, nested and/or groups and function calls with identifiers and values.
-            The existing expression could not be represented fully. Applying the builder will replace it; cancel to keep
-            the original.
-          </MessageBarBody>
-        </MessageBar>
-      ) : null}
-
-      <div className={styles.builderToolbar}>
-        <Caption1 className={styles.builderHint}>
-          Build nested groups with and/or. Each operand can be an identifier, a value or a function call.
-        </Caption1>
-      </div>
-
-      <div className={styles.builderScroll} data-testid="builder-scroll">
-        <GroupEditor
-          group={builderRoot}
-          depth={0}
-          root
-          tokens={tokenList}
-          dialect={dialect}
-          styles={styles}
-          onChange={setBuilderRoot}
-        />
-      </div>
-
-      <Field
-        label="Generated expression"
-        hint={
-          dialect === "crown"
-            ? "Outer brackets are added automatically. Numbers are written as numbers; text is quoted."
-            : "Text values are wrapped in quotes automatically."
-        }
-      >
-        <Input readOnly aria-label="Generated expression" value={nodeToExpression(builderRoot, dialect)} />
-      </Field>
-      <Caption1 className={styles.builderHint}>
-        {dialect === "crown"
-          ? "The builder writes Crown Expression, including nested groups and function calls. You can refine it further in the code editor after applying."
-          : "The builder writes plain AchieveForms syntax, including nested groups and function calls. You can refine it further in the code editor after applying."}
-      </Caption1>
-    </>
+    <BuilderEditorSurface
+      group={builderRoot}
+      onChange={setBuilderRoot}
+      tokens={tokenList}
+      dialect={dialect}
+      styles={styles}
+      unsupported={builderUnsupported}
+    />
   );
 
-  if (builderOpen && builderMode === "inline") {
+  if (showVisualBuilder && builderOpen && builderMode === "inline") {
     return (
       <div className={styles.inlineBuilder} role="region" aria-label={`${label} visual builder`}>
         <h3 className={styles.inlineBuilderTitle}>Visual expression builder - {label}</h3>
@@ -284,15 +351,17 @@ export function ExpressionEditor({
     <div className={styles.root}>
       <div className={styles.labelRow}>
         <span className={styles.label}>{label}</span>
-        <Button
-          size="small"
-          appearance="subtle"
-          icon={<MathFormulaRegular />}
-          onClick={openBuilder}
-          aria-label={`Open visual builder for ${label}`}
-        >
-          Visual builder
-        </Button>
+        {showVisualBuilder ? (
+          <Button
+            size="small"
+            appearance="subtle"
+            icon={<MathFormulaRegular />}
+            onClick={openBuilder}
+            aria-label={`Open visual builder for ${label}`}
+          >
+            Visual builder
+          </Button>
+        ) : null}
       </div>
 
       <div className={styles.editorWrap}>
@@ -483,7 +552,7 @@ export function ExpressionEditor({
         ) : null}
       </div>
 
-      {builderOpen ? (
+      {showVisualBuilder && builderOpen ? (
         <Dialog open onOpenChange={(_event, data) => setBuilderOpen(data.open)}>
           <DialogSurface className={styles.builderSurface}>
             <DialogBody>

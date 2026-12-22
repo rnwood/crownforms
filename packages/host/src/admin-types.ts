@@ -4,25 +4,22 @@ import type {
   FormAuthoritySessionSummary,
   FormAuthoritySubmissionRecord,
 } from "@crownforms/server";
-
-export interface AdminRoleInfo {
-  id: string;
-  label: string;
-  description: string;
-}
+import type { AdminFormAccessSettings, PermissionGrant, PublicIdentityProvider } from "./auth-types";
 
 export interface AdminUser {
   id: string;
-  role: string;
-  roleLabel: string;
   displayName: string;
+  email?: string;
+  providerId?: string;
+  globalAdmin: boolean;
+  permissions: string[];
 }
 
 export interface AdminSessionInfo {
   authenticated: boolean;
   user?: AdminUser;
-  roles: AdminRoleInfo[];
   fakeLogin: boolean;
+  providers?: PublicIdentityProvider[];
 }
 
 export interface AdminOverview {
@@ -70,6 +67,9 @@ export interface AdminFormListItem {
   sections: number;
   fields: number;
   stages: number;
+  anonymousCompletable?: boolean;
+  containerId?: string | null;
+  containerName?: string;
 }
 
 export interface AdminFormDetailResponse {
@@ -77,6 +77,8 @@ export interface AdminFormDetailResponse {
   versions: AdminFormVersionSummary[];
   selectedVersion: string;
   definition: FormDefinition;
+  settings?: AdminFormAccessSettings;
+  grants?: PermissionGrant[];
 }
 
 export interface AdminPublishResponse {

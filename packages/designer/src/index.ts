@@ -1,4 +1,9 @@
-export { ExpressionEditor, nodeToExpression, parseFormulaForBuilder } from "./expression-editor/ExpressionEditor";
+export {
+  ExpressionEditor,
+  VisualExpressionBuilderPanel,
+  nodeToExpression,
+  parseFormulaForBuilder,
+} from "./expression-editor/ExpressionEditor";
 export type {
   BuilderCondition,
   BuilderGroup,

@@ -80,7 +80,7 @@ async function call(
 async function adminLogin(baseUrl: string, prefix = ""): Promise<string> {
   const response = await call(baseUrl, `${prefix}/admin/api/login`, {
     method: "POST",
-    body: JSON.stringify({ role: "admin", displayName: "Ada Admin" }),
+    body: JSON.stringify({ displayName: "Ada Admin" }),
   });
   expect(response.status).toBe(200);
   return cookiePair(response);
@@ -125,46 +125,59 @@ describe("default host admin", () => {
 
     const anonymousSession = (await (await call(baseUrl, "/admin/api/session")).json()) as {
       authenticated: boolean;
-      roles: Array<{ id: string; label: string }>;
+      roles?: unknown;
       fakeLogin: boolean;
+      providers?: Array<{ id: string; type: string }>;
     };
     expect(anonymousSession.authenticated).toBe(false);
     expect(anonymousSession.fakeLogin).toBe(true);
-    expect(anonymousSession.roles).toEqual([
-      expect.objectContaining({ id: "admin", label: "Administrator" }),
-    ]);
+    expect(anonymousSession.roles).toBeUndefined();
+    expect(anonymousSession.providers?.map((provider) => provider.id)).toContain("fake");
 
     const unauth = await call(baseUrl, "/admin/api/overview");
     expect(unauth.status).toBe(401);
     expect(((await unauth.json()) as { error: { code: string } }).error.code).toBe("unauthenticated");
 
-    const badRole = await call(baseUrl, "/admin/api/login", {
+    const badLogin = await call(baseUrl, "/admin/api/login", {
       method: "POST",
-      body: JSON.stringify({ role: "superuser" }),
+      body: JSON.stringify({}),
     });
-    expect(badRole.status).toBe(400);
-    expect(((await badRole.json()) as { error: { code: string } }).error.code).toBe("invalid_role");
-    expect(badRole.headers.get("set-cookie")).toBeNull();
+    expect(badLogin.status).toBe(400);
+    expect(((await badLogin.json()) as { error: { code: string } }).error.code).toBe("invalid_name");
+    expect(badLogin.headers.get("set-cookie")).toBeNull();
 
     const login = await call(baseUrl, "/admin/api/login", {
       method: "POST",
-      body: JSON.stringify({ role: "admin", displayName: "Ada Admin" }),
+      body: JSON.stringify({ displayName: "Ada Admin" }),
     });
     expect(login.status).toBe(200);
     const setCookie = login.headers.get("set-cookie") ?? "";
-    expect(setCookie).toContain("crownforms_admin=");
+    expect(setCookie).toContain("crownforms_session=");
     expect(setCookie).toContain("HttpOnly");
     expect(setCookie).toContain("SameSite=Lax");
     expect(setCookie).toContain("Path=/");
     const cookie = cookiePair(login);
     const loginBody = (await login.json()) as {
       authenticated: boolean;
-      user: { displayName: string; role: string; roleLabel: string };
+      user: { displayName: string; globalAdmin: boolean; permissions: string[] };
     };
     expect(loginBody).toMatchObject({
       authenticated: true,
-      user: { displayName: "Ada Admin", role: "admin", roleLabel: "Administrator" },
+      user: { displayName: "Ada Admin", globalAdmin: true, permissions: ["*"] },
     });
+
+    // A fake user who is not a Global Admin has no admin console permissions by default.
+    const nonAdminLogin = await call(baseUrl, "/admin/api/login", {
+      method: "POST",
+      body: JSON.stringify({ displayName: "Scoped User", globalAdmin: false }),
+    });
+    expect(nonAdminLogin.status).toBe(200);
+    const nonAdminCookie = cookiePair(nonAdminLogin);
+    const nonAdminBody = (await nonAdminLogin.json()) as {
+      user: { globalAdmin: boolean; permissions: string[] };
+    };
+    expect(nonAdminBody.user).toMatchObject({ globalAdmin: false, permissions: [] });
+    expect((await call(baseUrl, "/admin/api/overview", {}, nonAdminCookie)).status).toBe(403);
 
     const authedSession = (await (await call(baseUrl, "/admin/api/session", {}, cookie)).json()) as {
       authenticated: boolean;
@@ -447,10 +460,10 @@ describe("default host admin", () => {
     expect((await call(baseUrl, "/admin/api/session")).status).toBe(404);
 
     const cookie = await adminLogin(baseUrl, "/crownforms");
-    expect(cookie).toMatch(/^crownforms_admin=/);
+    expect(cookie).toMatch(/^crownforms_session=/);
     const login = await call(baseUrl, "/crownforms/admin/api/login", {
       method: "POST",
-      body: JSON.stringify({ role: "admin" }),
+      body: JSON.stringify({ displayName: "Other Admin" }),
     });
     expect(login.headers.get("set-cookie")).toContain("Path=/crownforms");
     expect((await call(baseUrl, "/crownforms/admin/api/overview", {}, cookie)).status).toBe(200);

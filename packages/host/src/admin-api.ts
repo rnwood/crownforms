@@ -1,8 +1,5 @@
 import fs from "node:fs";
-import {
-  countFormFields,
-  type FormDefinition,
-} from "@crownforms/core";
+import { countFormFields, type FormDefinition } from "@crownforms/core";
 import {
   FormAuthorityError,
   type FormAuthorityOutboxEvent,
@@ -11,7 +8,15 @@ import {
   type FormAuthoritySessionSummary,
   type PublishedFormVersion,
 } from "@crownforms/server";
-import type { FakeAdminAuth } from "./admin-auth";
+import type { ExamplesCorpus } from "./examples-corpus";
+import { AuthServiceError, type AuthService, type AuthUser } from "./auth-service";
+import { PERMISSIONS } from "./auth-permissions";
+import type {
+  AdminFormAccessSettings,
+  IdentityProviderInput,
+  PermissionGrantInput,
+  PermissionScopeType,
+} from "./auth-types";
 import type {
   AdminBackupResponse,
   AdminFormDetailResponse,
@@ -48,15 +53,19 @@ type AdminStore = FormAuthorityStore &
 
 export interface AdminApiDeps {
   store: AdminStore;
-  auth: FakeAdminAuth;
+  auth: AuthService;
   basePath: string;
   databasePath: string;
   startedAt: number;
   now: () => Date;
-  publishForm: (definition: FormDefinition, options?: { version?: string }) => Promise<PublishedFormVersion>;
+  publishForm: (
+    definition: FormDefinition,
+    options?: { version?: string },
+  ) => Promise<PublishedFormVersion>;
   processOutboxOnce: () => Promise<number>;
   pruneSessions: () => Promise<number>;
   createBackup: () => Promise<AdminBackupResponse>;
+  examples?: ExamplesCorpus | null;
   maxBodyBytes?: number;
   logger?: Pick<Console, "error">;
 }
@@ -78,6 +87,8 @@ class AdminApiError extends Error {
 }
 
 const ADMIN_API_PREFIX = "/admin/api";
+const GLOBAL_SCOPE_ID = "global";
+const IDENTITY_PROVIDER_TYPES = ["fake", "oidc", "google", "microsoft-consumer", "entra-id", "apple"];
 
 function jsonResponse(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -138,7 +149,24 @@ function parsePositiveInt(value: string | null, fallback: number, min: number, m
   return Math.min(max, Math.max(min, Math.floor(parsed)));
 }
 
-function countDefinition(definition: FormDefinition): { sections: number; fields: number; stages: number; actions: number } {
+function stringList(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return [
+    ...new Set(
+      value
+        .filter((item): item is string => typeof item === "string")
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
+  ];
+}
+
+function countDefinition(definition: FormDefinition): {
+  sections: number;
+  fields: number;
+  stages: number;
+  actions: number;
+} {
   const counts = countFormFields(definition);
   const stages = definition.flow?.stages ?? [];
   return {
@@ -157,25 +185,6 @@ function versionSummary(version: PublishedFormVersion, currentVersion: string | 
     publishedAt: version.publishedAt,
     isCurrent: version.version === currentVersion,
     ...counts,
-  };
-}
-
-async function formListItem(store: AdminStore, store_definition: PublishedFormVersion): Promise<AdminFormListItem> {
-  const definition = store_definition.definition;
-  const counts = countDefinition(definition);
-  const versions = await store.listFormVersions(store_definition.formId);
-  return {
-    id: definition.id,
-    name: definition.name,
-    title: definition.title ?? definition.name,
-    ...(definition.description ? { description: definition.description } : {}),
-    currentVersion: store_definition.version,
-    hash: store_definition.hash,
-    publishedAt: store_definition.publishedAt,
-    versionCount: versions.length,
-    sections: counts.sections,
-    fields: counts.fields,
-    stages: counts.stages,
   };
 }
 
@@ -202,18 +211,15 @@ const VALID_OUTBOX_STATUSES = new Set(["pending", "processing", "delivered", "fa
 export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
   const maxBodyBytes = deps.maxBodyBytes ?? 5 * 1024 * 1024;
 
-  const loadFormTitle = async (cache: Map<string, string | undefined>, formId: string, formVersion: string): Promise<string | undefined> => {
-    const key = `${formId}@${formVersion}`;
-    if (cache.has(key)) return cache.get(key);
-    let title: string | undefined;
+  const runAuth = <T,>(fn: () => T): T => {
     try {
-      const published = await deps.store.getFormVersion(formId, formVersion);
-      if (published) title = published.definition.title ?? published.definition.name;
-    } catch {
-      title = undefined;
+      return fn();
+    } catch (error) {
+      if (error instanceof AuthServiceError) {
+        throw new AdminApiError(error.status, error.code, error.message);
+      }
+      throw error;
     }
-    cache.set(key, title);
-    return title;
   };
 
   const handle = async (request: Request, relativePath: string): Promise<Response> => {
@@ -222,47 +228,105 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
     let subPath = relativePath;
     if (subPath.startsWith(ADMIN_API_PREFIX)) subPath = subPath.slice(ADMIN_API_PREFIX.length) || "/";
 
-    // ---- Fake login/session endpoints ----
+    const loadFormTitle = async (
+      cache: Map<string, string | undefined>,
+      formId: string,
+      formVersion: string,
+    ): Promise<string | undefined> => {
+      const key = `${formId}@${formVersion}`;
+      if (cache.has(key)) return cache.get(key);
+      let title: string | undefined;
+      try {
+        const published = await deps.store.getFormVersion(formId, formVersion);
+        if (published) title = published.definition.title ?? published.definition.name;
+      } catch {
+        title = undefined;
+      }
+      cache.set(key, title);
+      return title;
+    };
+
+    const toFormListItem = async (published: PublishedFormVersion): Promise<AdminFormListItem> => {
+      const definition = published.definition;
+      const counts = countDefinition(definition);
+      const versions = await deps.store.listFormVersions(published.formId);
+      const settings = deps.auth.getFormSettings(published.formId);
+      const containerName = settings.containerId
+        ? deps.auth.containerNames().get(settings.containerId)
+        : undefined;
+      return {
+        id: definition.id,
+        name: definition.name,
+        title: definition.title ?? definition.name,
+        ...(definition.description ? { description: definition.description } : {}),
+        currentVersion: published.version,
+        hash: published.hash,
+        publishedAt: published.publishedAt,
+        versionCount: versions.length,
+        sections: counts.sections,
+        fields: counts.fields,
+        stages: counts.stages,
+        anonymousCompletable: deps.auth.isAnonymousAllowed(published.formId),
+        containerId: settings.containerId,
+        ...(containerName ? { containerName } : {}),
+      };
+    };
+
+    // ---- Session and fake development login endpoints ----
     if (method === "GET" && subPath === "/session") {
       const user = deps.auth.authenticate(request);
       const body: AdminSessionInfo = {
         authenticated: Boolean(user),
-        ...(user ? { user } : {}),
-        roles: [...deps.auth.roles],
-        fakeLogin: true,
+        ...(user ? { user: deps.auth.adminUser(user) } : {}),
+        fakeLogin: deps.auth.listPublicProviders().some((provider) => provider.type === "fake"),
+        providers: deps.auth.listPublicProviders(),
       };
       return jsonResponse(200, body);
     }
     if (method === "POST" && subPath === "/login") {
       const body = await readJsonBody(request, 16 * 1024);
-      const roleId = typeof body.role === "string" ? body.role : "";
       const displayName = typeof body.displayName === "string" ? body.displayName : undefined;
+      const email = typeof body.email === "string" ? body.email : undefined;
+      const globalAdmin = typeof body.globalAdmin === "boolean" ? body.globalAdmin : true;
       let session;
       try {
-        session = deps.auth.issue(roleId, displayName);
+        session = deps.auth.loginFake({ displayName, email, globalAdmin });
       } catch (error) {
-        if (error && typeof error === "object" && "code" in error && error.code === "invalid_role") {
-          throw new AdminApiError(400, "invalid_role", "Choose a valid role.");
-        }
+        if (error instanceof AuthServiceError) throw new AdminApiError(error.status, error.code, error.message);
         throw error;
       }
       const info: AdminSessionInfo = {
         authenticated: true,
-        user: session.user,
-        roles: [...deps.auth.roles],
-        fakeLogin: true,
+        user: deps.auth.adminUser(session.user),
+        fakeLogin: deps.auth.listPublicProviders().some((provider) => provider.type === "fake"),
+        providers: deps.auth.listPublicProviders(),
       };
-      return jsonResponse(200, info, { "Set-Cookie": deps.auth.cookie(session.token, request) });
+      return jsonResponse(200, info, { "Set-Cookie": deps.auth.sessionCookie(session.token, request) });
     }
     if (method === "POST" && subPath === "/logout") {
-      deps.auth.revoke(request);
-      return jsonResponse(200, { ok: true }, { "Set-Cookie": deps.auth.clearCookie(request) });
+      deps.auth.revokeSession(request);
+      return jsonResponse(200, { ok: true }, { "Set-Cookie": deps.auth.clearSessionCookie(request) });
     }
 
-    // ---- All remaining endpoints require the admin role ----
+    // ---- All remaining endpoints require an authenticated admin console user ----
     const user = deps.auth.authenticate(request);
     if (!user) throw new AdminApiError(401, "unauthenticated", "Sign in as an administrator to continue.");
-    if (user.role !== "admin") throw new AdminApiError(403, "forbidden", "You do not have permission to use the admin area.");
+    if (!deps.auth.can(user, "admin.access")) {
+      throw new AdminApiError(403, "forbidden", "You do not have permission to use the admin area.");
+    }
+    const requirePermission = (
+      permission: string,
+      scope?: { formId?: string; containerId?: string | null },
+    ): void => {
+      if (!deps.auth.can(user, permission, scope)) {
+        throw new AdminApiError(403, "forbidden", `You need the "${permission}" permission to do that.`);
+      }
+    };
+    const requireGlobalPermission = (permission: string): void => {
+      if (!deps.auth.can(user, permission)) {
+        throw new AdminApiError(403, "forbidden", `You need the "${permission}" permission to do that.`);
+      }
+    };
 
     if (method === "GET" && subPath === "/overview") {
       const counts = await deps.store.getAdminCounts();
@@ -295,9 +359,15 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
       return jsonResponse(200, overview);
     }
 
+    // ---- Forms and versions ----
+
     if (method === "GET" && subPath === "/forms") {
       const current = await deps.store.listCurrentFormVersions();
-      const forms = await Promise.all(current.map((published) => formListItem(deps.store, published)));
+      const forms: AdminFormListItem[] = [];
+      for (const published of current) {
+        if (!deps.auth.can(user, "forms.read", { formId: published.formId })) continue;
+        forms.push(await toFormListItem(published));
+      }
       forms.sort((a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
       return jsonResponse(200, { forms });
     }
@@ -307,12 +377,18 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
       if (!body.definition || typeof body.definition !== "object" || Array.isArray(body.definition)) {
         throw new AdminApiError(400, "invalid_body", "Expected { definition: object, version?: string }.");
       }
+      const definition = body.definition as FormDefinition;
+      const formId = typeof (definition as { id?: unknown }).id === "string" ? definition.id.trim() : "";
+      if (formId) requirePermission("forms.publish", { formId });
+      else requireGlobalPermission("forms.publish");
       const version = typeof body.version === "string" && body.version.trim() !== "" ? body.version.trim() : undefined;
       let published: PublishedFormVersion;
       try {
-        published = await deps.publishForm(body.definition as FormDefinition, version ? { version } : {});
+        published = await deps.publishForm(definition, version ? { version } : {});
       } catch (error) {
-        if (error instanceof FormAuthorityError) throw new AdminApiError(error.status, error.code, error.message, error.details);
+        if (error instanceof FormAuthorityError) {
+          throw new AdminApiError(error.status, error.code, error.message, error.details);
+        }
         throw error;
       }
       const current = await deps.store.getCurrentFormVersion(published.formId);
@@ -324,7 +400,7 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
           hash: published.hash,
           publishedAt: published.publishedAt,
         },
-        form: await formListItem(deps.store, current),
+        form: await toFormListItem(current),
       };
       return jsonResponse(201, response);
     }
@@ -332,6 +408,7 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
     let match = /^\/forms\/([^/]+)$/.exec(subPath);
     if (match && method === "GET") {
       const formId = decodeSegment(match[1]!);
+      requirePermission("forms.read", { formId });
       const requestedVersion = url.searchParams.get("version");
       const published = requestedVersion
         ? await deps.store.getFormVersion(formId, requestedVersion)
@@ -341,10 +418,12 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
       if (!current) throw new AdminApiError(404, "form_not_found", "The form has no current version.");
       const versionsRaw = await deps.store.listFormVersions(formId);
       const response: AdminFormDetailResponse = {
-        form: await formListItem(deps.store, current),
+        form: await toFormListItem(current),
         versions: versionsRaw.map((version) => versionSummary(version, current.version)),
         selectedVersion: published.version,
         definition: published.definition,
+        settings: deps.auth.getFormSettings(formId),
+        grants: deps.auth.listGrants("form", formId),
       };
       return jsonResponse(200, response);
     }
@@ -353,23 +432,78 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
     if (match && method === "POST") {
       const formId = decodeSegment(match[1]!);
       const version = decodeSegment(match[2]!);
+      requirePermission("forms.publish", { formId });
       const exists = await deps.store.getFormVersion(formId, version);
       if (!exists) throw new AdminApiError(404, "form_not_found", "The requested form version was not found.");
       const activated = await deps.store.setCurrentFormVersion(formId, version, deps.now().toISOString());
       if (!activated) throw new AdminApiError(404, "form_not_found", "The requested form version was not found.");
       const current = await deps.store.getCurrentFormVersion(formId);
       if (!current) throw new AdminApiError(404, "form_not_found", "The form has no current version.");
-      return jsonResponse(200, { form: await formListItem(deps.store, current) });
+      return jsonResponse(200, { form: await toFormListItem(current) });
     }
 
+    match = /^\/forms\/([^/]+)\/access$/.exec(subPath);
+    if (match && method === "PATCH") {
+      const formId = decodeSegment(match[1]!);
+      const current = await deps.store.getCurrentFormVersion(formId);
+      if (!current) throw new AdminApiError(404, "form_not_found", "The form was not found.");
+      requirePermission("forms.write", { formId });
+      const body = await readJsonBody(request, 64 * 1024);
+      const input: { containerId?: string | null } = {};
+      if (body.containerId === null) input.containerId = null;
+      else if (typeof body.containerId === "string") input.containerId = body.containerId.trim() || null;
+      const settings: AdminFormAccessSettings = runAuth(() => deps.auth.setFormSettings(formId, input));
+      return jsonResponse(200, { settings });
+    }
+
+    // ---- Submissions, sessions, outbox and maintenance ----
+
     if (method === "GET" && subPath === "/submissions") {
-      const formId = url.searchParams.get("formId")?.trim() || undefined;
+      const formIdParam = url.searchParams.get("formId")?.trim() || undefined;
       const limit = parsePositiveInt(url.searchParams.get("limit"), 50, 1, 200);
       const offset = parsePositiveInt(url.searchParams.get("offset"), 0, 0, 1_000_000);
-      const result = await deps.store.listSubmissions({ ...(formId ? { formId } : {}), limit, offset });
+      const canReadAll = deps.auth.can(user, "submissions.read");
+      let submissions: FormAuthoritySubmissionRecord[];
+      let total: number;
+      if (canReadAll) {
+        const result = await deps.store.listSubmissions({
+          ...(formIdParam ? { formId: formIdParam } : {}),
+          limit,
+          offset,
+        });
+        submissions = result.items;
+        total = result.total;
+      } else {
+        const current = await deps.store.listCurrentFormVersions();
+        const allowedFormIds = new Set(
+          current
+            .filter((published) => deps.auth.can(user, "submissions.read", { formId: published.formId }))
+            .map((published) => published.formId),
+        );
+        if (formIdParam) {
+          if (!allowedFormIds.has(formIdParam)) {
+            throw new AdminApiError(
+              403,
+              "forbidden",
+              `You need the "submissions.read" permission for form "${formIdParam}" to do that.`,
+            );
+          }
+          const result = await deps.store.listSubmissions({ formId: formIdParam, limit, offset });
+          submissions = result.items;
+          total = result.total;
+        } else if (allowedFormIds.size === 0) {
+          submissions = [];
+          total = 0;
+        } else {
+          const all = await deps.store.listSubmissions({ limit: 1_000_000, offset: 0 });
+          const filtered = all.items.filter((submission) => allowedFormIds.has(submission.formId));
+          total = filtered.length;
+          submissions = filtered.slice(offset, offset + limit);
+        }
+      }
       const titleCache = new Map<string, string | undefined>();
       const items: AdminSubmissionListItem[] = [];
-      for (const submission of result.items) {
+      for (const submission of submissions) {
         const formTitle = await loadFormTitle(titleCache, submission.formId, submission.formVersion);
         items.push({
           sessionId: submission.sessionId,
@@ -382,7 +516,7 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
           submittedAt: submission.submittedAt,
         });
       }
-      const response: AdminSubmissionListResponse = { items, total: result.total, limit, offset };
+      const response: AdminSubmissionListResponse = { items, total, limit, offset };
       return jsonResponse(200, response);
     }
 
@@ -390,6 +524,7 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
     if (match && method === "GET") {
       const submission = await deps.store.getSubmission(decodeSegment(match[1]!));
       if (!submission) throw new AdminApiError(404, "submission_not_found", "The requested submission was not found.");
+      requirePermission("submissions.read", { formId: submission.formId });
       const formTitle = await loadFormTitle(new Map(), submission.formId, submission.formVersion);
       const response: AdminSubmissionDetailResponse = {
         submission,
@@ -399,6 +534,7 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
     }
 
     if (method === "GET" && subPath === "/sessions") {
+      requireGlobalPermission("operations.read");
       const statusParam = url.searchParams.get("status")?.trim() ?? "";
       if (statusParam && !VALID_SESSION_STATUSES.has(statusParam)) {
         throw new AdminApiError(400, "invalid_status", 'status must be "draft" or "submitted".');
@@ -421,6 +557,7 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
     }
 
     if (method === "GET" && subPath === "/outbox") {
+      requireGlobalPermission("operations.read");
       const statusParam = url.searchParams.get("status")?.trim() ?? "";
       if (statusParam && !VALID_OUTBOX_STATUSES.has(statusParam)) {
         throw new AdminApiError(400, "invalid_status", "status is not a valid outbox state.");
@@ -445,25 +582,314 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
 
     match = /^\/outbox\/([^/]+)\/retry$/.exec(subPath);
     if (match && method === "POST") {
+      requireGlobalPermission("operations.manage");
       const retried = await deps.store.retryOutboxEvent(decodeSegment(match[1]!), deps.now().toISOString());
       if (!retried) throw new AdminApiError(409, "not_retryable", "Only failed outbox events can be retried.");
       return jsonResponse(200, { ok: true });
     }
 
     if (method === "POST" && subPath === "/outbox/process") {
+      requireGlobalPermission("operations.manage");
       const processed = await deps.processOutboxOnce();
       return jsonResponse(200, { processed });
     }
 
     if (method === "POST" && subPath === "/maintenance/prune-sessions") {
+      requireGlobalPermission("operations.manage");
       const removed = await deps.pruneSessions();
       return jsonResponse(200, { removed });
     }
 
     if (method === "POST" && subPath === "/maintenance/backup") {
+      requireGlobalPermission("operations.manage");
       const backup = await deps.createBackup();
       const response: AdminBackupResponse = backup;
       return jsonResponse(200, response);
+    }
+
+    // ---- Access control: users, teams, containers, scoped grants and providers ----
+
+    if (method === "GET" && subPath === "/access/meta") {
+      return jsonResponse(200, deps.auth.accessMeta());
+    }
+
+    if (method === "GET" && subPath === "/users") {
+      requireGlobalPermission("access.manage");
+      return jsonResponse(200, { users: deps.auth.listUsersDetailed() });
+    }
+
+    match = /^\/users\/([^/]+)$/.exec(subPath);
+    if (match && method === "PATCH") {
+      requireGlobalPermission("access.manage");
+      const userId = decodeSegment(match[1]!);
+      const body = await readJsonBody(request, 64 * 1024);
+      const updated = runAuth(() =>
+        deps.auth.updateUser(userId, {
+          ...(typeof body.displayName === "string" ? { displayName: body.displayName } : {}),
+          ...(typeof body.email === "string" || body.email === null
+            ? { email: body.email === null ? null : String(body.email) }
+            : {}),
+          ...(typeof body.disabled === "boolean" ? { disabled: body.disabled } : {}),
+          ...(typeof body.globalAdmin === "boolean" ? { globalAdmin: body.globalAdmin } : {}),
+        }),
+      );
+      return jsonResponse(200, { user: updated });
+    }
+
+    if (method === "GET" && subPath === "/teams") {
+      requireGlobalPermission("access.manage");
+      return jsonResponse(200, { teams: deps.auth.listTeamsDetailed() });
+    }
+
+    if (method === "POST" && subPath === "/teams") {
+      requireGlobalPermission("access.manage");
+      const body = await readJsonBody(request, 128 * 1024);
+      const team = runAuth(() =>
+        deps.auth.upsertTeam({
+          ...(typeof body.name === "string" ? { name: body.name } : {}),
+          ...(typeof body.description === "string" ? { description: body.description } : {}),
+          ...(Array.isArray(body.memberIds) ? { memberIds: stringList(body.memberIds) ?? [] } : {}),
+          ...(typeof body.implicitEnabled === "boolean" ? { implicitEnabled: body.implicitEnabled } : {}),
+          ...(Array.isArray(body.implicitProviderIds)
+            ? { implicitProviderIds: stringList(body.implicitProviderIds) ?? [] }
+            : {}),
+          ...(typeof body.implicitRoleClaim === "string" || body.implicitRoleClaim === null
+            ? { implicitRoleClaim: body.implicitRoleClaim === null ? null : String(body.implicitRoleClaim) }
+            : {}),
+        }),
+      );
+      return jsonResponse(201, { team });
+    }
+
+    match = /^\/teams\/([^/]+)$/.exec(subPath);
+    if (match && method === "PATCH") {
+      requireGlobalPermission("access.manage");
+      const teamId = decodeSegment(match[1]!);
+      const existing = deps.auth.listTeamsDetailed().find((team) => team.id === teamId);
+      if (!existing) throw new AdminApiError(404, "team_not_found", "The team was not found.");
+      const body = await readJsonBody(request, 128 * 1024);
+      const team = runAuth(() =>
+        deps.auth.upsertTeam({
+          id: teamId,
+          name: typeof body.name === "string" ? body.name : existing.name,
+          description: typeof body.description === "string" ? body.description : existing.description,
+          ...(Array.isArray(body.memberIds) ? { memberIds: stringList(body.memberIds) ?? [] } : {}),
+          ...(typeof body.implicitEnabled === "boolean" ? { implicitEnabled: body.implicitEnabled } : {}),
+          ...(Array.isArray(body.implicitProviderIds)
+            ? { implicitProviderIds: stringList(body.implicitProviderIds) ?? [] }
+            : {}),
+          ...(typeof body.implicitRoleClaim === "string" || body.implicitRoleClaim === null
+            ? { implicitRoleClaim: body.implicitRoleClaim === null ? null : String(body.implicitRoleClaim) }
+            : {}),
+        }),
+      );
+      return jsonResponse(200, { team });
+    }
+    if (match && method === "DELETE") {
+      requireGlobalPermission("access.manage");
+      runAuth(() => deps.auth.deleteTeam(decodeSegment(match![1]!)));
+      return jsonResponse(200, { ok: true });
+    }
+
+    if (method === "GET" && subPath === "/containers") {
+      return jsonResponse(200, { containers: deps.auth.listContainersDetailed() });
+    }
+    if (method === "POST" && subPath === "/containers") {
+      requireGlobalPermission("access.manage");
+      const body = await readJsonBody(request, 64 * 1024);
+      const container = runAuth(() =>
+        deps.auth.upsertContainer({
+          ...(typeof body.name === "string" ? { name: body.name } : { name: "" }),
+          ...(typeof body.description === "string" ? { description: body.description } : {}),
+        }),
+      );
+      return jsonResponse(201, { container });
+    }
+    match = /^\/containers\/([^/]+)$/.exec(subPath);
+    if (match && method === "PATCH") {
+      const containerId = decodeSegment(match[1]!);
+      const existing = deps.auth.listContainersDetailed().find((container) => container.id === containerId);
+      if (!existing) throw new AdminApiError(404, "container_not_found", "The container was not found.");
+      requirePermission("access.manage", { containerId });
+      const body = await readJsonBody(request, 64 * 1024);
+      const container = runAuth(() =>
+        deps.auth.upsertContainer({
+          id: containerId,
+          name: typeof body.name === "string" ? body.name : existing.name,
+          description: typeof body.description === "string" ? body.description : existing.description,
+        }),
+      );
+      return jsonResponse(200, { container });
+    }
+    if (match && method === "DELETE") {
+      const containerId = decodeSegment(match[1]!);
+      const existing = deps.auth.listContainersDetailed().find((container) => container.id === containerId);
+      if (!existing) throw new AdminApiError(404, "container_not_found", "The container was not found.");
+      requirePermission("access.manage", { containerId });
+      runAuth(() => deps.auth.deleteContainer(containerId));
+      return jsonResponse(200, { ok: true });
+    }
+
+    const scopeFromBody = (body: Record<string, unknown>): { scopeType: PermissionScopeType; scopeId: string } => {
+      const scopeType = (typeof body.scopeType === "string" ? body.scopeType : "") as PermissionScopeType;
+      if (scopeType !== "global" && scopeType !== "container" && scopeType !== "form") {
+        throw new AdminApiError(400, "invalid_scope", "scopeType must be global, container or form.");
+      }
+      const scopeId = scopeType === "global" ? GLOBAL_SCOPE_ID : typeof body.scopeId === "string" ? body.scopeId.trim() : "";
+      if (!scopeId) throw new AdminApiError(400, "invalid_scope", "scopeId is required.");
+      return { scopeType, scopeId };
+    };
+    const requireScopeManage = async (scopeType: PermissionScopeType, scopeId: string): Promise<void> => {
+      if (scopeType === "global") {
+        requireGlobalPermission("access.manage");
+        return;
+      }
+      if (scopeType === "container") {
+        requirePermission("access.manage", { containerId: scopeId });
+        return;
+      }
+      const form = await deps.store.getCurrentFormVersion(scopeId);
+      if (!form) throw new AdminApiError(404, "form_not_found", "The form was not found.");
+      requirePermission("access.manage", { formId: scopeId });
+    };
+
+    if (method === "GET" && subPath === "/permissions") {
+      const scopeType = (url.searchParams.get("scopeType") ?? "") as PermissionScopeType;
+      if (scopeType !== "global" && scopeType !== "container" && scopeType !== "form") {
+        throw new AdminApiError(400, "invalid_scope", "scopeType must be global, container or form.");
+      }
+      const scopeId = scopeType === "global" ? GLOBAL_SCOPE_ID : url.searchParams.get("scopeId")?.trim() ?? "";
+      if (!scopeId) throw new AdminApiError(400, "invalid_scope", "scopeId is required.");
+      return jsonResponse(200, { grants: deps.auth.listGrants(scopeType, scopeId) });
+    }
+    if (method === "POST" && subPath === "/permissions") {
+      const body = await readJsonBody(request, 32 * 1024);
+      const { scopeType, scopeId } = scopeFromBody(body);
+      await requireScopeManage(scopeType, scopeId);
+      const input: PermissionGrantInput = {
+        scopeType,
+        scopeId,
+        subjectType: (typeof body.subjectType === "string" ? body.subjectType : "") as PermissionGrantInput["subjectType"],
+        subjectId: typeof body.subjectId === "string" ? body.subjectId.trim() : "",
+        permission: typeof body.permission === "string" ? body.permission.trim() : "",
+      };
+      const grant = runAuth(() => deps.auth.addGrant(input));
+      return jsonResponse(201, { grant });
+    }
+    match = /^\/permissions\/([^/]+)$/.exec(subPath);
+    if (match && method === "DELETE") {
+      const grantId = decodeSegment(match[1]!);
+      const existing = deps.auth.getGrant(grantId);
+      if (!existing) throw new AdminApiError(404, "grant_not_found", "The permission grant was not found.");
+      await requireScopeManage(existing.scopeType, existing.scopeId);
+      runAuth(() => deps.auth.deleteGrant(grantId));
+      return jsonResponse(200, { ok: true });
+    }
+
+    if (method === "GET" && subPath === "/providers") {
+      return jsonResponse(200, {
+        providers: deps.auth.listAdminProviders(),
+        types: IDENTITY_PROVIDER_TYPES,
+      });
+    }
+    const providerRouteMatch = /^\/providers\/([^/]+)$/.exec(subPath);
+    if ((method === "POST" && subPath === "/providers") || (method === "PATCH" && providerRouteMatch)) {
+      requireGlobalPermission("access.manage");
+      const providerId = providerRouteMatch ? decodeSegment(providerRouteMatch[1]!) : undefined;
+      const body = await readJsonBody(request, 64 * 1024);
+      const existing = providerId ? deps.auth.getProvider(providerId) : undefined;
+      if (providerId && !existing) {
+        throw new AdminApiError(404, "provider_not_found", "The identity provider was not found.");
+      }
+      const input = {
+        ...(providerId ? { id: providerId } : typeof body.id === "string" && body.id.trim() ? { id: body.id.trim() } : {}),
+        type: (typeof body.type === "string" ? body.type : existing?.type) as IdentityProviderInput["type"],
+        ...(typeof body.label === "string" ? { label: body.label } : {}),
+        ...(typeof body.enabled === "boolean" ? { enabled: body.enabled } : {}),
+        ...(typeof body.issuer === "string" ? { issuer: body.issuer } : {}),
+        ...(typeof body.tenantId === "string" ? { tenantId: body.tenantId } : {}),
+        ...(typeof body.clientId === "string" ? { clientId: body.clientId } : {}),
+        ...(typeof body.clientSecret === "string" && body.clientSecret !== "" ? { clientSecret: body.clientSecret } : {}),
+        ...(Array.isArray(body.scopes)
+          ? { scopes: stringList(body.scopes) ?? [] }
+          : typeof body.scopes === "string"
+            ? { scopes: body.scopes.split(/[\s,]+/).filter(Boolean) }
+            : {}),
+        ...(typeof body.authorizationEndpoint === "string" ? { authorizationEndpoint: body.authorizationEndpoint } : {}),
+        ...(typeof body.tokenEndpoint === "string" ? { tokenEndpoint: body.tokenEndpoint } : {}),
+        ...(typeof body.userinfoEndpoint === "string" ? { userinfoEndpoint: body.userinfoEndpoint } : {}),
+        ...(typeof body.jwksUri === "string" ? { jwksUri: body.jwksUri } : {}),
+        ...(body.responseMode === "query" || body.responseMode === "form_post" ? { responseMode: body.responseMode } : {}),
+      };
+      const provider = runAuth(() => deps.auth.upsertProvider(input as IdentityProviderInput));
+      return jsonResponse(providerId ? 200 : 201, { provider });
+    }
+    match = /^\/providers\/([^/]+)$/.exec(subPath);
+    if (match && method === "DELETE") {
+      requireGlobalPermission("access.manage");
+      runAuth(() => deps.auth.deleteProvider(decodeSegment(match![1]!)));
+      return jsonResponse(200, { ok: true });
+    }
+
+    // ---- Read-only sample library and live public form retrieval for Examples ----
+
+    if (subPath === "/examples" || subPath.startsWith("/examples/")) {
+      const examples = deps.examples;
+      if (!examples) throw new AdminApiError(404, "examples_unavailable", "The sample library is not available.");
+      if (method === "GET" && subPath === "/examples/manifest") {
+        try {
+          return jsonResponse(200, examples.loadManifests());
+        } catch (error) {
+          throw new AdminApiError(
+            500,
+            "examples_error",
+            error instanceof Error ? error.message : "Could not load the sample library manifests.",
+          );
+        }
+      }
+      match = /^\/examples\/form\/([^/]+)$/.exec(subPath);
+      if (match && method === "GET") {
+        try {
+          return jsonResponse(200, examples.loadForm(decodeSegment(match[1]!)));
+        } catch (error) {
+          if (error instanceof AdminApiError) throw error;
+          throw new AdminApiError(
+            404,
+            "example_not_found",
+            error instanceof Error ? error.message : "The example form was not found.",
+          );
+        }
+      }
+      match = /^\/examples\/achieve\/([^/]+)$/.exec(subPath);
+      if (match && method === "GET") {
+        try {
+          return jsonResponse(200, examples.loadTree(decodeSegment(match[1]!)));
+        } catch (error) {
+          if (error instanceof AdminApiError) throw error;
+          throw new AdminApiError(
+            404,
+            "example_not_found",
+            error instanceof Error ? error.message : "The example tree was not found.",
+          );
+        }
+      }
+      if (method === "POST" && subPath === "/examples/resolve-public") {
+        const body = await readJsonBody(request, 16 * 1024);
+        const target = typeof body.url === "string" ? body.url.trim() : "";
+        if (!/^https?:\/\//i.test(target)) {
+          throw new AdminApiError(400, "invalid_url", "Enter a public http(s) AchieveForms URL.");
+        }
+        try {
+          return jsonResponse(200, await examples.resolvePublic(target));
+        } catch (error) {
+          throw new AdminApiError(
+            400,
+            "resolve_failed",
+            error instanceof Error ? error.message : "Could not load the public form.",
+          );
+        }
+      }
+      throw new AdminApiError(404, "not_found", "Examples API route not found.");
     }
 
     throw new AdminApiError(404, "not_found", "Admin API route not found.");

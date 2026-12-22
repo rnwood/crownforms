@@ -27,7 +27,7 @@ Evidence levels: official documentation links are given for each platform. Achie
 | **Jadu XFP** (Jadu Central) | ZIP or unpacked JSON package, both public export generations | Math/literal/conditional logics, branching, action rules | Yes - builder-shape package/ZIP (supported subset) | docs.jadu.net + Jadu Library real packages | 3 real Jadu Library exports + 1 generated package |
 | **Power Pages** (Microsoft Dataverse) | Classic/standard `adx_*` ALM YAML; modern/enhanced `id` + unprefixed keys, `content` wrappers, embedded steps/metadata; optional `entity-schema.json` | Condition steps (infix and LIKE grammar), branching/redirect actions | Yes — classic or modern YAML package/ZIP | Microsoft Learn | 3 real starter-portal ALM forms + 2 authored metadata examples |
 
-See [form-format.md](form-format.md) for the common format, flow model, expressions, converters, flow designer and known boundaries.
+See [form-format.md](form-format.md) for the common format, flow model, expressions, converters and known boundaries.
 
 ## AchieveForms (Granicus / Firmstep govService)
 
@@ -205,7 +205,7 @@ function and the condition/validation fails.
 | Email/printable/HTTP/database/file integrations, PDFs, payment gateways (PayBridge-style) | **Host adapters / out of scope** — never called by the runtime. |
 | Custom JavaScript (`entityFormClientValidate`, field `action`, form init scripts, custom HTML scripts) | **Never executed**. HTML content is sanitised before display. |
 | reCAPTCHA (`requireRecaptcha`, messages), geolocation, ClamAV upload scanning, server-side lookup validation | **Preserved or out of scope** — host/platform concerns. |
-| Process/stage routing (`AF-Process-…`, `AF-Stage-…`), route conditions, escalations/timers, parallel routing, case/task statuses, Task API/FillTask API | **Out of scope** — a published form definition is one form; multi-stage services are modelled by the common flow format and authored in the flow designer. |
+| Process/stage routing (`AF-Process-…`, `AF-Stage-…`), route conditions, escalations/timers, parallel routing, case/task statuses, Task API/FillTask API | **Out of scope** — a published form definition is one form; multi-stage services can be expressed with the common flow format and rendered by the common FormRenderer. |
 
 ### Scripting with the JavaScript API
 
@@ -879,7 +879,7 @@ become selects with choice options; lookup types become lookup fields.
 
 | Feature | Handling |
 | --- | --- |
-| Custom JavaScript on basic forms / steps (`adx_registerstartupscript`, modern `registerstartupscript`/content properties or `.custom_javascript.js` sidecars) | **Parsed with Acorn and mapped to `FormApi` script plans** in `form.metadata.scripts` (raw text preserved in `metadata.extensions.powerPages.rawScripts`); recognised calls run automatically on `ready`/`load`/`change`/`submit` triggers. Unmapped calls produce `powerpages-script-unmapped` warnings and are listed with jump links in the flow designer. |
+| Custom JavaScript on basic forms / steps (`adx_registerstartupscript`, modern `registerstartupscript`/content properties or `.custom_javascript.js` sidecars) | **Parsed with Acorn and mapped to `FormApi` script plans** in `form.metadata.scripts` (raw text preserved in `metadata.extensions.powerPages.rawScripts`); recognised calls run automatically on `ready`/`load`/`change`/`submit` triggers. Unmapped calls produce `powerpages-script-unmapped` warnings available through `collectFormImplementationWarnings`. |
 | `entityFormClientValidate` / `webFormClientValidate` global validation hooks | **Mapped** to a validation plan (`trigger: "validate"`, usually `setError`/`clearError`) and run before Continue/Submit; unmapped JavaScript is preserved with warnings. |
 | Modern `$pages` Client API (`onPagesClientApiReady`, form/tab/section/control methods, validators, Dataverse Web API helpers) | **Mapped subset** via AST plans (`$pages.onPagesClientApiReady`, `$pages.entityForm` get/set value, visibility, disabled/read-only, required level, notifications, hints, section visibility, save); Dataverse Web API helpers and other SDK calls stay unmapped/host concerns. |
 | External navigation (`$pages.navigateToWebPage`, `Xrm.Navigation.openUrl`, `Xrm.Utility.openWebPage`) | Optional `powerPages.navigate` **provider call**; register a `powerPages` script provider on `FormRenderer`/`FormApi` to handle it. Without one the plan records an error and continues. |
@@ -896,8 +896,8 @@ client validation hooks. Their JavaScript is parsed with Acorn and mapped into
 `ScriptPlan`s of [`FormApi`](form-format.md#javascript-api) calls (never run as
 raw JavaScript); mapped plans built by the converter run automatically through
 `FormRenderer` (`onReady`, `apiRef`, DOM `formApi` / `getFormApi()`). Every
-unmapped function/statement is reported in the flow designer's implementation
-warnings with a jump link to the affected stage or field.
+unmapped function/statement is reported through
+`collectFormImplementationWarnings` for hosts and the designer to surface.
 
 | Power Pages client API / hook | Common-format equivalent |
 | --- | --- |
@@ -924,7 +924,7 @@ warnings with a jump link to the affected stage or field.
 
 ## AchieveForms runtime support registry
 
-This registry is the evidence-backed baseline for the AchieveForms runtime used in the playground and the original compatibility matrix. The source-by-source notes above take precedence where they add more detail.
+This registry is the evidence-backed baseline for the AchieveForms runtime used by the default host and the original compatibility matrix. The source-by-source notes above take precedence where they add more detail.
 
 ### Field types
 
@@ -968,7 +968,7 @@ Supported: 8 · Adapter required: 2 · Partial: 1 · Out of scope: 4
 | Submission transport | Adapter required | The host receives an AchieveForms-shaped submission envelope. No data is sent anywhere unless the host supplies a submit handler. |
 | Source layout compatibility mode | Partial | Honours width hints, label position, source classes and single-page layout. The original CSS, popup dialogs and legacy JavaScript widgets are not loaded. |
 | Full GOV.UK page chrome | Supported | GOV.UK header, service navigation, phase banner, main wrapper, footer, error summary, panel and canonical component markup using govuk-frontend 6.6.0. |
-| WCAG 2.2 AA evidence | Supported | Automated axe checks on the playground and representative forms, keyboard/focus behaviour and automated accessibility assertions. Manual audit is still recommended before live use. |
+| WCAG 2.2 AA evidence | Supported | Automated axe checks on the public site, admin console, combined tree grid, designer preview and representative forms, keyboard/focus behaviour and automated accessibility assertions. Manual audit is still recommended before live use. |
 | Multi-stage processes, save/resume, tasks and payments | Out of scope | The v1 engine renders a definition tree. The wider Granicus process/case/payment platform is intentionally out of scope. |
 | Authentication and identity | Out of scope | No login, registration or pre-population from case records. |
 | reCAPTCHA | Out of scope | No Google reCAPTCHA integration; hosts can add their own bot protection around submission. |
@@ -1063,11 +1063,11 @@ Field type counts across all root forms and resolved subforms:
 pnpm test             # core unit tests + renderer tests
 pnpm test:corpus      # every sample form: expressions, subforms, instantiation, validation, representative values
 pnpm test:e2e         # Playwright browser journeys + axe WCAG 2.2 AA scans
-pnpm build            # core, renderer and playground production builds
+pnpm build            # core, server, renderer, designer and host production builds
 pnpm matrix           # regenerate this document and compatibility.json
 ```
 
-Automated axe checks cover the landing page, representative form stages, compatibility mode, the flow designer and a newly created form preview. Automated checks are not a substitute for a manual accessibility audit before live public service use.
+Automated axe checks cover the public site, admin console, combined tree grid, designer preview and a newly created form preview. Automated checks are not a substitute for a manual accessibility audit before live public service use.
 
 ## Deliberate gaps and boundaries
 
@@ -1075,7 +1075,7 @@ Automated axe checks cover the landing page, representative form stages, compati
 - **Authentication and identity:** No login, registration or pre-population from case records.
 - **reCAPTCHA:** No Google reCAPTCHA integration; hosts can add their own bot protection around submission.
 - **File storage and malware scanning:** File objects stay in browser memory until a host submission handler persists them.
-- AchieveForms process/stage definitions beyond a single published form tree are not modelled. A new service in the AchieveForms designer is one self-contained form definition; multi-stage services use the common flow format and the React Flow designer.
+- AchieveForms process/stage definitions beyond a single published form tree are not modelled. A new service in the AchieveForms designer is one self-contained form definition; multi-stage services can be expressed with the common flow format and rendered by the common FormRenderer.
 - Source-platform lookups, authentication, payment, case-management and integration services are only available through host adapters; the runtime does not call external services.
 - Reverse export covers the documented subset for all four platforms: AchieveForms tree, Power Pages (classic and modern) YAML/ZIP, GOSS XML and Jadu builder-shape package/ZIP. Source-only features that a target format cannot represent are reported in export issues or skipped with warnings.
 - Power Pages modern YAML export follows the documented enhanced-data-model content shape; it has not been imported into a live Power Pages environment in this repository.

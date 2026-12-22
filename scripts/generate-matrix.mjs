@@ -92,7 +92,7 @@ lines.push(
 );
 lines.push("");
 lines.push(
-  "See [form-format.md](form-format.md) for the common format, flow model, expressions, converters, flow designer and known boundaries.",
+  "See [form-format.md](form-format.md) for the common format, flow model, expressions, converters and known boundaries.",
 );
 lines.push("");
 for (const section of sourceSections) {
@@ -103,7 +103,7 @@ for (const section of sourceSections) {
 lines.push("## AchieveForms runtime support registry");
 lines.push("");
 lines.push(
-  "This registry is the evidence-backed baseline for the AchieveForms runtime used in the playground and the original compatibility matrix. The source-by-source notes above take precedence where they add more detail.",
+  "This registry is the evidence-backed baseline for the AchieveForms runtime used by the default host and the original compatibility matrix. The source-by-source notes above take precedence where they add more detail.",
 );
 lines.push("");
 lines.push("### Field types");
@@ -175,12 +175,12 @@ lines.push("```sh");
 lines.push("pnpm test             # core unit tests + renderer tests");
 lines.push("pnpm test:corpus      # every sample form: expressions, subforms, instantiation, validation, representative values");
 lines.push("pnpm test:e2e         # Playwright browser journeys + axe WCAG 2.2 AA scans");
-lines.push("pnpm build            # core, renderer and playground production builds");
+lines.push("pnpm build            # core, server, renderer, designer and host production builds");
 lines.push("pnpm matrix           # regenerate this document and compatibility.json");
 lines.push("```");
 lines.push("");
 lines.push(
-  "Automated axe checks cover the landing page, representative form stages, compatibility mode, the flow designer and a newly created form preview. Automated checks are not a substitute for a manual accessibility audit before live public service use.",
+  "Automated axe checks cover the public site, admin console, combined tree grid, designer preview and a newly created form preview. Automated checks are not a substitute for a manual accessibility audit before live public service use.",
 );
 lines.push("");
 lines.push("## Deliberate gaps and boundaries");
@@ -189,7 +189,7 @@ for (const entry of SUPPORT_MATRIX.behaviours.filter((item) => item.level === "o
   lines.push(`- **${entry.name}:** ${entry.notes}`);
 }
 lines.push(
-  "- AchieveForms process/stage definitions beyond a single published form tree are not modelled. A new service in the AchieveForms designer is one self-contained form definition; multi-stage services use the common flow format and the React Flow designer.",
+  "- AchieveForms process/stage definitions beyond a single published form tree are not modelled. A new service in the AchieveForms designer is one self-contained form definition; multi-stage services can be expressed with the common flow format and rendered by the common FormRenderer.",
 );
 lines.push(
   "- Source-platform lookups, authentication, payment, case-management and integration services are only available through host adapters; the runtime does not call external services.",

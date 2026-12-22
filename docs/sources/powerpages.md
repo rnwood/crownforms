@@ -206,7 +206,7 @@ become selects with choice options; lookup types become lookup fields.
 
 | Feature | Handling |
 | --- | --- |
-| Custom JavaScript on basic forms / steps (`adx_registerstartupscript`, modern `registerstartupscript`/content properties or `.custom_javascript.js` sidecars) | **Parsed with Acorn and mapped to `FormApi` script plans** in `form.metadata.scripts` (raw text preserved in `metadata.extensions.powerPages.rawScripts`); recognised calls run automatically on `ready`/`load`/`change`/`submit` triggers. Unmapped calls produce `powerpages-script-unmapped` warnings and are listed with jump links in the flow designer. |
+| Custom JavaScript on basic forms / steps (`adx_registerstartupscript`, modern `registerstartupscript`/content properties or `.custom_javascript.js` sidecars) | **Parsed with Acorn and mapped to `FormApi` script plans** in `form.metadata.scripts` (raw text preserved in `metadata.extensions.powerPages.rawScripts`); recognised calls run automatically on `ready`/`load`/`change`/`submit` triggers. Unmapped calls produce `powerpages-script-unmapped` warnings available through `collectFormImplementationWarnings`. |
 | `entityFormClientValidate` / `webFormClientValidate` global validation hooks | **Mapped** to a validation plan (`trigger: "validate"`, usually `setError`/`clearError`) and run before Continue/Submit; unmapped JavaScript is preserved with warnings. |
 | Modern `$pages` Client API (`onPagesClientApiReady`, form/tab/section/control methods, validators, Dataverse Web API helpers) | **Mapped subset** via AST plans (`$pages.onPagesClientApiReady`, `$pages.entityForm` get/set value, visibility, disabled/read-only, required level, notifications, hints, section visibility, save); Dataverse Web API helpers and other SDK calls stay unmapped/host concerns. |
 | External navigation (`$pages.navigateToWebPage`, `Xrm.Navigation.openUrl`, `Xrm.Utility.openWebPage`) | Optional `powerPages.navigate` **provider call**; register a `powerPages` script provider on `FormRenderer`/`FormApi` to handle it. Without one the plan records an error and continues. |
@@ -223,8 +223,8 @@ client validation hooks. Their JavaScript is parsed with Acorn and mapped into
 `ScriptPlan`s of [`FormApi`](form-format.md#javascript-api) calls (never run as
 raw JavaScript); mapped plans built by the converter run automatically through
 `FormRenderer` (`onReady`, `apiRef`, DOM `formApi` / `getFormApi()`). Every
-unmapped function/statement is reported in the flow designer's implementation
-warnings with a jump link to the affected stage or field.
+unmapped function/statement is reported through
+`collectFormImplementationWarnings` for hosts and the designer to surface.
 
 | Power Pages client API / hook | Common-format equivalent |
 | --- | --- |

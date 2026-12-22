@@ -1,13 +1,63 @@
 import { useState } from "react";
+import {
+  Button,
+  Link as FluentLink,
+  Text,
+  Toolbar,
+  ToolbarButton,
+  makeStyles,
+  tokens,
+} from "@fluentui/react-components";
+import { ArrowClockwiseRegular, ArrowDownloadRegular, PlayRegular } from "@fluentui/react-icons";
 import type { AdminBackupResponse, AdminOverview } from "../../admin-types";
 import { adminApi, getErrorMessage } from "../api";
 import { useLoader } from "../hooks";
 import { ErrorPanel, KeyValue, LoadingPanel, Notice, PageHeader, Panel } from "../components";
-import { Icon } from "../icons";
-import { Link, adminHref } from "../router";
+import { adminHref } from "../router";
 import { formatBytes, formatDateTime, formatDuration } from "../format";
 
+const useStyles = makeStyles({
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+    gap: "16px",
+    alignItems: "start",
+  },
+  body: {
+    color: tokens.colorNeutralForeground2,
+    fontSize: tokens.fontSizeBase300,
+    lineHeight: tokens.lineHeightBase400,
+    margin: 0,
+  },
+  hint: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    margin: 0,
+  },
+  backupPath: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "4px",
+  },
+  code: {
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
+    backgroundColor: tokens.colorNeutralBackground3,
+    border: `1px solid ${tokens.colorNeutralStroke2}`,
+    borderRadius: tokens.borderRadiusMedium,
+    padding: "8px 10px",
+    overflowWrap: "anywhere",
+  },
+  kvGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+    gap: "12px 18px",
+    margin: 0,
+  },
+});
+
 export function AdminMaintenance({ basePath }: { basePath: string }) {
+  const styles = useStyles();
   const { data, loading, error, reload } = useLoader(
     () => adminApi<AdminOverview>(basePath, "/overview"),
     [basePath],
@@ -57,10 +107,11 @@ export function AdminMaintenance({ basePath }: { basePath: string }) {
         title="Maintenance"
         description="Backups, retention cleanup and outbox processing for the default host."
         actions={
-          <button type="button" className="cf-btn cf-btn--secondary" onClick={reload} disabled={loading}>
-            <Icon name="refresh" size={16} />
-            Refresh
-          </button>
+          <Toolbar aria-label="Maintenance actions">
+            <ToolbarButton icon={<ArrowClockwiseRegular />} onClick={reload} disabled={loading}>
+              Refresh
+            </ToolbarButton>
+          </Toolbar>
         }
       />
       {notice ? (
@@ -74,83 +125,80 @@ export function AdminMaintenance({ basePath }: { basePath: string }) {
         </Notice>
       ) : null}
       {error ? <ErrorPanel message={error} onRetry={reload} /> : null}
-      {loading && !data ? <LoadingPanel label="Loading system status…" /> : null}
+      {loading && !data ? <LoadingPanel label="Loading system status." /> : null}
 
-      <div className="cf-maintenance-grid">
+      <div className={styles.grid}>
         <Panel title="Backups" description="Create a consistent compact copy of the SQLite database using VACUUM INTO.">
-          <p className="cf-muted">
-            Backups are written to the host&rsquo;s configured backup directory with restricted file permissions. Copy
-            them off the server for disaster recovery.
-          </p>
-          <button
-            type="button"
-            className="cf-btn cf-btn--primary"
-            onClick={() => void createBackup()}
-            disabled={busy !== null}
-          >
-            <Icon name="download" size={16} />
-            {busy === "backup" ? "Creating backup…" : "Create backup now"}
-          </button>
+          <Text className={styles.body}>
+            Backups are written to the host’s configured backup directory with restricted file permissions. Copy them off
+            the server for disaster recovery.
+          </Text>
+          <div>
+            <Button
+              appearance="primary"
+              icon={<ArrowDownloadRegular />}
+              onClick={() => void createBackup()}
+              disabled={busy !== null}
+            >
+              {busy === "backup" ? "Creating backup…" : "Create backup now"}
+            </Button>
+          </div>
           {lastBackup ? (
-            <div className="cf-inline-result">
-              <span className="cf-form-field__label">Last backup</span>
-              <code className="cf-code-path">{lastBackup.path}</code>
+            <div className={styles.backupPath}>
+              <Text size={200} weight="semibold">Last backup</Text>
+              <code className={styles.code}>{lastBackup.path}</code>
             </div>
           ) : null}
         </Panel>
 
-        <Panel
-          title="Session retention"
-          description="Remove draft sessions older than the configured retention window."
-        >
-          <p className="cf-muted">
+        <Panel title="Session retention" description="Remove draft sessions older than the configured retention window.">
+          <Text className={styles.body}>
             Submitted sessions and submission records are kept unless a submitted-session retention period is configured.
             Session cleanup never deletes stored submissions.
-          </p>
-          <button
-            type="button"
-            className="cf-btn cf-btn--secondary"
-            onClick={() => void pruneSessions()}
-            disabled={busy !== null}
-          >
-            <Icon name="refresh" size={16} />
-            {busy === "prune" ? "Pruning…" : "Prune expired sessions now"}
-          </button>
+          </Text>
+          <div>
+            <Button
+              appearance="secondary"
+              icon={<ArrowClockwiseRegular />}
+              onClick={() => void pruneSessions()}
+              disabled={busy !== null}
+            >
+              {busy === "prune" ? "Pruning…" : "Prune expired sessions now"}
+            </Button>
+          </div>
           {data ? (
-            <p className="cf-form-field__hint">
+            <Text className={styles.hint}>
               Current sessions: {data.sessions.total} ({data.sessions.draft} draft, {data.sessions.submitted} submitted)
-            </p>
+            </Text>
           ) : null}
         </Panel>
 
         <Panel title="Outbox worker" description="Process due pending events immediately instead of waiting for the next poll.">
-          <p className="cf-muted">
+          <Text className={styles.body}>
             Failed events can be inspected and retried from the{" "}
-            <Link className="cf-link" href={adminHref(basePath, "/outbox")}>
-              outbox monitor
-            </Link>
-            .
-          </p>
-          <button
-            type="button"
-            className="cf-btn cf-btn--secondary"
-            onClick={() => void processOutbox()}
-            disabled={busy !== null}
-          >
-            <Icon name="play" size={16} />
-            {busy === "outbox" ? "Processing…" : "Process pending events now"}
-          </button>
+            <FluentLink href={adminHref(basePath, "/outbox")}>outbox monitor</FluentLink>.
+          </Text>
+          <div>
+            <Button
+              appearance="secondary"
+              icon={<PlayRegular />}
+              onClick={() => void processOutbox()}
+              disabled={busy !== null}
+            >
+              {busy === "outbox" ? "Processing…" : "Process pending events now"}
+            </Button>
+          </div>
           {data ? (
-            <p className="cf-form-field__hint">
+            <Text className={styles.hint}>
               Outbox: {data.outbox.pending} pending · {data.outbox.processing} processing · {data.outbox.delivered} delivered ·{" "}
               {data.outbox.failed} failed
-            </p>
+            </Text>
           ) : null}
         </Panel>
 
         <Panel title="System information">
           {data ? (
-            <dl className="cf-kv-list">
+            <dl className={styles.kvGrid}>
               <KeyValue label="Database path" mono>
                 {data.database.path}
               </KeyValue>
@@ -162,7 +210,7 @@ export function AdminMaintenance({ basePath }: { basePath: string }) {
               <KeyValue label="As of">{formatDateTime(new Date().toISOString())}</KeyValue>
             </dl>
           ) : (
-            <p className="cf-muted">Loading…</p>
+            <Text className={styles.hint}>Loading.</Text>
           )}
         </Panel>
       </div>

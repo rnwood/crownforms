@@ -1,4 +1,4 @@
-import { parseExpression, type ExpressionNode } from "../expressions";
+import { parseExpression, tokenizeExpression, type ExpressionNode } from "../expressions";
 import type { ConversionIssue } from "./types";
 import { toNeutralIdentifier } from "./types";
 import { formatCrownFormula, type CrownFormulaNode } from "./formula";
@@ -42,8 +42,34 @@ export function achieveNodeToCrown(node: ExpressionNode): CrownFormulaNode {
         consequent: achieveNodeToCrown(node.consequent),
         alternate: achieveNodeToCrown(node.alternate),
       };
-    case "call":
+    case "call": {
+      const lower = node.callee.toLowerCase();
+      const formatArg = node.arguments[1];
+      if ((lower === "dateformat" || lower === "timeformat") && formatArg?.type === "identifier") {
+        const formatToken = formatArg.name;
+        if (/^[A-Za-z]{1,4}$/.test(formatToken)) {
+          const args = node.arguments.map((arg, index) =>
+            index === 1 ? literal(formatToken) : achieveNodeToCrown(arg),
+          );
+          return achieveCallToCrown(node.callee, args);
+        }
+      }
+      const kindArg = node.arguments[2];
+      if (
+        lower === "format" &&
+        formatArg?.type === "identifier" &&
+        kindArg?.type === "literal" &&
+        typeof kindArg.value === "string" &&
+        ["date", "time", "datetime"].includes(kindArg.value.toLowerCase()) &&
+        /^[A-Za-z]{1,4}$/.test(formatArg.name)
+      ) {
+        const args = node.arguments.map((arg, index) =>
+          index === 1 ? literal(formatArg.name) : achieveNodeToCrown(arg),
+        );
+        return achieveCallToCrown(node.callee, args);
+      }
       return achieveCallToCrown(node.callee, node.arguments.map(achieveNodeToCrown));
+    }
     case "binary": {
       const left = achieveNodeToCrown(node.left);
       const right = achieveNodeToCrown(node.right);
@@ -156,7 +182,33 @@ const FUNCTION_ALIASES: Record<string, string> = {
   replaceall: "replaceAll",
   replace: "replace",
   dayname: "dayName",
+  monthname: "monthName",
+  getday: "getDay",
+  getweek: "getWeek",
+  getmonth: "getMonth",
+  getyear: "getYear",
+  dayofweek: "dayofweek",
+  dayofyear: "dayofyear",
+  weekofyear: "weekofyear",
+  dow: "dow",
+  isleapyear: "isLeapYear",
+  tocamelcase: "toCamelCase",
+  fromcamelcase: "fromCamelCase",
+  tounderscore: "toUnderScore",
+  fromunderscore: "fromUnderScore",
+  pad: "pad",
+  entry: "entry",
+  format: "format",
+  n: "n",
+  decimal: "decimal",
+  roundusingexponent: "roundUsingExponent",
+  instr: "instr",
+  instring: "inString",
+  inarray: "inArray",
+  split: "split",
+  array: "array",
   dateformat: "formatDate",
+  timeformat: "timeFormat",
   datediff: "dateDiff",
 };
 
@@ -177,6 +229,13 @@ function achieveTokenToCrown(rawPath: string): CrownFormulaNode {
   return { type: "identifier", path: [toNeutralIdentifier(path)] };
 }
 
+function dateUnitName(node: CrownFormulaNode | undefined): string | null {
+  if (!node) return null;
+  if (node.type === "literal" && typeof node.value === "string") return node.value.trim().toLowerCase();
+  if (node.type === "identifier" && node.path.length === 1 && node.path[0]) return node.path[0].trim().toLowerCase();
+  return null;
+}
+
 function achieveCallToCrown(callee: string, args: CrownFormulaNode[]): CrownFormulaNode {
   const lower = callee.toLowerCase();
   if (lower === "and") {
@@ -186,18 +245,22 @@ function achieveCallToCrown(callee: string, args: CrownFormulaNode[]): CrownForm
     return args.length === 0 ? literal(false) : args.slice(1).reduce((left, right) => logical("or", left, right), args[0]!);
   }
   if (lower === "add") return call("add", args);
-  // AchieveForms: datediff(unit, from, to) / timediff(unit, from, to). Crown Expression takes (from, to, unit).
+  if (lower === "not") {
+    if (args.length === 1) return not(args[0]!);
+    if (args.length === 2) return call("if", [args[0]!, literal(""), args[1]!]);
+    if (args.length >= 3) return call("if", [args[0]!, args[2]!, args[1]!]);
+  }
+  // AchieveForms: datediff(unit, a, b) returns a - b. Crown dateDiff(from, to, unit) returns to - from.
   if (lower === "datediff" && args.length >= 3) {
-    const unit = args[0];
-    const mapped = unit && unit.type === "literal" && typeof unit.value === "string" ? DATE_UNIT_ALIASES[unit.value.trim().toLowerCase()] : undefined;
-    if (mapped) return call("dateDiff", [args[1]!, args[2]!, literal(mapped)]);
+    const raw = dateUnitName(args[0]);
+    const mapped = raw ? DATE_UNIT_ALIASES[raw] : undefined;
+    if (mapped) return call("dateDiff", [args[2]!, args[1]!, literal(mapped)]);
     return call(callee, args);
   }
   if (lower === "timediff" && args.length >= 3) {
-    const unit = args[0];
-    const raw = unit && unit.type === "literal" && typeof unit.value === "string" ? unit.value.trim().toLowerCase() : "";
-    const mapped = DATE_UNIT_ALIASES[raw] ?? TIME_UNIT_ALIASES[raw];
-    if (mapped) return call("dateDiff", [args[1]!, args[2]!, literal(mapped)]);
+    const raw = dateUnitName(args[0]);
+    const mapped = raw ? TIME_UNIT_ALIASES[raw] ?? DATE_UNIT_ALIASES[raw] : undefined;
+    if (mapped) return call("dateDiff", [args[2]!, args[1]!, literal(mapped)]);
     return call(callee, args);
   }
   const mapped = FUNCTION_ALIASES[lower] ?? callee;
@@ -206,31 +269,312 @@ function achieveCallToCrown(callee: string, args: CrownFormulaNode[]): CrownForm
 
 const DATE_UNIT_ALIASES: Record<string, string> = {
   d: "days",
+  dy: "days",
   day: "days",
   days: "days",
+  fd: "days",
+  fullday: "days",
+  fulldays: "days",
   w: "weeks",
+  wk: "weeks",
   week: "weeks",
   weeks: "weeks",
+  fw: "weeks",
+  fullweek: "weeks",
+  fullweeks: "weeks",
   h: "hours",
+  hr: "hours",
   hour: "hours",
   hours: "hours",
+  fh: "hours",
+  fullhour: "hours",
+  fullhours: "hours",
   min: "minutes",
   minute: "minutes",
   minutes: "minutes",
+  fmin: "minutes",
+  fullminute: "minutes",
+  fullminutes: "minutes",
   s: "seconds",
+  sec: "seconds",
   second: "seconds",
   seconds: "seconds",
   ms: "milliseconds",
   mis: "milliseconds",
   millisecond: "milliseconds",
   milliseconds: "milliseconds",
+  m: "months",
+  mo: "months",
+  mon: "months",
+  month: "months",
+  months: "months",
+  fm: "fullMonths",
+  fullmonth: "fullMonths",
+  fullmonths: "fullMonths",
+  "full-month": "fullMonths",
+  "full-months": "fullMonths",
+  y: "years",
+  yr: "years",
+  year: "years",
+  years: "years",
+  fy: "fullYears",
+  fullyear: "fullYears",
+  fullyears: "fullYears",
+  "full-year": "fullYears",
+  "full-years": "fullYears",
 };
 
 const TIME_UNIT_ALIASES: Record<string, string> = {
   fh: "hours",
   fm: "minutes",
   fs: "seconds",
+  h: "hours",
+  hr: "hours",
+  hour: "hours",
+  hours: "hours",
+  min: "minutes",
+  minute: "minutes",
+  minutes: "minutes",
+  s: "seconds",
+  sec: "seconds",
+  second: "seconds",
+  seconds: "seconds",
 };
+
+const POSTFIX_DATE_UNITS: Record<string, string> = {
+  ms: "addMilliseconds",
+  mss: "addMilliseconds",
+  millisecond: "addMilliseconds",
+  milliseconds: "addMilliseconds",
+  sec: "addSeconds",
+  secs: "addSeconds",
+  second: "addSeconds",
+  seconds: "addSeconds",
+  s: "addSeconds",
+  min: "addMinutes",
+  mins: "addMinutes",
+  minute: "addMinutes",
+  minutes: "addMinutes",
+  hr: "addHours",
+  hrs: "addHours",
+  hour: "addHours",
+  hours: "addHours",
+  h: "addHours",
+  dy: "addDays",
+  dys: "addDays",
+  day: "addDays",
+  days: "addDays",
+  d: "addDays",
+  wk: "addWeeks",
+  wks: "addWeeks",
+  week: "addWeeks",
+  weeks: "addWeeks",
+  w: "addWeeks",
+  mon: "addMonths",
+  mons: "addMonths",
+  month: "addMonths",
+  months: "addMonths",
+  fullmonth: "addMonths",
+  fullmonths: "addMonths",
+  m: "addMonths",
+  yr: "addYears",
+  yrs: "addYears",
+  year: "addYears",
+  years: "addYears",
+  fullyear: "addYears",
+  fullyears: "addYears",
+  y: "addYears",
+  wdy: "addWorkdays",
+  wdys: "addWorkdays",
+  wd: "addWorkdays",
+  workday: "addWorkdays",
+  workdays: "addWorkdays",
+  wwk: "addWorkweeks",
+  wwks: "addWorkweeks",
+  workweek: "addWorkweeks",
+  workweeks: "addWorkweeks",
+};
+
+const POSTFIX_DATE_UNIT_RE = /\b(?:milliseconds?|seconds?|minutes?|hours?|days?|weeks?|months?|years?|workdays?|workweeks?|fullmonths?|fullyears?|secs?|mins?|hrs?|dys|wks|mons|yrs|wdys|wwks|mss|ms|sec|min|hr|dy|wk|mon|yr|wdy|wwk|d|h|s|w|m|y)\b/i;
+
+const ACHIEVE_OPERATOR_WORDS = new Set([
+  "and",
+  "or",
+  "not",
+  "is",
+  "isnt",
+  "contains",
+  "notcontains",
+  "icontains",
+  "noticontains",
+  "match",
+  "matches",
+  "notmatch",
+  "notmatches",
+  "in",
+  "notin",
+  "instring",
+  "inarray",
+  "hasvaluelist",
+  "hasnovaluelist",
+  "gt",
+  "gte",
+  "lt",
+  "lte",
+  "mod",
+]);
+
+type ExpressionToken = ReturnType<typeof tokenizeExpression>[number];
+
+function isOperandEndToken(token: ExpressionToken | undefined): boolean {
+  if (!token) return false;
+  if (token.type === "number" || token.type === "string" || token.type === "token") return true;
+  if (token.type === "identifier") return !ACHIEVE_OPERATOR_WORDS.has(token.value.toLowerCase());
+  return token.type === "punctuation" && token.value === ")";
+}
+
+function consumePrimaryEndingAt(tokens: ExpressionToken[], index: number): number | null {
+  const token = tokens[index];
+  if (!token) return null;
+  if (token.type === "number" || token.type === "string" || token.type === "token") return index;
+  if (token.type === "identifier") {
+    return ACHIEVE_OPERATOR_WORDS.has(token.value.toLowerCase()) ? null : index;
+  }
+  if (token.type === "punctuation" && token.value === ")") {
+    let depth = 1;
+    let cursor = index - 1;
+    while (cursor >= 0 && depth > 0) {
+      if (tokens[cursor]?.value === ")") depth += 1;
+      else if (tokens[cursor]?.value === "(") depth -= 1;
+      cursor -= 1;
+    }
+    if (depth !== 0) return null;
+    const openIndex = cursor + 1;
+    const callee = tokens[openIndex - 1];
+    if (
+      openIndex > 0 &&
+      callee &&
+      callee.type === "identifier" &&
+      !ACHIEVE_OPERATOR_WORDS.has(callee.value.toLowerCase())
+    ) {
+      return openIndex - 1;
+    }
+    return openIndex;
+  }
+  return null;
+}
+
+function findLeftOperandStart(tokens: ExpressionToken[], operatorIndex: number): number {
+  let start = consumePrimaryEndingAt(tokens, operatorIndex - 1);
+  if (start === null) return -1;
+  for (;;) {
+    const previous = tokens[start - 1];
+    if (previous && previous.type === "operator" && ["*", "/", "%"].includes(previous.value)) {
+      const before = consumePrimaryEndingAt(tokens, start - 2);
+      if (before === null) break;
+      start = before;
+      continue;
+    }
+    break;
+  }
+  while (start > 0) {
+    const previous = tokens[start - 1];
+    if (
+      previous &&
+      previous.type === "operator" &&
+      (previous.value === "+" || previous.value === "-") &&
+      !isOperandEndToken(tokens[start - 2])
+    ) {
+      start -= 1;
+      continue;
+    }
+    break;
+  }
+  return start;
+}
+
+interface DateUnitRewrite {
+  start: number;
+  end: number;
+  replacement: string;
+}
+
+function findNextDateUnitRewrite(source: string, tokens: ExpressionToken[]): DateUnitRewrite | null {
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index]!;
+    if (token.type !== "identifier") continue;
+    const helper = POSTFIX_DATE_UNITS[token.value.toLowerCase()];
+    if (!helper) continue;
+    const next = tokens[index + 1];
+    if (next && next.type === "punctuation" && next.value === "(") continue;
+    let depth = 0;
+    let operatorIndex = -1;
+    for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
+      const current = tokens[cursor]!;
+      if (current.type === "eof") continue;
+      if (current.type === "punctuation" && current.value === ")") {
+        depth += 1;
+        continue;
+      }
+      if (current.type === "punctuation" && current.value === "(") {
+        if (depth > 0) {
+          depth -= 1;
+          continue;
+        }
+        break;
+      }
+      if (depth > 0) continue;
+      if (current.type === "operator" && (current.value === "+" || current.value === "-")) {
+        if (isOperandEndToken(tokens[cursor - 1])) {
+          operatorIndex = cursor;
+          break;
+        }
+        continue;
+      }
+      if (current.type === "operator") {
+        if (!["*", "/", "%"].includes(current.value)) break;
+        continue;
+      }
+      if (current.type === "punctuation") break;
+      if (current.type === "identifier" && ACHIEVE_OPERATOR_WORDS.has(current.value.toLowerCase())) break;
+    }
+    if (operatorIndex < 0 || operatorIndex + 1 >= index) continue;
+    const startIndex = findLeftOperandStart(tokens, operatorIndex);
+    if (startIndex < 0) continue;
+    const start = tokens[startIndex]!.position;
+    const operator = tokens[operatorIndex]!;
+    const unitEnd = token.position + token.value.length;
+    const left = source.slice(start, operator.position).trim();
+    const amount = source.slice(tokens[operatorIndex + 1]!.position, token.position).trim();
+    if (!left || !amount) continue;
+    const replacement =
+      operator.value === "+" ? `${helper}(${left}, ${amount})` : `${helper}(${left}, -(${amount}))`;
+    return { start, end: unitEnd, replacement };
+  }
+  return null;
+}
+
+/**
+ * Rewrite AchieveForms date-unit suffix expressions such as `{date}+7 days`
+ * or `{date} - (dateFormat({date},dd) - 1) days` into Crown date-helper calls.
+ * AchieveForms registers date units as high-precedence postfix operators.
+ */
+export function rewriteDateUnitPostfix(source: string): string {
+  if (!POSTFIX_DATE_UNIT_RE.test(source)) return source;
+  let current = source.replace(/\bisn['’]t\b/gi, "isnt ");
+  for (let guard = 0; guard < 200; guard += 1) {
+    let tokens: ExpressionToken[];
+    try {
+      tokens = tokenizeExpression(current);
+    } catch {
+      return current;
+    }
+    const rewrite = findNextDateUnitRewrite(current, tokens);
+    if (!rewrite) return current;
+    current = current.slice(0, rewrite.start) + rewrite.replacement + current.slice(rewrite.end);
+  }
+  return current;
+}
 
 function logical(operator: "and" | "or", left: CrownFormulaNode, right: CrownFormulaNode): CrownFormulaNode {
   return { type: "logical", operator, left, right };
@@ -245,7 +589,7 @@ export interface AchieveExpressionTranslation {
 export function translateAchieveExpression(source: string | null | undefined, path?: string): AchieveExpressionTranslation {
   if (typeof source !== "string" || source.trim() === "") return { issues: [] };
   try {
-    const ast = parseExpression(source);
+    const ast = parseExpression(rewriteDateUnitPostfix(source));
     const crown = achieveNodeToCrown(ast);
     return { expression: formatCrownFormula(crown, 0, false), issues: [] };
   } catch (error) {
@@ -264,5 +608,5 @@ export function translateAchieveExpression(source: string | null | undefined, pa
 
 /** Compile a converted expression with the neutral formula runtime. */
 export function translateAchieveExpressionAst(source: string): CrownFormulaNode {
-  return achieveNodeToCrown(parseExpression(source));
+  return achieveNodeToCrown(parseExpression(rewriteDateUnitPostfix(source)));
 }

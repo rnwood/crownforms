@@ -26,6 +26,10 @@ export interface GossValueRule {
 
 export interface GossHandlerTranslation {
   visibility: GossVisibilityRule[];
+  /** Conditional required-state rules from showFieldRequired/hideFieldRequired. */
+  required: GossVisibilityRule[];
+  /** Conditional read-only rules from disableField/enableField. */
+  readOnly: GossVisibilityRule[];
   assignments: GossValueRule[];
   issues: ConversionIssue[];
 }
@@ -554,6 +558,8 @@ export function translateGossHandler(source: string, options: GossHandlerOptions
     const statements = new JsParser(tokenizeJs(body)).parseProgram();
     const resolveField = options.resolveField ?? ((name: string) => toNeutralIdentifier(name));
     const visibility = new Map<string, CrownFormulaNode>();
+    const requiredState = new Map<string, CrownFormulaNode>();
+    const readOnlyState = new Map<string, CrownFormulaNode>();
     const assignments = new Map<string, CrownFormulaNode>();
     const env = new Map<string, CrownFormulaNode>();
     const fieldKey = options.fieldKey ? resolveField(options.fieldKey) : undefined;
@@ -585,11 +591,15 @@ export function translateGossHandler(source: string, options: GossHandlerOptions
       return node;
     };
 
-    const applyVisibility = (rawTarget: string, value: boolean, path: CrownFormulaNode): void => {
+    const applyState = (state: Map<string, CrownFormulaNode>, rawTarget: string, value: boolean, path: CrownFormulaNode, initial: CrownFormulaNode): void => {
       const key = resolveField(rawTarget);
-      const previous = visibility.get(key) ?? literal(true);
+      const previous = state.get(key) ?? initial;
       const next = value ? or(path, and(not(path), previous)) : and(not(path), previous);
-      visibility.set(key, next);
+      state.set(key, next);
+    };
+
+    const applyVisibility = (rawTarget: string, value: boolean, path: CrownFormulaNode): void => {
+      applyState(visibility, rawTarget, value, path, literal(true));
     };
 
     const applyAssignment = (rawTarget: string, value: CrownFormulaNode, path: CrownFormulaNode): void => {
@@ -640,6 +650,18 @@ export function translateGossHandler(source: string, options: GossHandlerOptions
               applyVisibility(args[0]!, method === "showField", path);
               return;
             }
+            if (method === "showFieldRequired" || method === "hideFieldRequired") {
+              const args = collectStringArg(expr.args, env);
+              if (!args || args.length !== 1) throw new Error(`helper.${method} requires one literal field name`);
+              applyState(requiredState, args[0]!, method === "showFieldRequired", path, literal(false));
+              return;
+            }
+            if (method === "disableField" || method === "enableField") {
+              const args = collectStringArg(expr.args, env);
+              if (!args || args.length !== 1) throw new Error(`helper.${method} requires one literal field name`);
+              applyState(readOnlyState, args[0]!, method === "disableField", path, literal(false));
+              return;
+            }
             if (method === "updateFieldValue" || method === "setFieldValue") {
               if (expr.args.length < 2) throw new Error(`helper.${method} requires a field and a value`);
               const target = evaluate(expr.args[0]!);
@@ -665,11 +687,23 @@ export function translateGossHandler(source: string, options: GossHandlerOptions
       if (isLiteral(expression, true)) continue;
       rules.push({ field: key, expression: formatCrownFormula(expression, 0, false) });
     }
+    const requiredRules: GossVisibilityRule[] = [];
+    for (const key of [...requiredState.keys()].sort()) {
+      const expression = requiredState.get(key)!;
+      if (isLiteral(expression, false)) continue;
+      requiredRules.push({ field: key, expression: formatCrownFormula(expression, 0, false) });
+    }
+    const readOnlyRules: GossVisibilityRule[] = [];
+    for (const key of [...readOnlyState.keys()].sort()) {
+      const expression = readOnlyState.get(key)!;
+      if (isLiteral(expression, false)) continue;
+      readOnlyRules.push({ field: key, expression: formatCrownFormula(expression, 0, false) });
+    }
     const assignmentRules: GossValueRule[] = [];
     for (const key of [...assignments.keys()].sort()) {
       assignmentRules.push({ field: key, expression: formatCrownFormula(assignments.get(key)!, 0, false) });
     }
-    return { visibility: rules, assignments: assignmentRules, issues };
+    return { visibility: rules, required: requiredRules, readOnly: readOnlyRules, assignments: assignmentRules, issues };
   } catch (error) {
     issues.push({
       severity: "warning",
@@ -677,6 +711,6 @@ export function translateGossHandler(source: string, options: GossHandlerOptions
       message: `GOSS handler${options.label ? ` on ${options.label}` : ""} was not translated: ${error instanceof Error ? error.message : String(error)}`,
       path: options.label,
     });
-    return { visibility: [], assignments: [], issues };
+    return { visibility: [], required: [], readOnly: [], assignments: [], issues };
   }
 }

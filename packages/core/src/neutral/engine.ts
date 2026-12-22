@@ -2,6 +2,7 @@ import {
   evaluateCrownCondition,
   evaluateCrownFormula,
   type CrownFormulaContext,
+  type CrownFormulaFunction,
 } from "./formula";
 import type {
   NeutralAction,
@@ -51,7 +52,35 @@ export interface NeutralEngineOptions {
   validateOnInit?: boolean;
   /** Loads choices for fields with a `lookup` descriptor. */
   lookupAdapter?: NeutralLookupAdapter;
+  /** Extra functions available to Crown Expression formulas in this engine. */
+  functions?: Record<string, CrownFormulaFunction>;
 }
+
+/** Runtime overrides applied by a script/API on top of a field's declarative definition. */
+export interface NeutralFieldOverrides {
+  visible?: boolean;
+  readOnly?: boolean;
+  required?: boolean;
+  hint?: string;
+}
+
+export interface NeutralFieldValidatorContext {
+  field: NeutralField;
+  fieldKey: string;
+  sectionId: string;
+  values: Record<string, unknown>;
+  instance?: SectionScope;
+  engine: NeutralFormEngine;
+}
+
+/**
+ * A synchronous script-level validator. Return true/null/undefined to pass, false
+ * to fail with the registered message, or one or more error message strings.
+ */
+export type NeutralFieldValidator = (
+  value: unknown,
+  context: NeutralFieldValidatorContext,
+) => boolean | string | string[] | null | undefined | void;
 
 export interface NeutralSubmitPayload {
   formId: string;
@@ -115,6 +144,14 @@ export class NeutralFormEngine {
   private readonly lookupStatus = new Map<string, "idle" | "loading" | "loaded" | "error">();
   private readonly lookupErrors = new Map<string, string>();
   private readonly listeners = new Set<() => void>();
+  private readonly fieldOverrides = new Map<string, NeutralFieldOverrides>();
+  private readonly sectionOverrides = new Map<string, boolean>();
+  private readonly validators = new Map<string, Map<string, { validator: NeutralFieldValidator; message?: string }>>();
+  private readonly scriptErrors = new Map<string, Map<string, string>>();
+  private readonly variables = new Map<string, unknown>();
+  private readonly customFunctions: Record<string, CrownFormulaFunction>;
+  private readonly fieldScopes = new Map<string, string[]>();
+  private initialValues: Record<string, unknown>;
   private version = 0;
 
   constructor(form: NeutralForm, options: NeutralEngineOptions = {}) {
@@ -122,15 +159,19 @@ export class NeutralFormEngine {
     this.tokens = { ...(options.tokens ?? {}) };
     this.now = options.now instanceof Date ? options.now : options.now ? new Date(options.now) : new Date();
     this.lookupAdapter = options.lookupAdapter;
-    for (const section of form.sections) {
-      walkNeutralFields(section.fields, (field) => {
+    this.customFunctions = { ...(options.functions ?? {}) };
+    this.initialValues = cloneValue(options.initialValues ?? {});
+    const registerFields = (fields: NeutralField[], repeaters: string[]): void => {
+      for (const field of fields) {
         if (!this.fields.has(field.key)) this.fields.set(field.key, field);
-      });
-    }
+        if (repeaters.length > 0 && !this.fieldScopes.has(field.key)) this.fieldScopes.set(field.key, [...repeaters]);
+        if (field.type === "repeater") registerFields(field.children ?? [], [...repeaters, field.key]);
+        else if (field.children?.length) registerFields(field.children, repeaters);
+      }
+    };
+    for (const section of form.sections) registerFields(section.fields, []);
     this.applyDefaults();
-    if (options.initialValues) {
-      for (const [key, value] of Object.entries(options.initialValues)) this.values[key] = cloneValue(value);
-    }
+    for (const [key, value] of Object.entries(this.initialValues)) this.values[key] = cloneValue(value);
   }
 
   get title(): string {
@@ -276,6 +317,79 @@ export class NeutralFormEngine {
     this.emit();
   }
 
+  /** Apply several top-level values with a single change notification. */
+  setValues(patch: Record<string, unknown>): void {
+    for (const [key, value] of Object.entries(patch)) this.values[key] = cloneValue(value);
+    this.emit();
+  }
+
+  /** Values with calculated/hidden/read-only formula fields resolved (including inside repeaters). */
+  getResolvedValues(): Record<string, unknown> {
+    const values = this.getValues();
+    for (const [key, field] of this.fields) {
+      if (field.formula && (field.type === "calculated" || field.type === "hidden" || field.readOnly)) {
+        const computed = this.getValue(key);
+        if (computed !== undefined) values[key] = cloneValue(computed);
+      }
+    }
+    for (const [key, field] of this.fields) {
+      if (field.type === "repeater") values[key] = cloneValue(this.repeaterValuesWithComputed(field));
+    }
+    return values;
+  }
+
+  /** Restore default values plus the engine's initial values (or the supplied values). */
+  resetValues(values?: Record<string, unknown>): void {
+    if (values !== undefined) this.initialValues = cloneValue(values);
+    this.applyDefaults();
+    for (const [key, value] of Object.entries(this.initialValues)) this.values[key] = cloneValue(value);
+    this.emit();
+  }
+
+  /** Enclosing repeater keys for a field (outermost first); empty for top-level fields. */
+  getFieldRepeaterChain(fieldKey: string): string[] {
+    return [...(this.fieldScopes.get(fieldKey) ?? [])];
+  }
+
+  /**
+   * Scope object for a field inside a repeater, selecting an instance. A number
+   * selects the innermost repeater instance (outer levels default to 0); an
+   * array supplies outer-to-inner instance indices for nested repeaters.
+   */
+  getFieldScope(fieldKey: string, instance?: number | number[]): SectionScope {
+    const chain = this.fieldScopes.get(fieldKey);
+    if (!chain || chain.length === 0) return undefined;
+    const indices = Array.isArray(instance) ? instance : [];
+    const innermost = typeof instance === "number" ? instance : 0;
+    let scope: Record<string, unknown> | undefined;
+    for (let depth = 0; depth < chain.length; depth += 1) {
+      const repeaterKey = chain[depth]!;
+      const list = scope ? scope[repeaterKey] : this.values[repeaterKey];
+      const index = indices.length > depth ? indices[depth]! : depth === chain.length - 1 ? innermost : 0;
+      const item = Array.isArray(list) ? list[index] : undefined;
+      if (!item || typeof item !== "object") return undefined;
+      scope = item as Record<string, unknown>;
+    }
+    return scope;
+  }
+
+  /** Set a field value, optionally selecting a repeater instance. Rejects unknown fields/repeater scopes. */
+  setFieldValue(fieldKey: string, value: unknown, instance?: number): boolean {
+    const field = this.fields.get(fieldKey);
+    if (!field) return false;
+    const chain = this.fieldScopes.get(fieldKey);
+    if (chain && chain.length > 0) {
+      const scope = this.getFieldScope(fieldKey, instance);
+      if (!scope) return false;
+      scope[fieldKey] = cloneValue(value);
+    } else {
+      if (instance !== undefined) return false;
+      this.values[fieldKey] = cloneValue(value);
+    }
+    this.emit();
+    return true;
+  }
+
   getRepeaterInstances(key: string): Array<Record<string, unknown>> {
     const field = this.fields.get(key);
     if (!field || field.type !== "repeater") return [];
@@ -334,6 +448,16 @@ export class NeutralFormEngine {
     };
     return {
       resolve,
+      functions: {
+        variable: (args) => {
+          const name = args[0];
+          if (name === null || name === undefined) return undefined;
+          const key = String(name);
+          if (this.variables.has(key)) return cloneValue(this.variables.get(key));
+          return args.length > 1 ? cloneValue(args[1]) : undefined;
+        },
+        ...this.customFunctions,
+      },
       now: this.now,
       resolveToken: (name: string) => {
         const direct = resolve(name);
@@ -392,6 +516,8 @@ export class NeutralFormEngine {
   }
 
   isSectionVisible(section: NeutralSection): boolean {
+    const override = this.sectionOverrides.get(section.id);
+    if (override !== undefined) return override;
     if (section.visibleWhen && !this.evaluateCondition(section.visibleWhen)) return false;
     return true;
   }
@@ -401,19 +527,237 @@ export class NeutralFormEngine {
   }
 
   isFieldVisible(field: NeutralField, scope?: SectionScope): boolean {
+    const override = this.fieldOverrides.get(field.key)?.visible;
+    if (override !== undefined) return override;
     if (field.hidden) return false;
     if (field.visibleWhen && !this.evaluateCondition(field.visibleWhen, scope)) return false;
     return true;
   }
 
   isFieldRequired(field: NeutralField, scope?: SectionScope): boolean {
+    const override = this.fieldOverrides.get(field.key)?.required;
+    if (override !== undefined) return override;
     if (field.required) return true;
     return Boolean(field.requiredWhen && this.evaluateCondition(field.requiredWhen, scope));
   }
 
   isFieldReadOnly(field: NeutralField, scope?: SectionScope): boolean {
+    const override = this.fieldOverrides.get(field.key)?.readOnly;
+    if (override !== undefined) return override;
     if (field.readOnly) return true;
     return Boolean(field.readOnlyWhen && this.evaluateCondition(field.readOnlyWhen, scope));
+  }
+
+  getFieldHint(field: NeutralField): string | undefined {
+    const override = this.fieldOverrides.get(field.key)?.hint;
+    if (override !== undefined) return override;
+    return field.hint ?? field.description;
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Script-level runtime state (used by the JavaScript API)                 */
+  /* ---------------------------------------------------------------------- */
+
+  getFieldOverrides(key: string): NeutralFieldOverrides | undefined {
+    const overrides = this.fieldOverrides.get(key);
+    return overrides ? { ...overrides } : undefined;
+  }
+
+  /** Set or clear runtime overrides for a field. Undefined properties clear their override. */
+  setFieldOverride(key: string, patch: NeutralFieldOverrides): boolean {
+    if (!this.fields.has(key)) return false;
+    const next: NeutralFieldOverrides = { ...(this.fieldOverrides.get(key) ?? {}) };
+    for (const property of ["visible", "readOnly", "required", "hint"] as const) {
+      if (Object.prototype.hasOwnProperty.call(patch, property)) {
+        const value = patch[property];
+        if (value === undefined) delete next[property];
+        else (next as Record<string, unknown>)[property] = value;
+      }
+    }
+    if (Object.keys(next).length === 0) this.fieldOverrides.delete(key);
+    else this.fieldOverrides.set(key, next);
+    this.emit();
+    return true;
+  }
+
+  clearFieldOverrides(key?: string): void {
+    if (key === undefined) this.fieldOverrides.clear();
+    else this.fieldOverrides.delete(key);
+    this.emit();
+  }
+
+  setSectionVisibleOverride(sectionId: string, visible: boolean | undefined): boolean {
+    if (!this.form.sections.some((section) => section.id === sectionId)) return false;
+    if (visible === undefined) this.sectionOverrides.delete(sectionId);
+    else this.sectionOverrides.set(sectionId, visible);
+    this.emit();
+    return true;
+  }
+
+  getSectionVisibleOverride(sectionId: string): boolean | undefined {
+    return this.sectionOverrides.get(sectionId);
+  }
+
+  clearSectionOverrides(sectionId?: string): void {
+    if (sectionId === undefined) this.sectionOverrides.clear();
+    else this.sectionOverrides.delete(sectionId);
+    this.emit();
+  }
+
+  getVariable(name: string, fallback?: unknown): unknown {
+    return this.variables.has(name) ? cloneValue(this.variables.get(name)) : fallback;
+  }
+
+  setVariable(name: string, value: unknown): void {
+    if (value === undefined) this.variables.delete(name);
+    else this.variables.set(name, cloneValue(value));
+    this.emit();
+  }
+
+  deleteVariable(name: string): void {
+    if (this.variables.delete(name)) this.emit();
+  }
+
+  getVariables(): Record<string, unknown> {
+    const result: Record<string, unknown> = {};
+    for (const [name, value] of this.variables) result[name] = cloneValue(value);
+    return result;
+  }
+
+  registerFunction(name: string, fn: CrownFormulaFunction): void {
+    this.customFunctions[name] = fn;
+    this.emit();
+  }
+
+  unregisterFunction(name: string): void {
+    delete this.customFunctions[name];
+    this.emit();
+  }
+
+  getFunctionNames(): string[] {
+    return Object.keys(this.customFunctions);
+  }
+
+  registerValidator(fieldKey: string, id: string, validator: NeutralFieldValidator, message?: string): boolean {
+    if (!this.fields.has(fieldKey) || !id) return false;
+    let entries = this.validators.get(fieldKey);
+    if (!entries) {
+      entries = new Map();
+      this.validators.set(fieldKey, entries);
+    }
+    entries.set(id, { validator, message });
+    return true;
+  }
+
+  unregisterValidator(fieldKey: string, id: string): boolean {
+    const entries = this.validators.get(fieldKey);
+    if (!entries) return false;
+    const removed = entries.delete(id);
+    if (entries.size === 0) this.validators.delete(fieldKey);
+    return removed;
+  }
+
+  clearValidators(fieldKey?: string): void {
+    if (fieldKey === undefined) this.validators.clear();
+    else this.validators.delete(fieldKey);
+  }
+
+  getValidatorIds(fieldKey: string): string[] {
+    return [...(this.validators.get(fieldKey)?.keys() ?? [])];
+  }
+
+  /** Set (or clear, with an empty message) a script-driven validation error on a field. */
+  setFieldError(fieldKey: string, message: string, id = "script"): boolean {
+    if (!this.fields.has(fieldKey) || !id) return false;
+    const trimmed = message.trim();
+    if (trimmed === "") return this.clearFieldError(fieldKey, id);
+    let entries = this.scriptErrors.get(fieldKey);
+    if (!entries) {
+      entries = new Map();
+      this.scriptErrors.set(fieldKey, entries);
+    }
+    entries.set(id, trimmed);
+    this.emit();
+    return true;
+  }
+
+  /** Clear one script error (`id` omitted clears every script error on the field). */
+  clearFieldError(fieldKey: string, id?: string): boolean {
+    const entries = this.scriptErrors.get(fieldKey);
+    if (!entries) return false;
+    const removed = id === undefined ? (this.scriptErrors.delete(fieldKey), true) : entries.delete(id);
+    if (id !== undefined && entries.size === 0) this.scriptErrors.delete(fieldKey);
+    if (removed) this.emit();
+    return removed;
+  }
+
+  clearScriptErrors(fieldKey?: string): void {
+    if (fieldKey === undefined) this.scriptErrors.clear();
+    else this.scriptErrors.delete(fieldKey);
+    this.emit();
+  }
+
+  getFieldErrors(fieldKey: string): Record<string, string> {
+    const entries = this.scriptErrors.get(fieldKey);
+    return entries ? Object.fromEntries(entries) : {};
+  }
+
+  /** Script errors as validation errors for preview/summary (does not run declarative validation). */
+  getScriptValidationErrors(): NeutralValidationError[] {
+    const errors: NeutralValidationError[] = [];
+    for (const section of this.form.sections) {
+      if (!this.isSectionVisible(section)) continue;
+      walkNeutralFields(section.fields, (field) => {
+        const entries = this.scriptErrors.get(field.key);
+        if (!entries) return;
+        for (const message of entries.values()) {
+          errors.push({
+            key: field.key,
+            fieldKey: field.key,
+            message,
+            sectionId: section.id,
+            sectionTitle: section.title,
+            targetId: neutralFieldDomId(field.key),
+          });
+        }
+      });
+    }
+    return errors;
+  }
+
+  private scriptValidatorMessages(field: NeutralField): string[] {
+    const entries = this.scriptErrors.get(field.key);
+    return entries ? [...entries.values()] : [];
+  }
+
+  private customValidatorMessages(field: NeutralField, value: unknown, scope: SectionScope, sectionId: string): string[] {
+    const entries = this.validators.get(field.key);
+    if (!entries || entries.size === 0) return [];
+    const messages: string[] = [];
+    for (const entry of entries.values()) {
+      let result: boolean | string | string[] | null | undefined | void;
+      try {
+        result = entry.validator(value, {
+          field,
+          fieldKey: field.key,
+          sectionId,
+          values: this.getValues(),
+          instance: scope,
+          engine: this,
+        });
+      } catch (error) {
+        messages.push(entry.message ?? (error instanceof Error ? error.message : "Enter a valid value"));
+        continue;
+      }
+      if (result === false) {
+        messages.push(entry.message ?? `${field.label || field.key} is not valid`);
+      } else if (typeof result === "string" && result.trim() !== "") {
+        messages.push(result);
+      } else if (Array.isArray(result)) {
+        for (const item of result) if (typeof item === "string" && item.trim() !== "") messages.push(item);
+      }
+    }
+    return messages;
   }
 
   private requiredMessage(field: NeutralField): string {
@@ -526,6 +870,12 @@ export class NeutralFormEngine {
       for (const child of field.children ?? []) {
         errors.push(...this.validateField(child, scope, section));
       }
+      for (const message of this.customValidatorMessages(field, this.getValue(field.key, scope), scope, sectionId)) {
+        push(message, field.key);
+      }
+      for (const message of this.scriptValidatorMessages(field)) {
+        push(message, field.key);
+      }
       return errors;
     }
     if (field.type === "repeater") {
@@ -549,11 +899,23 @@ export class NeutralFormEngine {
           }
         }
       });
+      for (const message of this.customValidatorMessages(field, this.getValue(field.key, scope), scope, sectionId)) {
+        push(message, field.key);
+      }
+      for (const message of this.scriptValidatorMessages(field)) {
+        push(message, field.key);
+      }
       return errors;
     }
     const value = this.getValue(field.key, scope);
     const message = this.validateValue(field, value, scope);
     if (message) push(message, field.key);
+    for (const customMessage of this.customValidatorMessages(field, value, scope, sectionId)) {
+      push(customMessage, field.key);
+    }
+    for (const scriptMessage of this.scriptValidatorMessages(field)) {
+      push(scriptMessage, field.key);
+    }
     return errors;
   }
 
@@ -782,13 +1144,7 @@ export class NeutralFormEngine {
   buildPayload(valid = true, reference?: string): NeutralSubmitPayload {
     const flow = this.form.flow ? { path: this.resolveFlowPath().map((stage) => stage.id) } : undefined;
     const actions = this.getActiveFlowActions();
-    const values = this.getValues();
-    for (const [key, field] of this.fields) {
-      if (field.formula && (field.type === "calculated" || field.type === "hidden" || field.readOnly)) {
-        const computed = this.getValue(key);
-        if (computed !== undefined) values[key] = cloneValue(computed);
-      }
-    }
+    const values = this.getResolvedValues();
     return {
       formId: this.form.id,
       name: this.form.name,

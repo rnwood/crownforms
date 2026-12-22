@@ -111,7 +111,7 @@ converted.)
 | `match`, `matches`, `notmatch`, `notmatches` | **Converted and runs** — null inputs evaluate false. |
 | `in`, `notin`, `instring`, `inarray` | **Converted and runs**. |
 | `hasvaluelist`, `hasnovaluelist` (postfix) | **Converted and runs** — `notEmpty(...)` / `empty(...)`. |
-| Date-unit postfix expressions (`{date}+7 days`, `workdays`, `months`, …) | **Not converted** — translation emits a warning and the condition is left unapplied. |
+| Date-unit postfix expressions (`{date}+7 days`, `-3 workdays`, `+1 month`, `+2 years`, `hours`/`minutes`/`seconds`/`weeks` and abbreviations) | **Converted and runs** - translated to `addDays`, `addWeeks`, `addWorkdays`, `addWorkweeks`, `addMonths`, `addYears`, `addHours`, `addMinutes`, `addSeconds` or `addMilliseconds`; works in conditions and calculated formulas (including nested/parenthesised amounts). |
 | Ternary `a ? b : c` | **Not an AchieveForms operator** — CrownForms-only syntax emitted by reverse export; does not exist in the shipped AchieveForms runtime. |
 
 ### Functions
@@ -126,27 +126,27 @@ function and the condition/validation fails.
 | AchieveForms function (official/runtime) | Handling |
 | --- | --- |
 | `if(condition, a, b)` | **Converted and runs** — lazy `if`. |
-| `not(condition, falseValue, trueValue)` | Carried by name (no built-in implementation). |
+| `not(condition, falseValue, trueValue)` | Carried by name (no built-in implementation; the AchieveForms parser treats `not` as unary, so the 3-argument form is not translated). |
 | `valid()`, `invalid()` | Carried by name (validation-specific tokens). |
 | `count(value)` | **Converted and runs**. |
 | `length(value)` | **Converted and runs**. |
 | `sum(...)`, `total(...)` | **Converted and runs** (arrays flattened). |
 | `min(...)`, `max(...)`, `round(value, places)`, `floor(...)`, `ceil(...)` | **Converted and runs**. |
 | `number(value)` | **Converted and runs** (`number` cast). |
-| `n(value)`, `decimal(value, places)`, `pad(string, count)`, `roundUsingExponent(value, places)` | Carried by name. |
+| `n(value)`, `decimal(value, places)`, `pad(string, count)`, `roundUsingExponent(value, places)` | **Converted and runs**. |
 | `concat(a, b, …)`, `trim(text)`, `ucfirst(text)` | **Converted and runs**. |
 | `lowerstr`, `upperstr` (and case aliases) | **Converted and runs**. |
-| `toCamelCase`, `fromCamelCase`, `toUnderScore`, `fromUnderScore` | Carried by name. |
+| `toCamelCase`, `fromCamelCase`, `toUnderScore`, `fromUnderScore` | **Converted and runs**. |
 | `startsWith`, `endsWith`, `replace`, `replaceAll`, `substr`, `substring` | **Converted and runs**. |
 | `contains(array, text)` / `contains(text, part)` | **Converted and runs** via the `contains` built-in. |
-| `instr`, `inString`, `inArray` | Binary operator forms are converted; function-call forms are carried by name. |
-| `entry(subformField, rowNumber)` | Carried by name. |
-| `getDay`, `getWeek`, `getMonth`, `getYear`, `dayofweek`, `dayofyear`, `weekofyear`, `dow`, `monthName`, `isLeapYear` | Carried by name. `dayName` is converted and runs. |
-| `datediff(unit, from, to)` | **Partly converted** — order is rewritten to Crown `dateDiff(from, to, unit)` for day/week/hour/minute/second/millisecond units. Month/year/full-month/full-year units are not built in. |
-| `timediff(unit, from, to)` | **Partly converted** — mapped to `dateDiff` for hour/minute/second units (`h`, `min`, `s`, `fh`, `fm`). |
-| `dateFormat(date, format)` | **Converted** to `formatDate`; common `yyyy`, `MM`, `dd`, `HH`, `mm`, `ss` tokens are supported; AchieveForms single-letter tokens (`d`, `M`, `yy`, `ddd`, `MMMM`) are not fully equivalent. |
-| `timeFormat(time, format)` | Carried by name. |
-| `format(value, format, type)`, `split`, `coords`, `array`, `hidden`, `isValid`, `isInvalid` | Carried by name (runtime-only helpers). |
+| `instr`, `inString`, `inArray` | **Converted and runs** in both binary operator and function-call forms. |
+| `entry(subformField, rowNumber)` | **Converted and runs** (1-based over flattened arguments). |
+| `getDay`, `getWeek`, `getMonth`, `getYear`, `dayofweek`, `dayofyear`, `weekofyear`, `dow`, `monthName`, `isLeapYear`, `dayName` | **Converted and runs**. |
+| `datediff(unit, from, to)` | **Converted and runs** - argument order rewritten to Crown `dateDiff(to, from, unit)`; supports day/week/hour/minute/second/millisecond, month, year, full-month (`fm`) and full-year (`fy`) units and abbreviations. |
+| `timediff(unit, from, to)` | **Converted and runs** - mapped to `dateDiff` for time units (`h`, `min`, `s`, `ms`, `fh`, `fm`, `fs`). |
+| `dateFormat(date, format)` / `timeFormat(time, format)` | **Converted and runs** via `formatDate`; supports `yyyy`, `yy`, `MMMM`, `MMM`, `MM`, `M`, `dddd`, `ddd`, `dd`, `d`, `HH`, `H`, `hh`, `h`, `mm`, `m`, `ss`, `s`, `SSS`, `tt`, `t`. |
+| `format(value, format, type)`, `split`, `array` | **Converted and runs** (`format` handles `{0}` placeholders and date/time formats when the third argument is `date`/`time`/`datetime`). |
+| `coords`, `hidden`, `isValid`, `isInvalid` | Carried by name (runtime-only validation/geolocation helpers). |
 | `abs(value)` | **Converted and runs** (also a Crown Forms built-in). |
 | `and(...)`, `or(...)`, `any(...)` | **Converted and runs** as logical AND/OR. |
 | `add(a, b)` | **Converted and runs**. |
@@ -175,6 +175,25 @@ function and the condition/validation fails.
 | Custom JavaScript (`entityFormClientValidate`, field `action`, form init scripts, custom HTML scripts) | **Never executed**. HTML content is sanitised before display. |
 | reCAPTCHA (`requireRecaptcha`, messages), geolocation, ClamAV upload scanning, server-side lookup validation | **Preserved or out of scope** — host/platform concerns. |
 | Process/stage routing (`AF-Process-…`, `AF-Stage-…`), route conditions, escalations/timers, parallel routing, case/task statuses, Task API/FillTask API | **Out of scope** — a published form definition is one form; multi-stage services are modelled by the common flow format and authored in the flow designer. |
+
+### Scripting with the JavaScript API
+
+AchieveForms definitions carry declarative rules, lookups and custom script/permission
+settings. The common runtime exposes the equivalent of its client-side scripting
+surface through [`NeutralFormApi`](form-format.md#javascript-api), bound to
+`NeutralFormRenderer` (`onReady`, `apiRef`, DOM `neutralFormApi` /
+`getNeutralFormApi()`):
+
+| AchieveForms capability | Common-format equivalent |
+| --- | --- |
+| Show/hide, required and read-only rules from field/section definitions | Evaluated declaratively by `NeutralFormEngine`; scripts can read `isFieldVisible` / `isFieldRequired` / `isFieldReadOnly` / `getFieldState` or override with `showField`, `hideField`, `setFieldRequired`, `disableField`, `enableField`, `setFieldVisible`, `setFieldState` |
+| Calculated fields and expression logic | `getFieldValue` resolves formulas automatically; `evaluateExpression` / `evaluateCondition` evaluate ad-hoc Crown Expression with current values |
+| Lookup choice loading and filtering (`enableFilter`, lookup conditions, `autoLookup`) | Host `lookupAdapter` (engine option) / `engine.loadFieldLookup` supplies choices for lookup descriptors; values are read with `getFieldValue`, validation messages with `setError` |
+| Custom button `action` JavaScript and custom HTML scripts | Never executed. Wire button fields through `onAction` or `api.on("action", ...)` and mutate state with the API methods; HTML content is sanitised |
+| Custom validation messages and client validation hooks | `addValidator(fieldKey, id, validator, message?)`, `setError` / `clearError`, `validateField` / `validateSection` / `validate`, and the `validation` event |
+| URL/query-string tokens, form tokens and host values | `getVariable` / `setVariable` / `setVariables` and `variable("name")` in Crown Expression; `token("NAME")` resolves tokens supplied through `engineOptions.tokens` |
+| Submission, messages, redirects and integration hooks | `onSubmit` receives the typed payload (including flow `actions`); `submit` / `submitted` events and `getResult()` expose lifecycle state; integrations, email, PDFs, payments and reCAPTCHA remain host responsibilities |
+| Save/resume/session and process/task APIs | Out of scope in the standalone runtime; hosts persist `getValues()` and restore via `engineOptions.initialValues` / `setValues` |
 
 ### Reverse export (common format → AchieveForms)
 

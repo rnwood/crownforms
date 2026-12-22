@@ -86,7 +86,13 @@ suites. Supported and unsupported functions are listed in
   navigation, renders check-your-answers and the confirmation panel (with
   message interpolation), handles repeaters, groups and lookup-backed choices,
   and exposes the active flow actions to `onSubmit`. It is server-renderable
-  (no browser globals during render).
+  (no browser globals during render). Each mounted renderer binds a
+  `NeutralFormApi` (`@crownforms/core`) for scripting: `onReady` / `apiRef`
+  props, a `neutralFormApi` DOM property on `[data-neutral-form-id]` and
+  `getNeutralFormApi()`, with values, field/section state overrides, repeaters,
+  validation/script errors, variables, custom functions, flow navigation,
+  submission and events. See
+  [form-format.md](form-format.md#javascript-api).
 - **Sanitising** — vendor HTML (AchieveForms HTML fields, GOSS guidance,
   Jadu instructions, Power Pages instructions, confirmation messages) is
   sanitised before rendering with `dangerouslySetInnerHTML`.

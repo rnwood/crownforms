@@ -437,6 +437,12 @@ test.describe("CrownForms playground", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Your details" })).toBeVisible();
     await expect(page.getByText("Jadu XFP converted on load to crownforms/neutral v1.0")).toBeVisible();
     await expect(page.getByRole("button", { name: "Restart form" })).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => typeof (window as unknown as { crownForms?: { setFieldValue?: unknown } }).crownForms?.setFieldValue,
+      ),
+    ).toBe("function");
+    expect(await page.evaluate(() => document.querySelector("[data-neutral-form-id]") !== null)).toBe(true);
 
     await page.getByRole("button", { name: "Continue" }).click();
     const summary = page.locator(".govuk-error-summary");
@@ -446,6 +452,14 @@ test.describe("CrownForms playground", () => {
     await expect(page.getByLabel("Full Name")).toHaveClass(/govuk-input--error/);
 
     await page.getByLabel("Full Name").fill("Ada Lovelace");
+    expect(
+      await page.evaluate(
+        () =>
+          (window as unknown as { crownForms?: { getFieldValue: (key: string) => unknown } }).crownForms?.getFieldValue(
+            "full_name",
+          ),
+      ),
+    ).toBe("Ada Lovelace");
     await page.getByLabel("Email Address").fill("ada@example.gov.uk");
     await page.getByLabel("Date of Birth").fill("1815-12-10");
     await expect(summary).toHaveCount(0);

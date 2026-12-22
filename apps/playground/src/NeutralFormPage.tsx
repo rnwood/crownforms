@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { countNeutralFields, type NeutralForm, type NeutralSubmitPayload } from "@crownforms/core";
+import { countNeutralFields, type NeutralForm, type NeutralFormApi, type NeutralSubmitPayload } from "@crownforms/core";
 import { GovUkPage, NeutralFormRenderer, type NeutralSubmitResult } from "@crownforms/renderer";
 import {
   VENDOR_LABELS,
@@ -241,6 +241,9 @@ export function NeutralFormPage({ slug, onExit }: NeutralFormPageProps) {
       key={resetKey}
       form={form}
       onSubmit={handleSubmit}
+      onReady={(api: NeutralFormApi) => {
+        (window as unknown as { crownForms?: NeutralFormApi }).crownForms = api;
+      }}
       onSubmitted={(context, result) => {
         setLastSubmission({ reference: result.reference, result, payload: context.payload });
       }}

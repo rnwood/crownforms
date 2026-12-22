@@ -82,10 +82,10 @@ lines.push(
   "| **AchieveForms** (Granicus / Firmstep) | Definition JSON tree with root form + referenced subforms | Expressions, conditions, validation, lookups | Yes — single form tree JSON | Granicus support articles + training PDF + shipped runtime | 17 real public government forms |",
 );
 lines.push(
-  "| **GOSS iCM** | XML export embedding JSON form data | Symbolic translation of a JavaScript handler subset; no JavaScript executed | No | docs.gossinteractive.com | 2 real GOSS exports from West Berkshire Council |",
+  "| **GOSS iCM** | XML export embedding JSON form data | Symbolic translation of a JavaScript handler subset; no JavaScript executed | Yes - XML (supported subset) | docs.gossinteractive.com | 2 real GOSS exports from West Berkshire Council |",
 );
 lines.push(
-  "| **Jadu XFP** (Jadu Central) | ZIP or unpacked JSON package, both public export generations | Math/literal/conditional logics, branching, action rules | No | docs.jadu.net + Jadu Library real packages | 3 real Jadu Library exports + 1 generated package |",
+  "| **Jadu XFP** (Jadu Central) | ZIP or unpacked JSON package, both public export generations | Math/literal/conditional logics, branching, action rules | Yes - builder-shape package/ZIP (supported subset) | docs.jadu.net + Jadu Library real packages | 3 real Jadu Library exports + 1 generated package |",
 );
 lines.push(
   "| **Power Pages** (Microsoft Dataverse) | Classic/standard `adx_*` ALM YAML; modern/enhanced `id` + unprefixed keys, `content` wrappers, embedded steps/metadata; optional `entity-schema.json` | Condition steps (infix and LIKE grammar), branching/redirect actions | Yes — classic or modern YAML package/ZIP | Microsoft Learn | 3 real starter-portal ALM forms + 2 authored metadata examples |",
@@ -195,7 +195,7 @@ lines.push(
   "- Source-platform lookups, authentication, payment, case-management and integration services are only available through host adapters; the runtime does not call external services.",
 );
 lines.push(
-  "- GOSS and Jadu reverse export are not implemented; AchieveForms and Power Pages (classic and modern) reverse export are implemented.",
+  "- Reverse export covers the documented subset for all four platforms: AchieveForms tree, Power Pages (classic and modern) YAML/ZIP, GOSS XML and Jadu builder-shape package/ZIP. Source-only features that a target format cannot represent are reported in export issues or skipped with warnings.",
 );
 lines.push(
   "- Power Pages modern YAML export follows the documented enhanced-data-model content shape; it has not been imported into a live Power Pages environment in this repository.",

@@ -223,7 +223,39 @@ function buildValidation(props: GossProperties, type: "text" | "textarea"): Neut
   return Object.keys(validation).length ? validation : undefined;
 }
 
+function buildChoiceValidation(props: GossProperties): NeutralValidation | undefined {
+  const validation: NeutralValidation = {};
+  const message = stringValue(propValue(props, "ERRMSG"));
+  const minRequired = numberValue(propValue(props, "MINREQUIRED"));
+  const maxRequired = numberValue(propValue(props, "MAXREQUIRED"));
+  if (minRequired !== undefined && minRequired > 0) {
+    validation.minSelected = minRequired;
+    if (message) validation.minSelectedMessage = message;
+  }
+  if (maxRequired !== undefined && maxRequired > 0) {
+    validation.maxSelected = maxRequired;
+    if (message) validation.maxSelectedMessage = message;
+  }
+  return Object.keys(validation).length ? validation : undefined;
+}
+
+function firstStringValue(props: GossProperties, names: string[]): string | undefined {
+  for (const name of names) {
+    const value = stringValue(propValue(props, name));
+    if (value !== undefined && value !== "") return value;
+  }
+  return undefined;
+}
+
+function formatIncludesTime(format: string | undefined): boolean {
+  if (!format) return false;
+  return /(^|[^a-z])h{1,2}([^a-z]|$)/i.test(format) || /time/i.test(format);
+}
+
 const SKIPPED_TYPES = new Set(["WIZARD", "VALERRORS", "BUTTON", "ACTIONDATABASE", "ACTIONMESSAGE", "ACTIONEMAIL", "ACTIONCUSTOM"]);
+const ACCORDION_TYPES = new Set(["VERTACCORDION", "CHECKGROUPACCORDION", "RADIOGROUPACCORDION"]);
+const HTML_TEMPLATE_TYPES = new Set(["HTMLTEMPLATE", "HTMLSERVERTEMPLATE", "HTMLAJAXTEMPLATE"]);
+const LOCATION_TYPES = new Set(["LOCATION", "LOCATIONPICKER", "CLIENTLOCATION"]);
 
 function walkFields(fields: GossField[] | undefined, visit: (field: GossField, parents: GossField[]) => void, parents: GossField[] = []): void {
   for (const field of fields ?? []) {
@@ -269,10 +301,12 @@ export function gossDocumentToNeutral(
 
   // Pass 2: translate handlers symbolically into visibility/value expressions.
   const visibility = new Map<string, string>();
+  const requiredRules = new Map<string, string>();
+  const readOnlyRules = new Map<string, string>();
   const valueAssignments = new Map<string, string>();
   const fieldHandlersUnsupported = new WeakMap<GossField, string>();
   const pageHandlersTranslated = new WeakMap<GossPage, boolean>();
-  const applyRules = (rules: Array<{ field: string; expression: string }>, label: string, pageOrFieldPath: string): void => {
+  const applyRulesTo = (state: Map<string, string>, rules: Array<{ field: string; expression: string }>, label: string, pageOrFieldPath: string): void => {
     for (const rule of rules) {
       if (rule.expression.trim() === "false") continue;
       if (!fieldByKey.has(rule.field)) {
@@ -284,9 +318,12 @@ export function gossDocumentToNeutral(
         });
         continue;
       }
-      const existing = visibility.get(rule.field);
-      visibility.set(rule.field, existing ? `(${existing}) or (${rule.expression})` : rule.expression);
+      const existing = state.get(rule.field);
+      state.set(rule.field, existing ? `(${existing}) or (${rule.expression})` : rule.expression);
     }
+  };
+  const applyRules = (rules: Array<{ field: string; expression: string }>, label: string, pageOrFieldPath: string): void => {
+    applyRulesTo(visibility, rules, label, pageOrFieldPath);
   };
   const applyAssignments = (rules: Array<{ field: string; expression: string }>, label: string, pageOrFieldPath: string): void => {
     for (const rule of rules) {
@@ -321,6 +358,8 @@ export function gossDocumentToNeutral(
       pageHandlersTranslated.set(page, !failed);
       if (!failed) {
         applyRules(result.visibility, `${pageName}.PAGEINITHANDLER`, `${pageName}.PAGEINITHANDLER`);
+        applyRulesTo(requiredRules, result.required, `${pageName}.PAGEINITHANDLER`, `${pageName}.PAGEINITHANDLER`);
+        applyRulesTo(readOnlyRules, result.readOnly, `${pageName}.PAGEINITHANDLER`, `${pageName}.PAGEINITHANDLER`);
         applyAssignments(result.assignments, `${pageName}.PAGEINITHANDLER`, `${pageName}.PAGEINITHANDLER`);
       }
     }
@@ -340,6 +379,8 @@ export function gossDocumentToNeutral(
         fieldHandlersUnsupported.set(field, handler);
       } else {
         applyRules(result.visibility, `${pageName}/${fieldName}.HANDLERS`, `${pageName}.${fieldName}.HANDLERS`);
+        applyRulesTo(requiredRules, result.required, `${pageName}/${fieldName}.HANDLERS`, `${pageName}.${fieldName}.HANDLERS`);
+        applyRulesTo(readOnlyRules, result.readOnly, `${pageName}/${fieldName}.HANDLERS`, `${pageName}.${fieldName}.HANDLERS`);
         applyAssignments(result.assignments, `${pageName}/${fieldName}.HANDLERS`, `${pageName}.${fieldName}.HANDLERS`);
       }
     });
@@ -378,6 +419,66 @@ export function gossDocumentToNeutral(
     if (SKIPPED_TYPES.has(typeName) || typeName.startsWith("ACTION")) {
       actions.skipped.push({ page: pageName, name: rawName, type: typeName, raw: field });
       return null;
+    }
+    if (typeName === "TIMER") {
+      // Timers are runtime widgets with no value; keep their configuration in metadata only.
+      actions.skipped.push({ page: pageName, name: rawName, type: typeName, raw: field });
+      return null;
+    }
+    if (ACCORDION_TYPES.has(typeName)) {
+      const children = (field.CONTAINEDFIELDS ?? []).map((child) => convertField(child, pageName)).filter((child): child is NeutralField => child !== null);
+      const layout: NeutralField["layout"] = { displayStyle: "accordion" };
+      if (propValue(props, "SHOWLABEL") === false) layout.labelPosition = "hidden";
+      if (children.length > 0) {
+        return {
+          key,
+          type: "group",
+          label,
+          children,
+          ...(visibleWhen ? { visibleWhen } : {}),
+          layout,
+          extensions: { goss: { type: typeName, id: field.ID, sourceName: rawName, properties: props } },
+        };
+      }
+      if ((typeName === "CHECKGROUPACCORDION" || typeName === "RADIOGROUPACCORDION") && propValue(props, "OPTIONS") !== undefined) {
+        const { choices, selectLabel } = parseOptions(propValue(props, "OPTIONS"), rawName, issues, `${path}.OPTIONS`);
+        if (choices.length > 0) {
+          const isCheck = typeName === "CHECKGROUPACCORDION";
+          const validation: NeutralValidation = {};
+          const message = stringValue(propValue(props, "ERRMSG"));
+          const minRequired = numberValue(propValue(props, "MINREQUIRED"));
+          const maxRequired = numberValue(propValue(props, "MAXREQUIRED"));
+          if (minRequired !== undefined && minRequired > 0) {
+            validation.minSelected = minRequired;
+            if (message) validation.minSelectedMessage = message;
+          }
+          if (maxRequired !== undefined && maxRequired > 0) {
+            validation.maxSelected = maxRequired;
+            if (message) validation.maxSelectedMessage = message;
+          }
+          const required = boolValue(propValue(props, "CHECKREQUIRED")) === true || boolValue(propValue(props, "REQUIRED")) === true;
+          return {
+            key,
+            type: isCheck ? "checkboxes" : "radio",
+            label,
+            options: choices,
+            ...(visibleWhen ? { visibleWhen } : {}),
+            ...(required ? { required: true } : {}),
+            ...(Object.keys(validation).length ? { validation } : {}),
+            layout,
+            extensions: { goss: { type: typeName, id: field.ID, sourceName: rawName, rawOptions: propValue(props, "OPTIONS"), properties: props } },
+          };
+        }
+      }
+      if (!label.trim()) return null;
+      return {
+        key,
+        type: "heading",
+        label,
+        ...(visibleWhen ? { visibleWhen } : {}),
+        layout,
+        extensions: { goss: { type: typeName, id: field.ID, sourceName: rawName, properties: props } },
+      };
     }
     if (typeName === "VERT" || typeName === "HORZ" || field.ISCONTAINERFIELD) {
       const children = (field.CONTAINEDFIELDS ?? []).map((child) => convertField(child, pageName)).filter((child): child is NeutralField => child !== null);
@@ -425,8 +526,18 @@ export function gossDocumentToNeutral(
     if (propValue(props, "READONLY") === true) base.readOnly = true;
     const required = boolValue(propValue(props, "CHECKREQUIRED")) === true || boolValue(propValue(props, "REQUIRED")) === true;
     if (required) base.required = true;
+    const requiredWhen = requiredRules.get(key);
+    if (requiredWhen) {
+      if (requiredWhen.trim() === "true") base.required = true;
+      else base.requiredWhen = requiredWhen;
+    }
+    const readOnlyWhen = readOnlyRules.get(key);
+    if (readOnlyWhen) {
+      if (readOnlyWhen.trim() === "true") base.readOnly = true;
+      else base.readOnlyWhen = readOnlyWhen;
+    }
     const errorMessage = stringValue(propValue(props, "ERRMSG"));
-    if (required && errorMessage) base.requiredMessage = errorMessage;
+    if ((required || requiredWhen) && errorMessage) base.requiredMessage = errorMessage;
     const hint = stringValue(propValue(props, "HELPTEXT")) ?? stringValue(propValue(props, "HINT"));
     if (hint) base.hint = hint;
 
@@ -522,6 +633,257 @@ export function gossDocumentToNeutral(
         defaultValue: propValue(props, "VALUE") ?? "",
         hidden: true,
         extensions: { goss: commonExtras },
+      };
+    }
+    if (typeName === "DATE" || typeName === "DATEINPUT") {
+      const format = stringValue(propValue(props, "FORMAT"));
+      const includeTime =
+        boolValue(propValue(props, "INCLUDETIME")) === true ||
+        boolValue(propValue(props, "SHOWTIME")) === true ||
+        boolValue(propValue(props, "TIME")) === true ||
+        formatIncludesTime(format);
+      const validation: NeutralValidation = {};
+      const message = stringValue(propValue(props, "ERRMSG"));
+      const minRaw = propValue(props, "MINDATE") ?? propValue(props, "AFTERDATE");
+      const maxRaw = propValue(props, "MAXDATE") ?? propValue(props, "BEFOREDATE");
+      const min = stringValue(minRaw) ?? numberValue(minRaw);
+      const max = stringValue(maxRaw) ?? numberValue(maxRaw);
+      if (min !== undefined && String(min).trim() !== "") {
+        validation.min = min;
+        if (message) validation.minMessage = message;
+      }
+      if (max !== undefined && String(max).trim() !== "") {
+        validation.max = max;
+        if (message) validation.maxMessage = message;
+      }
+      const regex = extractPattern(propValue(props, "REGEX"));
+      if (regex) {
+        validation.pattern = regex.pattern;
+        if (regex.flags) validation.patternFlags = regex.flags;
+        if (message) validation.patternMessage = message;
+      }
+      const defaultValue = stringValue(propValue(props, "DEFAULT"));
+      const layout = { ...(base.layout ?? {}) };
+      const width = stringValue(propValue(props, "WIDTH"));
+      if (width) layout.width = width;
+      return {
+        ...base,
+        type: includeTime ? "datetime" : "date",
+        ...(defaultValue !== undefined && defaultValue !== "" ? { defaultValue } : {}),
+        ...(Object.keys(validation).length ? { validation } : {}),
+        ...(Object.keys(layout).length ? { layout } : {}),
+        extensions: {
+          goss: {
+            ...commonExtras,
+            ...(format ? { format } : {}),
+            ...(minRaw !== undefined ? { minDate: minRaw } : {}),
+            ...(maxRaw !== undefined ? { maxDate: maxRaw } : {}),
+            ...(propValue(props, "RANGE") !== undefined ? { range: propValue(props, "RANGE") } : {}),
+            ...(propValue(props, "VALIDDAYS") !== undefined ? { validDays: propValue(props, "VALIDDAYS") } : {}),
+            properties: props,
+          },
+        },
+      };
+    }
+    if (typeName === "NUMBER") {
+      const validation: NeutralValidation = {};
+      const message = stringValue(propValue(props, "ERRMSG"));
+      const min = numberValue(propValue(props, "MINVAL")) ?? numberValue(propValue(props, "MIN"));
+      const max = numberValue(propValue(props, "MAXVAL")) ?? numberValue(propValue(props, "MAX"));
+      if (min !== undefined) {
+        validation.min = min;
+        if (message) validation.minMessage = message;
+      }
+      if (max !== undefined) {
+        validation.max = max;
+        if (message) validation.maxMessage = message;
+      }
+      const maxLength = numberValue(propValue(props, "MAXLENGTH"));
+      if (maxLength !== undefined && maxLength > 0) {
+        validation.maxLength = maxLength;
+        if (message) validation.maxLengthMessage = message;
+      }
+      const regex = extractPattern(propValue(props, "REGEX"));
+      if (regex) {
+        validation.pattern = regex.pattern;
+        if (regex.flags) validation.patternFlags = regex.flags;
+        if (message) validation.patternMessage = message;
+      }
+      const rawDefault = propValue(props, "DEFAULT");
+      const defaultValue = rawDefault === undefined || rawDefault === "" ? undefined : (numberValue(rawDefault) ?? stringValue(rawDefault));
+      const prefix = stringValue(propValue(props, "PREFIX"));
+      const suffix = stringValue(propValue(props, "SUFFIX"));
+      const numberType = stringValue(propValue(props, "NUMBERTYPE"));
+      const layout = { ...(base.layout ?? {}) };
+      const width = stringValue(propValue(props, "WIDTH"));
+      if (width) layout.width = width;
+      return {
+        ...base,
+        type: "number",
+        ...(defaultValue !== undefined ? { defaultValue } : {}),
+        ...(Object.keys(validation).length ? { validation } : {}),
+        ...(Object.keys(layout).length ? { layout } : {}),
+        extensions: {
+          goss: {
+            ...commonExtras,
+            ...(prefix !== undefined ? { prefix } : {}),
+            ...(suffix !== undefined ? { suffix } : {}),
+            ...(numberType !== undefined ? { numberType } : {}),
+            properties: props,
+          },
+        },
+      };
+    }
+    if (typeName === "MULTISELECT") {
+      const { choices, selectLabel } = parseOptions(propValue(props, "OPTIONS"), rawName, issues, `${path}.OPTIONS`);
+      const validation = buildChoiceValidation(props);
+      const rawDefault = propValue(props, "DEFAULT");
+      let defaultValue: unknown;
+      if (Array.isArray(rawDefault)) defaultValue = rawDefault.map((entry) => stringValue(entry) ?? String(entry));
+      else if (typeof rawDefault === "string" && rawDefault.trim() !== "") {
+        defaultValue = rawDefault.split(",").map((entry) => entry.trim()).filter(Boolean);
+      }
+      const layout = { ...(base.layout ?? {}) };
+      const width = stringValue(propValue(props, "WIDTH"));
+      if (width) layout.width = width;
+      const neutral: NeutralField = {
+        ...base,
+        type: "select",
+        multiple: true,
+        options: choices,
+        ...(defaultValue !== undefined ? { defaultValue } : {}),
+        ...(selectLabel ? { selectLabel } : {}),
+        ...(validation ? { validation } : {}),
+        ...(Object.keys(layout).length ? { layout } : {}),
+        extensions: {
+          goss: {
+            ...commonExtras,
+            rawOptions: propValue(props, "OPTIONS"),
+            valueFormat: "comma-separated-string",
+            ...(rawDefault !== undefined ? { rawDefault } : {}),
+            ...(propValue(props, "MINREQUIRED") !== undefined ? { minRequired: propValue(props, "MINREQUIRED") } : {}),
+            ...(propValue(props, "MAXREQUIRED") !== undefined ? { maxRequired: propValue(props, "MAXREQUIRED") } : {}),
+            properties: props,
+          },
+        },
+      };
+      if (choices.length === 0) {
+        issues.push({ severity: "warning", code: "goss-empty-options", message: `No fixed choices were found for ${rawName}.`, path });
+      }
+      return neutral;
+    }
+    if (typeName === "CHECKGROUP" || typeName === "CHECKBOXGROUP") {
+      const { choices } = parseOptions(propValue(props, "OPTIONS"), rawName, issues, `${path}.OPTIONS`);
+      const validation = buildChoiceValidation(props);
+      const rawDefault = propValue(props, "DEFAULT");
+      let defaultValue: unknown;
+      if (Array.isArray(rawDefault)) defaultValue = rawDefault.map((entry) => stringValue(entry) ?? String(entry));
+      else if (typeof rawDefault === "string" && rawDefault.trim() !== "") {
+        defaultValue = rawDefault.split(",").map((entry) => entry.trim()).filter(Boolean);
+      }
+      const neutral: NeutralField = {
+        ...base,
+        type: "checkboxes",
+        options: choices,
+        ...(defaultValue !== undefined ? { defaultValue } : {}),
+        ...(validation ? { validation } : {}),
+        extensions: { goss: { ...commonExtras, rawOptions: propValue(props, "OPTIONS"), valueFormat: "comma-separated-string", properties: props } },
+      };
+      if (choices.length === 0) {
+        issues.push({ severity: "warning", code: "goss-empty-options", message: `No fixed choices were found for ${rawName}.`, path });
+      }
+      return neutral;
+    }
+    if (typeName === "ALERTBOX") {
+      const allowHtml = boolValue(propValue(props, "ALLOWHTML")) === true;
+      const content = firstStringValue(props, ["TEXT", "MESSAGE", "CONTENT", "HTML", "ALERTBOXCONTENT", "ALERTTEXT", "VALUE", "LABEL"]) ?? "";
+      return {
+        ...base,
+        type: allowHtml ? "html" : "static",
+        content,
+        extensions: { goss: { ...commonExtras, properties: props } },
+      };
+    }
+    if (HTML_TEMPLATE_TYPES.has(typeName)) {
+      const content = firstStringValue(props, ["HTML", "TEMPLATE", "TEXT", "CONTENT", "LABEL"]) ?? "";
+      return {
+        ...base,
+        type: "static",
+        content,
+        extensions: { goss: { ...commonExtras, template: true, properties: props } },
+      };
+    }
+    if (typeName === "PASSWORD" || typeName === "PASSWORDNOSTORE") {
+      const defaultValue = stringValue(propValue(props, "DEFAULT"));
+      const validation = buildValidation(props, "text");
+      const layout: NonNullable<NeutralField["layout"]> = { ...(base.layout ?? {}), displayStyle: "password" };
+      const width = stringValue(propValue(props, "WIDTH"));
+      if (width) layout.width = width;
+      return {
+        ...base,
+        type: "text",
+        ...(defaultValue !== undefined && defaultValue !== "" ? { defaultValue } : {}),
+        ...(validation ? { validation } : {}),
+        layout,
+        extensions: {
+          goss: {
+            ...commonExtras,
+            inputType: "password",
+            autocomplete: typeName === "PASSWORDNOSTORE" ? "new-password" : "current-password",
+            storePassword: typeName !== "PASSWORDNOSTORE",
+            properties: props,
+          },
+        },
+      };
+    }
+    if (LOCATION_TYPES.has(typeName)) {
+      const rawDefault = propValue(props, "DEFAULT") ?? propValue(props, "VALUE");
+      const defaultValue = stringValue(rawDefault) ?? (rawDefault && typeof rawDefault === "object" ? rawDefault : undefined);
+      const layout = { ...(base.layout ?? {}) };
+      const width = stringValue(propValue(props, "WIDTH"));
+      if (width) layout.width = width;
+      return {
+        ...base,
+        type: "map",
+        ...(defaultValue !== undefined ? { defaultValue } : {}),
+        ...(Object.keys(layout).length ? { layout } : {}),
+        extensions: { goss: { ...commonExtras, valueFormat: "lat,long", properties: props } },
+      };
+    }
+    if (typeName === "RECAPTCHA" || typeName === "RECAPTCHAV2") {
+      const content = firstStringValue(props, ["TEXT", "MESSAGE", "LABEL"]) ?? "reCAPTCHA";
+      return {
+        ...base,
+        type: "static",
+        content,
+        extensions: {
+          goss: {
+            ...commonExtras,
+            captcha: typeName === "RECAPTCHAV2" ? "recaptcha-v2" : "recaptcha",
+            ...(propValue(props, "SITEKEY") !== undefined ? { siteKey: propValue(props, "SITEKEY") } : {}),
+            ...(propValue(props, "PUBLICKEY") !== undefined ? { publicKey: propValue(props, "PUBLICKEY") } : {}),
+            properties: props,
+          },
+        },
+      };
+    }
+    if (typeName === "PASSWORDGUIDANCETEXT") {
+      const allowHtml = boolValue(propValue(props, "ALLOWHTML")) === true;
+      const content = firstStringValue(props, ["TEXT", "HTML", "CONTENT", "LABEL"]) ?? "";
+      return {
+        ...base,
+        type: allowHtml ? "html" : "static",
+        content,
+        extensions: { goss: { ...commonExtras, properties: props } },
+      };
+    }
+    if (typeName === "D3CHART" || typeName === "DIMPLECHART" || typeName === "CHARTJSCHART") {
+      const content = firstStringValue(props, ["TEXT", "HTML", "CONTENT", "LABEL"]) ?? "";
+      return {
+        ...base,
+        type: "static",
+        content,
+        extensions: { goss: { ...commonExtras, chart: true, properties: props } },
       };
     }
     if (typeName === "SCRIPTBUTTON") {

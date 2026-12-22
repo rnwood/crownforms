@@ -1,9 +1,10 @@
 export { CrownForm, FormRenderer, FieldRenderer, sanitizeFormHtml } from "./FormRenderer";
 export type { CrownFormProps, FormRendererProps, RenderMapContext } from "./FormRenderer";
-export { NeutralFormRenderer } from "./NeutralFormRenderer";
+export { NeutralFormRenderer, getNeutralFormApi } from "./NeutralFormRenderer";
 export type {
   NeutralFormRendererProps,
   NeutralFormRendererProps as NeutralFormProps,
+  NeutralFormElement,
   NeutralSubmitContext,
   NeutralSubmitResult,
 } from "./NeutralFormRenderer";

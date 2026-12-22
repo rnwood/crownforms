@@ -93,6 +93,88 @@ count/size/type limits.
 - flow-aware `validate()`, `getSummary()` and `buildPayload()`. The payload
   includes the active `flow.path` and the active `actions`.
 
+### JavaScript API
+
+`NeutralFormApi` in `@crownforms/core` is the documented JavaScript API for
+forms. It wraps a `NeutralFormEngine` (and, when rendered, a host bridge for
+navigation and submission) so plain browser scripts or host integrations can
+read and drive a form without touching React internals or vendor APIs.
+
+```ts
+import { NeutralFormRenderer, getNeutralFormApi } from "@crownforms/renderer";
+import type { NeutralFormApi } from "@crownforms/core";
+
+<NeutralFormRenderer
+  form={form}
+  onReady={(api) => {
+    api.on("change", ({ changed, values }) => console.log(changed, values));
+    api.setVariable("caseType", "housing");
+    api.setFieldVisible("otherDetails", api.getFieldValue("topic") === "other");
+  }}
+  onSubmit={handleSubmit}
+/>;
+
+// From non-React code once the form is mounted:
+const api = getNeutralFormApi(); // or document.querySelector("[data-neutral-form-id]") as NeutralFormElement
+api?.setFieldValue("fullName", "Ada Lovelace");
+```
+
+The renderer creates the API per engine and exposes it in three ways:
+
+- the `onReady(api)` callback (called once when the API is bound);
+- an `apiRef` holding the current `NeutralFormApi` (cleared on unmount);
+- a `neutralFormApi` property on the DOM root
+  (`[data-neutral-form-id="<form id>"]`), retrieved with
+  `getNeutralFormApi(elementOrSelector?)`. In the playground preview the bound
+  API is also available as `window.crownForms` for console experiments.
+
+Headless use (`new NeutralFormApi(engine)` or
+`createNeutralFormApi(engine, host?)`) provides everything except flow
+navigation/submission, which needs the renderer host. A bound renderer also
+accepts `engineOptions.functions` for custom Crown Expression functions.
+
+| Area | Members |
+| --- | --- |
+| Form and runtime | `form`, `engine`, `version`, `phase`, `currentStageId`, `getField`, `getSection`, `getSections`, `getStage`, `getFlowProgress`, `getResult` |
+| Values | `getFieldValue` / `getValue` (optional repeater instance index), `getFieldValues`, `setFieldValue` / `setValue`, `clearFieldValue`, `getValues` / `getPageValues` (calculated fields resolved), `getRawValues`, `getSectionValues`, `setValues` / `setPageValues`, `resetValues` |
+| Field state | `getFieldState`, `isFieldVisible`, `isFieldRequired`, `isFieldReadOnly`, `getFieldOverrides`, `setFieldState`, `setFieldVisible`, `showField`, `hideField`, `setFieldRequired`, `showFieldRequired`, `hideFieldRequired`, `setFieldReadOnly`, `disableField`, `enableField`, `setFieldHint`, `clearFieldState` |
+| Sections | `getVisibleSections`, `isSectionVisible`, `setSectionVisible`, `showSection`, `hideSection`, `clearSectionState` |
+| Repeaters | `getRepeaterCount`, `getRepeaterItems`, `getRepeaterItem`, `addRepeaterItem`, `removeRepeaterItem`, `setRepeaterItems`, `clearRepeater` |
+| Validation | `validate`, `getErrors` (alias), `validateField`, `validateSection`, `setError`, `clearError`, `clearErrors`, `getFieldErrors`, `addValidator`, `removeValidator`, `clearValidators`, `getValidatorIds` |
+| Expressions and state | `evaluateExpression`, `evaluateCondition`, `getVariable`, `getVariables`, `setVariable`, `setVariables`, `deleteVariable`, `clearVariables`, `registerFunction`, `unregisterFunction`, `getFunctionNames` |
+| Navigation | `goToStage`, `next`, `previous`, `submit` (these return `false`/no-op without a bound renderer host) |
+| Events | `on`, `once`, `off`, `notify`, `dispose` |
+
+State overrides (`hideField`, `setFieldRequired`, `disableField`, `setFieldHint`,
+section visibility and `setError`) take precedence over declarative rules until
+cleared with `undefined`/`clearFieldState`/`clearSectionState`/`clearError`.
+Setting a value clears stale renderer validation errors for the changed field;
+script errors stay visible until cleared by the script. Custom validators return
+`true`/`null`/`undefined` to pass, `false` (uses the registered message) or a
+message string/array; thrown errors become validation messages. Script errors
+are included in `validate()`, the error summary and field errors immediately.
+
+Events and payloads (`api.on(event, listener)` returns an unsubscribe function):
+
+| Event | Payload |
+| --- | --- |
+| `change` | `{ values, changed: string[] }` (`values` has calculated fields resolved) |
+| `fieldChange` | `{ fieldKey, value, values }` per changed top-level field |
+| `stateChange` | `{ version, values }` on every engine update (values, visibility, overrides, errors, variables) |
+| `variableChange` | `{ name, value, variables }` |
+| `stageChange` | `{ stageId, previousStageId, progress }` for flow stages |
+| `phaseChange` | `{ phase, previousPhase }` |
+| `validation` | `{ errors }` whenever displayed validation errors change |
+| `submit` / `submitted` | `{ payload }` / `{ payload, result }` |
+| `action` | `{ field, stageId }` when a neutral `button` field is activated |
+
+Listeners are isolated (one throwing listener does not break the engine or
+other listeners) and unknown event names may be used for host-defined events
+via `notify(event, payload)`. The API never executes vendor JavaScript; it is
+the scripting target that host adapters and translated vendor rules bind to.
+The per-platform [compatibility notes](compatibility.md) map vendor helper and
+client APIs onto these members.
+
 ## Flows: general multi-stage services
 
 A flow is `{ id?, name?, start, stages[], metadata? }`. Each stage has:
@@ -167,14 +249,15 @@ Built-in functions:
 | --- | --- |
 | Condition / emptiness | `if`, `coalesce`, `empty`, `notEmpty` |
 | Conversion | `text` / `string`, `number`, `boolean` |
-| Text | `upper`, `lower`, `ucfirst`, `trim`, `substr`, `substring`, `replace`, `replaceAll`, `contains`, `startsWith`, `endsWith`, `matches`, `length`, `concat`, `join` |
-| Numbers | `add`, `sum` / `total`, `avg`, `min`, `max`, `round`, `floor`, `ceil`, `abs` |
-| Dates and times | `today`, `now`, `formatDate` / `dateFormat`, `dateDiff`, `dayName` |
+| Text | `upper`, `lower`, `ucfirst`, `trim`, `substr`, `substring`, `replace`, `replaceAll`, `contains`, `startsWith`, `endsWith`, `matches`, `length`, `concat`, `join`, `pad`, `toCamelCase`, `fromCamelCase`, `toUnderScore`, `instr`, `inString`, `inArray`, `entry`, `split`, `array` |
+| Numbers | `add`, `sum` / `total`, `avg`, `min`, `max`, `round`, `floor`, `ceil`, `abs`, `n`, `decimal`, `roundUsingExponent` |
+| Dates and times | `today`, `now`, `formatDate` / `dateFormat`, `timeFormat`, `dateDiff`, `addDays`, `addWeeks`, `addWorkdays`, `addWorkweeks`, `addMonths`, `addYears`, `addHours`, `addMinutes`, `addSeconds`, `addMilliseconds`, `getDay`, `getWeek`, `getMonth`, `getYear`, `dayofweek`, `dayofyear`, `weekofyear`, `dow`, `dayName`, `monthName`, `isLeapYear` |
 | Lists and repeaters | `count`, `sumBy`, `avgBy`, `minBy`, `maxBy`, `countBy`, `joinBy`, `valuesBy` |
-| Host-aware | `token(name)`, `display(field)`, `label(field)` |
+| Host-aware | `token(name)`, `variable(name, fallback?)`, `display(field)`, `label(field)` |
 
 Hosts can inject more functions and tokens through the evaluation context, as
-well as display/label resolvers and lookup adapters.
+well as display/label resolvers, variables through `NeutralFormApi` and lookup
+adapters.
 `compileCrownFormula(source)` returns `{ ast, identifiers, functions, error }`;
 errors carry a position. `formatCrownFormulaSource` prints canonical source with
 only the parentheses needed to preserve meaning.
@@ -331,8 +414,8 @@ in [compatibility.md](compatibility.md#power-pages).
 
 ## Reverse export
 
-- `exportNeutralToAchieveTree(form)` — AchieveForms tree.
-- `exportNeutralToPowerPages(form, { schema: "classic" | "modern" })` — returns
+- `exportNeutralToAchieveTree(form)` - AchieveForms tree.
+- `exportNeutralToPowerPages(form, { schema: "classic" | "modern" })` - returns
   `{ files, issues, schema }` with deterministic ids. `classic` writes `adx_*`
   keys for the standard data model; `modern` writes flat unprefixed keys with
   `id`/`name` for the enhanced-data-model layout. Basic forms become
@@ -340,12 +423,29 @@ in [compatibility.md](compatibility.md#power-pages).
   multistep flows become `.advancedform.yml`, per-step `.advancedformstep.yml`
   and metadata files, plus the schema. `exportNeutralToPowerPagesZip` wraps the
   package in a ZIP. Both shapes are accepted again by the Power Pages converter.
-- Export limits: Power Pages condition steps have one true/false branch, so a
-  condition stage with more than two routes is truncated with a warning;
-  action-only stages have no Power Pages step and are skipped with a warning
-  (redirect actions become Redirect steps); nested group/repeater fields are
-  omitted from Power Pages metadata with a warning. Reverse export to Jadu or
-  GOSS formats is not implemented.
+- `exportNeutralToGoss(form, { pretty? })` - returns `{ xml, issues }`;
+  `exportNeutralToGossXml(form, options)` returns the GOSS iCM XML string
+  (`<icm><form><description><data><![CDATA[JSON]]>`). Pages, native field
+  typenames, validation properties, choices, simple visibility handlers,
+  calculated-field assignments and submission actions are written in the
+  subset accepted again by the GOSS converter.
+- `exportNeutralToJaduFiles(form, { shape?: "builder" })` - returns
+  `{ files, issues }` for the builder-shape Jadu package (`form.json`,
+  `structure/pages.json`, page templates, `structure/branching.json`,
+  `actions/rules/*.json`, `actions/templates/*.json` and `misc/logics/*.json`
+  where applicable); `exportNeutralToJaduZip(form, options)` returns ZIP bytes.
+  Ids/GUIDs are deterministic and the supported subset round-trips through the
+  Jadu converter.
+- Shared export limits: condition steps in Power Pages have one true/false
+  branch, so a condition stage with more than two routes is truncated with a
+  warning; action-only stages have no Power Pages step and are skipped with a
+  warning (redirect actions become Redirect steps); nested group/repeater
+  fields are omitted from Power Pages metadata with a warning. GOSS and Jadu
+  exports cover the documented subset only: features their formats cannot
+  represent (for example conditional required/read-only or section visibility
+  in GOSS; complex formulas or platform-only clauses in Jadu) are reported in
+  `issues` and either simplified or omitted. Some source-specific flow steps,
+  platform integrations and non-field metadata do not round-trip.
 
 ## React Flow flow designer
 

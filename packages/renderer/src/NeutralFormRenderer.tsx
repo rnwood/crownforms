@@ -9,14 +9,18 @@ import {
   type FormEvent,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 import {
+  NeutralFormApi,
   NeutralFormEngine,
   neutralFieldDomId,
   walkNeutralFields,
   type NeutralEngineOptions,
   type NeutralField,
   type NeutralForm,
+  type NeutralFormApiHost,
+  type NeutralFormPhase,
   type NeutralSection,
   type NeutralSubmitPayload,
   type NeutralValidationError,
@@ -57,6 +61,43 @@ export interface NeutralFormRendererProps {
   afterForm?: ReactNode;
   /** Called when a neutral `button` field is activated. */
   onAction?: (field: NeutralField, engine: NeutralFormEngine) => void;
+  /** Called once per engine with the bound JavaScript API (`NeutralFormApi`). */
+  onReady?: (api: NeutralFormApi) => void;
+  /** Receives the bound JavaScript API; cleared when the renderer unmounts. */
+  apiRef?: RefObject<NeutralFormApi | null>;
+}
+
+/** DOM root carrying the bound `neutralFormApi` property. */
+export interface NeutralFormElement extends HTMLElement {
+  neutralFormApi?: NeutralFormApi;
+}
+
+/** Find the JavaScript API bound to a rendered form (by element, container or selector). */
+export function getNeutralFormApi(target?: Element | Document | string | null): NeutralFormApi | undefined {
+  if (typeof document === "undefined") return undefined;
+  let element: Element | null = null;
+  if (typeof target === "string") element = document.querySelector(target);
+  else if (target && "querySelector" in target && !(target instanceof Element)) element = target.querySelector("[data-neutral-form-id]");
+  else if (target) element = target;
+  else element = document.querySelector("[data-neutral-form-id]");
+  const direct = (element as NeutralFormElement | null)?.neutralFormApi;
+  if (direct) return direct;
+  const nested = element?.querySelector?.("[data-neutral-form-id]");
+  return (nested as NeutralFormElement | null)?.neutralFormApi;
+}
+
+function mergeValidationErrors(primary: NeutralValidationError[], secondary: NeutralValidationError[]): NeutralValidationError[] {
+  if (secondary.length === 0) return primary;
+  const seen = new Set(primary.map((error) => `${error.fieldKey}|${error.path ?? ""}|${error.message}`));
+  const merged = [...primary];
+  for (const error of secondary) {
+    const key = `${error.fieldKey}|${error.path ?? ""}|${error.message}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      merged.push(error);
+    }
+  }
+  return merged;
 }
 
 type Phase = "form" | "check" | "success";
@@ -96,14 +137,17 @@ export function NeutralFormRenderer({
   beforeForm,
   afterForm,
   onAction,
+  onReady,
+  apiRef,
 }: NeutralFormRendererProps) {
   const initialValues = engineOptions?.initialValues;
   const tokens = engineOptions?.tokens;
   const now = engineOptions?.now;
   const lookupAdapter = engineOptions?.lookupAdapter;
+  const functions = engineOptions?.functions;
   const engine = useMemo(
-    () => new NeutralFormEngine(form, { initialValues, tokens, now, validateOnInit: engineOptions?.validateOnInit, lookupAdapter }),
-    [form, initialValues, tokens, now, engineOptions?.validateOnInit, lookupAdapter],
+    () => new NeutralFormEngine(form, { initialValues, tokens, now, validateOnInit: engineOptions?.validateOnInit, lookupAdapter, functions }),
+    [form, initialValues, tokens, now, engineOptions?.validateOnInit, lookupAdapter, functions],
   );
   const subscribe = useCallback((listener: () => void) => engine.subscribe(listener), [engine]);
   const getSnapshot = useCallback(() => engine.getVersion(), [engine]);
@@ -118,6 +162,59 @@ export function NeutralFormRenderer({
   const [result, setResult] = useState<NeutralSubmitResult | null>(null);
   const [submittedAt, setSubmittedAt] = useState<string>("");
   const errorSummaryId = useRef(`neutral-error-summary-${form.id.replace(/[^A-Za-z0-9_-]/g, "-")}`).current;
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const phaseRef = useRef<NeutralFormPhase>(phase);
+  const stageRef = useRef<string | null>(null);
+  const resultRef = useRef<Record<string, unknown> | null>(null);
+  const handlersRef = useRef<{ next: () => void; previous: () => void; submit: () => Promise<void> }>({
+    next: () => undefined,
+    previous: () => undefined,
+    submit: async () => undefined,
+  });
+  const onReadyRef = useRef(onReady);
+  const apiRefPropRef = useRef(apiRef);
+  onReadyRef.current = onReady;
+  apiRefPropRef.current = apiRef;
+  const host = useMemo<NeutralFormApiHost>(
+    () => ({
+      getPhase: () => phaseRef.current,
+      getStageId: () => stageRef.current,
+      getResult: () => resultRef.current,
+      goToStage: (stageId: string) => {
+        setErrors([]);
+        setPhase("form");
+        setCurrentStageId(stageId);
+        if (typeof window !== "undefined") window.scrollTo(0, 0);
+      },
+      next: () => handlersRef.current.next(),
+      previous: () => handlersRef.current.previous(),
+      submit: () => handlersRef.current.submit(),
+      valuesChanged: (changed: string[]) => {
+        if (changed.length === 0) return;
+        setErrors((current) => {
+          const next = current.filter(
+            (error) => !changed.some((key) => error.key === key || error.fieldKey === key || error.key.startsWith(`${key}[`) || error.key.startsWith(`${key}.`)),
+          );
+          return next.length === current.length ? current : next;
+        });
+      },
+    }),
+    [],
+  );
+  const api = useMemo(() => new NeutralFormApi(engine, host), [engine, host]);
+
+  useEffect(() => {
+    const propRef = apiRefPropRef.current;
+    if (propRef) propRef.current = api;
+    const node = rootRef.current as NeutralFormElement | null;
+    if (node) node.neutralFormApi = api;
+    onReadyRef.current?.(api);
+    return () => {
+      if (propRef && propRef.current === api) propRef.current = null;
+      if (node && node.neutralFormApi === api) delete node.neutralFormApi;
+      api.dispose();
+    };
+  }, [api]);
 
   useEffect(() => {
     setPhase(initialPhase);
@@ -143,17 +240,20 @@ export function NeutralFormRenderer({
     }
   }, [engine, renderVersion, form]);
 
+  const scriptErrors = engine.getScriptValidationErrors();
+  const displayErrors = mergeValidationErrors(errors, scriptErrors);
+  const displayErrorKey = displayErrors.map((error) => `${error.key}|${error.fieldKey}|${error.message}`).join("||");
   const previousErrorCount = useRef(0);
   useEffect(() => {
     const hadErrors = previousErrorCount.current > 0;
-    previousErrorCount.current = errors.length;
+    previousErrorCount.current = displayErrors.length;
     // Move focus when errors first appear, but not when typing clears one of
     // several errors (that would steal focus from the input being edited).
-    if (errors.length > 0 && !hadErrors) {
+    if (displayErrors.length > 0 && !hadErrors) {
       const target = document.getElementById(errorSummaryId);
       if (target instanceof HTMLElement) target.focus({ preventScroll: true });
     }
-  }, [errors, errorSummaryId]);
+  }, [displayErrorKey, errorSummaryId]);
 
   const scrollTop = (): void => {
     if (typeof window !== "undefined") window.scrollTo(0, 0);
@@ -172,13 +272,35 @@ export function NeutralFormRenderer({
   const displayedTotal = flow ? flowProgress?.total ?? 0 : visibleSections.length;
   const flowPreviousStage = flow && activeStageId ? engine.getPreviousFormStageId(activeStageId) : null;
   const readOnly = (field: NeutralField, scope?: Record<string, unknown>): boolean => engine.isFieldReadOnly(field, scope);
-  const fieldError = useCallback(
-    (key: string, fieldKey: string, scopePrefix?: string): NeutralValidationError | undefined => {
-      const expected = scopePrefix ? `${scopePrefix}.${key}` : key;
-      return errors.find((error) => error.key === expected) ?? errors.find((error) => error.fieldKey === fieldKey && (scopePrefix ? error.path === scopePrefix : !error.path));
-    },
-    [errors],
-  );
+  const fieldError = (key: string, fieldKey: string, scopePrefix?: string): NeutralValidationError | undefined => {
+    const expected = scopePrefix ? `${scopePrefix}.${key}` : key;
+    return displayErrors.find((error) => error.key === expected) ?? displayErrors.find((error) => error.fieldKey === fieldKey && (scopePrefix ? error.path === scopePrefix : !error.path));
+  };
+
+  // Expose the latest renderer state/navigation to the JavaScript API host.
+  phaseRef.current = phase;
+  stageRef.current = activeStageId;
+  resultRef.current = result as Record<string, unknown> | null;
+
+  const previousPhaseRef = useRef<NeutralFormPhase>(phase);
+  useEffect(() => {
+    if (previousPhaseRef.current === phase) return;
+    api.notify("phaseChange", { phase, previousPhase: previousPhaseRef.current });
+    previousPhaseRef.current = phase;
+  }, [phase, api]);
+  const previousStageRef = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (previousStageRef.current === activeStageId) return;
+    const previousStageId = previousStageRef.current ?? null;
+    previousStageRef.current = activeStageId;
+    api.notify("stageChange", { stageId: activeStageId, previousStageId, progress: flowProgress });
+  }, [activeStageId, api]);
+  const previousValidationKeyRef = useRef("");
+  useEffect(() => {
+    if (previousValidationKeyRef.current === displayErrorKey) return;
+    previousValidationKeyRef.current = displayErrorKey;
+    api.notify("validation", { errors: displayErrors });
+  }, [displayErrorKey, api]);
 
   const handleContinue = (event?: FormEvent): void => {
     event?.preventDefault();
@@ -275,6 +397,7 @@ export function NeutralFormRenderer({
     setSubmitting(true);
     setSubmitError(null);
     const context: NeutralSubmitContext = { payload: engine.buildPayload(true), engine, form };
+    api.notify("submit", { payload: context.payload });
     try {
       const outcome = (await onSubmit?.(context)) ?? {};
       const finalResult: NeutralSubmitResult = {
@@ -288,12 +411,15 @@ export function NeutralFormRenderer({
       setPhase("success");
       scrollTop();
       onSubmitted?.(context, finalResult);
+      api.notify("submitted", { payload: context.payload, result: finalResult as Record<string, unknown> });
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : String(error));
     } finally {
       setSubmitting(false);
     }
   };
+
+  handlersRef.current = { next: () => handleContinue(), previous: () => handleBack(), submit: handleSubmit };
 
   const renderSummaryMessage = (): ReactNode => {
     const reference = result?.reference ?? "";
@@ -307,11 +433,11 @@ export function NeutralFormRenderer({
   };
 
   const renderErrorSummary = (): ReactNode => {
-    if (errors.length === 0) return null;
+    if (displayErrors.length === 0) return null;
     return (
       <GovUkErrorSummary
         id={errorSummaryId}
-        errors={errors.map((error) => ({ text: error.message, href: `#${error.targetId}` }))}
+        errors={displayErrors.map((error) => ({ text: error.message, href: `#${error.targetId}` }))}
         onErrorClick={() => undefined}
       />
     );
@@ -329,7 +455,7 @@ export function NeutralFormRenderer({
     const value = engine.getValue(field.key, scope);
     const baseId = neutralFieldDomId(field.key);
     const id = scopePrefix ? `${baseId}-${scopePrefix.replace(/[^A-Za-z0-9]+/g, "-")}` : baseId;
-    const hint = field.hint ?? field.description;
+    const hint = engine.getFieldHint(field);
     const hintId = `${id}-hint`;
     const errorId = `${id}-error`;
     const aria = describedBy(id, hint, error?.message);
@@ -422,7 +548,7 @@ export function NeutralFormRenderer({
       const instances = engine.getRepeaterInstances(field.key);
       const canAdd = field.maxItems === undefined || instances.length < field.maxItems;
       const canRemove = instances.length > (field.minItems ?? 0);
-      const groupError = errors.find((candidate) => candidate.key === (scopePrefix ? `${scopePrefix}.${field.key}` : field.key) && candidate.fieldKey === field.key);
+      const groupError = displayErrors.find((candidate) => candidate.key === (scopePrefix ? `${scopePrefix}.${field.key}` : field.key) && candidate.fieldKey === field.key);
       return (
         <div key={wrapperKey} className={`govuk-form-group${groupError ? " govuk-form-group--error" : ""} cf-neutral-repeater`} data-field-key={field.key}>
           <fieldset className="govuk-fieldset">
@@ -469,7 +595,10 @@ export function NeutralFormRenderer({
             className="govuk-button govuk-button--secondary"
             id={id}
             data-field-key={field.key}
-            onClick={() => onAction?.(field, engine)}
+            onClick={() => {
+              api.notify("action", { field, stageId: activeStageId });
+              onAction?.(field, engine);
+            }}
           >
             {labelText}
           </button>
@@ -756,7 +885,7 @@ export function NeutralFormRenderer({
   ) : null;
 
   const inner = (
-      <div data-neutral-render-version={renderVersion}>
+      <div data-neutral-render-version={renderVersion} data-neutral-form-id={form.id} ref={rootRef}>
         {beforeForm}
         {phase === "success" ? (
           <>
@@ -794,7 +923,7 @@ export function NeutralFormRenderer({
               const rows = engine.getSummary(section.id);
               if (rows.length === 0) return null;
               const sectionIndex = visibleSections.findIndex((candidate) => candidate.id === section.id);
-              const sectionError = errors.find((error) => error.sectionId === section.id);
+              const sectionError = displayErrors.find((error) => error.sectionId === section.id);
               return (
                 <div key={section.id} className="cf-neutral-summary-section">
                   <h2 className="govuk-heading-m">{section.title}</h2>

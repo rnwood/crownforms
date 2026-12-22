@@ -167,7 +167,31 @@ console.warn(`${issues.length} conversion warning(s)`);
 />
 ```
 
-Power Pages packages can contain several forms: use `convertAllToNeutral(files)`. `exportNeutralToAchieveTree(form)` and `exportNeutralToPowerPages(form, { schema: "classic" | "modern" })` / `exportNeutralToPowerPagesZip(...)` convert back to platform formats. See [`docs/form-format.md`](docs/form-format.md) for Crown Expression, flows, converters and export details.
+Power Pages packages can contain several forms: use `convertAllToNeutral(files)`. Reverse export functions are `exportNeutralToAchieveTree(form)`, `exportNeutralToPowerPages(form, { schema: "classic" | "modern" })` / `exportNeutralToPowerPagesZip(...)`, `exportNeutralToGoss(form)` / `exportNeutralToGossXml(form)`, and `exportNeutralToJaduFiles(form)` / `exportNeutralToJaduZip(form)`. See [`docs/form-format.md`](docs/form-format.md) for Crown Expression, flows, the JavaScript API, converters and export details.
+
+### Scripting a rendered form
+
+`NeutralFormRenderer` binds a framework-neutral `NeutralFormApi` from `@crownforms/core` (values, field state, repeaters, validation, variables, custom functions, flow navigation, events and submission):
+
+```tsx
+import { getNeutralFormApi, NeutralFormRenderer } from "@crownforms/renderer";
+
+<NeutralFormRenderer
+  form={form}
+  onReady={(api) => {
+    api.on("change", ({ changed }) => console.log("changed", changed));
+    api.setFieldHint("fullName", "As shown on your ID");
+  }}
+  onSubmit={handleSubmit}
+/>;
+
+// Later, outside React:
+const api = getNeutralFormApi(); // reads the neutralFormApi property on [data-neutral-form-id]
+api?.setFieldValue("fullName", "Ada Lovelace");
+api?.on("submitted", ({ result }) => console.log(result));
+```
+
+The same API is available through the `onReady` prop, an `apiRef`, and the DOM `neutralFormApi` property; the playground exposes it as `window.crownForms`. The full method, state and event list, plus vendor API mappings, is in [`docs/form-format.md`](docs/form-format.md#javascript-api) and [`docs/compatibility.md`](docs/compatibility.md).
 
 ## Verification
 

@@ -215,6 +215,26 @@ become selects with choice options; lookup types become lookup fields.
 | reCAPTCHA, geolocation maps, portal comments, attachments/notes storage, subgrids, timeline, forms authentication, resume/save sessions | **Preserved as metadata or out of scope**; not reproduced by the common renderer. |
 | Liquid tags (`{% entityform %}`, `{% webform %}`), web templates, page content, web files, site settings, deployment profiles, solution packaging | **Out of scope** — only form metadata is converted. |
 
+### Scripting with the JavaScript API
+
+Power Pages customisations use `$pages`, `executionContext` / `formContext` and
+client validation hooks. Those scripts are never executed by the common runtime;
+[`NeutralFormApi`](form-format.md#javascript-api) is the portable equivalent bound
+by `NeutralFormRenderer` (`onReady`, `apiRef`, DOM `neutralFormApi` /
+`getNeutralFormApi()`):
+
+| Power Pages client API / hook | Common-format equivalent |
+| --- | --- |
+| `$pages.onPagesClientApiReady(...)`, startup scripts | `onReady(api)` prop, `apiRef`, or `getNeutralFormApi()` after render; attach listeners with `api.on(...)` |
+| `formContext.getAttribute(name).getValue()`, reading step/field values | `getFieldValue(fieldKey, instance?)`, `getFieldValues`, `getValues` / `getSectionValues` (calculated fields resolved) |
+| `attribute.setValue(value)` + `fireOnChange()` | `setFieldValue(fieldKey, value, instance?)`, `setValues(patch)`; UI updates immediately and emits `change` / `fieldChange` / `stateChange` |
+| `control.setVisible` / `setDisabled`, `attribute.setRequiredLevel`, `setNotification` / `clearNotification`, `setLabel`/`setDescription` hints | `showField` / `hideField` / `setFieldVisible`, `disableField` / `enableField` / `setFieldReadOnly`, `setFieldRequired`, `setError` / `clearError` / `clearErrors`, `setFieldHint`; `getFieldState` reads effective state |
+| Tab/section visibility (`tab.setVisible`, section display) | `showSection` / `hideSection` / `setSectionVisible`, `isSectionVisible`, `getVisibleSections` |
+| `entityFormClientValidate` / `webFormClientValidate` and field validators | `addValidator(fieldKey, id, validator, message?)`, `setError`, `validateField` / `validateSection` / `validate`; the `validation` event reports displayed errors |
+| Multistep next/previous, wizard buttons and step conditions | Flow stages/routes; `next()`, `previous()`, `goToStage(stageId)`, `submit()`, `getFlowProgress()`, `getStage()`, `currentStageId`; `stageChange` / `phaseChange` events |
+| `formContext.data.entity.save()`, success message/redirect, web API calls, plug-ins, Power Automate, server logic | Out of scope for the standalone runtime: `submit()` validates and invokes `onSubmit(payload)`; `submitted` / `getResult()` expose the returned reference/message/redirect; Dataverse calls, plug-ins, server logic and permissions are host responsibilities |
+| `executionContext.getEventArgs()`, `preventDefault()` / `setSaveMode()` and global DOM helpers | Host-specific; implement pre-submit cancellation in `onSubmit` (throw or return an error) and use `api.on("submit", ...)` / `api.on("submitted", ...)` for lifecycle |
+
 ### Reverse export (common format → Power Pages)
 
 | Supported | Notes |

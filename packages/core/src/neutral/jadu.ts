@@ -18,6 +18,7 @@ import {
   NEUTRAL_VERSION,
   toNeutralIdentifier,
   uniqueNeutralIdentifier,
+  walkNeutralFields,
 } from "./types";
 import { translateSimpleCondition } from "./powerpages-condition";
 
@@ -186,8 +187,10 @@ interface JaduPrefill {
   questionName?: string;
   questionSecondaryField?: string | null;
   sourceType?: string;
-  sourceValue?: string;
+  sourceValue?: unknown;
   sourceSecondaryField?: string | null;
+  clearable?: unknown;
+  [key: string]: unknown;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -481,13 +484,58 @@ function clauseTypeName(raw: string | null | undefined): string {
   if (lower.includes("questionclause")) return "question";
   if (lower.includes("pageclause")) return "page";
   if (lower.includes("channelclause")) return "channel";
-  if (lower.includes("usertype") || lower.includes("userclause")) return "user";
-  if (lower.includes("dateclause") || lower.includes("timeclause") || lower.includes("dayclause")) return "date";
+  if (lower.includes("signedin") || lower.includes("signed-in") || lower.includes("onbehalf") || lower.includes("administrator")) return "signedin";
+  if (lower.includes("usertype") || lower.includes("userclause") || lower.includes("userrole")) return "user";
+  if (lower.includes("dayclause") || lower.includes("dayofweek") || lower.includes("weekdayclause")) return "day";
+  if (lower.includes("timeclause")) return "time";
+  if (lower.includes("dateclause")) return "date";
+  if (lower === "date" || lower === "day" || lower === "time" || lower === "usertype") return lower;
   // Legacy hashed clause identifiers from public Jadu library exports.
   if (lower === "002ff598115d84595ffeee6219cb5c03d3a1d4a6") return "question";
   if (lower === "fb06270f7c212baabc8749ffc36e49dc8f321548") return "page";
   if (lower === "66d31946de2a6716a133eaf6f4029ef227310866") return "channel";
   return "unknown";
+}
+
+function resolveClauseReference(raw: unknown, registry: JaduRegistry): string | undefined {
+  const payload = asRecord(typeof raw === "string" ? parseJsonValue(raw) : raw);
+  if (payload) {
+    const refValue = textValue(payload.value) ?? "";
+    const refType = (textValue(payload.type) ?? "answer").toLowerCase();
+    if (refType === "logic") return registry.logicById.get(refValue) ?? registry.logicByName.get(refValue);
+    if (refType === "answer" || refType === "question") return lookupAnswerReference(registry, refValue);
+    return undefined;
+  }
+  if (typeof raw === "string" && raw.trim() !== "") return lookupAnswerReference(registry, raw.trim());
+  return undefined;
+}
+
+function clauseDataRecord(rawData: unknown): Record<string, unknown> | undefined {
+  if (typeof rawData === "string") {
+    const parsed = asRecord(parseJsonValue(rawData));
+    if (parsed) return parsed;
+    const trimmed = rawData.trim();
+    return trimmed ? { value: trimmed } : undefined;
+  }
+  return asRecord(rawData);
+}
+
+function clauseFieldKey(record: Record<string, unknown>, registry: JaduRegistry): string | undefined {
+  for (const key of ["question", "questionName", "field", "questionReference", "dateQuestion", "answerQuestion"]) {
+    const raw = record[key];
+    if (raw === null || raw === undefined || raw === "") continue;
+    const direct = resolveClauseReference(raw, registry);
+    if (direct) return direct;
+    const name = textValue(raw);
+    if (!name) continue;
+    const byName = lookupQuestionKey(registry, {
+      questionName: name,
+      pageId: textValue(record.pageID) ?? textValue(record.questionPageID),
+      sectionName: textValue(record.sectionName),
+    });
+    if (byName) return byName;
+  }
+  return undefined;
 }
 
 function translateQuestionClauseData(
@@ -524,10 +572,249 @@ function translateQuestionClauseData(
   return comparisonExpression(key, action, answer);
 }
 
+interface ClauseOperand {
+  expression: string;
+  normalized: string;
+  isField: boolean;
+}
+
+function normalizedDateExpression(expression: string): string {
+  return `formatDate(${expression}, 'yyyy-MM-dd')`;
+}
+
+function normalizeTimeLiteral(value: string): string {
+  const trimmed = value.trim();
+  const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(trimmed);
+  if (!match) return trimmed;
+  return `${match[1]!.padStart(2, "0")}:${match[2]}`;
+}
+
+function isTodayToken(value: string): boolean {
+  return ["today", "current", "currentdate", "current date", "currenttime", "current time", "now"].includes(value.trim().toLowerCase());
+}
+
+function dateOperandFromRaw(raw: unknown, registry: JaduRegistry): ClauseOperand | undefined {
+  if (raw === null || raw === undefined) return undefined;
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (!trimmed) return undefined;
+    const parsed = asRecord(parseJsonValue(trimmed));
+    if (parsed) return dateOperandFromRaw(parsed, registry);
+    if (isTodayToken(trimmed)) {
+      return { expression: "today()", normalized: normalizedDateExpression("today()"), isField: false };
+    }
+    const field = lookupAnswerReference(registry, trimmed);
+    if (field) return { expression: field, normalized: normalizedDateExpression(field), isField: true };
+    return { expression: quoteCrown(trimmed), normalized: normalizedDateExpression(quoteCrown(trimmed)), isField: false };
+  }
+  const record = asRecord(raw);
+  if (!record) return undefined;
+  const type = (textValue(record.type) ?? textValue(record.sourceType) ?? "").toLowerCase();
+  if (["answer", "question", "field", "logic", "questionresponse"].includes(type)) {
+    const key = resolveClauseReference(record, registry);
+    if (key) return { expression: key, normalized: normalizedDateExpression(key), isField: true };
+  }
+  if (type === "today" || type === "current" || type === "currentdate" || type === "now") {
+    return { expression: "today()", normalized: normalizedDateExpression("today()"), isField: false };
+  }
+  const field = clauseFieldKey(record, registry);
+  if (field) return { expression: field, normalized: normalizedDateExpression(field), isField: true };
+  if (type === "static" || type === "statictext" || type === "literal" || type === "specificdate" || type === "date") {
+    const literal = textValue(record.value) ?? textValue(record.date) ?? textValue(record.literalValue) ?? "";
+    return { expression: quoteCrown(literal), normalized: normalizedDateExpression(quoteCrown(literal)), isField: false };
+  }
+  return dateOperandFromRaw(record.value ?? record.date ?? record.dateValue ?? record.literalValue ?? record.answer, registry);
+}
+
+function timeOperandFromRaw(raw: unknown, registry: JaduRegistry): ClauseOperand | undefined {
+  if (raw === null || raw === undefined) return undefined;
+  if (typeof raw === "string") {
+    const trimmed = raw.trim();
+    if (!trimmed) return undefined;
+    const parsed = asRecord(parseJsonValue(trimmed));
+    if (parsed) return timeOperandFromRaw(parsed, registry);
+    if (isTodayToken(trimmed)) {
+      const nowExpression = "formatDate(now(), 'HH:mm')";
+      return { expression: nowExpression, normalized: nowExpression, isField: false };
+    }
+    const field = lookupAnswerReference(registry, trimmed);
+    if (field) return { expression: field, normalized: field, isField: true };
+    const literal = quoteCrown(normalizeTimeLiteral(trimmed));
+    return { expression: literal, normalized: literal, isField: false };
+  }
+  const record = asRecord(raw);
+  if (!record) return undefined;
+  const type = (textValue(record.type) ?? textValue(record.sourceType) ?? "").toLowerCase();
+  if (["answer", "question", "field", "logic", "questionresponse"].includes(type)) {
+    const key = resolveClauseReference(record, registry);
+    if (key) return { expression: key, normalized: key, isField: true };
+  }
+  if (type === "today" || type === "current" || type === "currenttime" || type === "now") {
+    const nowExpression = "formatDate(now(), 'HH:mm')";
+    return { expression: nowExpression, normalized: nowExpression, isField: false };
+  }
+  const field = clauseFieldKey(record, registry);
+  if (field) return { expression: field, normalized: field, isField: true };
+  return timeOperandFromRaw(record.value ?? record.time ?? record.timeValue ?? record.literalValue ?? record.answer, registry);
+}
+
+function normalizeDayName(raw: string): string | undefined {
+  const lower = raw.trim().toLowerCase().replace(/\.$/, "");
+  const full = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+  if (full.includes(lower)) return lower;
+  const short: Record<string, string> = {
+    sun: "sunday",
+    mon: "monday",
+    tue: "tuesday",
+    tues: "tuesday",
+    wed: "wednesday",
+    thu: "thursday",
+    thur: "thursday",
+    thurs: "thursday",
+    fri: "friday",
+    sat: "saturday",
+  };
+  if (short[lower]) return short[lower]!;
+  if (/^[0-7]$/.test(lower)) {
+    const n = Number(lower);
+    return n === 0 || n === 7 ? "sunday" : full[n]!;
+  }
+  return undefined;
+}
+
+function dayNamesFromRaw(raw: unknown): string[] {
+  if (Array.isArray(raw)) return raw.flatMap((entry) => dayNamesFromRaw(entry));
+  const text = textValue(raw);
+  if (!text) return [];
+  const parts = text.split(/[,\s]+/).map((part) => part.trim()).filter(Boolean);
+  const names: string[] = [];
+  for (const part of parts) {
+    const name = normalizeDayName(part);
+    if (name && !names.includes(name)) names.push(name);
+  }
+  return names;
+}
+
+function comparisonOperatorSymbol(operator: string): string | null {
+  const op = operator.trim().toLowerCase().replace(/\s+/g, " ");
+  if (["equal", "equals", "is", "is equal to", "on", "=", "==", "matches"].includes(op)) return "==";
+  if (["not equal", "not equals", "is not", "is not equal to", "not", "!=", "<>", "does not equal"].includes(op)) return "!=";
+  if (["before", "is before", "earlier than", "is earlier than", "less than", "is less than", "prior to", "<"].includes(op)) return "<";
+  if (["after", "is after", "later than", "is later than", "greater than", "is greater than", ">"].includes(op)) return ">";
+  if (["on or before", "before or equal", "before or on", "less than or equal", "less than or equal to", "less equal", "is less than or equal to", "is on or before", "<="].includes(op)) return "<=";
+  if (["on or after", "after or equal", "after or on", "greater than or equal", "greater than or equal to", "greater equal", "is greater than or equal to", "is on or after", ">="].includes(op)) return ">=";
+  if (op === "between") return "between";
+  if (["was answered", "is answered", "answered", "is not empty"].includes(op)) return "notEmpty";
+  if (["was not answered", "is not answered", "not answered", "is empty"].includes(op)) return "empty";
+  return null;
+}
+
+function translateDateClauseData(data: Record<string, unknown>, registry: JaduRegistry): string | null {
+  if (data.day !== undefined || data.dayOfWeek !== undefined || data.weekday !== undefined) {
+    return translateDayClauseData(data, registry);
+  }
+  const questionKey = clauseFieldKey(data, registry);
+  const operatorRaw = textValue(data.action) ?? textValue(data.operator) ?? textValue(data.conditionOperator) ?? "";
+  const symbol = comparisonOperatorSymbol(operatorRaw);
+  if (!symbol) return null;
+
+  const dateCandidate = data.date ?? data.dateValue ?? data.subject ?? data.startDate;
+  let left: ClauseOperand | undefined;
+  let rightRaw: unknown;
+  let rightTwoRaw: unknown;
+
+  if (questionKey) {
+    left = { expression: questionKey, normalized: normalizedDateExpression(questionKey), isField: true };
+    rightRaw = data.answer ?? data.value ?? data.literalValue ?? data.compareDate ?? data.targetDate ?? data.dateValue ?? data.conditionLiteralValue ?? data.valueTwo;
+    rightTwoRaw = data.valueTwo ?? data.literalValueTwo ?? data.answerTwo ?? data.endDate ?? data.toDate ?? data.conditionLiteralValueTwo;
+    if (rightRaw === data.valueTwo && data.answer === undefined && data.value === undefined && data.literalValue === undefined && data.compareDate === undefined && data.targetDate === undefined && data.dateValue === undefined && data.conditionLiteralValue === undefined) {
+      rightTwoRaw = undefined;
+    }
+  } else if (dateCandidate !== undefined) {
+    left = dateOperandFromRaw(dateCandidate, registry);
+    rightRaw = data.answer ?? data.value ?? data.literalValue ?? data.compareDate ?? data.targetDate ?? data.valueTwo ?? data.conditionLiteralValue;
+    rightTwoRaw = data.valueTwo ?? data.literalValueTwo ?? data.answerTwo ?? data.endDate ?? data.toDate ?? data.conditionLiteralValueTwo;
+    if (rightRaw === data.valueTwo && data.answer === undefined && data.value === undefined && data.literalValue === undefined && data.compareDate === undefined && data.targetDate === undefined && data.conditionLiteralValue === undefined) {
+      rightTwoRaw = undefined;
+    }
+  } else {
+    left = { expression: "today()", normalized: normalizedDateExpression("today()"), isField: false };
+    rightRaw = data.answer ?? data.value ?? data.literalValue ?? data.compareDate ?? data.targetDate ?? data.conditionLiteralValue;
+    rightTwoRaw = data.valueTwo ?? data.literalValueTwo ?? data.answerTwo ?? data.endDate ?? data.toDate ?? data.conditionLiteralValueTwo;
+  }
+  if (!left) return null;
+
+  if (symbol === "empty") return `empty(${left.expression})`;
+  if (symbol === "notEmpty") return `notEmpty(${left.expression})`;
+
+  const right = rightRaw !== undefined ? dateOperandFromRaw(rightRaw, registry) : undefined;
+  const rightTwo = rightTwoRaw !== undefined ? dateOperandFromRaw(rightTwoRaw, registry) : undefined;
+  if (symbol === "between") {
+    if (!right || !rightTwo) return null;
+    return `(${left.normalized} >= ${right.normalized} and ${left.normalized} <= ${rightTwo.normalized})`;
+  }
+  const resolvedRight =
+    right ??
+    (symbol === "==" || symbol === "!=" || symbol === "<" || symbol === "<=" || symbol === ">" || symbol === ">="
+      ? { expression: "today()", normalized: normalizedDateExpression("today()"), isField: false }
+      : undefined);
+  if (!resolvedRight) return null;
+  return `${left.normalized} ${symbol} ${resolvedRight.normalized}`;
+}
+
+function translateDayClauseData(data: Record<string, unknown>, registry: JaduRegistry): string | null {
+  const field = clauseFieldKey(data, registry);
+  let subject = "lower(dayName(today()))";
+  if (field) {
+    subject = `lower(dayName(${field}))`;
+  } else {
+    const dateCandidate = data.date ?? data.dateValue ?? data.subject;
+    if (dateCandidate !== undefined) {
+      const operand = dateOperandFromRaw(dateCandidate, registry);
+      if (operand) subject = `lower(dayName(${operand.expression}))`;
+    }
+  }
+  const rawValues = data.day ?? data.dayOfWeek ?? data.weekday ?? data.days ?? data.value ?? data.answer ?? data.literalValue;
+  const names = dayNamesFromRaw(rawValues);
+  if (names.length === 0) return null;
+  const operatorRaw = textValue(data.action) ?? textValue(data.operator) ?? textValue(data.conditionOperator) ?? "";
+  const symbol = comparisonOperatorSymbol(operatorRaw);
+  if (symbol === "empty") return `empty(${subject})`;
+  if (symbol === "notEmpty") return `notEmpty(${subject})`;
+  const negated = symbol === "!=";
+  if (symbol !== null && symbol !== "==" && symbol !== "!=") return null;
+  const parts = names.map((name) => `${subject} ${negated ? "!=" : "=="} ${quoteCrown(name)}`);
+  return negated ? combineConditions(parts, "and") : combineConditions(parts, "or");
+}
+
+function translateTimeClauseData(data: Record<string, unknown>, registry: JaduRegistry): string | null {
+  const field = clauseFieldKey(data, registry);
+  const nowExpression = "formatDate(now(), 'HH:mm')";
+  const left: ClauseOperand = field
+    ? { expression: field, normalized: field, isField: true }
+    : { expression: nowExpression, normalized: nowExpression, isField: false };
+  const operatorRaw = textValue(data.action) ?? textValue(data.operator) ?? textValue(data.conditionOperator) ?? "";
+  const symbol = comparisonOperatorSymbol(operatorRaw);
+  if (!symbol) return null;
+  if (symbol === "empty") return `empty(${left.expression})`;
+  if (symbol === "notEmpty") return `notEmpty(${left.expression})`;
+  const rightRaw = data.answer ?? data.value ?? data.time ?? data.timeValue ?? data.literalValue ?? data.compareTime ?? data.conditionLiteralValue;
+  const right = rightRaw !== undefined ? timeOperandFromRaw(rightRaw, registry) : undefined;
+  const resolvedRight = right ?? (symbol === "==" || symbol === "!=" || symbol === "<" || symbol === "<=" || symbol === ">" || symbol === ">=" ? { expression: nowExpression, normalized: nowExpression, isField: false } : undefined);
+  if (!resolvedRight) return null;
+  if (symbol === "between") return null;
+  return `${left.normalized} ${symbol} ${resolvedRight.normalized}`;
+}
+
 function translateClause(clauseType: string | null | undefined, rawData: unknown, registry: JaduRegistry): string | null {
   const name = clauseTypeName(clauseType);
-  if (name !== "question") return null;
-  return translateQuestionClauseData(rawData, registry);
+  if (name === "question") return translateQuestionClauseData(rawData, registry);
+  const data = clauseDataRecord(rawData);
+  if (!data) return null;
+  if (name === "date") return translateDateClauseData(data, registry);
+  if (name === "day") return translateDayClauseData(data, registry);
+  if (name === "time") return translateTimeClauseData(data, registry);
+  return null;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -535,12 +822,18 @@ function translateClause(clauseType: string | null | undefined, rawData: unknown
 /* -------------------------------------------------------------------------- */
 
 function parseAnswers(value: unknown, issue: (message: string) => void): { choices: NeutralChoice[]; emptyLabel?: string } {
-  if (typeof value !== "string" || value.trim() === "") return { choices: [] };
-  let parsed: unknown = value;
-  try {
-    parsed = JSON.parse(value);
-  } catch {
-    issue("Could not parse the Jadu answers setting as JSON.");
+  let parsed: unknown;
+  if (typeof value === "string") {
+    if (value.trim() === "") return { choices: [] };
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      issue("Could not parse the Jadu answers setting as JSON.");
+      return { choices: [] };
+    }
+  } else if (Array.isArray(value)) {
+    parsed = value;
+  } else {
     return { choices: [] };
   }
   if (!Array.isArray(parsed)) return { choices: [] };
@@ -995,8 +1288,10 @@ function sectionVisibility(section: JaduPageSection, pageId: string, context: { 
   const operator = textValue(section.triggerOperator);
   const triggerName = textValue(section.triggerQuestionName);
   if (!triggerName && !operator) {
-    if (section.clauseType && textValue(section.data)) {
-      // Channel or other non-question clause: runtime concepts (submission channel) are not available neutrally.
+    if (section.clauseType && section.data !== null && section.data !== undefined && section.data !== "") {
+      const clauseExpression = translateClause(section.clauseType, section.data, registry);
+      if (clauseExpression) return toBoolean(section.hideInitially) ? clauseExpression : `not (${clauseExpression})`;
+      // Channel, user or page-visit clauses: runtime concepts (submission channel, user identity, visit state) are not available neutrally.
       issues.push({
         severity: "warning",
         code: "jadu-section-clause-unsupported",
@@ -1477,7 +1772,7 @@ function branchCondition(
     if (translated.expression) return { expression: translated.expression };
     return { issue: `Branching clause "${legacyClause}" could not be parsed as a Crown Expression.` };
   }
-  if (textValue(branch.data) && branch.clauseType) {
+  if (branch.clauseType && branch.data !== null && branch.data !== undefined && branch.data !== "") {
     const data = typeof branch.data === "string" ? parseJsonValue(branch.data) : branch.data;
     const expression = translateClause(branch.clauseType, data, registry);
     if (expression) return { expression };
@@ -1649,6 +1944,10 @@ function buildJaduFlow(
               logicID: branch.logicID,
               conditionOperator: branch.conditionOperator,
               conditionLiteralValue: branch.conditionLiteralValue,
+              conditionLiteralValueTwo: branch.conditionLiteralValueTwo,
+              clause: branch.clause,
+              clauseType: branch.clauseType,
+              data: branch.data,
             })),
           },
         },
@@ -1724,7 +2023,7 @@ function buildJaduFlow(
   let startStage: string | null = null;
   const startBranches = (branching ?? []).filter((branch) => String(branch.pageID) === "Start");
   for (const branch of startBranches) {
-    if (branch.questionName || branch.logicID || branch.clause || branch.conditionOperator) {
+    if (branch.questionName || branch.logicID || branch.clause || branch.conditionOperator || (branch.clauseType && branch.data)) {
       issues.push({
         severity: "warning",
         code: "jadu-start-branch-conditional",
@@ -1764,6 +2063,300 @@ function collectLogics(files: Record<string, string>, issues: ConversionIssue[])
     }
   }
   return logics;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Prefills                                                                   */
+/* -------------------------------------------------------------------------- */
+
+const JADU_VARIABLE_TOKEN_NAMES: Record<string, string> = {
+  // Observed serialized hashes in public Jadu Library exports.
+  a57daf39a46f4e0062d06271b372c8e195977ff0: "User - Forename",
+  f2032940399e78947c863625cb1326567310e5b1: "User - Surname",
+  a51f75f842295797c320f63e990e72bbc67368cf: "User - Email",
+  "55c7b79927bc4a011da91c6b69d1b085132def5e": "User - Telephone",
+  "570e97f69b2e66c8536da63466516add4774b0ef": "User - Postcode",
+  "13bb4271358dcb41630d1f0874e317ecef3b3cfc": "User - Address Line 1",
+  // Full class names seen in other public exports.
+  useraccountforenamedefinition: "User - Forename",
+  useraccountsurnamedefinition: "User - Surname",
+  useraccountemaildefinition: "User - Email",
+  useraccounttelephonedefinition: "User - Telephone",
+  useraccountpostcodedefinition: "User - Postcode",
+  useraccountaddressline1definition: "User - Address Line 1",
+  useraccountaddress1definition: "User - Address Line 1",
+  useraccountaddressline2definition: "User - Address Line 2",
+  useraccountaddress2definition: "User - Address Line 2",
+};
+
+function jaduVariableTokenName(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  const lower = trimmed.toLowerCase();
+  if (JADU_VARIABLE_TOKEN_NAMES[lower]) return JADU_VARIABLE_TOKEN_NAMES[lower]!;
+  const last = trimmed.split(/[\\/]/).pop() ?? trimmed;
+  const lastLower = last.toLowerCase();
+  if (JADU_VARIABLE_TOKEN_NAMES[lastLower]) return JADU_VARIABLE_TOKEN_NAMES[lastLower]!;
+  if (/^useraccount.+definition$/i.test(last)) {
+    const derived = last
+      .replace(/Definition$/i, "")
+      .replace(/^UserAccount/i, "")
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .trim();
+    if (derived) return `User - ${derived}`;
+  }
+  return trimmed;
+}
+
+function parsePrefillSource(prefill: JaduPrefill): { type: string; value: string; secondary?: string } {
+  let type = textValue(prefill.sourceType) ?? "";
+  let rawValue: unknown = prefill.sourceValue;
+  if (typeof rawValue === "string") {
+    const parsed = asRecord(parseJsonValue(rawValue));
+    if (parsed) {
+      const innerType = textValue(parsed.type);
+      if (innerType) type = innerType;
+      const innerValue = parsed.value ?? parsed.guid ?? parsed.name ?? parsed.id;
+      if (innerValue !== undefined) rawValue = innerValue;
+    }
+  }
+  let value = textValue(rawValue) ?? "";
+  if (!value && rawValue && typeof rawValue === "object") {
+    const record = asRecord(rawValue);
+    if (record) value = textValue(record.value) ?? textValue(record.id) ?? textValue(record.name) ?? "";
+  }
+  const secondary = textValue(prefill.sourceSecondaryField)?.trim() || undefined;
+  return { type, value: value.trim(), secondary };
+}
+
+function normalizePrefillSourceType(raw: string): string {
+  const lower = raw.trim().toLowerCase();
+  if (!lower) return "";
+  if (lower === "answer" || lower === "previousanswer" || lower === "previous" || lower.includes("answer")) return "answer";
+  if (lower === "logic" || lower.includes("logic")) return "logic";
+  if (lower === "variable" || lower.includes("variable")) return "variable";
+  return lower;
+}
+
+function prefillIsConditional(prefill: JaduPrefill): boolean {
+  const conditionalKeys = new Set([
+    "condition",
+    "conditional",
+    "clause",
+    "clausetype",
+    "data",
+    "when",
+    "if",
+    "dependson",
+    "trigger",
+    "triggerquestionname",
+    "triggeroperator",
+    "triggeranswervalue",
+  ]);
+  for (const [key, value] of Object.entries(prefill)) {
+    if (!conditionalKeys.has(key.toLowerCase())) continue;
+    if (value === null || value === undefined || value === false || value === "") continue;
+    if (Array.isArray(value) && value.length === 0) continue;
+    if (typeof value === "object" && !Array.isArray(value) && Object.keys(value as object).length === 0) continue;
+    return true;
+  }
+  return false;
+}
+
+function cloneDefaultValue(value: unknown): unknown {
+  if (value === null || typeof value !== "object") return value;
+  try {
+    return JSON.parse(JSON.stringify(value)) as unknown;
+  } catch {
+    return value;
+  }
+}
+
+function applyJaduPrefills(
+  prefills: JaduPrefill[],
+  sections: NeutralSection[],
+  registry: JaduRegistry,
+  issues: ConversionIssue[],
+): Array<Record<string, unknown>> {
+  const resolutions: Array<Record<string, unknown>> = [];
+  if (!Array.isArray(prefills) || prefills.length === 0) return resolutions;
+  const fieldsByKey = new Map<string, NeutralField>();
+  for (const section of sections) {
+    walkNeutralFields(section.fields, (field) => {
+      if (!fieldsByKey.has(field.key)) fieldsByKey.set(field.key, field);
+    });
+  }
+  prefills.forEach((rawPrefill, index) => {
+    if (!rawPrefill || typeof rawPrefill !== "object" || Array.isArray(rawPrefill)) return;
+    const prefill = rawPrefill as JaduPrefill;
+    const path = `misc/prefills.json[${index}]`;
+    const questionName = textValue(prefill.questionName);
+    const targetKey = questionName
+      ? lookupQuestionKey(registry, {
+          questionName,
+          pageId: prefill.pageID,
+          sectionName: textValue(prefill.sectionName),
+        })
+      : undefined;
+    const targetField = targetKey ? fieldsByKey.get(targetKey) : undefined;
+    const targetSecondaryField = textValue(prefill.questionSecondaryField)?.trim() || undefined;
+    const source = parsePrefillSource(prefill);
+    const sourceType = normalizePrefillSourceType(source.type);
+    const resolution: Record<string, unknown> = {
+      ...prefill,
+      index,
+      raw: prefill,
+      pageID: prefill.pageID,
+      sectionName: prefill.sectionName,
+      questionName,
+      questionSecondaryField: prefill.questionSecondaryField ?? undefined,
+      sourceType: source.type,
+      sourceValue: prefill.sourceValue,
+      sourceSecondaryField: prefill.sourceSecondaryField ?? undefined,
+      clearable: prefill.clearable,
+      applied: "metadata",
+    };
+    if (!targetKey || !targetField) {
+      resolution.reason = "target-missing";
+      issues.push({
+        severity: "warning",
+        code: "jadu-prefill-target-missing",
+        message: `Prefill targets unknown question "${questionName ?? "(none)"}" on page ${String(prefill.pageID ?? "(none)")}; it is preserved in metadata only.`,
+        path,
+      });
+      resolutions.push(resolution);
+      return;
+    }
+    resolution.targetKey = targetKey;
+    const finish = (extra: Record<string, unknown> = {}): void => {
+      Object.assign(resolution, extra);
+      const existingExtensions = targetField.extensions ?? {};
+      const jaduExt = asRecord(existingExtensions.jadu) ?? {};
+      const existingList = Array.isArray(jaduExt.prefills) ? jaduExt.prefills : [];
+      jaduExt.prefills = [...existingList, { ...resolution }];
+      targetField.extensions = { ...existingExtensions, jadu: jaduExt };
+      resolutions.push(resolution);
+    };
+    if (targetSecondaryField) {
+      issues.push({
+        severity: "warning",
+        code: "jadu-prefill-secondary-field",
+        message: `Prefill on "${targetKey}" targets secondary field "${targetSecondaryField}"; sub-field prefills are preserved in metadata only.`,
+        path,
+      });
+      finish({ applied: "metadata", reason: "target-secondary-field" });
+      return;
+    }
+    if (!sourceType) {
+      issues.push({
+        severity: "warning",
+        code: "jadu-prefill-source-missing",
+        message: `Prefill on "${targetKey}" has no source type or value.`,
+        path,
+      });
+      finish({ applied: "metadata", reason: "source-missing" });
+      return;
+    }
+    if (sourceType !== "answer" && sourceType !== "logic" && sourceType !== "variable") {
+      issues.push({
+        severity: "warning",
+        code: "jadu-prefill-source-unsupported",
+        message: `Prefill on "${targetKey}" uses source type "${source.type}", which is preserved in metadata only.`,
+        path,
+      });
+      finish({ applied: "metadata", reason: "source-unsupported" });
+      return;
+    }
+    if (!source.value) {
+      issues.push({
+        severity: "warning",
+        code: "jadu-prefill-source-missing",
+        message: `Prefill on "${targetKey}" has no source value.`,
+        path,
+      });
+      finish({ applied: "metadata", reason: "source-missing" });
+      return;
+    }
+    if (source.secondary) {
+      issues.push({
+        severity: "warning",
+        code: "jadu-prefill-secondary-field",
+        message: `Prefill on "${targetKey}" reads secondary field "${source.secondary}" from its source; it is preserved in metadata only.`,
+        path,
+      });
+      finish({ applied: "metadata", reason: "source-secondary-field" });
+      return;
+    }
+    let sourceKey: string | undefined;
+    let sourceToken: string | undefined;
+    let expression: string | undefined;
+    if (sourceType === "answer") {
+      sourceKey = lookupAnswerReference(registry, source.value) ?? lookupQuestionKey(registry, { questionName: source.value });
+      if (!sourceKey) {
+        issues.push({
+          severity: "warning",
+          code: "jadu-prefill-source-missing",
+          message: `Prefill on "${targetKey}" references answer "${source.value}", which was not found in the form.`,
+          path,
+        });
+        finish({ applied: "metadata", reason: "source-missing" });
+        return;
+      }
+      expression = sourceKey;
+    } else if (sourceType === "logic") {
+      sourceKey = registry.logicById.get(source.value) ?? registry.logicByName.get(source.value);
+      if (!sourceKey) {
+        issues.push({
+          severity: "warning",
+          code: "jadu-prefill-source-missing",
+          message: `Prefill on "${targetKey}" references logic "${source.value}", which was not found in misc/logics.`,
+          path,
+        });
+        finish({ applied: "metadata", reason: "source-missing" });
+        return;
+      }
+      expression = sourceKey;
+    } else {
+      sourceToken = jaduVariableTokenName(source.value);
+      if (!sourceToken) {
+        issues.push({
+          severity: "warning",
+          code: "jadu-prefill-source-missing",
+          message: `Prefill on "${targetKey}" references an empty variable source.`,
+          path,
+        });
+        finish({ applied: "metadata", reason: "source-missing" });
+        return;
+      }
+      expression = `token(${quoteCrown(sourceToken)})`;
+    }
+    resolution.sourceKey = sourceKey;
+    resolution.sourceToken = sourceToken;
+    resolution.expression = expression;
+    if (prefillIsConditional(prefill)) {
+      finish({ applied: "metadata", reason: "conditional" });
+      return;
+    }
+    let applied: "defaultValue" | "formula" | "metadata" = "metadata";
+    if (sourceType === "answer" && sourceKey) {
+      const sourceField = fieldsByKey.get(sourceKey);
+      if (
+        sourceField &&
+        sourceField.defaultValue !== undefined &&
+        sourceField.formula === undefined &&
+        targetField.defaultValue === undefined
+      ) {
+        targetField.defaultValue = cloneDefaultValue(sourceField.defaultValue);
+        applied = "defaultValue";
+      }
+    }
+    if (applied === "metadata" && targetField.formula === undefined) {
+      targetField.formula = expression;
+      applied = "formula";
+    }
+    finish({ applied, ...(applied === "metadata" ? { reason: "target-has-formula" } : {}) });
+  });
+  return resolutions;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1942,6 +2535,8 @@ export function jaduFilesToNeutral(
     if (!form.submission.continueLabel) form.submission.continueLabel = "Submit";
   }
   const prefills = readJson<JaduPrefill[]>(index, "misc/prefills.json");
+  const prefillList = Array.isArray(prefills) ? prefills : [];
+  const prefillResolutions = applyJaduPrefills(prefillList, sections, registry, issues);
   const templateMetadata: Record<string, unknown> = {};
   for (const [id, template] of templates) {
     const metadata = template.version?.metadata ?? template.liveVersion?.metadata;
@@ -1966,7 +2561,8 @@ export function jaduFilesToNeutral(
         rules: extract.rules,
         emails: extract.emails,
         actionTemplates: extract.actionTemplates,
-        prefills: Array.isArray(prefills) ? prefills : [],
+        prefills: prefillList,
+        prefillResolutions,
         logics: logics.map((logic) => ({
           ...logic,
           fieldKey: logic.id !== undefined ? registry.logicById.get(String(logic.id)) : undefined,

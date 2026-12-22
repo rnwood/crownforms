@@ -34,7 +34,7 @@ templates/rules under `actions/`, and optional files under `misc/`.
 | `actions/rules/*.json` | `clauseStructure`, `actions[{actionType, data}]`, `title`, `runTime`, `enabled` | `actions[{id,actionType,template,inputs}]`, `title`, `runtime`, `enabled`, `clauseGroups` | Enabled rules are followed; question-clause conditions become action guards; unsupported clauses are preserved with warnings. |
 | `misc/placeholders.json` | Records `{contentIdentifier:"<templateId>_<field>", field, type, value, secondaryValue}` | Inline `contentPlaceholders` | **Converted** into action `placeholders` metadata with field keys resolved for answer/logic placeholders where possible. |
 | `misc/logics/*.json` | `id`, `name`, `type` (`maths`, `literal`, `predefined`, `conditional`), `formula`, `decimalPlaces`, `inputs`, `conditional` | Not generated | **Converted** to hidden calculated fields for `maths`, `literal` and `conditional`; `predefined` preserved. |
-| `misc/prefills.json` | Array `{pageID, sectionName, questionName, sourceType, sourceValue}` | Not generated | **Preserved only** in metadata (not applied to runtime values). |
+| `misc/prefills.json` | Array `{pageID, sectionName, questionName, sourceType, sourceValue}` | Not generated (real packages may contain it) | **Converted** into field formula/defaults or token formulas where resolvable (raw records preserved in metadata); see Prefills and variables below. |
 | `misc/logic_definitions.json`, `misc/pdfs.json`, `misc/ic_inputs.json`, `misc/data-retention.json`, `misc/images.json` | Reusable definitions, PDF mappings, integrated input mappings, retention policy, image metadata | Not generated | **Preserved only** in metadata. |
 | `checksums.json`, `version.json` | Library packages contain `checksums.json` (SHA-1 per file) and no `version.json`. Builder adds placeholder `version.json`. | — | **Not needed for conversion**; preserved as package files in metadata. |
 | Legacy `.tar` export | PHP-serialised `forms/form_structure.txt` etc. | — | **Out of scope** (no public schema and superseded by the ZIP format). |
@@ -106,7 +106,8 @@ same source page, rule number and target are treated as alternatives (OR).
 | Clause-based question branching (`clauseType` + `data` JSON) | Question clause payload `{question, action, answer}` | **Converted and runs** for question clauses. |
 | Page-visited clause | `PageClauseType` / legacy hash `fb0627…`, `{page, action}` | **Preserved only** — no page-visit state in the common runtime; disabled route with warning. |
 | Submission-channel clause | `ChannelClauseType` / legacy hash `66d319…`, `{channel}` | **Preserved only** — disabled route with warning. |
-| Date/day/time, user type, signed-in/administrator/on-behalf conditions | Documented in branching UI | **Preserved only** if an export contains them; not translated. |
+| Date, day-of-week and time clauses (`clauseType` + `data`) | Date/day/time clause payloads | **Converted and runs** where they compare a question/today: date comparisons wrap `formatDate(..., 'yyyy-MM-dd')`, day clauses use `lower(dayName(...))` (full/short names, comma lists, numeric weekdays), time clauses use `formatDate(now(), 'HH:mm')`; section clauses reuse the same translator. |
+| User type, signed-in/administrator/on-behalf conditions | Documented in branching UI | **Preserved only** if an export contains them (no standard neutral user-identity concept); disabled route/section with a warning. |
 | Repeatable answers | Docs: only `IS ANSWERED` supported | **Converted** via `was answered`/`notEmpty` when present. |
 
 ### Logic
@@ -125,7 +126,7 @@ same source page, rule number and target are treated as alternatives (OR).
 
 | Feature | Handling | Jadu docs |
 | --- | --- | --- |
-| Prefills (`misc/prefills.json`: source types `answer`, `logic`, `variable`; optional secondary field) | **Preserved only** in metadata; not applied as field defaults. Secondary fields and target lookup are kept in raw records. | [Prefills](https://docs.jadu.net/central/form-management/forms/prefills/) |
+| Prefills (`misc/prefills.json`: source types `answer`, `logic`, `variable`; optional secondary field) | **Converted**: `answer`/`logic` prefills become a `formula` reference (and static source answers become `defaultValue`); `variable` prefills become a `token('...')` formula. Targets are resolved by `pageID`/`sectionName`/`questionName` to field keys; all raw records and `clearable`/page-load flags are preserved in field and form metadata. Conditional prefills, secondary-field targets/sources and unknown source types stay metadata-only; missing/unsupported targets emit a warning. | [Prefills](https://docs.jadu.net/central/form-management/forms/prefills/) |
 | URL parameter injection, previous answer/repeatable/matrix prefills, Jadu Connect value prefills | **Preserved only** (their serialized `sourceType` values are not fully documented publicly). | [URL injection](https://docs.jadu.net/central/form-management/forms/prefills/url-prefill), [Repeatable prefills](https://docs.jadu.net/central/form-management/forms/prefills/prefill-repeatables) |
 | Variables (answer/label, metadata, user, form, case/task, PayBridge, OnBase, etc.) | **Preserved in formulas/placeholders where present**; runtime metadata variables (`Form - Reference No`, `User - *`, etc.) are not populated automatically. | [Variables](https://docs.jadu.net/central/form-management/forms/variables/) |
 
@@ -155,7 +156,44 @@ same source page, rule number and target are treated as alternatives (OR).
 | Shared page approval workflow, page versioning, datasets, data export, connectors | **Out of scope** — platform features not part of the converter's form model. | [Visibility of a page](https://docs.jadu.net/central/form-management/forms/templates/shared-specific) |
 | Integrated components (address/LLPG lookups, Bartec, Blue Badge, OnBase, PayBridge check digit, etc.) | **Preserved only** in field metadata; lookup execution is not implemented. | [Integrated components](https://docs.jadu.net/central/form-management/forms/templates/elements/integrated-components/) |
 
+### Scripting with the JavaScript API
+
+Jadu exports describe questions, logics, branching, prefills and actions rather
+than shipping executable client script. Hosts that need equivalent in-browser
+behaviour can use [`NeutralFormApi`](form-format.md#javascript-api):
+
+| Jadu capability | Common-format equivalent |
+| --- | --- |
+| Question and section visibility (`triggerQuestion*`, `hideInitially`, conditional sections, repeatable sections) | Declarative `visibleWhen` on groups/repeaters and flow routes; runtime overrides with `showField` / `hideField` / `showSection` / `hideSection`; state via `getFieldState` |
+| Maths, literal, conditional and predefined logics | Maths/literal logics become calculated fields, conditional logics become `if(...)` formulas; read with `getFieldValue` / `getValues`, extend with `registerFunction` and `evaluateExpression`; predefined (GUID) logics remain metadata and can be supplied as host functions |
+| Prefills (answer/logic/variable sources) | Static answer/logic prefills map to defaults/formulas (or preserved metadata where conditional); hosts can apply runtime prefills with `setFieldValue` / `setValues` and store settings with `getVariable` / `setVariable` |
+| Branching rules and page routing | Flow stages/routes; navigate or inspect with `getFlowProgress`, `getStage`, `goToStage`, `next`, `previous`, `currentStageId`, `stageChange` |
+| Rule conditions, action templates, notifications, payments and CRM integrations | Rule guards become action `when` expressions; actions are declarative `payload.actions` performed by the host via `onSubmit`; lifecycle via `submit` / `submitted` events and `getResult()`; payment/CRM/PDF integrations remain host adapters |
+| Variables, placeholders and data retention | Placeholders resolve through values/formulas and `getVariables`; host variables via `setVariable` / `variable("name")`; retention policies remain metadata (host storage concern) |
+| Page-visited, channel, user-type and date/time clauses | Field/date clauses translate to Crown Expression where supported; runtime-only clauses stay disabled/preserved metadata and can be enforced by host scripts using state/variables |
+
 ### Reverse export (common format → Jadu)
 
 Not implemented. There is no public XFP schema or official writer to validate
 against, and the two observed generations differ in structure.
+
+`exportNeutralToJaduFiles(form, { shape?: "builder" })` returns `{ files, issues }`;
+`exportNeutralToJaduZip(form, options)` returns ZIP bytes. The writer emits the
+builder package layout accepted by `jaduFilesToNeutral`:
+
+- `form.json` with title, form id and description;
+- `structure/pages.json` and `page-templates/<id>-<slug>.json` with page
+  sections/questions, nested sections for groups, repeatable sections for
+  repeaters and section triggers for simple conditional visibility;
+- `structure/branching.json` for page order, the start page and route
+  conditions;
+- `actions/rules/*.json` and `actions/templates/*.json` with inline
+  `contentPlaceholders` for supported action mappings (completion message,
+  email, create-case/integration and custom actions);
+- `misc/logics/*.json` for calculated fields whose formulas fit the Jadu logic
+  subset.
+
+All template/rule/action/logic ids and component GUIDs are deterministic
+functions of the form id and field/action keys. Unsupported features are
+reported as conversion issues; the supported subset round-trips through
+`jaduFilesToNeutral`. The legacy PHP `.tar` layout is not exported.

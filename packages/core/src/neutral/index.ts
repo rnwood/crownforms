@@ -17,7 +17,10 @@ export * from "./jadu";
 export * from "./powerpages";
 export * from "./powerpages-condition";
 export * from "./export";
+export * from "./goss-export";
+export * from "./jadu-export";
 export * from "./engine";
+export * from "./api";
 
 export interface ConvertToNeutralOptions {
   format?: ImportFormat | "auto";

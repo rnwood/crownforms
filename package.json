@@ -13,7 +13,7 @@
     "build": "pnpm --filter @crownforms/core build && pnpm --filter @crownforms/renderer build && pnpm --filter @crownforms/playground build",
     "preview": "pnpm --filter @crownforms/playground preview",
     "typecheck": "pnpm -r --if-present typecheck",
-    "test": "pnpm --filter @crownforms/core test && pnpm --filter @crownforms/renderer test",
+    "test": "pnpm --filter @crownforms/core test && pnpm --filter @crownforms/renderer test && pnpm --filter @crownforms/playground test",
     "test:corpus": "pnpm --filter @crownforms/core test:corpus",
     "test:e2e": "pnpm --filter @crownforms/playground test:e2e",
     "test:all": "pnpm test && pnpm build && pnpm test:e2e",

@@ -130,7 +130,7 @@ export function AdminOverview({ basePath }: { basePath: string }) {
         <>
           <div className={styles.statGrid}>
             {[
-              { label: "Published forms", value: data.forms, meta: "Current immutable versions", href: adminHref(basePath, "/forms") },
+              { label: "Published services", value: data.forms, meta: "Current immutable versions and flows", href: adminHref(basePath, "/forms") },
               { label: "Submissions", value: data.submissions, meta: "Stored completed submissions", href: adminHref(basePath, "/submissions") },
               { label: "Draft sessions", value: data.sessions.draft, meta: `${data.sessions.total} sessions in total`, href: adminHref(basePath, "/sessions?status=draft") },
               { label: "Submitted sessions", value: data.sessions.submitted, meta: "Pinned to submitted state", href: adminHref(basePath, "/sessions?status=submitted") },
@@ -193,7 +193,7 @@ export function AdminOverview({ basePath }: { basePath: string }) {
             <Panel title="Quick actions" description="Common administration tasks.">
               <div className={styles.quickActions}>
                 <LinkButton href={adminHref(basePath, "/forms")} appearance="subtle" icon={<Icon name="forms" size={16} />}>
-                  Forms &amp; containers
+                  Services &amp; flows
                 </LinkButton>
                 <LinkButton href={adminHref(basePath, "/submissions")} appearance="subtle" icon={<Icon name="submissions" size={16} />}>
                   Browse submissions

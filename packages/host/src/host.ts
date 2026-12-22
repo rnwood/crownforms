@@ -12,6 +12,7 @@ import {
   type FormAuthorityHttpOptions,
   type FormAuthorityOutboxEvent,
   type FormAuthorityServiceOptions,
+  type FormUploadOptions,
   type PublishedFormVersion,
 } from "@crownforms/server";
 import {
@@ -73,8 +74,14 @@ export interface CrownFormsHostOptions {
   principal?: FormAuthorityHttpOptions["principal"];
   /** Built-in Global Admin, All Authenticated Users and Anonymous Users teams, users, containers, scoped grants and identity provider configuration. */
   auth?: CrownFormsAuthOptions;
-  /** Authority service options except the store/action mode managed by the host. */
-  service?: Omit<FormAuthorityServiceOptions, "store" | "actionMode" | "onAction">;
+  /**
+   * File upload storage. Omit (or set false) to disable uploads and show a hint in
+   * the renderer. When supplied, bytes are stored under `directory` (default:
+   * `uploads/` beside the SQLite database, or in memory for ":memory:").
+   */
+  uploads?: false | FormUploadOptions;
+  /** Authority service options except the store/action mode/uploads managed by the host. */
+  service?: Omit<FormAuthorityServiceOptions, "store" | "actionMode" | "onAction" | "uploads">;
   /** Flow action handler (inline when outbox is disabled, otherwise called by the worker). */
   onAction?: FormAuthorityServiceOptions["onAction"];
   /** Durable action outbox worker; false runs actions inline with no queue. */
@@ -213,6 +220,7 @@ interface BootstrapConfig {
   page?: "login";
   requireLogin?: boolean;
   auth?: PublicAuthInfo;
+  uploads?: { enabled: boolean; maxBytes?: number; allowedTypes?: string[] };
 }
 
 function renderHostHtml(bootstrap: BootstrapConfig, title = "CrownForms", options: { devReload?: boolean } = {}): string {
@@ -453,6 +461,20 @@ export function createCrownFormsHost(options: CrownFormsHostOptions): CrownForms
     return isCookieToken(token) ? { id: token } : null;
   };
   const serviceOptions = options.service ?? {};
+  const uploadOptions: false | FormUploadOptions =
+    options.uploads === undefined || options.uploads === false || options.uploads.enabled === false
+      ? false
+      : {
+          ...options.uploads,
+          ...(options.uploads.directory || options.databasePath === ":memory:"
+            ? {}
+            : {
+                directory: path.join(
+                  path.dirname(path.resolve(options.databasePath)),
+                  "uploads",
+                ),
+              }),
+        };
   const service = new FormAuthorityService({
     ...serviceOptions,
     onSubmit:
@@ -462,6 +484,7 @@ export function createCrownFormsHost(options: CrownFormsHostOptions): CrownForms
     onAction: options.onAction,
     store,
     actionMode: outboxEnabled ? "outbox" : "inline",
+    uploads: uploadOptions,
   });
   const authorityHandler = createFormAuthorityFetchHandler(service, {
     principal: options.principal ?? publicPrincipalFor(cookieName),
@@ -558,6 +581,7 @@ export function createCrownFormsHost(options: CrownFormsHostOptions): CrownForms
       basePath,
       forms,
       ...(authRequest ? { auth: auth.publicAuthInfo(authRequest) } : {}),
+      ...(service.uploadsEnabled ? { uploads: service.uploadCapabilities } : {}),
     };
   };
 
@@ -816,10 +840,12 @@ export function createCrownFormsHost(options: CrownFormsHostOptions): CrownForms
       return true;
     };
     const isEmbedApi = relativePath === "/embed/api" || relativePath.startsWith("/embed/api/");
+    const isUploadPath = relativePath === "/uploads" || relativePath.startsWith("/uploads/");
     if (
       (isEmbedApi && options.ui !== false) ||
       relativePath === "/v1" ||
-      relativePath.startsWith("/v1/")
+      relativePath.startsWith("/v1/") ||
+      isUploadPath
     ) {
       if (await apiRequiresLogin(relativePath)) {
         sendJson(response, 401, {

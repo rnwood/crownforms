@@ -171,11 +171,14 @@ export function validateField(
         String(maxCount),
       );
     }
-    const maxSizeMb = parseNonNegativeInt(props.maximumFileSize);
-    if (maxSizeMb !== undefined && maxSizeMb > 0) {
+    // AchieveForms stores maximumFileSize in KB (for example "10240" = 10 MB).
+    const maxSizeKb = parseNonNegativeInt(props.maximumFileSize);
+    if (maxSizeKb !== undefined && maxSizeKb > 0) {
+      const maxSizeBytes = maxSizeKb * 1024;
+      const maxSizeMb = maxSizeKb / 1024;
       for (const file of files) {
         const size = (file as { size?: unknown })?.size;
-        if (typeof size === "number" && size > maxSizeMb * 1024 * 1024) {
+        if (typeof size === "number" && size > maxSizeBytes) {
           return interpolate(
             props.maximumFileSizeMessage || "Each file must be smaller than _max_size_ MB",
             "Each file must be smaller than _max_size_ MB",
@@ -183,13 +186,19 @@ export function validateField(
         }
       }
     }
-    const extensions = Array.isArray(props.fileType) ? props.fileType : [];
+    // fileType entries may themselves contain comma/whitespace separated lists,
+    // for example [".doc, .docx", ".jpeg, .jpg, .jpe", ".pdf"].
+    const extensions = (Array.isArray(props.fileType) ? props.fileType : [])
+      .flatMap((entry) => String(entry).split(/[,\s]+/))
+      .map((entry) => entry.trim().toLowerCase())
+      .filter(Boolean)
+      .map((entry) => (entry.startsWith(".") ? entry : `.${entry}`));
     if (extensions.length > 0) {
       for (const file of files) {
         const name = (file as { name?: unknown })?.name;
         if (typeof name === "string") {
           const leaf = name.toLowerCase();
-          const accepted = extensions.some((extension) => leaf.endsWith(String(extension).replace(/^\./, ".").toLowerCase()) || leaf.endsWith(String(extension).toLowerCase()));
+          const accepted = extensions.some((extension) => leaf.endsWith(extension));
           if (!accepted) {
             return interpolate(props.fileTypeMessage || "The selected file must be a _file_type_", "The selected file must be a _file_type_").replaceAll(
               "_file_type_",

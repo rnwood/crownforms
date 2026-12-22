@@ -27,6 +27,7 @@ import {
   CodeRegular,
   DeleteRegular,
   EditRegular,
+  FlowchartRegular,
   FolderRegular,
   FormRegular,
   HistoryRegular,
@@ -46,6 +47,7 @@ import { formatDateTime } from "../format";
 import { AccessGrants } from "./AccessGrants";
 import { AdminImportExampleDialog } from "./AdminImportExampleDialog";
 import { AdminModal } from "./AdminModal";
+import { FlowBadges, flowCountsSummary } from "./FormFlowPanel";
 import { FormEmbedDialog } from "./FormEmbedDialog";
 import { FormVersionsDialog } from "./FormVersionsDialog";
 import { RowActionsMenu } from "./GridActions";
@@ -74,13 +76,21 @@ const useStyles = makeStyles({
     flex: "1 1 280px",
     maxWidth: "480px",
   },
+  flowFilter: {
+    minWidth: "170px",
+  },
+  pageHint: {
+    margin: 0,
+    color: tokens.colorNeutralForeground2,
+    fontSize: tokens.fontSizeBase300,
+  },
   tableWrap: {
     width: "100%",
     overflowX: "auto",
     borderTop: `1px solid ${tokens.colorNeutralStroke2}`,
   },
   table: {
-    minWidth: "760px",
+    minWidth: "980px",
   },
   clickableRow: {
     cursor: "pointer",
@@ -163,6 +173,19 @@ const useStyles = makeStyles({
     display: "flex",
     flexWrap: "wrap",
     gap: "4px",
+    marginTop: "4px",
+  },
+  flowCell: {
+    minWidth: "190px",
+  },
+  flowLink: {
+    display: "inline-block",
+    marginTop: "4px",
+    color: tokens.colorBrandForegroundLink,
+    fontSize: tokens.fontSizeBase300,
+    fontWeight: tokens.fontWeightSemibold,
+    textDecoration: "none",
+    ":hover": { textDecoration: "underline" },
   },
   accessIcons: {
     display: "inline-flex",
@@ -236,6 +259,7 @@ export function AdminBuildPage({
   );
 
   const [filter, setFilter] = useState("");
+  const [flowFilter, setFlowFilter] = useState<"all" | "multi-stage" | "branching" | "single-stage" | "no-flow">("all");
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [importOpen, setImportOpen] = useState(openImportOnMount);
   const [embedForm, setEmbedForm] = useState<{ id: string; title: string } | null>(null);
@@ -288,29 +312,54 @@ export function AdminBuildPage({
   }, [containers, forms]);
 
   const needle = filter.trim().toLowerCase();
-  const matchesForm = (form: AdminFormListItem): boolean =>
-    !needle ||
-    `${form.title} ${form.id} ${form.description ?? ""} ${form.containerName ?? ""}`.toLowerCase().includes(needle);
+  const matchesFlowFilter = (form: AdminFormListItem): boolean => {
+    switch (flowFilter) {
+      case "multi-stage":
+        return form.flow.isMultiStage;
+      case "branching":
+        return form.flow.hasBranching;
+      case "single-stage":
+        return form.flow.stageCount > 0 && !form.flow.isMultiStage;
+      case "no-flow":
+        return form.flow.stageCount === 0;
+      default:
+        return true;
+    }
+  };
+  const matchesForm = (form: AdminFormListItem): boolean => {
+    if (!matchesFlowFilter(form)) return false;
+    if (!needle) return true;
+    const flowText = [form.flow.name ?? "", ...form.flow.stages.map((stage) => `${stage.title} ${stage.id} ${stage.type}`)]
+      .join(" ")
+      .toLowerCase();
+    return `${form.title} ${form.id} ${form.description ?? ""} ${form.containerName ?? ""} ${flowText}`
+      .toLowerCase()
+      .includes(needle);
+  };
   const matchesContainer = (container: AdminContainer): boolean =>
     !needle || `${container.name} ${container.description} ${container.id}`.toLowerCase().includes(needle);
 
   const visibleContainers = useMemo(() => {
+    const filtering = Boolean(needle) || flowFilter !== "all";
     return containers
       .map((container) => {
         const allForms = grouped.map.get(container.id) ?? [];
-        const selfMatch = matchesContainer(container);
         const matchingForms = allForms.filter(matchesForm);
-        if (needle && !selfMatch && matchingForms.length === 0) return null;
-        return { container, forms: needle && !selfMatch ? matchingForms : allForms };
+        if (!filtering) return { container, forms: allForms };
+        const selfMatch = matchesContainer(container);
+        if (needle && selfMatch && flowFilter === "all") return { container, forms: allForms };
+        if (matchingForms.length === 0) return null;
+        return { container, forms: matchingForms };
       })
       .filter((entry): entry is { container: AdminContainer; forms: AdminFormListItem[] } => entry !== null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [containers, grouped, needle]);
+  }, [containers, grouped, needle, flowFilter]);
   const visibleUnassigned = useMemo(
     () => grouped.unassigned.filter(matchesForm),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [grouped.unassigned, needle],
+    [grouped.unassigned, needle, flowFilter],
   );
+  const multiStageCount = forms.filter((form) => form.flow.isMultiStage).length;
   const visibleRows = visibleContainers.reduce((total, entry) => total + 1 + entry.forms.length, 0) + visibleUnassigned.length;
 
   const permissionsContainer = permissionsContainerId
@@ -456,10 +505,10 @@ export function AdminBuildPage({
   return (
     <div className="cf-admin-page">
       <PageHeader
-        title="Forms & containers"
-        description="Containers group forms for scoped access. Select a form to open it in the designer; drag a form onto a container or use Move to reassign it. Examples, new forms and published versions all start from here."
+        title="Services & flows"
+        description="Each service is a form plus the flow of stages, routes and actions that runs it. Containers group services for scoped access. Select a service to open its flow editor; use View flow to inspect its flow or Edit form on a step to change its questions."
         actions={
-          <Toolbar aria-label="Forms and containers actions">
+          <Toolbar aria-label="Services and flows actions">
             <ToolbarButton icon={<ArrowClockwiseRegular />} onClick={reload} disabled={loading}>
               Refresh
             </ToolbarButton>
@@ -476,6 +525,11 @@ export function AdminBuildPage({
         }
       />
 
+      <p className={styles.pageHint}>
+        Each service is a form plus its flow. Containers group services for scoped access; use the Flow column to open
+        the flow editor or filter services by flow shape.
+      </p>
+
       {notice ? (
         <Notice intent="success" onDismiss={() => setNotice(null)}>
           {notice}
@@ -486,13 +540,13 @@ export function AdminBuildPage({
           {actionError}
         </Notice>
       ) : null}
-      {loading && !data ? <LoadingPanel label="Loading containers and forms…" /> : null}
+      {loading && !data ? <LoadingPanel label="Loading services and flows…" /> : null}
       {error ? <ErrorPanel message={error} onRetry={reload} /> : null}
 
       {data && !hasAnything ? (
         <Panel>
           <EmptyState
-            title="No containers or forms yet"
+            title="No services or containers yet"
             action={
               <div className={styles.emptyActions}>
                 <Button appearance="primary" icon={<ArrowDownloadRegular />} onClick={() => setImportOpen(true)}>
@@ -507,8 +561,8 @@ export function AdminBuildPage({
               </div>
             }
           >
-            Create a form, create a container, or import an example into the designer. Imported examples and new forms are
-            not live until you publish them.
+            Create a form, create a container, or import an example into the flow editor. Imported examples and new
+            forms are not live until you publish them.
           </EmptyState>
         </Panel>
       ) : null}
@@ -518,29 +572,43 @@ export function AdminBuildPage({
           <div className={styles.filters}>
             <Input
               className={styles.search}
-              aria-label="Search containers and forms"
+              aria-label="Search services and flows"
               contentBefore={<SearchRegular />}
               type="search"
-              placeholder="Search containers, forms, IDs or descriptions"
+              placeholder="Search services, forms, flow stages, IDs or descriptions"
               value={filter}
               onChange={(event) => setFilter(event.currentTarget.value)}
             />
+            <Select
+              className={styles.flowFilter}
+              aria-label="Filter services by flow"
+              value={flowFilter}
+              onChange={(event) => setFlowFilter(event.currentTarget.value as typeof flowFilter)}
+            >
+              <option value="all">All flows</option>
+              <option value="multi-stage">Multi-stage</option>
+              <option value="branching">Branching</option>
+              <option value="single-stage">Single-stage</option>
+              <option value="no-flow">No flow</option>
+            </Select>
             <Text size={200} style={{ color: tokens.colorNeutralForeground3, marginLeft: "auto" }}>
-              {visibleRows} of {containers.length + forms.length} rows · {containers.length} containers · {forms.length} forms
+              {visibleRows} of {containers.length + forms.length} rows · {containers.length} containers · {forms.length} services ·{" "}
+              {multiStageCount} multi-stage
             </Text>
           </div>
           {visibleRows === 0 ? (
             <div style={{ padding: "0 16px 16px" }}>
-              <EmptyState title="No containers or forms match">
-                Clear the search to see all containers and forms.
+              <EmptyState title="No services or containers match">
+                Clear the search or flow filter to see all services and containers.
               </EmptyState>
             </div>
           ) : (
             <div className={styles.tableWrap}>
-              <Table role="treegrid" aria-label="Containers and forms" size="small" className={styles.table}>
+              <Table role="treegrid" aria-label="Containers and services" size="small" className={styles.table}>
                 <TableHeader>
                   <TableRow>
-                    <TableHeaderCell className={styles.headerCell}>Container / form</TableHeaderCell>
+                    <TableHeaderCell className={styles.headerCell}>Container / service</TableHeaderCell>
+                    <TableHeaderCell className={styles.headerCell}>Flow</TableHeaderCell>
                     <TableHeaderCell className={styles.headerCell}>Details</TableHeaderCell>
                     <TableHeaderCell className={styles.headerCell}>Access</TableHeaderCell>
                     <TableHeaderCell className={styles.headerCell}>Actions</TableHeaderCell>
@@ -822,9 +890,10 @@ function ContainerRows({
             </div>
           </div>
         </TableCell>
+        <TableCell className={styles.tableCell} />
         <TableCell className={styles.tableCell}>
           <div>
-            {container.formCount} {container.formCount === 1 ? "form" : "forms"}
+            {container.formCount} {container.formCount === 1 ? "service" : "services"}
           </div>
           <div className={styles.subtle}>Updated {formatDateTime(container.updatedAt)}</div>
         </TableCell>
@@ -913,12 +982,30 @@ function FormRow({
         <div className={styles.treeName} style={{ paddingLeft: indented ? "60px" : "28px" }}>
           <FormRegular className={styles.treeIcon} aria-hidden="true" />
           <div style={{ minWidth: 0 }}>
-            <Link className={styles.formLink} href={designerHref} title="Open in designer">
+            <Link className={styles.formLink} href={designerHref} title="Open flow editor">
               {form.title}
             </Link>
             {form.description ? <div className={styles.subtle}>{form.description}</div> : null}
           </div>
         </div>
+      </TableCell>
+      <TableCell className={mergeClasses(styles.tableCell, styles.flowCell)}>
+        {form.flow.stageCount === 0 ? (
+          <span className={styles.subtle}>No flow</span>
+        ) : (
+          <>
+            <div>{flowCountsSummary(form.flow)}</div>
+            <div className={styles.badges}>
+              <FlowBadges flow={form.flow} />
+            </div>
+            <Link
+              className={styles.flowLink}
+              href={adminHref(basePath, `/forms/${encodeURIComponent(form.id)}?tab=flow`)}
+            >
+              View flow<span className="cf-visually-hidden"> for {form.title}</span>
+            </Link>
+          </>
+        )}
       </TableCell>
       <TableCell className={styles.tableCell}>
         <div className={styles.subtle}>Published {formatDateTime(form.publishedAt)}</div>
@@ -957,12 +1044,18 @@ function FormRow({
         <RowActionsMenu
           label={form.title}
           actions={[
-            { id: "design", label: "Open in designer", icon: <EditRegular />, onSelect: onOpen },
+            { id: "design", label: "Open flow editor", icon: <EditRegular />, onSelect: onOpen },
+            {
+              id: "flow",
+              label: "View flow",
+              icon: <FlowchartRegular />,
+              onSelect: () => navigate(adminHref(basePath, `/forms/${encodeURIComponent(form.id)}?tab=flow`)),
+            },
             { id: "embed", label: "Embed", icon: <CodeRegular />, onSelect: onEmbed },
             { id: "versions", label: "Versions", icon: <HistoryRegular />, onSelect: onVersions },
             {
               id: "access",
-              label: "Access & settings",
+              label: "Service details & access",
               icon: <SettingsRegular />,
               onSelect: () => navigate(adminHref(basePath, `/forms/${encodeURIComponent(form.id)}`)),
             },

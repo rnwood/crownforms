@@ -1,5 +1,5 @@
 import type { CrownFormulaFunction } from "../expression/formula";
-import type { FormChoice, FormDefinition, FormFieldType } from "../model/types";
+import type { FormChoice, FormDefinition, FormFieldType, FormValidation } from "../model/types";
 import type {
   FormEngineSnapshot,
   FormFlowProgress,
@@ -44,6 +44,11 @@ export interface AuthoritativeFieldView {
   lookup?: boolean;
   options?: FormChoice[];
   multiple?: boolean;
+  allowOther?: boolean;
+  otherLabel?: string;
+  /** Companion free-text value for an `allowOther` field. */
+  otherValue?: string;
+  validation?: FormValidation;
   selectLabel?: string;
   addLabel?: string;
   removeLabel?: string;

@@ -4,6 +4,9 @@ import {
   Button,
   Field,
   Input,
+  MessageBar,
+  MessageBarBody,
+  MessageBarTitle,
   Tab,
   TabList,
   Text,
@@ -21,19 +24,31 @@ import {
   CheckmarkRegular,
   CodeRegular,
   EditRegular,
+  FlowchartRegular,
   HistoryRegular,
   InfoRegular,
   OpenRegular,
   SaveRegular,
   SettingsRegular,
 } from "@fluentui/react-icons";
-import { convertToForm, exportToAchieveTree, type FormDefinition, type FormTree } from "@crownforms/core";
+import {
+  convertToForm,
+  exportToAchieveTreeWithIssues,
+  type ConversionIssue,
+  type FormFlow,
+  type FormTree,
+} from "@crownforms/core";
 import {
   FormDesignerWorkspace,
   cloneTree,
+  collectTreeExportIssues,
   createBlankTree,
+  createInitialFlow,
   downloadTreeJson,
+  flowSectionsFromTree,
   parseImportedTree,
+  reconcileFlowWithSections,
+  reconcilePublishedDefinition,
 } from "@crownforms/designer";
 import type { AdminFormDetailResponse, AdminFormVersionSummary, AdminPublishResponse } from "../../admin-types";
 import { adminApi, getErrorMessage } from "../api";
@@ -42,6 +57,8 @@ import { ErrorPanel, LoadingPanel, Notice, PageHeader, Panel, StatusBadge } from
 import { adminHref, navigate, publicFormHref } from "../router";
 import { downloadJson, formatDateTime } from "../format";
 import { DataTable, type DataTableColumn } from "./DataTable";
+import { FlowEditor } from "./FlowEditor";
+import { structureSummary } from "./FormFlowPanel";
 import { FormAccessPanel } from "./FormAccessPanel";
 import { FormEmbedInstructions } from "./FormEmbedDialog";
 import { RowActionsMenu } from "./GridActions";
@@ -101,6 +118,24 @@ const useStyles = makeStyles({
   canvas: {
     minWidth: 0,
   },
+  flowPanel: {
+    flex: "1 1 auto",
+    minHeight: 0,
+    padding: "12px 24px 24px",
+    minWidth: 0,
+    display: "flex",
+    flexDirection: "column",
+    overflow: "auto",
+  },
+  editorToolbar: {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "8px",
+    padding: "10px 16px",
+    borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+  },
   stack: {
     display: "flex",
     flexDirection: "column",
@@ -113,6 +148,11 @@ const useStyles = makeStyles({
     alignItems: "center",
   },
   subtle: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
+  issueList: {
+    marginTop: 0,
+    marginBottom: 0,
+    paddingLeft: "20px",
+  },
 });
 
 function slugifyFormId(name: string): string {
@@ -124,49 +164,12 @@ function slugifyFormId(name: string): string {
   return slug || "new-form";
 }
 
-/**
- * Merge designer output back into common format for publishing.
- * For existing forms with the same section count, section ids and custom flow
- * definitions are preserved so published versions remain flow-compatible.
- */
-function buildPublishedDefinition(
-  original: FormDefinition | null,
-  converted: FormDefinition,
-  formId: string,
-  tree: FormTree,
-): FormDefinition {
-  const next = structuredClone(converted);
-  if (original) {
-    next.id = original.id;
-    if (next.sections.length === original.sections.length) {
-      next.sections = next.sections.map((section, index) => ({
-        ...section,
-        id: original.sections[index]!.id,
-      }));
-      if (original.flow) {
-        const flow = structuredClone(original.flow);
-        for (const stage of flow.stages) {
-          if (stage.type !== "form" || !stage.sectionId) continue;
-          const matched = next.sections.find((section) => section.id === stage.sectionId);
-          if (matched) stage.title = matched.title || stage.title;
-        }
-        next.flow = flow;
-      }
-    }
-    if (original.metadata) next.metadata = { ...(next.metadata ?? {}), ...original.metadata };
-  } else {
-    next.id = formId;
-  }
-  const name = tree.root.formName.trim();
-  if (name) {
-    next.name = name;
-    next.title = name;
-  }
-  if (tree.root.formDescription !== undefined) next.description = tree.root.formDescription;
-  return next;
+function formatExportIssue(issue: ConversionIssue): string {
+  const path = issue.path ? ` (${issue.path})` : "";
+  return `[${issue.severity}] ${issue.code}: ${issue.message}${path}`;
 }
 
-type DesignerTab = "designer" | "details" | "versions" | "access" | "embed";
+type DesignerTab = "flow" | "designer" | "details" | "versions" | "access" | "embed";
 
 export function AdminFormDesigner({
   basePath,
@@ -191,12 +194,12 @@ export function AdminFormDesigner({
             title="Import an example"
             back={
               <a className={styles.back} href={adminHref(basePath, "/forms")}>
-                <ArrowLeftRegular /> Back to forms &amp; containers
+                <ArrowLeftRegular /> Back to services &amp; flows
               </a>
             }
           />
           <Notice intent="warning">
-            No imported example was found in this browser session. Return to Forms &amp; containers and choose Import
+            No imported example was found in this browser session. Return to Services &amp; flows and choose Import
             example again.
           </Notice>
         </div>
@@ -243,7 +246,7 @@ function RedirectToBuild({ basePath }: { basePath: string }) {
   useEffect(() => {
     navigate(adminHref(basePath, "/forms"), { replace: true });
   }, [basePath]);
-  return <LoadingPanel label="Opening forms & containers…" />;
+  return <LoadingPanel label="Opening services & flows…" />;
 }
 
 function AdminDesignerLoader({
@@ -268,32 +271,34 @@ function AdminDesignerLoader({
   );
   const backLink = (
     <a className={styles.back} href={adminHref(basePath, "/forms")}>
-      <ArrowLeftRegular /> Back to forms &amp; containers
+      <ArrowLeftRegular /> Back to services &amp; flows
     </a>
   );
 
   if (loading && !data) {
     return (
       <div className="cf-admin-page">
-        <PageHeader title="Form designer" back={backLink} />
-        <LoadingPanel label="Loading form for design…" />
+        <PageHeader title="Flow editor" back={backLink} />
+        <LoadingPanel label="Loading flow and form for editing…" />
       </div>
     );
   }
   if (error && !data) {
     return (
       <div className="cf-admin-page">
-        <PageHeader title="Form designer" back={backLink} />
+        <PageHeader title="Flow editor" back={backLink} />
         <ErrorPanel message={error} onRetry={reload} />
       </div>
     );
   }
   if (!data) return null;
+  const exported = exportToAchieveTreeWithIssues(data.definition);
   return (
     <AdminDesignerEditor
       basePath={basePath}
       original={data}
-      initialTree={exportToAchieveTree(data.definition)}
+      initialTree={exported.tree}
+      initialExportIssues={exported.issues}
       publishedVersion={publishedVersion}
     />
   );
@@ -303,12 +308,14 @@ function AdminDesignerEditor({
   basePath,
   original: initialOriginal,
   initialTree,
+  initialExportIssues,
   importSource,
   publishedVersion,
 }: {
   basePath: string;
   original: AdminFormDetailResponse | null;
   initialTree: FormTree;
+  initialExportIssues?: ConversionIssue[];
   importSource?: string;
   publishedVersion?: string;
 }) {
@@ -316,6 +323,22 @@ function AdminDesignerEditor({
   const [original, setOriginal] = useState<AdminFormDetailResponse | null>(initialOriginal);
   const [tree, setTree] = useState<FormTree>(() => cloneTree(initialTree));
   const [baselineTree] = useState<FormTree>(() => cloneTree(initialTree));
+  const [baselineFlow] = useState<FormFlow>(() =>
+    createInitialFlow(
+      initialTree,
+      initialOriginal?.definition.flow ?? null,
+      initialOriginal?.definition.sections ?? null,
+    ),
+  );
+  const [flowDraft, setFlowDraft] = useState<FormFlow>(() => structuredClone(baselineFlow));
+  const [flowSelectedStageId, setFlowSelectedStageId] = useState<string | null>(
+    () => baselineFlow.start || baselineFlow.stages[0]?.id || null,
+  );
+  const [formFocusNodeId, setFormFocusNodeId] = useState<string | undefined>(undefined);
+  const [baselineIssues] = useState<ConversionIssue[]>(() => initialExportIssues ?? []);
+  const [storedIssues, setStoredIssues] = useState<ConversionIssue[] | null>(() =>
+    initialExportIssues ? [...initialExportIssues] : null,
+  );
   const [dirty, setDirty] = useState(false);
   const [newFormId, setNewFormId] = useState("");
   const [versionLabel, setVersionLabel] = useState("");
@@ -329,7 +352,7 @@ function AdminDesignerEditor({
   });
   const [actionError, setActionError] = useState<string | null>(null);
   const [activatingVersion, setActivatingVersion] = useState<string | null>(null);
-  const [tab, setTab] = useState<DesignerTab>("designer");
+  const [tab, setTab] = useState<DesignerTab>("flow");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -347,6 +370,35 @@ function AdminDesignerEditor({
     const fields = sections.reduce((total, section) => total + (section.fields?.length ?? 0), 0);
     return { sections: sections.length, fields, subforms: Object.keys(tree.subforms ?? {}).length };
   }, [tree]);
+
+  const flowSections = useMemo(() => {
+    try {
+      return flowSectionsFromTree(tree, original?.definition.sections ?? null);
+    } catch {
+      return [];
+    }
+  }, [tree, original?.definition.sections]);
+  const effectiveFlow = useMemo(
+    () => (flowSections.length > 0 ? reconcileFlowWithSections(flowDraft, flowSections) : flowDraft),
+    [flowDraft, flowSections],
+  );
+  const selectedFlowStage = effectiveFlow.stages.find((stage) => stage.id === flowSelectedStageId) ?? null;
+  const liveExportIssues = useMemo(() => collectTreeExportIssues(tree), [tree]);
+  const exportIssues = storedIssues ?? liveExportIssues;
+
+  const handleFlowChange = (next: FormFlow): void => {
+    setFlowDraft(next);
+    setStoredIssues(null);
+    setDirty(true);
+    setActionError(null);
+  };
+
+  const handleEditFormFromFlow = (sectionId: string, stageId: string): void => {
+    const sectionIndex = flowSections.findIndex((section) => section.id === sectionId);
+    setFlowSelectedStageId(stageId);
+    setFormFocusNodeId(sectionIndex >= 0 ? `form/s${sectionIndex}` : undefined);
+    setTab("designer");
+  };
 
   const backTarget = adminHref(basePath, "/forms");
   const confirmDiscard = (message: string): boolean => !dirty || window.confirm(message);
@@ -370,6 +422,10 @@ function AdminDesignerEditor({
   const handleReset = (): void => {
     if (!confirmDiscard("Discard your changes and restore the loaded definition?")) return;
     setTree(cloneTree(baselineTree));
+    setFlowDraft(structuredClone(baselineFlow));
+    setFlowSelectedStageId(baselineFlow.start || baselineFlow.stages[0]?.id || null);
+    setFormFocusNodeId(undefined);
+    setStoredIssues(initialExportIssues ? [...baselineIssues] : null);
     setDirty(false);
     setActionError(null);
     setNotice({ intent: "info", text: "Restored the loaded definition." });
@@ -387,7 +443,12 @@ function AdminDesignerEditor({
     try {
       const imported = parseImportedTree(await file.text(), file.name);
       if (dirty && !window.confirm("Replace the current designer contents with the imported file?")) return;
+      const importedFlow = createInitialFlow(imported);
       setTree(cloneTree(imported));
+      setFlowDraft(importedFlow);
+      setFlowSelectedStageId(importedFlow.start || importedFlow.stages[0]?.id || null);
+      setFormFocusNodeId(undefined);
+      setStoredIssues(null);
       setDirty(true);
       setActionError(null);
       setNotice({ intent: "info", text: `Imported ${file.name}. Publish to make it available to forms.` });
@@ -460,10 +521,43 @@ function AdminDesignerEditor({
       setActionError("Enter a form name before publishing.");
       return;
     }
+    let convertedResult: ReturnType<typeof convertToForm>;
+    let publishIssues: ConversionIssue[];
+    try {
+      convertedResult = convertToForm(structuredClone(tree));
+      publishIssues = exportToAchieveTreeWithIssues(convertedResult.form).issues;
+    } catch (reason: unknown) {
+      setActionError(getErrorMessage(reason));
+      return;
+    }
+    if (publishIssues.length > 0) {
+      if (publishIssues.some((issue) => issue.severity === "error")) {
+        setActionError(
+          `Cannot publish until these export errors are fixed:\n${publishIssues
+            .filter((issue) => issue.severity === "error")
+            .map(formatExportIssue)
+            .join("\n")}`,
+        );
+        return;
+      }
+      const preview = publishIssues.slice(0, 8).map(formatExportIssue).join("\n");
+      const more = publishIssues.length > 8 ? `\n… and ${publishIssues.length - 8} more.` : "";
+      const proceed = window.confirm(
+        `Exporting this form reported ${publishIssues.length} warning${
+          publishIssues.length === 1 ? "" : "s"
+        }:\n\n${preview}${more}\n\nPublish anyway?`,
+      );
+      if (!proceed) return;
+    }
     setPublishing(true);
     try {
-      const convertedResult = convertToForm(structuredClone(tree));
-      const definition = buildPublishedDefinition(original?.definition ?? null, convertedResult.form, formId, tree);
+      const definition = reconcilePublishedDefinition(
+        original?.definition ?? null,
+        convertedResult.form,
+        formId,
+        tree,
+        effectiveFlow,
+      );
       const response = await adminApi<AdminPublishResponse>(basePath, "/forms/publish", {
         method: "POST",
         json: {
@@ -486,7 +580,7 @@ function AdminDesignerEditor({
 
   const backButton = (
     <Button appearance="subtle" size="small" icon={<ArrowLeftRegular />} onClick={handleBack}>
-      Back to forms &amp; containers
+      Back to services &amp; flows
     </Button>
   );
 
@@ -509,12 +603,8 @@ function AdminDesignerEditor({
     { id: "published", header: "Published", render: (version) => formatDateTime(version.publishedAt) },
     {
       id: "structure",
-      header: "Structure",
-      render: (version) => (
-        <span className={styles.subtle}>
-          {version.sections} sections · {version.fields} fields · {version.stages} stages
-        </span>
-      ),
+      header: "Sections & flow",
+      render: (version) => <span className={styles.subtle}>{structureSummary(version)}</span>,
     },
     {
       id: "actions",
@@ -525,7 +615,7 @@ function AdminDesignerEditor({
           actions={[
             {
               id: "open",
-              label: original?.selectedVersion === version.version ? "Editing this version" : "Open in designer",
+              label: original?.selectedVersion === version.version ? "Editing this version" : "Open in flow editor",
               icon: <EditRegular />,
               onSelect: () => switchVersion(version.version),
               disabled: original?.selectedVersion === version.version,
@@ -550,7 +640,7 @@ function AdminDesignerEditor({
         title={tree.root.formName || "Untitled form"}
         back={backButton}
         actions={
-          <Toolbar aria-label="Designer actions">
+          <Toolbar aria-label="Flow and form actions">
             <input
               ref={fileInputRef}
               type="file"
@@ -598,14 +688,39 @@ function AdminDesignerEditor({
           {actionError}
         </Notice>
       ) : null}
+      {exportIssues.length > 0 ? (
+        <MessageBar
+          intent={exportIssues.some((issue) => issue.severity === "error") ? "error" : "warning"}
+          data-testid="designer-export-issues"
+          style={{ marginTop: 8 }}
+        >
+          <MessageBarBody>
+            <MessageBarTitle>
+              Export issues ({exportIssues.length}) — review before publishing
+            </MessageBarTitle>
+            <ul className={styles.issueList}>
+              {exportIssues.map((issue, index) => (
+                <li key={`${issue.code}-${issue.path ?? ""}-${index}`}>
+                  <code>{issue.severity === "error" ? "Error" : "Warning"}</code> <code>{issue.code}</code>:{" "}
+                  {issue.message}
+                  {issue.path ? <span className={styles.subtle}> ({issue.path})</span> : null}
+                </li>
+              ))}
+            </ul>
+          </MessageBarBody>
+        </MessageBar>
+      ) : null}
 
       <TabList
         selectedValue={tab}
         onTabSelect={(_event, data) => setTab(data.value as DesignerTab)}
-        aria-label="Form designer sections"
+        aria-label="Form flow and editor sections"
       >
+        <Tab value="flow" icon={<FlowchartRegular />}>
+          Flow
+        </Tab>
         <Tab value="designer" icon={<EditRegular />}>
-          Designer
+          Form editor
         </Tab>
         <Tab value="details" icon={<InfoRegular />}>
           Form details
@@ -622,19 +737,51 @@ function AdminDesignerEditor({
       </TabList>
 
       <div className="cf-admin-tab-panel">
-      {tab === "designer" ? (
-        <div className={`cf-admin-designer-canvas ${styles.canvas}`}>
-          <FormDesignerWorkspace
-            tree={tree}
-            onChange={(next) => {
-              setTree(next);
-              setDirty(true);
-              setActionError(null);
-            }}
-            mode="gds"
-            embedded
+      {tab === "flow" ? (
+        <div className={styles.flowPanel}>
+          <FlowEditor
+            flow={effectiveFlow}
+            sections={flowSections}
+            selectedStageId={flowSelectedStageId}
+            onSelectStage={setFlowSelectedStageId}
+            onChange={handleFlowChange}
+            onEditForm={handleEditFormFromFlow}
           />
         </div>
+      ) : null}
+
+      {tab === "designer" ? (
+        <>
+          <div className={styles.editorToolbar}>
+            <Button
+              appearance="secondary"
+              size="small"
+              icon={<ArrowLeftRegular />}
+              onClick={() => setTab("flow")}
+            >
+              Back to flow
+            </Button>
+            <Text size={200} className={styles.subtle}>
+              {selectedFlowStage
+                ? `Editing form for flow step: ${selectedFlowStage.title || selectedFlowStage.id}`
+                : "Editing the form definition"}
+            </Text>
+          </div>
+          <div className={`cf-admin-designer-canvas ${styles.canvas}`}>
+            <FormDesignerWorkspace
+              tree={tree}
+              initialSelectedNodeId={formFocusNodeId}
+              onChange={(next) => {
+                setTree(next);
+                setStoredIssues(null);
+                setDirty(true);
+                setActionError(null);
+              }}
+              mode="gds"
+              embedded
+            />
+          </div>
+        </>
       ) : null}
 
       {tab === "details" ? (
@@ -698,7 +845,8 @@ function AdminDesignerEditor({
                 )}
               </div>
               <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
-                {stats.sections} sections · {stats.fields} fields · {stats.subforms} subforms
+                {stats.sections} sections · {stats.fields} fields · {stats.subforms} subforms ·{" "}
+                {effectiveFlow.stages.length} flow stages
               </Text>
             </div>
           </div>

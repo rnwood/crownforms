@@ -77,7 +77,7 @@ await page.waitForTimeout(400);
 await capture(page, "30-host-admin-overview.png", true);
 
 await goto(page, "/admin/forms");
-await page.getByRole("heading", { level: 1, name: "Forms & containers" }).waitFor();
+await page.getByRole("heading", { level: 1, name: "Services & flows" }).waitFor();
 await page.waitForTimeout(300);
 await capture(page, "31-host-admin-forms-containers.png");
 
@@ -103,6 +103,27 @@ await capture(page, "31b-host-admin-import-example.png");
 await importDialog.getByLabel("Filter examples").fill("Housing disrepair enquiry");
 await importDialog.getByRole("listitem").filter({ hasText: "Housing disrepair enquiry" }).first().getByRole("button").click();
 await page.locator(".cf-admin-page > header").getByRole("heading", { level: 1, name: "Housing disrepair enquiry" }).waitFor();
+await page.getByRole("heading", { level: 2, name: "Flow editor" }).waitFor();
+await page.getByTestId("flow-canvas").waitFor();
+await page.getByRole("group", { name: /^Flow step 1:/ }).waitFor();
+await page.waitForTimeout(600);
+await capture(page, "32a-host-admin-flow-editor.png");
+
+// Show a condition step selected in the flow editor's step inspector.
+await page.getByRole("button", { name: "Add condition stage" }).click();
+const flowInspector = page.getByRole("complementary", { name: "Flow inspector" });
+await flowInspector.getByRole("heading", { level: 2, name: "Condition" }).waitFor();
+await flowInspector.getByLabel("Step title").fill("Eligibility check");
+const stepCondition = flowInspector.getByRole("textbox", { name: "Step condition" });
+await stepCondition.click();
+await stepCondition.fill("contact == 'yes'");
+await flowInspector.getByRole("button", { name: "Add route", exact: true }).click();
+await page.waitForTimeout(500);
+await capture(page, "32e-host-admin-flow-step-editor.png");
+
+// Open the form editor from the flow editor and capture the Service Designer workspace.
+await page.getByRole("tab", { name: "Form editor", exact: true }).click();
+await page.getByRole("button", { name: "Show structure" }).waitFor();
 await page.waitForTimeout(500);
 await capture(page, "32-host-admin-form-designer.png");
 

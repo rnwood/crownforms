@@ -15,3 +15,4 @@ export {
   interpolateString,
 } from "./evaluator";
 export { isTruthy, toComparableString } from "./helpers";
+export { isBuiltinFunctionName } from "./builtins";

@@ -24,6 +24,7 @@ export function toFiniteNumber(value: unknown): number | null {
 
 export const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 export const UK_DATE_RE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/;
+const ISO_LOCAL_DATETIME_RE = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/;
 
 export function toTimestamp(value: unknown): number | null {
   if (value instanceof Date) return value.getTime();
@@ -33,6 +34,18 @@ export function toTimestamp(value: unknown): number | null {
   if (iso) return Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
   const uk = UK_DATE_RE.exec(trimmed);
   if (uk) return Date.UTC(Number(uk[3]), Number(uk[2]) - 1, Number(uk[1]));
+  const local = ISO_LOCAL_DATETIME_RE.exec(trimmed);
+  if (local) {
+    return Date.UTC(
+      Number(local[1]),
+      Number(local[2]) - 1,
+      Number(local[3]),
+      Number(local[4]),
+      Number(local[5]),
+      Number(local[6] ?? 0),
+      Number((local[7] ?? "").padEnd(3, "0") || 0),
+    );
+  }
   if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(trimmed)) {
     const parsed = Date.parse(trimmed.replace(" ", "T"));
     return Number.isNaN(parsed) ? null : parsed;
@@ -110,6 +123,20 @@ export function parseDateValue(value: unknown): Date | null {
   if (iso) return new Date(Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3])));
   const uk = UK_DATE_RE.exec(trimmed);
   if (uk) return new Date(Date.UTC(Number(uk[3]), Number(uk[2]) - 1, Number(uk[1])));
+  const local = ISO_LOCAL_DATETIME_RE.exec(trimmed);
+  if (local) {
+    return new Date(
+      Date.UTC(
+        Number(local[1]),
+        Number(local[2]) - 1,
+        Number(local[3]),
+        Number(local[4]),
+        Number(local[5]),
+        Number(local[6] ?? 0),
+        Number((local[7] ?? "").padEnd(3, "0") || 0),
+      ),
+    );
+  }
   const parsed = Date.parse(trimmed);
   return Number.isNaN(parsed) ? null : new Date(parsed);
 }

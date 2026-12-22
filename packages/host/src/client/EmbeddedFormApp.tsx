@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { createFormAuthorityClient } from "@crownforms/core";
 import { ServerFormRenderer } from "@crownforms/renderer";
 import type { BootstrapConfig } from "./bootstrap";
+import { createUploadsAdapter } from "./upload-client";
 
 const RESIZE_MESSAGE = "crownforms:embed:resize";
 
@@ -24,6 +25,15 @@ export function EmbeddedFormApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
   const client = useMemo(
     () => createFormAuthorityClient({ baseUrl: `${bootstrap.basePath}/embed/api` }),
     [bootstrap.basePath],
+  );
+  const uploads = useMemo(
+    () =>
+      createUploadsAdapter({
+        baseUrl: `${bootstrap.basePath}/embed/api`,
+        enabled: bootstrap.uploads?.enabled,
+        ...(bootstrap.uploads?.maxBytes !== undefined ? { maxBytes: bootstrap.uploads.maxBytes } : {}),
+      }),
+    [bootstrap.basePath, bootstrap.uploads?.enabled, bootstrap.uploads?.maxBytes],
   );
   const shellRef = useRef<HTMLDivElement>(null);
 
@@ -87,7 +97,7 @@ export function EmbeddedFormApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
           </p>
         </main>
       ) : form && formId ? (
-        <ServerFormRenderer key={form.id} client={client} formId={form.id} chrome={false} />
+        <ServerFormRenderer key={form.id} client={client} formId={form.id} uploads={uploads} chrome={false} />
       ) : (
         <main className="govuk-main-wrapper">
           <div className="govuk-error-summary" role="alert">

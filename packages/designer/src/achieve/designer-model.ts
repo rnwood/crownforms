@@ -60,6 +60,10 @@ export function fieldTypeLabel(type: string | undefined): string {
     autoLookup: "Auto lookup",
     button: "Button",
     line: "Divider",
+    spacer: "Spacer",
+    hidden: "Hidden",
+    password: "Password",
+    range: "Range",
     mapSingle: "Map",
     mapMultiple: "Map (multiple)",
   };
@@ -260,8 +264,11 @@ export function collectFormulaTokens(tree: FormTree): Array<{ path: string; labe
   };
 
   add("today", "Today's date (YYYY-MM-DD)", "builtin");
+  add("now", "Current date and time", "builtin");
   add("current_time", "Current time (HH:mm:ss)", "builtin");
   add("current_date", "Current date (YYYY-MM-DD)", "builtin");
+  add("current_datetime", "Current date and time", "builtin");
+  add("current_day", "Current weekday name", "builtin");
   add("product1", "Product context (self/service)", "builtin");
   add("form_name", "Current form name", "builtin");
   add("querystring:ref", "Query parameter: ref", "query");
@@ -289,6 +296,7 @@ export function collectFormulaTokens(tree: FormTree): Array<{ path: string; labe
         add(path, label, "field");
         if (CHOICE_TYPES.has(field.type)) {
           add(`${path}:display`, `${label} (display text)`, "field");
+          add(`${path}:label`, `${label} (label)`, "field");
         }
       }
     }

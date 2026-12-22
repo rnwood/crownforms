@@ -477,7 +477,7 @@ export function mapAchieveActionScript(
     issues.push({
       severity: "warning",
       code: "achieve-action-script-parse-error",
-      message: `Could not parse AchieveForms action script for "${label}": ${plan.issues.map((issue) => issue.message).join("; ")}. The original script is preserved in field extensions.`,
+      message: `Could not parse Service Designer action script for "${label}": ${plan.issues.map((issue) => issue.message).join("; ")}. The original script is preserved in field extensions.`,
       ...(options.path ? { path: options.path } : {}),
     });
   } else {
@@ -486,7 +486,7 @@ export function mapAchieveActionScript(
       issues.push({
         severity: "warning",
         code: "achieve-action-script-unmapped",
-        message: `AchieveForms action script for "${label}" contains ${plan.unmapped.length} unmapped snippet(s); only mapped FormApi calls will run and the original script is preserved in field extensions.`,
+        message: `Service Designer action script for "${label}" contains ${plan.unmapped.length} unmapped snippet(s); only mapped FormApi calls will run and the original script is preserved in field extensions.`,
         ...(options.path ? { path: options.path } : {}),
       });
     }

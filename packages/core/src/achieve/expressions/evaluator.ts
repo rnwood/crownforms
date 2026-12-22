@@ -12,6 +12,73 @@ import {
 import { compileExpression, parseExpression } from "./parser";
 import type { ExpressionContext, ExpressionNode } from "./types";
 
+const BARE_IDENTIFIER_ARGUMENT_POSITIONS: Record<string, number[]> = {
+  datediff: [0],
+  timediff: [0],
+  dateformat: [1],
+  timeformat: [1],
+};
+
+const COLLECTION_FUNCTIONS = new Set([
+  "sum",
+  "total",
+  "min",
+  "max",
+  "avg",
+  "filterby",
+  "where",
+  "mapby",
+  "pluck",
+  "sumwhere",
+  "countwhere",
+  "avgwhere",
+  "minwhere",
+  "maxwhere",
+  "sortby",
+  "sort",
+  "distinctby",
+  "unique",
+  "distinct",
+  "firstwhere",
+  "someby",
+  "everyby",
+  "noneby",
+  "groupby",
+  "slice",
+  "first",
+  "last",
+  "reverse",
+  "flatten",
+  "compact",
+  "removeempty",
+  "join",
+  "append",
+  "prepend",
+  "merge",
+  "indexofvalue",
+  "lastindexofvalue",
+]);
+
+function evaluateArgument(
+  name: string,
+  index: number,
+  arg: ExpressionNode,
+  context: ExpressionContext,
+): unknown {
+  if (arg.type === "identifier") {
+    if (BARE_IDENTIFIER_ARGUMENT_POSITIONS[name]?.includes(index)) return arg.name;
+    if ((name === "format" || name === "dateformat" || name === "timeformat") && index === 1 && /^[A-Za-z]{1,4}$/.test(arg.name)) {
+      return arg.name;
+    }
+    if (name === "format" && index === 2 && /^[A-Za-z]{1,4}$/.test(arg.name)) return arg.name;
+  }
+  if (arg.type === "token" && COLLECTION_FUNCTIONS.has(name) && context.resolveTokenCollection) {
+    const collection = context.resolveTokenCollection(arg.path);
+    if (Array.isArray(collection)) return collection;
+  }
+  return evaluateNode(arg, context);
+}
+
 function evaluateCall(node: Extract<ExpressionNode, { type: "call" }>, context: ExpressionContext): unknown {
   const name = node.callee.toLowerCase();
   const evaluate = (arg: ExpressionNode) => evaluateNode(arg, context);
@@ -27,13 +94,24 @@ function evaluateCall(node: Extract<ExpressionNode, { type: "call" }>, context: 
     case "or":
     case "any":
       return node.arguments.some((argument) => isTruthy(evaluate(argument)));
+    case "not": {
+      if (node.arguments.length <= 1) {
+        return !isTruthy(evaluate(node.arguments[0] ?? { type: "literal", value: null }));
+      }
+      const condition = isTruthy(evaluate(node.arguments[0]!));
+      if (node.arguments.length === 2) {
+        return condition ? "" : evaluate(node.arguments[1]!);
+      }
+      // AchieveForms not(condition, falseValue, trueValue): lazy branches.
+      return condition ? evaluate(node.arguments[2]!) : evaluate(node.arguments[1]!);
+    }
     default:
       break;
   }
-  const args = node.arguments.map(evaluate);
+  const args = node.arguments.map((argument, index) => evaluateArgument(name, index, argument, context));
   const custom = context.functions?.[name];
   if (custom) return custom(args, context);
-  return evaluateBuiltinFunction(name, args);
+  return evaluateBuiltinFunction(name, args, context);
 }
 
 export function evaluateNode(node: ExpressionNode, context: ExpressionContext): unknown {
@@ -137,6 +215,8 @@ function evaluateBinary(operator: string, left: unknown, right: unknown): unknow
     }
     case "instring":
       return containsValue(right, left, true);
+    case "instr":
+      return containsValue(left, right, true);
     case "inarray": {
       const array = flattenArgs([right]);
       return array.some((item) => toComparableString(item) === toComparableString(left));

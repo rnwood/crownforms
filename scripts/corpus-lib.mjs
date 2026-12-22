@@ -73,7 +73,7 @@ export async function buildManifest() {
   totals.byFieldType = Object.fromEntries(Object.entries(totals.byFieldType).sort((a, b) => b[1] - a[1]));
   return {
     schemaVersion: 1,
-    description: 'Public AchieveForms definitions retrieved for compatibility testing. See README.md for provenance and licensing notes.',
+    description: 'Public Service Designer definitions retrieved for compatibility testing. See README.md for provenance and licensing notes.',
     generatedAt: new Date().toISOString(),
     totals,
     forms,

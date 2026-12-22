@@ -1,5 +1,6 @@
 import {
   compileExpression,
+  isBuiltinFunctionName,
   type ExpressionContext,
 } from "../expressions";
 import type {
@@ -124,6 +125,7 @@ export class AchieveFormEngine {
   private readonly lookupStates: Record<string, LookupState> = {};
   private readonly lookupSignatures = new Map<string, string>();
   private readonly expressionDefaultKeys = new Set<string>();
+  private readonly expressionDefaultOverrides = new Set<string>();
   private readonly diagnostics = new Map<string, EngineDiagnostic>();
   private instanceCounter = 0;
   private listeners = new Set<() => void>();
@@ -194,6 +196,17 @@ export class AchieveFormEngine {
         message: compiled.error.message,
         fieldKey,
       });
+      return;
+    }
+    const customFunctions = this.expressionContext("").functions ?? {};
+    for (const name of compiled.functions) {
+      if (!isBuiltinFunctionName(name) && !Object.prototype.hasOwnProperty.call(customFunctions, name)) {
+        this.addDiagnostic({
+          code: "expression-error",
+          message: `Unknown function "${name}" in expression "${source}"`,
+          fieldKey,
+        });
+      }
     }
   }
 
@@ -252,6 +265,11 @@ export class AchieveFormEngine {
    */
   private refineExpressionDefaults(sections: SectionDescriptor[], scope: string, depth: number): void {
     refineExpressionDefaultsHelper(engineHost(this), sections, scope, depth);
+  }
+
+  /** Recompute reactive expression defaults for the whole tree (including subform instances). */
+  private refreshExpressionDefaults(): void {
+    this.refineExpressionDefaults(this.rootSections, "", 0);
   }
 
   private expressionContext(scope: string): ExpressionContext {
@@ -358,18 +376,50 @@ export class AchieveFormEngine {
       if (options.touch) this.touched.add(key);
       return;
     }
+    if (descriptor && this.expressionDefaultKeys.has(key)) {
+      // An explicit edit by the user takes precedence over the expression default.
+      this.expressionDefaultOverrides.add(key);
+    }
     this.values[key] = normalised;
     if (options.touch) this.touched.add(key);
     // Lookup values that depend on inputs should refresh when inputs change.
     this.invalidateDependentLookups(key);
+    this.refreshExpressionDefaults();
+    this.rebuild(true);
+  }
+
+  /** Apply a batch of value updates and recompute dependent expression defaults once. */
+  setValues(values: ValueMap, options: { touch?: boolean } = {}): void {
+    const changedKeys: string[] = [];
+    for (const [key, rawValue] of Object.entries(values)) {
+      const descriptor = this.allFields.find((candidate) => candidate.key === key);
+      const normalised = descriptor ? normalizeFieldValue(descriptor.field, rawValue) : rawValue;
+      if (JSON.stringify(this.values[key]) === JSON.stringify(normalised)) {
+        if (options.touch) this.touched.add(key);
+        continue;
+      }
+      if (descriptor && this.expressionDefaultKeys.has(key)) {
+        this.expressionDefaultOverrides.add(key);
+      }
+      this.values[key] = normalised;
+      if (options.touch) this.touched.add(key);
+      changedKeys.push(key);
+    }
+    if (changedKeys.length === 0) return;
+    for (const key of changedKeys) this.invalidateDependentLookups(key);
+    this.refreshExpressionDefaults();
     this.rebuild(true);
   }
 
   /** Update a value without marking the field as touched (used by host integrations). */
   setValueSilently(key: string, value: unknown): void {
     const descriptor = this.allFields.find((candidate) => candidate.key === key);
+    if (descriptor && this.expressionDefaultKeys.has(key)) {
+      this.expressionDefaultOverrides.add(key);
+    }
     this.values[key] = descriptor ? normalizeFieldValue(descriptor.field, value) : value;
     this.invalidateDependentLookups(key);
+    this.refreshExpressionDefaults();
     this.rebuild(true);
   }
 
@@ -383,6 +433,7 @@ export class AchieveFormEngine {
     for (const key of Object.keys(this.values)) delete this.values[key];
     Object.assign(this.values, initialValues ?? this.initialValues);
     this.expressionDefaultKeys.clear();
+    this.expressionDefaultOverrides.clear();
     this.submitAttempted = false;
     this.validationActive = false;
     this.submissionOverride = { status: "idle" };

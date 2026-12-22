@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { GovUkPage } from "@crownforms/renderer";
+import { GovUkAlert, GovUkPage } from "@crownforms/renderer";
 import type { BootstrapConfig } from "./bootstrap";
 
 function readReturnTo(basePath: string): string {
@@ -11,6 +11,7 @@ function readReturnTo(basePath: string): string {
 
 export function PublicLoginPage({ bootstrap }: { bootstrap: BootstrapConfig }) {
   const [error] = useState<string | null>(() => new URLSearchParams(window.location.search).get("error"));
+  const [errorDismissed, setErrorDismissed] = useState(false);
   const providers = bootstrap.auth?.providers ?? [];
   const user = bootstrap.auth?.user;
   const returnTo = readReturnTo(bootstrap.basePath);
@@ -31,13 +32,14 @@ export function PublicLoginPage({ bootstrap }: { bootstrap: BootstrapConfig }) {
       <div className="govuk-grid-row">
         <div className="govuk-grid-column-two-thirds">
           <h1 className="govuk-heading-xl">Sign in</h1>
-          {error ? (
-            <div className="govuk-error-summary" role="alert" data-module="govuk-error-summary">
-              <h2 className="govuk-error-summary__title">There was a problem signing in</h2>
-              <div className="govuk-error-summary__body">
-                <p className="govuk-body">{error}</p>
-              </div>
-            </div>
+          {error && !errorDismissed ? (
+            <GovUkAlert
+              id="cf-login-error"
+              title="There was a problem signing in"
+              onDismiss={() => setErrorDismissed(true)}
+            >
+              <p className="govuk-body">{error}</p>
+            </GovUkAlert>
           ) : null}
 
           {user ? (

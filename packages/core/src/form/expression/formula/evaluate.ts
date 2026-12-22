@@ -1,5 +1,5 @@
 import { CrownFormulaError, type CrownFormulaContext, type CrownFormulaNode } from "./types";
-import { compareRelational, containsValue, evaluateBuiltin, isTruthy, regexFrom, toNumber, toText, valuesEqual } from "./functions";
+import { compareRelational, containsValue, dateTimestamp, evaluateBuiltin, isTruthy, regexFrom, toNumber, toText, valuesEqual } from "./functions";
 import { parseCrownFormula } from "./parser";
 
 export function evaluateCrownNode(node: CrownFormulaNode, context: CrownFormulaContext): unknown {
@@ -38,8 +38,15 @@ export function evaluateCrownNode(node: CrownFormulaNode, context: CrownFormulaC
           const b = toNumber(right);
           return a !== null && b !== null ? a + b : Number.NaN;
         }
-        case "-":
-          return (toNumber(left) ?? 0) - (toNumber(right) ?? 0);
+        case "-": {
+          const numericLeft = toNumber(left);
+          const numericRight = toNumber(right);
+          if (numericLeft !== null && numericRight !== null) return numericLeft - numericRight;
+          const leftTime = dateTimestamp(left);
+          const rightTime = dateTimestamp(right);
+          if (leftTime !== null && rightTime !== null) return leftTime - rightTime;
+          return (numericLeft ?? 0) - (numericRight ?? 0);
+        }
         case "*":
           return (toNumber(left) ?? 0) * (toNumber(right) ?? 0);
         case "/":
@@ -69,6 +76,42 @@ export function evaluateCrownNode(node: CrownFormulaNode, context: CrownFormulaC
         const test = rawArgs[0] ? lazy(rawArgs[0]) : null;
         if (isTruthy(test)) return rawArgs[1] ? lazy(rawArgs[1]) : null;
         return rawArgs[2] ? lazy(rawArgs[2]) : null;
+      }
+      if (name === "ifError" || name === "try") {
+        try {
+          return rawArgs[0] ? lazy(rawArgs[0]) : null;
+        } catch {
+          return rawArgs[1] ? lazy(rawArgs[1]) : null;
+        }
+      }
+      if (name === "switch") {
+        const value = rawArgs[0] ? lazy(rawArgs[0]) : null;
+        const rest = rawArgs.slice(1);
+        const hasDefault = rest.length % 2 === 1;
+        const pairCount = hasDefault ? rest.length - 1 : rest.length;
+        for (let index = 0; index < pairCount; index += 2) {
+          const caseValue = rest[index] ? lazy(rest[index]!) : null;
+          if (valuesEqual(value, caseValue)) {
+            return rest[index + 1] ? lazy(rest[index + 1]!) : null;
+          }
+        }
+        return hasDefault && rest[rest.length - 1] ? lazy(rest[rest.length - 1]!) : null;
+      }
+      if (name === "display" || name === "label") {
+        // The first argument names the field whose display text or label is
+        // wanted. Pass the identifier path itself rather than its evaluated
+        // value so path-based resolvers (such as FormEngine) can resolve it.
+        const raw = rawArgs[0];
+        const target =
+          raw && raw.type === "identifier"
+            ? raw.path.join(".")
+            : raw
+              ? toText(lazy(raw))
+              : "";
+        if (name === "display") {
+          return context.resolveDisplay ? context.resolveDisplay(target) : context.resolve(target);
+        }
+        return context.resolveLabel ? context.resolveLabel(target) : context.resolve(target);
       }
       const custom = context.functions?.[name];
       const args = rawArgs.map(lazy);

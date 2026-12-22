@@ -1,8 +1,35 @@
 import type { AchieveChoice, AchieveField, AchieveFieldProps, AchieveSection } from "../../../achieve/types";
 import type { FormChoice, FormField, FormFieldType, FormSection, FormValidation } from "../../model/types";
 import { toFieldIdentifier, uniqueFieldIdentifier } from "../../model/types";
-import { assignModelKeys, booleanProp, condition, fieldRawName, issue, numberProp, textProp, type ConvertContext } from "./helpers";
+import {
+  assignModelKeys,
+  booleanProp,
+  condition,
+  fieldRawName,
+  issue,
+  numberProp,
+  recordAchieveTokenPaths,
+  textProp,
+  translateAchieveExpressionWithKeys,
+  type ConvertContext,
+} from "./helpers";
 import { buildValidation } from "./validation";
+
+const DEFAULT_EXPRESSION_FUNCTION_RE =
+  /^\s*(?:if|count|dayname|startswith|endswith|trim|upperstr|lowerstr|replaceall|replace|concat|sum|round|floor|ceil|abs|min|max|length|dateformat|datediff|substr|substring|today|now)\s*\(/i;
+
+function looksLikeAchieveDefaultExpression(source: string): boolean {
+  return source.includes("{") || DEFAULT_EXPRESSION_FUNCTION_RE.test(source);
+}
+
+function cloneJsonValue<T>(value: T): T {
+  if (value === null || typeof value !== "object") return value;
+  try {
+    return JSON.parse(JSON.stringify(value)) as T;
+  } catch {
+    return value;
+  }
+}
 
 export function translateChoices(choices: AchieveChoice[] | null | undefined): FormChoice[] {
   if (!Array.isArray(choices)) return [];
@@ -11,7 +38,9 @@ export function translateChoices(choices: AchieveChoice[] | null | undefined): F
     if (!choice || typeof choice !== "object") continue;
     const value = choice.value === null || choice.value === undefined ? "" : String(choice.value);
     const label = String(choice.label ?? choice.text ?? choice.value ?? "").trim();
-    output.push({ value, label: label || value });
+    const rawDisabled = (choice as { disabled?: unknown }).disabled;
+    const disabled = rawDisabled === true || rawDisabled === "true" || rawDisabled === 1;
+    output.push({ value, label: label || value, ...(disabled ? { disabled: true } : {}) });
   }
   return output;
 }
@@ -48,10 +77,12 @@ export function convertField(
   ctx: ConvertContext,
   localKeys: Map<string, string>,
   stack: string[],
+  rawParents: string[] = [],
 ): FormField {
   const props = field.props ?? {};
   const rawName = fieldRawName(field, index);
   const key = localKeys.get(rawName) ?? uniqueFieldIdentifier(rawName, ctx.usedKeys);
+  const sourcePath = [...rawParents, rawName].join("/");
   const lookupSource = textProp(props.lookup) ?? (props.listSource === "lookup" ? "lookup" : undefined);
   const path = [...ctx.path, key];
   if (typeof props.action === "string" && props.action.trim() !== "") {
@@ -65,7 +96,7 @@ export function convertField(
   }
   let type: FormFieldType = FIELD_TYPE_MAP[field.type] ?? "unknown";
   if (type === "unknown") {
-    issue(ctx, "warning", "achieve-field-type-unsupported", `Unsupported AchieveForms field type "${field.type}" converted as an unknown field.`, path.join("."));
+    issue(ctx, "warning", "achieve-field-type-unsupported", `Unsupported Service Designer field type "${field.type}" converted as an unknown field.`, path.join("."));
   }
 
   const converted: FormField = {
@@ -98,9 +129,66 @@ export function convertField(
     converted.validation = validation;
   }
 
-  const defaultText = props.defaultValue;
-  if (defaultText !== undefined && defaultText !== null && defaultText !== "") converted.defaultValue = defaultText;
-  else if (props.defaultValue === false && (field.type === "checkbox" || field.type === "switch")) converted.defaultValue = false;
+  const defaultType = (textProp(props.defaultType) ?? "").trim().toLowerCase();
+  const rawDefaultValue = props.defaultValue;
+  const rawDefaultValueText =
+    typeof props.defaultValueText === "string" && props.defaultValueText.trim() !== "" ? props.defaultValueText : undefined;
+  let expressionDefault: string | undefined;
+  let literalDefault: unknown;
+  let hasLiteralDefault = false;
+
+  const expressionFromSource = (source: string): void => {
+    recordAchieveTokenPaths(ctx, source);
+    const translated = translateAchieveExpressionWithKeys(source, localKeys, path.join("."), { knownTokenPaths: ctx.knownTokenPaths });
+    if (translated.expression && translated.issues.length === 0) {
+      expressionDefault = translated.expression;
+    } else {
+      if (translated.issues.length > 0) {
+        issue(
+          ctx,
+          "warning",
+          "achieve-default-expression",
+          `Default value expression "${source}" could not be translated and was kept as literal text: ${translated.issues[0]!.message}`,
+          `${path.join(".")}.defaultValue`,
+        );
+      }
+      literalDefault = source;
+      hasLiteralDefault = true;
+    }
+  };
+
+  if (defaultType === "today") {
+    expressionDefault = "today()";
+  } else if (defaultType === "text") {
+    const preferred =
+      rawDefaultValueText ?? (typeof rawDefaultValue === "string" && rawDefaultValue !== "" ? rawDefaultValue : undefined);
+    if (preferred !== undefined) {
+      if (looksLikeAchieveDefaultExpression(preferred)) expressionFromSource(preferred);
+      else {
+        literalDefault = preferred;
+        hasLiteralDefault = true;
+      }
+    }
+  } else if (defaultType === "specific") {
+    if (rawDefaultValue !== undefined && rawDefaultValue !== null) {
+      literalDefault = cloneJsonValue(rawDefaultValue);
+      hasLiteralDefault = true;
+    }
+  } else if (typeof rawDefaultValue === "string" && looksLikeAchieveDefaultExpression(rawDefaultValue)) {
+    expressionFromSource(rawDefaultValue);
+  } else if (rawDefaultValueText && (rawDefaultValue === null || rawDefaultValue === undefined || rawDefaultValue === "")) {
+    if (looksLikeAchieveDefaultExpression(rawDefaultValueText)) expressionFromSource(rawDefaultValueText);
+    else {
+      literalDefault = rawDefaultValueText;
+      hasLiteralDefault = true;
+    }
+  } else if (rawDefaultValue !== undefined && rawDefaultValue !== null && rawDefaultValue !== "") {
+    literalDefault = cloneJsonValue(rawDefaultValue);
+    hasLiteralDefault = true;
+  }
+
+  if (expressionDefault !== undefined) converted.defaultValueExpression = expressionDefault;
+  if (hasLiteralDefault) converted.defaultValue = literalDefault;
 
   const layout: NonNullable<FormField["layout"]> = {};
   if (typeof props.width === "string" && props.width.trim() !== "") layout.width = props.width;
@@ -111,6 +199,10 @@ export function convertField(
   }
   if (typeof props.displayStyle === "string" && props.displayStyle.trim() !== "") layout.displayStyle = props.displayStyle;
   if (Object.keys(layout).length) converted.layout = layout;
+  const prefix = textProp(props.prefix);
+  if (prefix !== undefined) converted.prefix = prefix;
+  const suffix = textProp(props.suffix);
+  if (suffix !== undefined) converted.suffix = suffix;
 
   switch (field.type) {
     case "html":
@@ -183,11 +275,18 @@ export function convertField(
     case "select":
     case "checkbox": {
       const choices = translateChoices(props.listOfValues);
+      const allowOther = booleanProp(props.allowOther);
       if (field.type === "checkbox") {
-        if (Array.isArray(props.listOfValues) && props.listOfValues.length === 1) {
+        if (Array.isArray(props.listOfValues) && props.listOfValues.length === 1 && !allowOther) {
           converted.type = "checkbox";
           converted.defaultValue = props.defaultValue === undefined || props.defaultValue === null ? false : props.defaultValue;
-          converted.extensions = { achieve: { type: "checkbox", tickedValue: choices[0]?.value ?? "true" } };
+          converted.extensions = {
+            achieve: {
+              type: "checkbox",
+              tickedValue: choices[0]?.value ?? "true",
+              originalChoiceLabel: choices[0]?.label ?? textProp(props.label) ?? "",
+            },
+          };
         } else {
           converted.type = "checkboxes";
           converted.options = choices;
@@ -201,7 +300,9 @@ export function convertField(
         if (typeof props.selectLabel === "string") converted.selectLabel = props.selectLabel;
         if (booleanProp(props.allowMultiple)) converted.multiple = true;
       }
-      if (booleanProp(props.allowOther)) converted.allowOther = true;
+      if (allowOther) converted.allowOther = true;
+      const otherLabel = textProp(props.otherLabel) ?? textProp(props.allowOtherLabel);
+      if (otherLabel) converted.otherLabel = otherLabel;
       if (converted.type !== "checkbox" && choices.length === 0) {
         const hasLookup = typeof props.lookup === "string" && props.lookup.trim() !== "";
         issue(
@@ -209,7 +310,7 @@ export function convertField(
           "warning",
           hasLookup ? "achieve-dynamic-choices" : "achieve-empty-choices",
           hasLookup
-            ? `Choices for "${converted.label || key}" come from an AchieveForms lookup (${props.lookup}); options must be supplied by a converted data source.`
+            ? `Choices for "${converted.label || key}" come from a Service Designer lookup (${props.lookup}); options must be supplied by a converted data source.`
             : `Choices for "${converted.label || key}" are missing or malformed.`,
           path.join("."),
         );
@@ -239,6 +340,16 @@ export function convertField(
         }
       }
       converted.children = [];
+      if (formId) {
+        converted.extensions = {
+          ...(converted.extensions ?? {}),
+          achieve: {
+            ...(converted.extensions?.achieve as Record<string, unknown> | undefined),
+            formId,
+            formName: textProp(props.formName),
+          },
+        };
+      }
       if (!formId) {
         issue(ctx, "warning", "achieve-subform-missing", `Subform field "${key}" has no form reference.`, path.join("."));
       } else if (stack.includes(formId)) {
@@ -253,22 +364,30 @@ export function convertField(
           let childIndex = 0;
           for (const section of subform.sections ?? []) {
             for (const child of section.fields ?? []) {
-              children.push(convertField(child, childIndex++, ctx, childLocalKeys, [...stack, formId]));
+              children.push(
+                convertField(child, childIndex++, ctx, childLocalKeys, [...stack, formId], [...rawParents, rawName]),
+              );
             }
           }
           converted.children = children;
-          // Preserve the original section titles when a subform has more than one.
-          if ((subform.sections ?? []).length > 1) {
-            converted.extensions = {
-              ...(converted.extensions ?? {}),
-              achieve: {
-                ...(converted.extensions?.achieve as Record<string, unknown> | undefined),
-                formId,
-                formName: textProp(props.formName) ?? subform.formName,
-                sections: (subform.sections ?? []).map((section) => section.name),
-              },
-            };
-          }
+          converted.extensions = {
+            ...(converted.extensions ?? {}),
+            achieve: {
+              ...(converted.extensions?.achieve as Record<string, unknown> | undefined),
+              formId,
+              formName: textProp(props.formName) ?? subform.formName,
+              formDescription: subform.formDescription,
+              subformProperties: cloneJsonValue(subform.props ?? {}),
+              sections: (subform.sections ?? []).map((section) => section.name),
+              subformSections: (subform.sections ?? []).map((section) => ({
+                name: section.name,
+                id: section.id,
+                url: section.url,
+                props: cloneJsonValue(section.props ?? {}),
+                fieldNames: (section.fields ?? []).map((child, childIndex2) => fieldRawName(child, childIndex2)),
+              })),
+            },
+          };
         }
       }
       break;
@@ -295,22 +414,43 @@ export function convertField(
     converted.extensions = { achieve };
   }
   if (lookupSource && ["radio", "select", "checkboxes", "checkbox", "lookup"].includes(converted.type)) {
-    converted.lookup = {
-      source: lookupSource,
-      parameters: {
-        listSource: props.listSource ?? undefined,
-        lookupCondition: props.lookupCondition ?? undefined,
-        lookupButton: props.lookupButton ?? undefined,
-      },
-    };
+    const parameters: Record<string, unknown> = {};
+    const parameterKeys = [
+      "listSource",
+      "lookupCondition",
+      "lookupButton",
+      "noResultsMessage",
+      "preventRunningOnInitialisation",
+      "noRetryOnIntegrationFailure",
+      "enableFilter",
+      "disableEmptyValue",
+      "retire",
+      "tokenName",
+    ] as const;
+    for (const parameterKey of parameterKeys) {
+      const value = props[parameterKey];
+      if (value !== undefined) parameters[parameterKey] = value;
+    }
+    converted.lookup = { source: lookupSource, parameters };
   }
+  const previousAchieve = (converted.extensions?.achieve as Record<string, unknown> | undefined) ?? {};
+  const achieveExtension: Record<string, unknown> = {
+    ...previousAchieve,
+    ...(props.defaultType !== undefined ? { defaultType: props.defaultType } : {}),
+    ...(props.defaultValueText !== undefined ? { defaultValueText: props.defaultValueText } : {}),
+    ...(props.separatedDateDefaultValue !== undefined
+      ? { separatedDateDefaultValue: cloneJsonValue(props.separatedDateDefaultValue) }
+      : {}),
+    type: field.type,
+    sourceName: rawName,
+    sourcePath,
+    properties: cloneJsonValue(props),
+    ...(field.id !== undefined ? { id: field.id } : {}),
+    ...(field.conditionInputs !== undefined ? { conditionInputs: cloneJsonValue(field.conditionInputs) } : {}),
+  };
   converted.extensions = {
     ...(converted.extensions ?? {}),
-    achieve: {
-      ...((converted.extensions?.achieve as Record<string, unknown> | undefined) ?? {}),
-      type: field.type,
-      sourceName: rawName,
-    },
+    achieve: achieveExtension,
   };
   return converted;
 }
@@ -322,12 +462,21 @@ export function convertSection(section: AchieveSection, index: number, ctx: Conv
   (section.fields ?? []).forEach((field, fieldIndex) => {
     fields.push(convertField(field, fieldIndex, ctx, localKeys, stack));
   });
+  const props = section.props ?? {};
   const converted: FormSection = {
     id,
     title: textProp(section.name) ?? `Section ${index + 1}`,
     fields,
+    extensions: {
+      achieve: {
+        id: section.id,
+        url: section.url,
+        name: section.name,
+        properties: cloneJsonValue(props),
+        ...(section.conditionInputs !== undefined ? { conditionInputs: cloneJsonValue(section.conditionInputs) } : {}),
+      },
+    },
   };
-  const props = section.props ?? {};
   const visibleWhen = condition(props.displayCondition, ctx, localKeys, `${id}.displayCondition`);
   if (visibleWhen) converted.visibleWhen = visibleWhen;
   const validation = condition(props.validation, ctx, localKeys, `${id}.validation`);

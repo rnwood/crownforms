@@ -42,6 +42,7 @@ export interface EngineHost {
   readonly lookupStates: Record<string, LookupState>;
   readonly lookupSignatures: Map<string, string>;
   readonly expressionDefaultKeys: Set<string>;
+  readonly expressionDefaultOverrides: Set<string>;
   readonly diagnostics: Map<string, EngineDiagnostic>;
   instanceCounter: number;
   readonly listeners: Set<() => void>;

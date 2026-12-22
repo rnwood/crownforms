@@ -9,11 +9,21 @@ export type {
   BuilderGroup,
   BuilderNode,
   BuilderOperand,
+  CursorHelp,
   ExpressionDialect,
   ExpressionEditorProps,
+  FormulaParameter,
   FormulaToken,
   ParsedBuilder,
+  SignatureInfo,
 } from "./expression-editor/types";
+export {
+  buildSuggestions,
+  cursorHelpAt,
+  detectTrigger,
+  parametersForFunction,
+  signatureHelpAt,
+} from "./expression-editor/parser";
 export { FluentSelect, type FluentSelectOption } from "./FluentSelect";
 
 export * from "./achieve/constants";
@@ -21,6 +31,8 @@ export * from "./achieve/designer-model";
 export * from "./achieve/designer-store";
 export * from "./achieve/drafts";
 export * from "./achieve/helpers";
+export * from "./achieve/flow-editor";
+export * from "./achieve/flow-layout";
 export * from "./achieve/import-export";
 export * from "./achieve/tree-mutations";
 export * from "./achieve/styles";

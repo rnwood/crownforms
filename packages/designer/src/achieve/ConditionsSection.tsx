@@ -146,7 +146,6 @@ export function ConditionsSection({
                     value={draft}
                     onChange={setDraft}
                     tokens={formulaTokens}
-                    helpText={editing.help}
                     evaluateToken={evaluateToken}
                     showVisualBuilder={false}
                   />

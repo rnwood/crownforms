@@ -36,11 +36,20 @@ export function NodeDetailsPanel({
   formulaTokens,
   evaluateToken,
   onRootFormChange,
+  onSubformMetaChange,
+  onCloneSubform,
   onSectionNameChange,
   onFieldPatch,
+  onFieldPropsReplace,
+  onSectionPropsReplace,
   onSectionPatch,
+  onFieldRename,
   onFieldTypeChange,
   onAddField,
+  onAddSection,
+  onCreateSubform,
+  onAddFieldToSubform,
+  onAddSectionToSubform,
   onDeleteSection,
   onMoveField,
   onDeleteField,
@@ -55,11 +64,20 @@ export function NodeDetailsPanel({
   formulaTokens: ReturnType<typeof collectFormulaTokens>;
   evaluateToken: (path: string) => unknown;
   onRootFormChange: (patch: { formName?: string; formDescription?: string }) => void;
+  onSubformMetaChange?: (formId: string, patch: { formName?: string; formDescription?: string }) => void;
+  onCloneSubform?: (formId: string) => void;
   onSectionNameChange: (name: string) => void;
   onFieldPatch: (patch: Record<string, unknown>) => void;
+  onFieldPropsReplace?: (props: Record<string, unknown>) => void;
+  onSectionPropsReplace?: (props: Record<string, unknown>) => void;
   onSectionPatch: (patch: Record<string, unknown>) => void;
+  onFieldRename?: (newName: string) => void;
   onFieldTypeChange: (type: string) => void;
   onAddField: () => void;
+  onAddSection?: () => void;
+  onCreateSubform?: () => void;
+  onAddFieldToSubform?: (formId: string) => void;
+  onAddSectionToSubform?: (formId: string) => void;
   onDeleteSection: () => void;
   onMoveField: (delta: -1 | 1) => void;
   onDeleteField: () => void;
@@ -158,10 +176,15 @@ export function NodeDetailsPanel({
             {selectedTab === "overview" && selectedNode.kind === "section" ? (
               <SectionOverview
                 node={selectedNode}
+                form={selectedForm}
                 styles={styles}
                 onRootFormChange={onRootFormChange}
+                onSubformMetaChange={onSubformMetaChange}
+                onCloneSubform={onCloneSubform}
                 onSectionNameChange={onSectionNameChange}
+                onSectionPropsReplace={onSectionPropsReplace}
                 onAddField={onAddField}
+                onAddSection={onAddSection}
                 onMoveSection={onMoveSection}
                 onDeleteSection={onDeleteSection}
                 canMoveUp={(selectedNode.sectionIndex ?? 0) > 0}
@@ -174,8 +197,17 @@ export function NodeDetailsPanel({
                 node={selectedNode}
                 subforms={workingTree.subforms}
                 styles={styles}
+                formulaTokens={formulaTokens}
+                evaluateToken={evaluateToken}
                 onFieldPatch={onFieldPatch}
+                onFieldRename={onFieldRename}
+                onFieldPropsReplace={onFieldPropsReplace}
                 onFieldTypeChange={onFieldTypeChange}
+                onCreateSubform={onCreateSubform}
+                onCloneSubform={onCloneSubform}
+                onSubformMetaChange={onSubformMetaChange}
+                onAddFieldToSubform={onAddFieldToSubform}
+                onAddSectionToSubform={onAddSectionToSubform}
                 onMoveField={onMoveField}
                 onDeleteField={onDeleteField}
                 canMoveUp={(selectedNode.fieldIndex ?? 0) > 0}

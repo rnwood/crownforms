@@ -133,7 +133,7 @@ function safeDecodeUriComponent(value: string): string {
   }
 }
 
-/** Extract public AchieveForms links from an arbitrary HTML page. */
+/** Extract public Service Designer links from an arbitrary HTML page. */
 export function discoverFormUrls(html: string, baseUrl?: string): string[] {
   const text = decodeHtmlEntities(html);
   const urls = new Set<string>();
@@ -158,7 +158,7 @@ export function discoverFormUrls(html: string, baseUrl?: string): string[] {
   return [...urls];
 }
 
-/** Parse `FS.FormDefinition = {...};FS.dbID` from a public AchieveForms host page. */
+/** Parse `FS.FormDefinition = {...};FS.dbID` from a public Service Designer host page. */
 export function extractEmbeddedDefinition(html: string): Record<string, { data?: Record<string, unknown> }> | null {
   const marker = "FS.FormDefinition = ";
   const start = html.indexOf(marker);
@@ -274,7 +274,7 @@ async function createSession(sourceUrl: string, session: HttpSession): Promise<S
   if (!/[?&]noLoginPrompt=/.test(sourceUrl)) attempts.push(`${sourceUrl}${separator}noLoginPrompt=1`);
   if (!/[?&]mode=/.test(sourceUrl)) attempts.push(`${sourceUrl}${separator}mode=fill&noLoginPrompt=1`);
 
-  let lastError = "No AchieveForms definition found in the public page.";
+  let lastError = "No Service Designer definition found in the public page.";
   for (const attempt of attempts) {
     let result: { response: Response; text: string };
     try {
@@ -316,7 +316,7 @@ async function createSession(sourceUrl: string, session: HttpSession): Promise<S
 }
 
 /**
- * Resolve a public AchieveForms page URL into a complete definition tree.
+ * Resolve a public Service Designer page URL into a complete definition tree.
  * Only GET requests are made; no form is filled in or submitted.
  */
 export async function resolvePublicForm(sourceUrl: string, options: ResolveOptions = {}): Promise<ResolvedPublicForm> {
@@ -324,7 +324,7 @@ export async function resolvePublicForm(sourceUrl: string, options: ResolveOptio
   try {
     parsedUrl = new URL(sourceUrl);
   } catch {
-    throw new Error("Enter a full http(s) URL for a public AchieveForms page.");
+    throw new Error("Enter a full http(s) URL for a public Service Designer page.");
   }
   if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
     throw new Error("Only http and https URLs can be resolved.");

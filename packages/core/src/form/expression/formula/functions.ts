@@ -104,6 +104,12 @@ function parseDate(value: unknown): Date | null {
   return Number.isNaN(parsed) ? null : new Date(parsed);
 }
 
+/** Parsed timestamp in milliseconds for relational comparisons and date subtraction, or null. */
+export function dateTimestamp(value: unknown): number | null {
+  const date = parseDate(value);
+  return date ? date.getTime() : null;
+}
+
 function isDateOnlyInput(value: unknown): boolean {
   if (typeof value !== "string") return false;
   const text = value.trim();
@@ -419,6 +425,235 @@ function listItems(value: unknown): unknown[] {
   return Array.isArray(value) ? value : value === null || value === undefined ? [] : [value];
 }
 
+const PREDICATE_OPERATORS: ReadonlySet<string> = new Set([
+  "==",
+  "!=",
+  "=",
+  ">",
+  ">=",
+  "<",
+  "<=",
+  "contains",
+  "icontains",
+  "matches",
+  "in",
+  "notin",
+  "empty",
+  "notEmpty",
+]);
+
+function isPredicateOperator(value: unknown): boolean {
+  return typeof value === "string" && PREDICATE_OPERATORS.has(value);
+}
+
+const UNARY_PREDICATE_OPERATORS: ReadonlySet<string> = new Set(["empty", "notEmpty"]);
+
+/**
+ * Reads a value from an item. Objects use a dot-separated field path; a scalar
+ * item, or a null/undefined/empty field, tests the item itself.
+ */
+function itemValue(item: unknown, field: unknown): unknown {
+  if (field === null || field === undefined) return item;
+  const path = toText(field);
+  if (path === "") return item;
+  if (item === null || item === undefined || typeof item !== "object" || Array.isArray(item)) return item;
+  return itemField(item, path);
+}
+
+/**
+ * Tests a value (or row field value) against a predicate operator. Strings are
+ * case-sensitive except `icontains`; missing/undefined values are treated as
+ * empty. `in`/`notin` accept a list or comma-separated text.
+ */
+export function matchesPredicate(itemOrValue: unknown, op: unknown, expected?: unknown): boolean {
+  const operator = toText(op).trim();
+  switch (operator) {
+    case "==":
+    case "=":
+      return valuesEqual(itemOrValue, expected);
+    case "!=":
+      return !valuesEqual(itemOrValue, expected);
+    case ">":
+    case ">=":
+    case "<":
+    case "<=":
+      return compareRelational(itemOrValue, expected, operator);
+    case "contains":
+      return containsValue(itemOrValue, expected, false);
+    case "icontains":
+      return containsValue(itemOrValue, expected, true);
+    case "matches": {
+      const regex = regexFrom(expected);
+      return regex ? regex.test(toText(itemOrValue)) : false;
+    }
+    case "in":
+    case "notin": {
+      const list = Array.isArray(expected)
+        ? expected
+        : toText(expected)
+            .split(",")
+            .map((part) => part.trim());
+      const found = list.some((candidate) => valuesEqual(itemOrValue, candidate));
+      return operator === "in" ? found : !found;
+    }
+    case "empty":
+      return isEmpty(itemOrValue);
+    case "notEmpty":
+      return !isEmpty(itemOrValue);
+    default:
+      return false;
+  }
+}
+
+interface PredicateSpec {
+  field: unknown;
+  op: string;
+  expected: unknown;
+}
+
+/** Resolves the predicate arguments after the list argument. */
+function parsePredicateSpec(rest: unknown[]): PredicateSpec {
+  if (rest.length >= 3) {
+    return { field: rest[0], op: toText(rest[1]).trim(), expected: rest[2] };
+  }
+  if (rest.length === 2) {
+    if (isPredicateOperator(rest[0])) {
+      return { field: null, op: toText(rest[0]).trim(), expected: rest[1] };
+    }
+    if (typeof rest[1] === "string" && UNARY_PREDICATE_OPERATORS.has(rest[1].trim())) {
+      return { field: rest[0], op: rest[1].trim(), expected: undefined };
+    }
+    return { field: rest[0], op: "==", expected: rest[1] };
+  }
+  if (rest.length === 1) {
+    if (isPredicateOperator(rest[0])) {
+      return { field: null, op: toText(rest[0]).trim(), expected: undefined };
+    }
+    return { field: null, op: "==", expected: rest[0] };
+  }
+  return { field: null, op: "==", expected: undefined };
+}
+
+function matchedItems(items: unknown[], rest: unknown[]): { spec: PredicateSpec; matches: unknown[] } {
+  const spec = parsePredicateSpec(rest);
+  const matches = items.filter((item) => matchesPredicate(itemValue(item, spec.field), spec.op, spec.expected));
+  return { spec, matches };
+}
+
+function sortDirection(value: unknown): "asc" | "desc" | null {
+  if (typeof value !== "string") return null;
+  const direction = value.trim().toLowerCase();
+  if (direction === "asc" || direction === "ascending") return "asc";
+  if (direction === "desc" || direction === "descending") return "desc";
+  return null;
+}
+
+function compareSortValues(left: unknown, right: unknown): number {
+  const leftNumber = toNumber(left);
+  const rightNumber = toNumber(right);
+  if (leftNumber !== null && rightNumber !== null) {
+    return leftNumber === rightNumber ? 0 : leftNumber < rightNumber ? -1 : 1;
+  }
+  const leftDate = dateTimestamp(left);
+  const rightDate = dateTimestamp(right);
+  if (leftDate !== null && rightDate !== null) {
+    return leftDate === rightDate ? 0 : leftDate < rightDate ? -1 : 1;
+  }
+  const comparison = toText(left).toLowerCase().localeCompare(toText(right).toLowerCase());
+  return comparison === 0 ? 0 : comparison < 0 ? -1 : 1;
+}
+
+function sortList(args: unknown[]): unknown[] {
+  const items = listItems(args[0]);
+  let field: unknown = null;
+  let direction: "asc" | "desc" = "asc";
+  if (args.length >= 2) {
+    const second = args[1];
+    const secondDirection = sortDirection(second);
+    if (secondDirection) {
+      field = null;
+      direction = secondDirection;
+      if (args.length >= 3) {
+        const thirdDirection = sortDirection(args[2]);
+        if (thirdDirection) direction = thirdDirection;
+        else if (args[2] !== null && args[2] !== undefined && toText(args[2]) !== "") field = args[2];
+      }
+    } else {
+      field = second === null || second === undefined || toText(second) === "" ? null : second;
+      if (args.length >= 3) direction = sortDirection(args[2]) ?? "asc";
+    }
+  }
+  const decorated = items.map((item, index) => ({ item, index, key: itemValue(item, field) }));
+  decorated.sort((left, right) => {
+    const comparison = compareSortValues(left.key, right.key);
+    if (comparison === 0) return left.index - right.index;
+    return direction === "desc" ? -comparison : comparison;
+  });
+  return decorated.map((entry) => entry.item);
+}
+
+// Uses text keys via toText so values such as 1 and "1" deduplicate together.
+function distinctValues(items: unknown[], field: unknown): unknown[] {
+  const seen = new Set<string>();
+  const result: unknown[] = [];
+  for (const item of items) {
+    const key = toText(itemValue(item, field));
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(item);
+  }
+  return result;
+}
+
+function groupByField(items: unknown[], field: unknown): Record<string, unknown[]> {
+  const result: Record<string, unknown[]> = {};
+  for (const item of items) {
+    const key = toText(itemValue(item, field));
+    if (Object.prototype.hasOwnProperty.call(result, key)) {
+      result[key]!.push(item);
+    } else {
+      Object.defineProperty(result, key, { value: [item], enumerable: true, writable: true, configurable: true });
+    }
+  }
+  return result;
+}
+
+function sliceList(args: unknown[]): unknown[] {
+  const list = listItems(args[0]);
+  const length = list.length;
+  let start = Math.trunc(toNumber(args[1]) ?? 0);
+  if (start < 0) start = Math.max(length + start, 0);
+  else start = Math.min(start, length);
+  if (args.length < 3 || args[2] === undefined || args[2] === null) return list.slice(start);
+  const count = toNumber(args[2]);
+  if (count === null) return list.slice(start);
+  return list.slice(start, start + Math.max(0, Math.trunc(count)));
+}
+
+function rangeList(args: unknown[]): number[] {
+  let start: number | null;
+  let end: number | null;
+  if (args.length < 2 || args[1] === undefined) {
+    start = 0;
+    end = toNumber(args[0]);
+  } else {
+    start = toNumber(args[0]);
+    end = toNumber(args[1]);
+  }
+  if (start === null || end === null || !Number.isFinite(start) || !Number.isFinite(end)) return [];
+  let step = args.length >= 3 ? toNumber(args[2]) : 1;
+  if (step === null) step = 1;
+  if (!Number.isFinite(step) || step === 0) return [];
+  const result: number[] = [];
+  const limit = 10000;
+  if (step > 0) {
+    for (let value = start; value < end && result.length < limit; value += step) result.push(value);
+  } else {
+    for (let value = start; value > end && result.length < limit; value += step) result.push(value);
+  }
+  return result;
+}
+
 function aggregateBy(name: string, args: unknown[]): { handled: boolean; value?: unknown } {
   const field = toText(args[1]);
   const items = listItems(args[0]).map((item) => itemField(item, field));
@@ -493,12 +728,103 @@ export function containsValue(left: unknown, right: unknown, ignoreCase = false)
   return ignoreCase ? haystack.toLowerCase().includes(needle.toLowerCase()) : haystack.includes(needle);
 }
 
+function finiteOrZero(value: number): number {
+  return Number.isFinite(value) ? value : 0;
+}
+
+function numericArgs(args: unknown[]): number[] {
+  return flattenValues(args)
+    .map(toNumber)
+    .filter((value): value is number => value !== null);
+}
+
+function greatestCommonDivisor(left: number, right: number): number {
+  let a = Math.abs(Math.trunc(left));
+  let b = Math.abs(Math.trunc(right));
+  while (b !== 0) {
+    const remainder = a % b;
+    a = b;
+    b = remainder;
+  }
+  return a;
+}
+
+function base64EncodeText(input: string): string {
+  try {
+    const bytes = new TextEncoder().encode(input);
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary);
+  } catch {
+    return "";
+  }
+}
+
+function base64DecodeText(input: string): string {
+  try {
+    const binary = atob(input.trim());
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    return new TextDecoder().decode(bytes);
+  } catch {
+    return "";
+  }
+}
+
+function startOfWeekDate(date: Date): Date {
+  const weekday = (date.getUTCDay() + 6) % 7; // Monday = 0
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - weekday));
+}
+
+function endOfWeekDate(date: Date): Date {
+  const start = startOfWeekDate(date);
+  return new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate() + 6));
+}
+
+function holidaySet(value: unknown): Set<string> {
+  const set = new Set<string>();
+  const raw = toText(value).trim();
+  if (!raw) return set;
+  for (const part of raw.split(/[,;\s]+/)) {
+    const date = parseDate(part);
+    if (date) set.add(formatDateValue(date, "yyyy-MM-dd"));
+  }
+  return set;
+}
+
+function addBusinessDaysValue(date: Date, amount: number, holidays: Set<string>): Date {
+  const step = amount >= 0 ? 1 : -1;
+  let remaining = Math.abs(Math.trunc(amount));
+  const result = new Date(date.getTime());
+  while (remaining > 0) {
+    result.setUTCDate(result.getUTCDate() + step);
+    const weekday = result.getUTCDay();
+    if (weekday === 0 || weekday === 6) continue;
+    if (holidays.has(formatDateValue(result, "yyyy-MM-dd"))) continue;
+    remaining -= 1;
+  }
+  return result;
+}
+
 /** Function names handled by `evaluateBuiltin` (exact spelling as retained by the parser). */
 export const CROWN_BUILTIN_FUNCTIONS: ReadonlySet<string> = new Set([
   "if",
   "coalesce",
+  "default",
+  "ifError",
+  "try",
+  "switch",
   "empty",
   "notEmpty",
+  "isBlank",
+  "isNull",
+  "isNumber",
+  "isText",
+  "isBoolean",
+  "isArray",
+  "typeOf",
+  "between",
+  "inRange",
   "length",
   "count",
   "text",
@@ -593,6 +919,90 @@ export const CROWN_BUILTIN_FUNCTIONS: ReadonlySet<string> = new Set([
   "countBy",
   "joinBy",
   "valuesBy",
+  "filterBy",
+  "where",
+  "mapBy",
+  "pluck",
+  "sumWhere",
+  "countWhere",
+  "avgWhere",
+  "minWhere",
+  "maxWhere",
+  "sortBy",
+  "sort",
+  "distinctBy",
+  "unique",
+  "distinct",
+  "firstWhere",
+  "someBy",
+  "everyBy",
+  "noneBy",
+  "groupBy",
+  "slice",
+  "first",
+  "last",
+  "reverse",
+  "flatten",
+  "compact",
+  "removeEmpty",
+  "append",
+  "prepend",
+  "merge",
+  "range",
+  "indexOfValue",
+  "lastIndexOfValue",
+  "pow",
+  "power",
+  "sqrt",
+  "log",
+  "ln",
+  "log10",
+  "exp",
+  "trunc",
+  "sign",
+  "clamp",
+  "product",
+  "median",
+  "mode",
+  "percentage",
+  "gcd",
+  "lcm",
+  "indexOf",
+  "lastIndexOf",
+  "left",
+  "right",
+  "padStart",
+  "padEnd",
+  "trimStart",
+  "trimEnd",
+  "titleCase",
+  "wordCount",
+  "urlEncode",
+  "urlDecode",
+  "base64Encode",
+  "base64Decode",
+  "htmlEscape",
+  "stripHtml",
+  "slugify",
+  "normalizeWhitespace",
+  "replaceFirst",
+  "regexExtract",
+  "parseDate",
+  "dateOnly",
+  "startOfDay",
+  "endOfDay",
+  "startOfWeek",
+  "endOfWeek",
+  "startOfMonth",
+  "endOfMonth",
+  "startOfYear",
+  "endOfYear",
+  "addBusinessDays",
+  "isBefore",
+  "isAfter",
+  "isBetween",
+  "isWeekend",
+  "age",
 ]);
 
 export function isCrownBuiltinFunction(name: string): boolean {
@@ -710,8 +1120,122 @@ export function evaluateBuiltin(name: string, args: unknown[], context: CrownFor
       return { handled: true, value: Math.abs(toNumber(args[0]) ?? 0) };
     case "concat":
       return { handled: true, value: args.map(toText).join("") };
-    case "join":
-      return { handled: true, value: (Array.isArray(args[0]) ? args[0] : [args[0]]).map(toText).join(toText(args[1] ?? ", ")) };
+    case "join": {
+      const items = (Array.isArray(args[0]) ? args[0] : [args[0]]).map(toText);
+      const filtered = isTruthy(args[2]) ? items.filter((item) => item !== "") : items;
+      return { handled: true, value: filtered.join(toText(args[1] ?? ", ")) };
+    }
+    case "filterBy":
+    case "where": {
+      const items = listItems(args[0]);
+      const { matches } = matchedItems(items, args.slice(1));
+      return { handled: true, value: matches };
+    }
+    case "mapBy":
+    case "pluck": {
+      const items = listItems(args[0]);
+      const field = args[1];
+      return { handled: true, value: items.map((item) => itemValue(item, field)) };
+    }
+    case "sumWhere":
+    case "countWhere":
+    case "avgWhere":
+    case "minWhere":
+    case "maxWhere": {
+      const items = listItems(args[0]);
+      const { spec, matches } = matchedItems(items, args.slice(1));
+      if (name === "countWhere") return { handled: true, value: matches.length };
+      const numbers = matches
+        .map((item) => toNumber(itemValue(item, spec.field)))
+        .filter((value): value is number => value !== null);
+      if (name === "sumWhere") {
+        return { handled: true, value: numbers.reduce((total, value) => total + value, 0) };
+      }
+      if (name === "avgWhere") {
+        return {
+          handled: true,
+          value: numbers.length ? numbers.reduce((total, value) => total + value, 0) / numbers.length : 0,
+        };
+      }
+      if (name === "minWhere") {
+        return { handled: true, value: numbers.length ? numbers.reduce((best, value) => (value < best ? value : best)) : 0 };
+      }
+      return { handled: true, value: numbers.length ? numbers.reduce((best, value) => (value > best ? value : best)) : 0 };
+    }
+    case "sortBy":
+    case "sort":
+      return { handled: true, value: sortList(args) };
+    case "distinctBy": {
+      const items = listItems(args[0]);
+      return { handled: true, value: distinctValues(items, args[1]) };
+    }
+    case "unique":
+    case "distinct": {
+      const items = listItems(args[0]);
+      return { handled: true, value: distinctValues(items, null) };
+    }
+    case "firstWhere": {
+      const items = listItems(args[0]);
+      const { matches } = matchedItems(items, args.slice(1));
+      return { handled: true, value: matches.length ? matches[0] : null };
+    }
+    case "someBy":
+    case "everyBy":
+    case "noneBy": {
+      const items = listItems(args[0]);
+      const { matches } = matchedItems(items, args.slice(1));
+      if (name === "someBy") return { handled: true, value: matches.length > 0 };
+      if (name === "everyBy") return { handled: true, value: matches.length === items.length };
+      return { handled: true, value: matches.length === 0 };
+    }
+    case "groupBy":
+      return { handled: true, value: groupByField(listItems(args[0]), args[1]) };
+    case "slice":
+      return { handled: true, value: sliceList(args) };
+    case "first": {
+      const items = listItems(args[0]);
+      return { handled: true, value: items.length ? items[0] : null };
+    }
+    case "last": {
+      const items = listItems(args[0]);
+      return { handled: true, value: items.length ? items[items.length - 1] : null };
+    }
+    case "reverse":
+      return { handled: true, value: listItems(args[0]).slice().reverse() };
+    case "flatten":
+      return { handled: true, value: flattenValues(listItems(args[0])) };
+    case "compact":
+    case "removeEmpty":
+      return {
+        handled: true,
+        value: listItems(args[0]).filter((item) => item !== null && item !== undefined && item !== ""),
+      };
+    case "append":
+      return { handled: true, value: [...listItems(args[0]), ...args.slice(1)] };
+    case "prepend":
+      return { handled: true, value: [...args.slice(1), ...listItems(args[0])] };
+    case "merge": {
+      const result: unknown[] = [];
+      for (const arg of args) result.push(...listItems(arg));
+      return { handled: true, value: result };
+    }
+    case "range":
+      return { handled: true, value: rangeList(args) };
+    case "indexOfValue": {
+      const items = listItems(args[0]);
+      return { handled: true, value: items.findIndex((item) => valuesEqual(item, args[1])) };
+    }
+    case "lastIndexOfValue": {
+      const items = listItems(args[0]);
+      let index = -1;
+      for (let cursor = items.length - 1; cursor >= 0; cursor -= 1) {
+        if (valuesEqual(items[cursor], args[1])) {
+          index = cursor;
+          break;
+        }
+      }
+      return { handled: true, value: index };
+    }
     case "today":
       return { handled: true, value: formatDateValue(now, "yyyy-MM-dd") };
     case "now":
@@ -869,6 +1393,330 @@ export function evaluateBuiltin(name: string, args: unknown[], context: CrownFor
       return { handled: true, value: context.resolveDisplay ? context.resolveDisplay(toText(args[0])) : context.resolve(toText(args[0])) };
     case "label":
       return { handled: true, value: context.resolveLabel ? context.resolveLabel(toText(args[0])) : context.resolve(toText(args[0])) };
+    case "pow":
+    case "power": {
+      const base = toNumber(args[0]) ?? 0;
+      const exponent = toNumber(args[1]) ?? 0;
+      return { handled: true, value: finiteOrZero(base ** exponent) };
+    }
+    case "sqrt": {
+      const value = toNumber(args[0]) ?? 0;
+      return { handled: true, value: value < 0 ? 0 : Math.sqrt(value) };
+    }
+    case "log": {
+      const value = toNumber(args[0]) ?? 0;
+      const base = toNumber(args[1]) ?? 10;
+      if (value <= 0 || base <= 0 || base === 1) return { handled: true, value: 0 };
+      if (base === 10) return { handled: true, value: Math.log10(value) };
+      if (base === 2) return { handled: true, value: Math.log2(value) };
+      return { handled: true, value: Math.log(value) / Math.log(base) };
+    }
+    case "ln": {
+      const value = toNumber(args[0]) ?? 0;
+      return { handled: true, value: value <= 0 ? 0 : Math.log(value) };
+    }
+    case "log10": {
+      const value = toNumber(args[0]) ?? 0;
+      return { handled: true, value: value <= 0 ? 0 : Math.log10(value) };
+    }
+    case "exp":
+      return { handled: true, value: finiteOrZero(Math.exp(toNumber(args[0]) ?? 0)) };
+    case "trunc": {
+      const value = toNumber(args[0]) ?? 0;
+      const places = Math.trunc(toNumber(args[1]) ?? 0);
+      const factor = 10 ** places;
+      return { handled: true, value: Math.trunc(value * factor) / factor };
+    }
+    case "sign":
+      return { handled: true, value: Math.sign(toNumber(args[0]) ?? 0) };
+    case "clamp": {
+      const value = toNumber(args[0]) ?? 0;
+      const minimum = toNumber(args[1]) ?? value;
+      const maximum = toNumber(args[2]) ?? value;
+      return { handled: true, value: Math.min(Math.max(value, minimum), maximum) };
+    }
+    case "product": {
+      const values = numericArgs(args);
+      return { handled: true, value: values.reduce((total, value) => total * value, 1) };
+    }
+    case "median": {
+      const values = numericArgs(args).sort((left, right) => left - right);
+      if (values.length === 0) return { handled: true, value: 0 };
+      const middle = Math.floor(values.length / 2);
+      const value =
+        values.length % 2 === 1 ? values[middle]! : (values[middle - 1]! + values[middle]!) / 2;
+      return { handled: true, value };
+    }
+    case "mode": {
+      const values = numericArgs(args);
+      const counts = new Map<number, number>();
+      let best = values[0] ?? 0;
+      let bestCount = 0;
+      for (const value of values) {
+        const count = (counts.get(value) ?? 0) + 1;
+        counts.set(value, count);
+        if (count > bestCount) {
+          best = value;
+          bestCount = count;
+        }
+      }
+      return { handled: true, value: bestCount === 0 ? 0 : best };
+    }
+    case "percentage": {
+      const part = toNumber(args[0]) ?? 0;
+      const whole = toNumber(args[1]) ?? 0;
+      const places = Math.max(0, Math.trunc(toNumber(args[2]) ?? 2));
+      if (whole === 0) return { handled: true, value: 0 };
+      return { handled: true, value: Number(((part / whole) * 100).toFixed(places)) };
+    }
+    case "gcd":
+      return {
+        handled: true,
+        value: greatestCommonDivisor(toNumber(args[0]) ?? 0, toNumber(args[1]) ?? 0),
+      };
+    case "lcm": {
+      const left = Math.abs(Math.trunc(toNumber(args[0]) ?? 0));
+      const right = Math.abs(Math.trunc(toNumber(args[1]) ?? 0));
+      if (left === 0 || right === 0) return { handled: true, value: 0 };
+      return { handled: true, value: (left / greatestCommonDivisor(left, right)) * right };
+    }
+    case "indexOf":
+      return { handled: true, value: toText(args[0]).indexOf(toText(args[1])) };
+    case "lastIndexOf":
+      return { handled: true, value: toText(args[0]).lastIndexOf(toText(args[1])) };
+    case "left": {
+      const count = Math.max(0, Math.trunc(toNumber(args[1]) ?? 0));
+      return { handled: true, value: toText(args[0]).slice(0, count) };
+    }
+    case "right": {
+      const text = toText(args[0]);
+      const count = Math.max(0, Math.trunc(toNumber(args[1]) ?? 0));
+      return { handled: true, value: count === 0 ? "" : text.slice(Math.max(0, text.length - count)) };
+    }
+    case "padStart": {
+      const text = toText(args[0]);
+      const length = Math.max(0, Math.trunc(toNumber(args[1]) ?? 0));
+      const fill = toText(args[2] ?? " ") || " ";
+      return { handled: true, value: text.padStart(length, fill) };
+    }
+    case "padEnd": {
+      const text = toText(args[0]);
+      const length = Math.max(0, Math.trunc(toNumber(args[1]) ?? 0));
+      const fill = toText(args[2] ?? " ") || " ";
+      return { handled: true, value: text.padEnd(length, fill) };
+    }
+    case "trimStart":
+      return { handled: true, value: toText(args[0]).trimStart() };
+    case "trimEnd":
+      return { handled: true, value: toText(args[0]).trimEnd() };
+    case "titleCase":
+      return {
+        handled: true,
+        value: toText(args[0]).replace(
+          /(^|\s)(\S)/g,
+          (_match, space: string, character: string) => `${space}${character.toUpperCase()}`,
+        ),
+      };
+    case "wordCount": {
+      const text = toText(args[0]).trim();
+      return { handled: true, value: text ? text.split(/\s+/).length : 0 };
+    }
+    case "urlEncode":
+      return { handled: true, value: encodeURIComponent(toText(args[0])) };
+    case "urlDecode": {
+      const text = toText(args[0]);
+      try {
+        return { handled: true, value: decodeURIComponent(text) };
+      } catch {
+        return { handled: true, value: text };
+      }
+    }
+    case "base64Encode":
+      return { handled: true, value: base64EncodeText(toText(args[0])) };
+    case "base64Decode":
+      return { handled: true, value: base64DecodeText(toText(args[0])) };
+    case "htmlEscape":
+      return {
+        handled: true,
+        value: toText(args[0])
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;"),
+      };
+    case "stripHtml":
+      return {
+        handled: true,
+        value: toText(args[0])
+          .replace(/<[^>]*>/g, "")
+          .replace(/&nbsp;/gi, " ")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;/g, "'")
+          .replace(/&amp;/g, "&"),
+      };
+    case "slugify":
+      return {
+        handled: true,
+        value: toText(args[0])
+          .normalize("NFKD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, ""),
+      };
+    case "normalizeWhitespace":
+      return { handled: true, value: toText(args[0]).replace(/\s+/g, " ").trim() };
+    case "replaceFirst": {
+      const text = toText(args[0]);
+      const find = toText(args[1]);
+      const replacement = toText(args[2]);
+      if (!find) return { handled: true, value: text };
+      const index = text.indexOf(find);
+      return {
+        handled: true,
+        value: index < 0 ? text : text.slice(0, index) + replacement + text.slice(index + find.length),
+      };
+    }
+    case "regexExtract": {
+      const regex = regexFrom(args[1]);
+      if (!regex) return { handled: true, value: "" };
+      const match = regex.exec(toText(args[0]));
+      if (!match) return { handled: true, value: "" };
+      if (args[2] === undefined) return { handled: true, value: match[1] ?? match[0] ?? "" };
+      const group = Math.trunc(toNumber(args[2]) ?? 0);
+      return { handled: true, value: match[group] ?? "" };
+    }
+    case "parseDate": {
+      const date = parseDate(args[0]);
+      return {
+        handled: true,
+        value: date ? formatDateResult(date, isDateOnlyInput(args[0])) : "",
+      };
+    }
+    case "dateOnly": {
+      const date = parseDate(args[0]);
+      return { handled: true, value: date ? formatDateValue(date, "yyyy-MM-dd") : "" };
+    }
+    case "startOfDay": {
+      const date = parseDate(args[0]);
+      return { handled: true, value: date ? formatDateValue(date, "yyyy-MM-dd") : "" };
+    }
+    case "endOfDay": {
+      const date = parseDate(args[0]);
+      return { handled: true, value: date ? `${formatDateValue(date, "yyyy-MM-dd")}T23:59:59` : "" };
+    }
+    case "startOfWeek": {
+      const date = parseDate(args[0]);
+      return { handled: true, value: date ? formatDateValue(startOfWeekDate(date), "yyyy-MM-dd") : "" };
+    }
+    case "endOfWeek": {
+      const date = parseDate(args[0]);
+      return { handled: true, value: date ? formatDateValue(endOfWeekDate(date), "yyyy-MM-dd") : "" };
+    }
+    case "startOfMonth": {
+      const date = parseDate(args[0]);
+      return {
+        handled: true,
+        value: date
+          ? formatDateValue(new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)), "yyyy-MM-dd")
+          : "",
+      };
+    }
+    case "endOfMonth": {
+      const date = parseDate(args[0]);
+      return {
+        handled: true,
+        value: date
+          ? formatDateValue(new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)), "yyyy-MM-dd")
+          : "",
+      };
+    }
+    case "startOfYear": {
+      const date = parseDate(args[0]);
+      return {
+        handled: true,
+        value: date ? formatDateValue(new Date(Date.UTC(date.getUTCFullYear(), 0, 1)), "yyyy-MM-dd") : "",
+      };
+    }
+    case "endOfYear": {
+      const date = parseDate(args[0]);
+      return {
+        handled: true,
+        value: date ? formatDateValue(new Date(Date.UTC(date.getUTCFullYear(), 11, 31)), "yyyy-MM-dd") : "",
+      };
+    }
+    case "addBusinessDays": {
+      const date = parseDate(args[0]);
+      if (!date) return { handled: true, value: "" };
+      const amount = toNumber(args[1]) ?? 0;
+      const result = addBusinessDaysValue(date, amount, holidaySet(args[2]));
+      return { handled: true, value: formatDateResult(result, isDateOnlyInput(args[0])) };
+    }
+    case "isBefore":
+      return { handled: true, value: compareRelational(args[0], args[1], "<") };
+    case "isAfter":
+      return { handled: true, value: compareRelational(args[0], args[1], ">") };
+    case "isBetween":
+      return {
+        handled: true,
+        value:
+          compareRelational(args[0], args[1], ">=") && compareRelational(args[0], args[2], "<="),
+      };
+    case "isWeekend": {
+      const date = parseDate(args[0]);
+      return { handled: true, value: date ? date.getUTCDay() === 0 || date.getUTCDay() === 6 : false };
+    }
+    case "age": {
+      const born = parseDate(args[0]);
+      const on = args[1] === undefined ? (context.now ?? new Date()) : parseDate(args[1]);
+      if (!born || !on) return { handled: true, value: 0 };
+      return { handled: true, value: wholeYearsBetween(born, on) };
+    }
+    case "default":
+      return { handled: true, value: args.find((arg) => !isEmpty(arg)) ?? null };
+    case "ifError":
+    case "try":
+      return { handled: true, value: args[0] ?? null };
+    case "switch":
+      return { handled: true, value: args[0] ?? null };
+    case "between":
+    case "inRange":
+      return {
+        handled: true,
+        value:
+          compareRelational(args[0], args[1], ">=") && compareRelational(args[0], args[2], "<="),
+      };
+    case "isBlank":
+      return { handled: true, value: isEmpty(args[0]) };
+    case "isNull":
+      return { handled: true, value: args[0] === null || args[0] === undefined };
+    case "isNumber":
+      return { handled: true, value: typeof args[0] !== "boolean" && toNumber(args[0]) !== null };
+    case "isText":
+      return { handled: true, value: typeof args[0] === "string" };
+    case "isBoolean":
+      return { handled: true, value: typeof args[0] === "boolean" };
+    case "isArray":
+      return { handled: true, value: Array.isArray(args[0]) };
+    case "typeOf": {
+      const value = args[0];
+      const kind =
+        value === null || value === undefined
+          ? "null"
+          : Array.isArray(value)
+            ? "list"
+            : typeof value === "number"
+              ? "number"
+              : typeof value === "boolean"
+                ? "boolean"
+                : typeof value === "string"
+                  ? "text"
+                  : "object";
+      return { handled: true, value: kind };
+    }
     default:
       return { handled: false };
   }

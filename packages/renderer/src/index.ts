@@ -34,6 +34,7 @@ export type {
   GovUkNavigationItem,
 } from "./layout/GovUkPage";
 export {
+  GovUkAlert,
   GovUkErrorSummary,
   GovUkPanel,
   GovUkSummaryList,
@@ -41,6 +42,7 @@ export {
   GovUkWarningText,
 } from "./components/GovUkComponents";
 export type {
+  GovUkAlertProps,
   GovUkErrorSummaryProps,
   GovUkErrorSummaryItem,
   GovUkPanelProps,

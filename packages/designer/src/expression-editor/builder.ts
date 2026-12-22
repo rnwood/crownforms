@@ -63,6 +63,9 @@ function flattenLogical(node: ExpressionNode, operator: string): ExpressionNode[
 }
 
 function operandFromNode(node: ExpressionNode): BuilderOperand | null {
+  if (node.type === "call" && node.callee.toLowerCase() === "not" && node.arguments.length === 1) {
+    return operandFromNode({ type: "unary", operator: "!", argument: node.arguments[0]! });
+  }
   if (node.type === "token") return { kind: "identifier", path: node.path };
   if (node.type === "literal") {
     if (typeof node.value === "boolean") return { kind: "boolean", value: node.value ? "true" : "false" };
@@ -134,6 +137,10 @@ function conditionFromNode(node: ExpressionNode): BuilderCondition | null {
     return { id: nextBuilderId(), kind: "condition", left, operator, right };
   }
   if (node.type === "call") {
+    if (node.callee.toLowerCase() === "not" && node.arguments.length === 1) {
+      const left = operandFromNode(node.arguments[0]!);
+      return left ? { id: nextBuilderId(), kind: "condition", left, operator: "isFalse", right: null } : null;
+    }
     const left = operandFromNode(node);
     return left ? { id: nextBuilderId(), kind: "condition", left, operator: "isTrue", right: null } : null;
   }
@@ -201,6 +208,15 @@ function crownOperandFromNode(node: CrownFormulaNode): BuilderOperand | null {
         args.push(converted);
       }
       return { kind: "function", name: node.callee, args };
+    }
+    case "list": {
+      const items: BuilderOperand[] = [];
+      for (const item of node.items) {
+        const converted = crownOperandFromNode(item);
+        if (!converted) return null;
+        items.push(converted);
+      }
+      return { kind: "list", items };
     }
     case "logical":
       return { kind: "condition", expression: crownGroupFromNode(node) };
@@ -321,6 +337,10 @@ function operandToExpression(operand: BuilderOperand, dialect: ExpressionDialect
     if (!inner) return "";
     return dialect === "crown" ? `not (${inner})` : `!(${inner})`;
   }
+  if (operand.kind === "list") {
+    const items = operand.items.map((item) => operandToExpression(item, dialect));
+    return dialect === "crown" ? `[${items.join(", ")}]` : `array(${items.join(", ")})`;
+  }
   const args = operand.args.map((arg) => operandToExpression(arg, dialect));
   return `${operand.name}(${args.join(", ")})`;
 }
@@ -339,6 +359,9 @@ function isCompleteOperand(operand: BuilderOperand, dialect: ExpressionDialect =
   if (operand.kind === "condition") return nodeToExpression(operand.expression, dialect) !== "";
   if (operand.kind === "negated") {
     return isCompleteOperand(operand.operand, dialect) && Boolean(operandToExpression(operand.operand, dialect));
+  }
+  if (operand.kind === "list") {
+    return operand.items.every((item) => isCompleteOperand(item, dialect));
   }
   if (dialect === "crown" && operand.args.length === 0 && arityFor(operand.name, dialect).min === 0) return true;
   return operand.args.length > 0 && operand.args.every((arg) => isCompleteOperand(arg, dialect));

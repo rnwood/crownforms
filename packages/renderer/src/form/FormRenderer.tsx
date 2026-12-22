@@ -21,7 +21,7 @@ import {
   type ScriptPlanRunner,
 } from "@crownforms/core";
 import { GovUkPage } from "../layout/GovUkPage";
-import { GovUkPanel, GovUkSummaryList } from "../components/GovUkComponents";
+import { GovUkAlert, GovUkPanel, GovUkSummaryList } from "../components/GovUkComponents";
 import type { FormElement, FormRendererProps, FormSubmitContext, FormSubmitResult, Phase } from "./types";
 import { localReference, scrollToTop } from "./helpers";
 import { findFieldError, mergeValidationErrors } from "./FormValidation";
@@ -52,7 +52,10 @@ export function FormRenderer({
   apiRef,
   autoRunScripts = true,
   scriptProviders,
+  uploads,
+  uploadAdapter,
 }: FormRendererProps) {
+  const uploadsAdapter = uploads ?? uploadAdapter ?? null;
   const initialValues = engineOptions?.initialValues;
   const tokens = engineOptions?.tokens;
   const now = engineOptions?.now;
@@ -74,6 +77,9 @@ export function FormRenderer({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<FormSubmitResult | null>(null);
   const [submittedAt, setSubmittedAt] = useState<string>("");
+  const [dismissedErrorKey, setDismissedErrorKey] = useState<string | null>(null);
+  const [errorFocusSignal, setErrorFocusSignal] = useState(0);
+  const [submitErrorDismissed, setSubmitErrorDismissed] = useState(false);
   const errorSummaryId = useRef(`form-error-summary-${form.id.replace(/[^A-Za-z0-9_-]/g, "-")}`).current;
   const rootRef = useRef<HTMLDivElement | null>(null);
   const phaseRef = useRef<FormPhase>(phase);
@@ -140,6 +146,9 @@ export function FormRenderer({
     setErrors([]);
     setSubmitting(false);
     setSubmitError(null);
+    setSubmitErrorDismissed(false);
+    setDismissedErrorKey(null);
+    setErrorFocusSignal(0);
     setResult(null);
     setSubmittedAt("");
     // Reset only when a new engine/form is supplied.
@@ -164,13 +173,22 @@ export function FormRenderer({
   useEffect(() => {
     const hadErrors = previousErrorCount.current > 0;
     previousErrorCount.current = displayErrors.length;
+    if (displayErrors.length === 0) {
+      setDismissedErrorKey(null);
+      return;
+    }
     // Move focus when errors first appear, but not when typing clears one of
     // several errors (that would steal focus from the input being edited).
-    if (displayErrors.length > 0 && !hadErrors) {
+    if (!hadErrors) {
       const target = document.getElementById(errorSummaryId);
       if (target instanceof HTMLElement) target.focus({ preventScroll: true });
     }
-  }, [displayErrorKey, errorSummaryId]);
+  }, [displayErrorKey, errorSummaryId, displayErrors.length]);
+  useEffect(() => {
+    if (errorFocusSignal === 0) return;
+    const target = document.getElementById(errorSummaryId);
+    if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+  }, [errorFocusSignal, errorSummaryId]);
   const flow = form.flow;
   const visibleSections = engine.getVisibleSections();
   const safeStep = Math.min(step, Math.max(visibleSections.length - 1, 0));
@@ -210,7 +228,9 @@ export function FormRenderer({
     }
     const sectionErrors = engine.validateSection(currentSection);
     if (sectionErrors.length > 0) {
+      setDismissedErrorKey(null);
       setErrors(sectionErrors);
+      setErrorFocusSignal((value) => value + 1);
       return;
     }
     setErrors([]);
@@ -273,7 +293,9 @@ export function FormRenderer({
     scriptRunnerRef.current?.run("validate");
     const validationErrors = engine.validate();
     if (validationErrors.length > 0) {
+      setDismissedErrorKey(null);
       setErrors(validationErrors);
+      setErrorFocusSignal((value) => value + 1);
       setPhase("form");
       const first = validationErrors[0]!;
       if (flow) {
@@ -290,6 +312,7 @@ export function FormRenderer({
     scriptRunnerRef.current?.run("submit");
     setSubmitting(true);
     setSubmitError(null);
+    setSubmitErrorDismissed(false);
     const context: FormSubmitContext = { payload: engine.buildPayload(true), engine, form };
     api.notify("submit", { payload: context.payload });
     try {
@@ -308,6 +331,7 @@ export function FormRenderer({
       api.notify("submitted", { payload: context.payload, result: finalResult as Record<string, unknown> });
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : String(error));
+      setSubmitErrorDismissed(false);
     } finally {
       setSubmitting(false);
     }
@@ -324,6 +348,7 @@ export function FormRenderer({
     setErrors,
     readOnly,
     fieldError,
+    uploads: uploadsAdapter,
   };
 
   const backVisible =
@@ -338,12 +363,16 @@ export function FormRenderer({
     </a>
   ) : null;
 
+  const showErrorSummary = displayErrors.length > 0 && dismissedErrorKey !== displayErrorKey;
+  const errorSummary = showErrorSummary
+    ? renderErrorSummary(displayErrors, errorSummaryId, () => setDismissedErrorKey(displayErrorKey))
+    : null;
   const inner = (
       <div data-form-render-version={renderVersion} data-form-id={form.id} ref={rootRef}>
         {beforeForm}
         {phase === "success" ? (
           <>
-            {renderErrorSummary(displayErrors, errorSummaryId)}
+            {errorSummary}
             <GovUkPanel title="Application complete">
               <p className="govuk-body">Your reference number</p>
               <p className="govuk-body">
@@ -363,14 +392,15 @@ export function FormRenderer({
         ) : phase === "check" ? (
           <>
             {backLink}
-            {renderErrorSummary(displayErrors, errorSummaryId)}
-            {submitError ? (
-              <div className="govuk-error-summary" role="alert">
-                <h2 className="govuk-error-summary__title">There is a problem</h2>
-                <div className="govuk-error-summary__body">
-                  <p className="govuk-body">{submitError}</p>
-                </div>
-              </div>
+            {errorSummary}
+            {submitError && !submitErrorDismissed ? (
+              <GovUkAlert
+                id="cf-submit-error-alert"
+                role={showErrorSummary ? "status" : "alert"}
+                onDismiss={() => setSubmitErrorDismissed(true)}
+              >
+                <p className="govuk-body">{submitError}</p>
+              </GovUkAlert>
             ) : null}
             <h1 className="govuk-heading-xl">Check your answers</h1>
             {visibleSections.map((section) => {
@@ -379,7 +409,12 @@ export function FormRenderer({
               const sectionIndex = visibleSections.findIndex((candidate) => candidate.id === section.id);
               const sectionError = displayErrors.find((error) => error.sectionId === section.id);
               return (
-                <div key={section.id} className="cf-form-summary-section">
+                <div
+                  key={section.id}
+                  className="cf-form-summary-section"
+                  id={`form-section-${section.id}`}
+                  tabIndex={-1}
+                >
                   <h2 className="govuk-heading-m">{section.title}</h2>
                   {sectionError ? <p className="govuk-error-message">{sectionError.message}</p> : null}
                   <GovUkSummaryList
@@ -412,7 +447,7 @@ export function FormRenderer({
         ) : (
           <form onSubmit={handleContinue} noValidate>
             {backLink}
-            {renderErrorSummary(displayErrors, errorSummaryId)}
+            {errorSummary}
             {displayedTotal > 1 ? (
               <div className="govuk-caption-l cf-form-step" aria-live="polite">
                 Step {displayedStep} of {displayedTotal}
@@ -420,7 +455,13 @@ export function FormRenderer({
             ) : null}
             {currentSection ? (
               <>
-                <h1 className="govuk-heading-xl">{currentSection.title || form.title || form.name}</h1>
+                <h1
+                  className="govuk-heading-xl"
+                  id={`form-section-${currentSection.id}`}
+                  tabIndex={-1}
+                >
+                  {currentSection.title || form.title || form.name}
+                </h1>
                 {currentSection.description ? <p className="govuk-body-l">{currentSection.description}</p> : null}
                 {displayedStep === 1 && !currentSection.description && form.description && (flow ? displayedTotal > 1 : form.sections.length > 1) ? (
                   <p className="govuk-body-l">{form.description}</p>

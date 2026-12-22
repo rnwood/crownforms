@@ -11,18 +11,43 @@ export const FIELD_TYPE_OPTIONS = [
   "datetime",
   "time",
   "number",
+  "range",
+  "password",
+  "hidden",
   "upload",
   "subform",
   "autoLookup",
   "button",
   "line",
+  "spacer",
   "mapSingle",
   "mapMultiple",
 ];
 
-export const TEXT_LIKE_TYPES = new Set(["text", "textarea", "richText", "number", "date", "datetime", "time"]);
+export const TEXT_LIKE_TYPES = new Set([
+  "text",
+  "textarea",
+  "richText",
+  "number",
+  "date",
+  "datetime",
+  "time",
+  "password",
+  "hidden",
+  "range",
+]);
 export const CHOICE_TYPES = new Set(["radio", "checkbox", "select"]);
 export const CONTENT_TYPES = new Set(["html", "staticText"]);
+export const LAYOUT_TYPES = new Set(["line", "spacer", "button"]);
+
+export type DefaultValueTypeOption = "specific" | "text" | "today" | "expression";
+export const DEFAULT_VALUE_TYPES: DefaultValueTypeOption[] = ["specific", "text", "today", "expression"];
+export const DEFAULT_VALUE_TYPE_OPTIONS: Array<{ value: DefaultValueTypeOption; text: string; description: string }> = [
+  { value: "specific", text: "Specific value", description: "A fixed value entered below." },
+  { value: "text", text: "Default text", description: "Stored as defaultValueText; Service Designer may treat it as text or an expression." },
+  { value: "today", text: "Today's date", description: "Today's date at runtime (today())." },
+  { value: "expression", text: "Expression", description: "An Service Designer expression evaluated at runtime." },
+];
 export const LOOKUP_TRIGGERS = ["", "once", "onDisplay", "onDisplayInputChange", "onInputChange", "onButton"];
 
 export interface TextPropSpec {

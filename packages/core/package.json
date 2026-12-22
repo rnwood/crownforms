@@ -2,7 +2,7 @@
   "name": "@crownforms/core",
   "version": "2.0.0-alpha.0",
   "private": true,
-  "description": "Common form model, Crown Expression, FormApi/FormEngine runtime, AST script mapping and AchieveForms/GOSS/Jadu/Power Pages adapters.",
+  "description": "Common form model, Crown Expression, FormApi/FormEngine runtime, AST script mapping and Service Designer/GOSS/Jadu/Power Pages adapters.",
   "license": "UNLICENSED",
   "type": "module",
   "main": "./dist/index.js",

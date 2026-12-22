@@ -89,6 +89,13 @@ Requests are limited to 1 MiB JSON (configurable via `maxBodyBytes`).
 | `POST /v1/sessions/{id}/navigation` | `{ revision, action, targetStageId? }` | `next`, `previous` or `goToStage` (revisit only) |
 | `POST /v1/sessions/{id}/lookups/{fieldKey}` | query object | Server-proxied lookup for a visible field |
 | `POST /v1/sessions/{id}/submit` | `{ revision, idempotencyKey? }` | Validate, finalise submission and queue/run actions |
+| `POST /v1/uploads` | multipart `file` or raw binary + filename/content-type | Store an upload for the principal; returns `{ id, name, size, type }` (uploads disabled unless configured) |
+| `GET /v1/uploads/{id}` | — | Download an owned upload (attachment, `nosniff`, sandbox CSP) |
+| `DELETE /v1/uploads/{id}` | — | Delete an owned upload |
+
+`/uploads` aliases the upload routes. Upload configuration lives on the service
+(`uploads: { enabled?, directory?, maxBytes?, allowedTypes? }`); omitted/`false`
+disables uploads (`503 uploads_disabled`). Default `maxBytes` is 10 MiB.
 
 Error responses use `{ error: { code, message, details? }, view? }`. `409`
 revision conflicts include the current `view`; `422` validation/input failures
@@ -107,6 +114,23 @@ include the rejected fields and current view.
   fields are rejected atomically with a deterministic code; nothing from a
   rejected request is applied. Repeater entries ignore known calculated/
   read-only children and reject unknown keys.
+- **File uploads.** File field values are arrays of `{ id, name, size, type }`
+  metadata references (never raw bytes). The service validates shape and checks
+  that every referenced upload exists and belongs to the session owner, replacing
+  metadata with the stored record; missing/raw/unowned references are rejected
+  with `422 input_rejected`. Upload endpoints are principal-scoped; downloads and
+  deletes for another principal return `403`. Payloads retain the metadata
+  references. When uploads are not configured, endpoints return
+  `503 uploads_disabled` and `ServerFormRenderer` shows the unavailable hint.
+- **allowOther.** Choice fields with `allowOther` expose an added `"Other"`
+  choice and a companion input bound to `${key}__other` (`otherFieldKey(key)`).
+  The companion key is accepted as an input for the visible writable base field
+  on the active step (and in repeatedly scoped entries). Required validation
+  requires the companion text when Other is selected. `collectAuthoritativeValues`,
+  summaries and submission payloads replace the Other sentinel with the typed
+  text (or the other label when blank) and omit companion keys, so payloads have
+  no stray `__other` properties; summary rows render e.g. `Other: <text>`.
+  Disabled choices are preserved through conversion and respected by renderers.
 - **Calculations and scripts run on the server.** `evaluateAuthoritativeSubmission`
   and session operations hydrate `FormEngine` from the stored snapshot; mapped
   `ScriptPlan`s run through `executeScriptPlan`/`attachScriptPlans` on the
@@ -170,9 +194,17 @@ const client = createFormAuthorityClient({
 - never evaluates formulas or conditions for trust decisions and never builds a
   trusted submission payload.
 
-`ServerFormRenderer` currently renders file fields as host-managed (the backend
-has no signed upload endpoint yet) and does not call a server endpoint for
-`button` field actions (use the `onAction` prop for host UI actions).
+File fields are enabled by passing an upload adapter to `ServerFormRenderer` or
+`FormRenderer` (`uploads` or `uploadAdapter`, shaped as
+`{ enabled?, maxBytes?, upload(file) => Promise<{id,name,size,type}>, remove?(file) }`).
+The host wires a cookie-authenticated adapter to `/v1/uploads`. Without an
+adapter (or with `enabled: false`) the renderer shows "File uploads are not
+available in this service" instead of a disabled input. `ServerFormRenderer`
+does not call a server endpoint for `button` field actions (use the `onAction`
+prop for host UI actions). `allowOther`/`otherLabel` and safe validation limits
+(including file `accept`/`maxFiles`/`maxFileSizeMb`) are included in public
+definitions and authoritative field views; companion values arrive as
+`otherValue` on the field view.
 
 ## Security deployment checklist
 
@@ -206,6 +238,12 @@ execution, idempotent resubmission and the authenticated HTTP handler.
 `packages/renderer/test/server-form-renderer.test.tsx` covers the client +
 HTTP handler + `ServerFormRenderer` round-trip, server validation errors,
 optimistic input queuing and authoritative calculated values.
+`packages/server/test/uploads.test.ts`, `packages/renderer/test/server-form-uploads-other.test.tsx`,
+`packages/renderer/test/form-renderer-uploads-other.test.tsx`,
+`packages/renderer/test/achieve-select-other.test.tsx`,
+`packages/core/test/form-allow-other.test.ts` and `packages/host/test/uploads.test.ts`
+cover upload endpoints/limits/ownership, session file metadata retention, and
+Allow Other rendering/validation/summary/payload/export round-trips.
 `packages/host/test/sqlite-store.test.ts` and `packages/host/test/host.test.ts`
 cover the default SQLite host: migrations/WAL, immutable versions, revision
 conflicts, transactional submission/outbox/rollback, outbox retries/failure,

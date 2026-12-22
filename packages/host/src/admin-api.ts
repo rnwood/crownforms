@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { countFormFields, type FormDefinition } from "@crownforms/core";
+import { countFormFields, type FormDefinition, type FormStage } from "@crownforms/core";
 import {
   FormAuthorityError,
   type FormAuthorityOutboxEvent,
@@ -19,6 +19,10 @@ import type {
 } from "./auth-types";
 import type {
   AdminBackupResponse,
+  AdminFlowActionSummary,
+  AdminFlowRouteSummary,
+  AdminFlowStageSummary,
+  AdminFlowSummary,
   AdminFormDetailResponse,
   AdminFormListItem,
   AdminFormVersionSummary,
@@ -161,19 +165,75 @@ function stringList(value: unknown): string[] | undefined {
   ];
 }
 
+function summarizeFlowStage(stage: FormStage): AdminFlowStageSummary {
+  const routes: AdminFlowRouteSummary[] = (stage.routes ?? []).map((route) => ({
+    ...(route.id ? { id: route.id } : {}),
+    ...(route.label ? { label: route.label } : {}),
+    ...(route.when ? { when: route.when } : {}),
+    next: route.next,
+  }));
+  const actions: AdminFlowActionSummary[] = (stage.actions ?? []).map((action) => ({
+    ...(action.id ? { id: action.id } : {}),
+    type: action.type,
+    ...(action.title ? { title: action.title } : {}),
+    ...(action.when ? { when: action.when } : {}),
+  }));
+  return {
+    id: stage.id,
+    title: stage.title || stage.id,
+    type: stage.type,
+    ...(stage.sectionId ? { sectionId: stage.sectionId } : {}),
+    ...(stage.condition ? { condition: stage.condition } : {}),
+    next: stage.next ?? null,
+    routes,
+    actions,
+  };
+}
+
+function summarizeFlow(definition: FormDefinition): AdminFlowSummary {
+  const flow = definition.flow;
+  const rawStages = flow?.stages ?? [];
+  const stages = rawStages.map(summarizeFlowStage);
+  const countType = (type: FormStage["type"]): number => rawStages.filter((stage) => stage.type === type).length;
+  const routeCount = stages.reduce((total, stage) => total + stage.routes.length, 0);
+  const conditionalRouteCount = stages.reduce(
+    (total, stage) => total + stage.routes.filter((route) => Boolean(route.when)).length,
+    0,
+  );
+  const actionCount = stages.reduce((total, stage) => total + stage.actions.length, 0);
+  const conditionStageCount = countType("condition");
+  const redirectStageCount = countType("redirect");
+  const actionStageCount = countType("action");
+  const nonConfirmationStages = rawStages.filter((stage) => stage.type !== "confirmation").length;
+  return {
+    ...(flow?.id ? { id: flow.id } : {}),
+    ...(flow?.name ? { name: flow.name } : {}),
+    start: flow?.start ?? null,
+    stageCount: rawStages.length,
+    formStageCount: countType("form"),
+    conditionStageCount,
+    redirectStageCount,
+    actionStageCount,
+    confirmationStageCount: countType("confirmation"),
+    routeCount,
+    conditionalRouteCount,
+    actionCount,
+    isMultiStage: nonConfirmationStages > 1,
+    hasBranching: conditionalRouteCount > 0 || conditionStageCount > 0 || redirectStageCount > 0,
+    stages,
+  };
+}
+
 function countDefinition(definition: FormDefinition): {
   sections: number;
   fields: number;
-  stages: number;
-  actions: number;
+  flow: AdminFlowSummary;
 } {
   const counts = countFormFields(definition);
-  const stages = definition.flow?.stages ?? [];
   return {
     sections: definition.sections.length,
     fields: counts.fields,
-    stages: stages.length,
-    actions: stages.reduce((total, stage) => total + (stage.actions?.length ?? 0), 0),
+    flow: summarizeFlow(definition),
   };
 }
 
@@ -265,7 +325,7 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
         versionCount: versions.length,
         sections: counts.sections,
         fields: counts.fields,
-        stages: counts.stages,
+        flow: counts.flow,
         anonymousCompletable: deps.auth.isAnonymousAllowed(published.formId),
         containerId: settings.containerId,
         ...(containerName ? { containerName } : {}),
@@ -877,7 +937,7 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
         const body = await readJsonBody(request, 16 * 1024);
         const target = typeof body.url === "string" ? body.url.trim() : "";
         if (!/^https?:\/\//i.test(target)) {
-          throw new AdminApiError(400, "invalid_url", "Enter a public http(s) AchieveForms URL.");
+          throw new AdminApiError(400, "invalid_url", "Enter a public http(s) Service Designer URL.");
         }
         try {
           return jsonResponse(200, await examples.resolvePublic(target));

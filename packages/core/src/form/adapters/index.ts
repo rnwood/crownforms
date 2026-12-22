@@ -141,7 +141,7 @@ export function convertToForm(value: unknown, options: ConvertOptions = {}): Con
       return { form: result.form, sourceFormat: "achieveforms", issues: result.issues };
     }
     default:
-      throw new Error("Unrecognised form definition. Expected crownforms/form JSON, an AchieveForms tree, GOSS iCM XML, or an unpacked Jadu XFP package.");
+      throw new Error("Unrecognised form definition. Expected crownforms/form JSON, a Service Designer tree, GOSS iCM XML, or an unpacked Jadu XFP package.");
   }
 }
 
@@ -170,7 +170,7 @@ export function convertAllToForm(value: unknown, options: ConvertOptions = {}): 
 }
 
 export function normaliseAchieveTree(value: unknown): FormTree {
-  if (!value || typeof value !== "object") throw new Error("Not an AchieveForms tree");
+  if (!value || typeof value !== "object") throw new Error("Not a Service Designer tree");
   const candidate = value as Partial<FormTree> & { formName?: unknown; sections?: unknown };
   if (candidate.root && typeof candidate.root === "object" && Array.isArray((candidate.root as { sections?: unknown }).sections)) {
     return { root: candidate.root, subforms: candidate.subforms ?? {} };
@@ -178,5 +178,5 @@ export function normaliseAchieveTree(value: unknown): FormTree {
   if (typeof candidate.formName === "string" && Array.isArray(candidate.sections)) {
     return { root: candidate as unknown as FormTree["root"], subforms: {} };
   }
-  throw new Error("Not an AchieveForms tree");
+  throw new Error("Not a Service Designer tree");
 }

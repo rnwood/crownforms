@@ -1,4 +1,4 @@
-import { compileExpression, evaluateNode, interpolateString } from "../expressions";
+import { compileExpression, evaluateNode, interpolateString, isBuiltinFunctionName } from "../expressions";
 import { canonicaliseChoiceValue, isSingleCheckbox, normalizeFieldValue } from "./choices";
 import type { EngineHost } from "./host";
 import { isoDateFromDate } from "./model";
@@ -6,8 +6,10 @@ import type { FieldDescriptor } from "./types";
 
 export function looksLikeExpression(source: string): boolean {
   if (source.includes("{")) return true;
-  if (/^\s*(?:if|count|dayname|startswith|endswith|trim|upperstr|lowerstr|replaceall|replace|concat|sum|round|floor|ceil|abs|min|max|length|dateformat|datediff|substr|substring)\s*\(/i.test(source)) {
-    return true;
+  const call = /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(source);
+  if (call) {
+    const name = call[1]!.toLowerCase();
+    if (isBuiltinFunctionName(name) || name === "now" || name === "today") return true;
   }
   return false;
 }

@@ -255,6 +255,7 @@ export function refineExpressionDefaults(
             continue;
           }
           if (!host.expressionDefaultKeys.has(key)) continue;
+          if (host.expressionDefaultOverrides.has(key)) continue;
           const next = host.computeDefaultValue(descriptor, currentScope, key);
           const nextValue = next === undefined ? emptyValueFor(descriptor.field) : next;
           if (JSON.stringify(nextValue) !== JSON.stringify(host.values[key])) {
@@ -311,7 +312,7 @@ export function addInstance(host: EngineHost, key: string): string | null {
   ids.push(id);
   const scope = `${key}#${id}`;
   host.initializeScopeValues(descriptor.sections, scope, descriptor.depth + 1);
-  host.refineExpressionDefaults(descriptor.sections, scope, descriptor.depth + 1);
+  host.refineExpressionDefaults(host.rootSections, "", 0);
   host.touched.add(key);
   host.touched.add(scope);
   host.rebuild(true);
@@ -325,6 +326,7 @@ export function removeInstance(host: EngineHost, key: string, id: string): boole
   const scope = `${key}#${id}`;
   host.instances[key] = ids.filter((candidate) => candidate !== id);
   host.deleteScopeValues(scope);
+  host.refineExpressionDefaults(host.rootSections, "", 0);
   host.touched.add(key);
   host.rebuild(true);
   return true;
@@ -344,6 +346,12 @@ export function deleteScopeValues(host: EngineHost, scope: string): void {
   }
   for (const key of [...host.touched]) {
     if (key === scope || key.startsWith(prefix) || key.startsWith(hashPrefix)) host.touched.delete(key);
+  }
+  for (const key of [...host.expressionDefaultKeys]) {
+    if (key === scope || key.startsWith(prefix) || key.startsWith(hashPrefix)) host.expressionDefaultKeys.delete(key);
+  }
+  for (const key of [...host.expressionDefaultOverrides]) {
+    if (key === scope || key.startsWith(prefix) || key.startsWith(hashPrefix)) host.expressionDefaultOverrides.delete(key);
   }
 }
 

@@ -1,16 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { fieldAutocomplete, errorTargetHref } from "../form/a11y";
 import {
+  OTHER_CHOICE_VALUE,
   fieldDomId,
   FormAuthorityClientError,
+  otherFieldKey,
   type AuthoritativeFieldView,
   type AuthoritativeSessionResponse,
   type AuthoritativeViewState,
   type FormAuthorityClient,
   type FormChoice,
+  type FormFileValue,
 } from "@crownforms/core";
 import { GovUkPage, type GovUkPageProps } from "../layout/GovUkPage";
-import { GovUkErrorSummary, GovUkPanel, GovUkSummaryList } from "../components/GovUkComponents";
+import { GovUkAlert, GovUkErrorSummary, GovUkPanel, GovUkSummaryList } from "../components/GovUkComponents";
 import { hasHtmlMarkup, sanitizeFormHtml } from "../achieve/sanitize";
+import {
+  FILE_UPLOADS_UNAVAILABLE_MESSAGE,
+  fileValues,
+  formatFileSize,
+  shouldAllowMultipleFiles,
+  validateSelectedFile,
+} from "../form/helpers";
+import type { FormUploadsAdapter } from "../form/types";
 
 export interface ServerFormRendererProps {
   client: FormAuthorityClient;
@@ -30,6 +42,10 @@ export interface ServerFormRendererProps {
   onAction?: (field: AuthoritativeFieldView) => void;
   /** Idempotency key factory for submit (one key is kept per session). */
   idempotencyKey?: () => string;
+  /** Upload endpoint adapter enabling `file` fields. */
+  uploads?: FormUploadsAdapter | null;
+  /** Alias for `uploads`. */
+  uploadAdapter?: FormUploadsAdapter | null;
 }
 
 type RepeaterContext = {
@@ -76,8 +92,120 @@ function collectViewValues(fields: AuthoritativeFieldView[], target?: RepeaterTa
     }
     if (isDisplayView(field) || field.readOnly) continue;
     output[field.key] = field.value !== undefined ? field.value : defaultViewValue(field);
+    if (field.allowOther && field.otherValue !== undefined) output[otherFieldKey(field.key)] = field.otherValue;
   }
   return output;
+}
+
+function ServerFileField({
+  field,
+  id,
+  name,
+  describedBy,
+  disabled,
+  uploads,
+  value,
+  onChange,
+}: {
+  field: AuthoritativeFieldView;
+  id: string;
+  name: string;
+  describedBy?: string;
+  disabled: boolean;
+  uploads: FormUploadsAdapter;
+  value: unknown;
+  onChange: (files: FormFileValue[]) => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const files = fileValues(value);
+  const multiple = shouldAllowMultipleFiles(field as never);
+  const accept = field.validation?.accept?.join(",");
+  const handleFiles = async (selected: File[]): Promise<void> => {
+    setLocalError(null);
+    if (selected.length === 0) return;
+    let nextFiles = multiple ? [...files] : [];
+    for (const file of selected) {
+      const message = validateSelectedFile(field as never, file, nextFiles.length, uploads.maxBytes);
+      if (message) {
+        setLocalError(message);
+        return;
+      }
+      setUploading(true);
+      try {
+        const uploaded = await uploads.upload(file);
+        nextFiles = [...nextFiles, uploaded];
+        onChange(nextFiles);
+      } catch (error) {
+        setLocalError(error instanceof Error ? error.message : String(error));
+        break;
+      } finally {
+        setUploading(false);
+      }
+    }
+  };
+  const remove = async (file: FormFileValue): Promise<void> => {
+    setLocalError(null);
+    try {
+      await uploads.remove?.(file);
+    } catch {
+      // Keep local removal even if the host delete call fails.
+    }
+    onChange(files.filter((candidate) => candidate.id !== file.id));
+  };
+  return (
+    <div>
+      <input
+        className={`govuk-file-upload${localError ? " govuk-file-upload--error" : ""}`}
+        id={id}
+        name={name}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        disabled={disabled || uploading}
+        aria-describedby={[describedBy, uploading ? `${id}-upload-status` : "", localError ? `${id}-local-error` : ""].filter(Boolean).join(" ") || undefined}
+        aria-invalid={localError ? true : undefined}
+        onChange={(event) => {
+          const selected = Array.from(event.currentTarget.files ?? []);
+          const input = event.currentTarget;
+          void handleFiles(selected).finally(() => {
+            input.value = "";
+          });
+        }}
+      />
+      {uploading ? (
+        <p className="govuk-hint cf-upload-status" id={`${id}-upload-status`} role="status" aria-live="polite">
+          Uploading…
+        </p>
+      ) : null}
+      {localError ? (
+        <p className="govuk-error-message cf-upload-error" id={`${id}-local-error`} role="alert">
+          <span className="govuk-visually-hidden">Error:</span> {localError}
+        </p>
+      ) : null}
+      {files.length > 0 ? (
+        <ul className="govuk-list cf-upload-list govuk-!-margin-top-2">
+          {files.map((file) => (
+            <li key={file.id || file.name}>
+              <span>{file.name}</span>
+              {file.size ? (
+                <span className="govuk-hint govuk-!-display-inline"> ({formatFileSize(file.size)})</span>
+              ) : null}{" "}
+              <button
+                type="button"
+                className="govuk-link cf-upload-remove"
+                disabled={disabled || uploading}
+                aria-label={`Remove ${file.name}`}
+                onClick={() => void remove(file)}
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
 }
 
 function readString(value: unknown): string {
@@ -130,13 +258,19 @@ export function ServerFormRenderer({
   onSubmitted,
   onAction,
   idempotencyKey,
+  uploads,
+  uploadAdapter,
 }: ServerFormRendererProps) {
+  const uploadsAdapter = uploads ?? uploadAdapter ?? null;
   const [response, setResponse] = useState<AuthoritativeSessionResponse | null>(initialResponse ?? null);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState(0);
   const [localValues, setLocalValues] = useState<Record<string, unknown>>({});
   const [loadError, setLoadError] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [dismissedErrorSignature, setDismissedErrorSignature] = useState<string | null>(null);
+  const [errorFocusSignal, setErrorFocusSignal] = useState(0);
+  const [errorMessageDismissed, setErrorMessageDismissed] = useState(false);
   const [lookupChoices, setLookupChoices] = useState<Record<string, FormChoice[]>>({});
   const [lookupErrors, setLookupErrors] = useState<Record<string, string>>({});
   const requestedLookups = useRef(new Set<string>());
@@ -152,6 +286,10 @@ export function ServerFormRenderer({
   const applyResponse = useCallback((next: AuthoritativeSessionResponse) => {
     responseRef.current = next;
     setResponse(next);
+    if (next.view.errors.length > 0) {
+      setDismissedErrorSignature(null);
+      setErrorFocusSignal((value) => value + 1);
+    }
     callbacksRef.current.onResponse?.(next);
     if (next.view.status === "submitted" && !submittedNotifiedRef.current) {
       submittedNotifiedRef.current = true;
@@ -193,11 +331,21 @@ export function ServerFormRenderer({
 
   const handleClientError = useCallback(
     async (error: unknown) => {
-      setErrorMessage(error instanceof Error ? error.message : String(error));
+      const message = error instanceof Error ? error.message : String(error);
+      const body = error instanceof FormAuthorityClientError
+        ? (error.body as { view?: AuthoritativeViewState } | undefined)
+        : undefined;
+      const hasViewErrors = Boolean(body?.view && body.view.errors.length > 0);
+      // Validation errors are already announced by the error summary; avoid a second duplicate alert.
+      setErrorMessage(hasViewErrors && message === "Validation failed." ? null : message);
+      setErrorMessageDismissed(false);
       if (error instanceof FormAuthorityClientError) {
-        const body = error.body as { view?: AuthoritativeViewState } | undefined;
         if (body?.view) {
           setResponse((current) => (current ? { ...current, view: body.view! } : current));
+          if (body.view.errors.length > 0) {
+            setDismissedErrorSignature(null);
+            setErrorFocusSignal((value) => value + 1);
+          }
         }
         if (error.status === 409) {
           const current = responseRef.current;
@@ -220,6 +368,7 @@ export function ServerFormRenderer({
         const current = responseRef.current;
         if (!current) return;
         setErrorMessage(null);
+        setErrorMessageDismissed(false);
         try {
           applyResponse(await command(current));
         } catch (error) {
@@ -319,23 +468,57 @@ export function ServerFormRenderer({
   }, [client, enqueueCommand, idempotencyKey]);
   const actionsBusy = busy || pending > 0;
 
-  const errorSummary = view ? (
-    <GovUkErrorSummary
-      id={`server-form-error-summary-${view.sessionId}`}
-      errors={view.errors.map((error) => ({ text: error.message, href: `#${error.targetId}` }))}
-    />
-  ) : null;
+  const errorSummaryId = view ? `server-form-error-summary-${view.sessionId}` : "";
+  const errorSignature = view ? view.errors.map((error) => `${error.message}|${error.targetId}|${error.path ?? ""}`).join("||") : "";
+  const lastFocusedErrorSignal = useRef(0);
+  useEffect(() => {
+    if (!view || view.errors.length === 0) {
+      setDismissedErrorSignature(null);
+      return;
+    }
+    if (errorFocusSignal === 0 || errorFocusSignal === lastFocusedErrorSignal.current) return;
+    lastFocusedErrorSignal.current = errorFocusSignal;
+    if (dismissedErrorSignature === errorSignature) return;
+    const target = document.getElementById(errorSummaryId);
+    if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+  }, [errorFocusSignal, errorSummaryId, errorSignature, dismissedErrorSignature, view]);
+  const errorSummary =
+    view && view.errors.length > 0 && dismissedErrorSignature !== errorSignature ? (
+      <GovUkErrorSummary
+        id={errorSummaryId}
+        errors={view.errors.map((error) => ({ text: error.message, href: `#${errorTargetHref(error)}` }))}
+        onDismiss={() => setDismissedErrorSignature(errorSignature)}
+      />
+    ) : null;
 
   const renderField = (field: AuthoritativeFieldView, repeater?: RepeaterContext, keyPrefix = ""): ReactNode => {
     if (!field.visible || field.type === "hidden") return null;
     const id = keyPrefix ? `${fieldDomId(field.key)}-${keyPrefix}` : fieldDomId(field.key);
     const errorMessages = field.errors ?? [];
     const fieldError = errorMessages[0];
-    const hint = field.hint;
+    const fieldHint = field.hint;
+    const hint =
+      fieldHint ??
+      (field.type === "map" ? "Enter coordinates as latitude, longitude (for example 53.0, -2.0)." : undefined);
+    const scopedName = `${field.key}-${keyPrefix || "root"}`;
     const hintId = `${id}-hint`;
     const errorId = `${id}-error`;
     const describedBy = [hint ? hintId : "", fieldError ? errorId : ""].filter(Boolean).join(" ") || undefined;
     const label = field.label || field.key;
+    const hiddenLabel = field.layout?.labelPosition === "hidden";
+    const runtimeField = field as unknown as { props?: Record<string, unknown>; extensions?: Record<string, unknown> };
+    const isPassword =
+      field.layout?.displayStyle === "password" ||
+      runtimeField.props?.inputType === "password" ||
+      (typeof runtimeField.extensions?.goss === "object" &&
+        runtimeField.extensions.goss !== null &&
+        (runtimeField.extensions.goss as Record<string, unknown>).inputType === "password");
+    const autocomplete = fieldAutocomplete(field, {
+      key: field.key,
+      label,
+      type: isPassword ? "password" : field.type,
+      password: isPassword,
+    });
     const hintNode = hint ? (
       <div className="govuk-hint" id={hintId}>
         {hint}
@@ -396,11 +579,25 @@ export function ServerFormRenderer({
       );
     }
     if (field.type === "group") {
+      const children = (field.children ?? []).map((child) => renderField(child, repeater, keyPrefix));
+      if (!field.label) {
+        return (
+          <div key={`${keyPrefix}-${field.key}`} className="cf-form-group" data-server-field-key={field.key}>
+            {children}
+          </div>
+        );
+      }
       return (
-        <div key={`${keyPrefix}-${field.key}`} className="cf-form-group" data-server-field-key={field.key}>
-          {field.label ? <legend className="govuk-fieldset__legend govuk-fieldset__legend--m">{field.label}</legend> : null}
-          {(field.children ?? []).map((child) => renderField(child, repeater, keyPrefix))}
-        </div>
+        <fieldset
+          key={`${keyPrefix}-${field.key}`}
+          className="govuk-fieldset cf-form-group"
+          data-server-field-key={field.key}
+        >
+          <legend className={`govuk-fieldset__legend govuk-fieldset__legend--m${hiddenLabel ? " govuk-visually-hidden" : ""}`}>
+            {field.label}
+          </legend>
+          {children}
+        </fieldset>
       );
     }
     if (field.type === "repeater") {
@@ -415,20 +612,31 @@ export function ServerFormRenderer({
       return (
         <div key={`${keyPrefix}-${field.key}`} className="cf-form-repeater govuk-form-group" data-server-field-key={field.key}>
           <fieldset className="govuk-fieldset">
-            <legend className="govuk-fieldset__legend govuk-fieldset__legend--m">{label}</legend>
+            <legend className={`govuk-fieldset__legend govuk-fieldset__legend--m${hiddenLabel ? " govuk-visually-hidden" : ""}`}>
+              {label}
+            </legend>
             {hintNode}
             {errorNode}
             {instances.map((instance) => {
               const path = [...rootRepeater.path, { fieldKey: field.key, index: instance.index }];
               const scopeKey = path.map((segment) => `${segment.fieldKey}-${segment.index}`).join("-");
+              const itemHeadingId = `${id}-item-${instance.index}-heading`;
               return (
-                <div className="cf-form-repeater__item" key={`${field.key}-${instance.index}`}>
-                  <h3 className="govuk-heading-s">{(field.label || "Item") + " " + (instance.index + 1)}</h3>
+                <div
+                  className="cf-form-repeater__item"
+                  key={`${field.key}-${instance.index}`}
+                  role="group"
+                  aria-labelledby={itemHeadingId}
+                >
+                  <h3 className="govuk-heading-s" id={itemHeadingId}>
+                    {(field.label || "Item") + " " + (instance.index + 1)}
+                  </h3>
                   {instance.fields.map((child) => renderField(child, { field: rootRepeater.field, path }, scopeKey))}
                   {canRemove && field.removeLabel ? (
                     <button
                       type="button"
                       className="govuk-button govuk-button--warning govuk-button--secondary"
+                      aria-describedby={itemHeadingId}
                       disabled={actionsBusy}
                       onClick={() => {
                         const values = collectViewValues([field]);
@@ -471,6 +679,36 @@ export function ServerFormRenderer({
     const lookupError = field.lookup ? lookupErrors[field.key] : undefined;
     const optionsNode = field.lookup && lookupError ? <p className="govuk-error-message">Could not load choices: {lookupError}</p> : null;
     const update = (next: unknown): void => applyChange(field.key, next, repeater);
+    const otherKey = otherFieldKey(field.key);
+    const otherValue = Object.prototype.hasOwnProperty.call(localValues, otherKey)
+      ? readString(localValues[otherKey])
+      : readString(field.otherValue);
+    const otherId = `${id}-other`;
+    const otherConditionalId = `${otherId}-conditional`;
+    const otherLabel = field.otherLabel?.trim() || "Other";
+    const updateOther = (next: string): void => applyChange(otherKey, next, repeater);
+    const otherControl = (
+      <div className="govuk-radios__conditional cf-other-conditional" id={otherConditionalId}>
+        <div className="govuk-form-group">
+          <label className="govuk-label" htmlFor={otherId}>
+            Enter {otherLabel.toLowerCase()} details
+          </label>
+          <input
+            className="govuk-input"
+            id={otherId}
+            name={`${scopedName}__other`}
+            type="text"
+            value={otherValue}
+            readOnly={field.readOnly}
+            disabled={disabled}
+            aria-controls={id}
+            aria-describedby={describedBy}
+            aria-invalid={fieldError ? true : undefined}
+            onChange={(event) => updateOther(event.currentTarget.value)}
+          />
+        </div>
+      </div>
+    );
     const inputClass = `govuk-input${fieldError ? " govuk-input--error" : ""}`;
     const wrapper = (control: ReactNode, className = "govuk-form-group") => (
       <div
@@ -478,7 +716,7 @@ export function ServerFormRenderer({
         className={`${className}${fieldError ? " govuk-form-group--error" : ""}`}
         data-server-field-key={field.key}
       >
-        <label className="govuk-label" htmlFor={id}>
+        <label className={`govuk-label${hiddenLabel ? " govuk-visually-hidden" : ""}`} htmlFor={id}>
           {label}
         </label>
         {hintNode}
@@ -488,7 +726,13 @@ export function ServerFormRenderer({
       </div>
     );
 
-    if (field.type === "checkbox") {
+    const displayChoices = (() => {
+      if (!field.allowOther) return choices;
+      if (choices.some((option) => option.value === OTHER_CHOICE_VALUE)) return choices;
+      return [...choices, { label: otherLabel, value: OTHER_CHOICE_VALUE }];
+    })();
+
+    if (field.type === "checkbox" && !field.allowOther) {
       return (
         <div
           key={`${keyPrefix}-${field.key}`}
@@ -500,14 +744,18 @@ export function ServerFormRenderer({
               <input
                 className="govuk-checkboxes__input"
                 id={id}
-                name={field.key}
+                name={scopedName}
                 type="checkbox"
                 checked={value === true}
                 disabled={disabled}
                 aria-describedby={describedBy}
+                aria-invalid={fieldError ? true : undefined}
                 onChange={(event) => update(event.currentTarget.checked)}
               />
-              <label className="govuk-label govuk-checkboxes__label" htmlFor={id}>
+              <label
+                className={`govuk-label govuk-checkboxes__label${hiddenLabel ? " govuk-visually-hidden" : ""}`}
+                htmlFor={id}
+              >
                 {label}
               </label>
               {hintNode}
@@ -518,31 +766,37 @@ export function ServerFormRenderer({
       );
     }
 
-    if (field.type === "checkboxes") {
+    if (field.type === "checkboxes" || (field.type === "checkbox" && field.allowOther)) {
       const selected = Array.isArray(value) ? value.map(String) : [];
+      const otherSelected = Boolean(field.allowOther) && selected.includes(OTHER_CHOICE_VALUE);
       return (
         <div
           key={`${keyPrefix}-${field.key}`}
           className={`govuk-form-group${fieldError ? " govuk-form-group--error" : ""}`}
           data-server-field-key={field.key}
         >
-          <fieldset className="govuk-fieldset">
-            <legend className="govuk-fieldset__legend">{label}</legend>
+          <fieldset className="govuk-fieldset" aria-describedby={describedBy}>
+            <legend className={`govuk-fieldset__legend${hiddenLabel ? " govuk-visually-hidden" : ""}`}>{label}</legend>
             {hintNode}
             {errorNode}
             {optionsNode}
             <div className="govuk-checkboxes" data-module="govuk-checkboxes">
-              {choices.map((option) => {
+              {displayChoices.map((option) => {
                 const optionId = `${id}-${option.value.replace(/[^A-Za-z0-9_-]/g, "-")}`;
+                const isOther = Boolean(field.allowOther) && option.value === OTHER_CHOICE_VALUE;
                 return (
                   <div className="govuk-checkboxes__item" key={option.value}>
                     <input
                       className="govuk-checkboxes__input"
                       id={optionId}
+                      name={scopedName}
                       type="checkbox"
                       value={option.value}
                       checked={selected.includes(option.value)}
                       disabled={disabled || option.disabled}
+                      aria-describedby={describedBy}
+                      aria-invalid={fieldError ? true : undefined}
+                      {...(isOther ? { "aria-controls": otherConditionalId, "aria-expanded": otherSelected } : {})}
                       onChange={(event) => {
                         const next = new Set(selected);
                         if (event.currentTarget.checked) next.add(option.value);
@@ -553,6 +807,7 @@ export function ServerFormRenderer({
                     <label className="govuk-label govuk-checkboxes__label" htmlFor={optionId}>
                       {option.label}
                     </label>
+                    {isOther && otherSelected ? otherControl : null}
                   </div>
                 );
               })}
@@ -564,35 +819,41 @@ export function ServerFormRenderer({
 
     if (field.type === "radio") {
       const selected = readString(value);
+      const otherSelected = Boolean(field.allowOther) && selected === OTHER_CHOICE_VALUE;
       return (
         <div
           key={`${keyPrefix}-${field.key}`}
           className={`govuk-form-group${fieldError ? " govuk-form-group--error" : ""}`}
           data-server-field-key={field.key}
         >
-          <fieldset className="govuk-fieldset">
-            <legend className="govuk-fieldset__legend">{label}</legend>
+          <fieldset className="govuk-fieldset" aria-describedby={describedBy}>
+            <legend className={`govuk-fieldset__legend${hiddenLabel ? " govuk-visually-hidden" : ""}`}>{label}</legend>
             {hintNode}
             {errorNode}
             {optionsNode}
             <div className="govuk-radios" data-module="govuk-radios">
-              {choices.map((option) => {
+              {displayChoices.map((option) => {
                 const optionId = `${id}-${option.value.replace(/[^A-Za-z0-9_-]/g, "-")}`;
+                const isOther = Boolean(field.allowOther) && option.value === OTHER_CHOICE_VALUE;
                 return (
                   <div className="govuk-radios__item" key={option.value}>
                     <input
                       className="govuk-radios__input"
                       id={optionId}
                       type="radio"
-                      name={field.key}
+                      name={scopedName}
                       value={option.value}
                       checked={selected === option.value}
                       disabled={disabled || option.disabled}
+                      aria-describedby={describedBy}
+                      aria-invalid={fieldError ? true : undefined}
+                      {...(isOther ? { "aria-controls": otherConditionalId, "aria-expanded": otherSelected } : {})}
                       onChange={() => update(option.value)}
                     />
                     <label className="govuk-label govuk-radios__label" htmlFor={optionId}>
                       {option.label}
                     </label>
+                    {isOther && otherSelected ? otherControl : null}
                   </div>
                 );
               })}
@@ -604,28 +865,36 @@ export function ServerFormRenderer({
 
     if (field.type === "select" || field.type === "lookup") {
       const selected = field.multiple && Array.isArray(value) ? value.map(String) : readString(value);
+      const otherSelected =
+        Boolean(field.allowOther) &&
+        (Array.isArray(selected) ? selected.includes(OTHER_CHOICE_VALUE) : selected === OTHER_CHOICE_VALUE);
       return wrapper(
-        <select
-          className={`govuk-select${fieldError ? " govuk-select--error" : ""}`}
-          id={id}
-          name={field.key}
-          value={selected}
-          multiple={Boolean(field.multiple)}
-          disabled={disabled}
-          aria-describedby={describedBy}
-          aria-invalid={fieldError ? true : undefined}
-          onChange={(event) => {
-            if (field.multiple) update(Array.from(event.currentTarget.selectedOptions).map((option) => option.value));
-            else update(event.currentTarget.value);
-          }}
-        >
-          {!field.multiple ? <option value="">{field.selectLabel ?? "Select an option"}</option> : null}
-          {choices.map((option) => (
-            <option key={option.value} value={option.value} disabled={option.disabled}>
-              {option.label}
-            </option>
-          ))}
-        </select>,
+        <>
+          <select
+            className={`govuk-select${fieldError ? " govuk-select--error" : ""}`}
+            id={id}
+            name={field.key}
+            value={selected}
+            multiple={Boolean(field.multiple)}
+            disabled={disabled}
+            aria-describedby={describedBy}
+            aria-invalid={fieldError ? true : undefined}
+            autoComplete={autocomplete}
+            {...(field.allowOther ? { "aria-controls": otherConditionalId, "aria-expanded": otherSelected } : {})}
+            onChange={(event) => {
+              if (field.multiple) update(Array.from(event.currentTarget.selectedOptions).map((option) => option.value));
+              else update(event.currentTarget.value);
+            }}
+          >
+            {!field.multiple ? <option value="">{field.selectLabel ?? "Select an option"}</option> : null}
+            {displayChoices.map((option) => (
+              <option key={option.value} value={option.value} disabled={option.disabled}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          {otherSelected ? otherControl : null}
+        </>,
       );
     }
 
@@ -640,17 +909,43 @@ export function ServerFormRenderer({
           disabled={disabled}
           aria-describedby={describedBy}
           aria-invalid={fieldError ? true : undefined}
+          autoComplete={autocomplete}
           onChange={(event) => update(event.currentTarget.value)}
         />,
       );
     }
 
     if (field.type === "file") {
+      if (!uploadsAdapter || uploadsAdapter.enabled === false) {
+        return wrapper(<p className="govuk-hint cf-upload-unavailable">{FILE_UPLOADS_UNAVAILABLE_MESSAGE}</p>);
+      }
+      const uploadDescription = [
+        describedBy,
+        field.validation?.maxFiles && field.validation.maxFiles > 1
+          ? `You can upload up to ${field.validation.maxFiles} files.`
+          : null,
+        field.validation?.maxFileSizeMb ? `Maximum size ${field.validation.maxFileSizeMb}MB per file.` : null,
+      ]
+        .filter(Boolean)
+        .join(" ");
       return wrapper(
-        <div>
-          <input className="govuk-file-upload" id={id} type="file" disabled />
-          <p className="govuk-hint">File uploads require a host file-upload endpoint.</p>
-        </div>,
+        <>
+          {uploadDescription ? (
+            <div className="govuk-hint" id={`${id}-upload-hint`}>
+              {uploadDescription}
+            </div>
+          ) : null}
+          <ServerFileField
+            field={field}
+            id={id}
+            name={field.key}
+            describedBy={[describedBy, uploadDescription ? `${id}-upload-hint` : ""].filter(Boolean).join(" ") || undefined}
+            disabled={disabled}
+            uploads={uploadsAdapter}
+            value={value}
+            onChange={(files) => update(files)}
+          />
+        </>,
       );
     }
 
@@ -660,8 +955,16 @@ export function ServerFormRenderer({
       );
     }
 
-    const inputType = field.type === "date" ? "date" : field.type === "datetime" ? "datetime-local" : field.type === "time" ? "time" : "text";
-    const inputMode = field.type === "number" ? "decimal" : undefined;
+    const inputType = isPassword
+      ? "password"
+      : field.type === "date"
+        ? "date"
+        : field.type === "datetime"
+          ? "datetime-local"
+          : field.type === "time"
+            ? "time"
+            : "text";
+    const inputMode = field.type === "number" ? "decimal" : field.type === "map" ? "text" : undefined;
     return wrapper(
       <input
         className={inputClass}
@@ -670,11 +973,12 @@ export function ServerFormRenderer({
         type={inputType}
         inputMode={inputMode}
         value={readString(value)}
-        placeholder={field.placeholder}
+        placeholder={field.placeholder ?? (field.type === "map" ? "latitude, longitude" : undefined)}
         readOnly={field.readOnly}
         disabled={disabled}
         aria-describedby={describedBy}
         aria-invalid={fieldError ? true : undefined}
+        autoComplete={autocomplete}
         onChange={(event) => update(field.type === "number" ? event.currentTarget.value : event.currentTarget.value)}
       />,
     );
@@ -754,13 +1058,14 @@ export function ServerFormRenderer({
     inner = (
       <>
         {errorSummary}
-        {errorMessage ? (
-          <div className="govuk-error-summary" role="alert">
-            <h2 className="govuk-error-summary__title">There is a problem</h2>
-            <div className="govuk-error-summary__body">
-              <p className="govuk-body">{errorMessage}</p>
-            </div>
-          </div>
+        {errorMessage && !errorMessageDismissed ? (
+          <GovUkAlert
+            id="server-error-alert"
+            role={view.errors.length > 0 ? "status" : "alert"}
+            onDismiss={() => setErrorMessageDismissed(true)}
+          >
+            <p className="govuk-body">{errorMessage}</p>
+          </GovUkAlert>
         ) : null}
         <h1 className="govuk-heading-xl">Check your answers</h1>
         {[...grouped.entries()].map(([title, rows]) => (
@@ -808,13 +1113,14 @@ export function ServerFormRenderer({
           </button>
         ) : null}
         {errorSummary}
-        {errorMessage ? (
-          <div className="govuk-error-summary" role="alert">
-            <h2 className="govuk-error-summary__title">There is a problem</h2>
-            <div className="govuk-error-summary__body">
-              <p className="govuk-body">{errorMessage}</p>
-            </div>
-          </div>
+        {errorMessage && !errorMessageDismissed ? (
+          <GovUkAlert
+            id="server-error-alert"
+            role={view.errors.length > 0 ? "status" : "alert"}
+            onDismiss={() => setErrorMessageDismissed(true)}
+          >
+            <p className="govuk-body">{errorMessage}</p>
+          </GovUkAlert>
         ) : null}
         {totalSteps > 1 ? (
           <div className="govuk-caption-l" aria-live="polite">

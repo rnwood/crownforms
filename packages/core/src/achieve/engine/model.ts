@@ -143,4 +143,8 @@ export const KNOWN_FIELD_TYPES = new Set([
   "line",
   "mapSingle",
   "mapMultiple",
+  "hidden",
+  "password",
+  "range",
+  "spacer",
 ]);

@@ -30,6 +30,29 @@ export function LineField() {
   return <hr className="govuk-section-break govuk-section-break--l govuk-section-break--visible" />;
 }
 
+export function SpacerField({ field, mode }: { field: FieldView; mode: RendererMode }) {
+  const rawHeight = field.props.height;
+  let height: string | undefined;
+  if (typeof rawHeight === "number" && Number.isFinite(rawHeight) && rawHeight > 0) {
+    height = `${rawHeight}px`;
+  } else if (typeof rawHeight === "string" && rawHeight.trim() !== "") {
+    const trimmed = rawHeight.trim();
+    height = /^\d+(?:\.\d+)?$/.test(trimmed) ? `${trimmed}px` : trimmed;
+  }
+  return (
+    <div
+      className={cx(
+        "cf-spacer",
+        mode === "compatibility" && sourceClass(field, "outerClass"),
+      )}
+      id={field.domId}
+      data-field-type="spacer"
+      style={height ? { height } : undefined}
+      aria-hidden="true"
+    />
+  );
+}
+
 export function ButtonField({ field, engine, onAction }: ControlProps) {
   const text = stringValue(field.props.buttonText) || field.label;
   const action = stringValue(field.props.action);

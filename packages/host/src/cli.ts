@@ -13,6 +13,8 @@ Options:
   --base-path <path>     URL prefix for pages and /v1 API (default: "", env CROWN_FORMS_BASE_PATH)
   --corpus <directory>   Sample library directory for admin Examples (default: auto-detected corpus, env CROWN_FORMS_CORPUS_DIR)
   --auth-config <file>   JSON file configuring identity providers, cookie name/session TTL (env CROWN_FORMS_AUTH_CONFIG)
+  --uploads-dir <dir>    Enable file uploads storing bytes in this directory (env CROWN_FORMS_UPLOADS_DIR)
+  --uploads-max-bytes <n> Maximum upload size per file in bytes (default 10485760, env CROWN_FORMS_UPLOADS_MAX_BYTES)
   --no-ui                Do not serve the built-in browser application
   --no-outbox            Run flow actions inline instead of using the durable outbox worker
   -h, --help             Show this help
@@ -28,6 +30,8 @@ async function main(): Promise<void> {
       "base-path": { type: "string" },
       corpus: { type: "string" },
       "auth-config": { type: "string" },
+      "uploads-dir": { type: "string" },
+      "uploads-max-bytes": { type: "string" },
       "no-ui": { type: "boolean" },
       "no-outbox": { type: "boolean" },
       help: { type: "boolean", short: "h" },
@@ -47,6 +51,14 @@ async function main(): Promise<void> {
   const basePath = values["base-path"] ?? process.env.CROWN_FORMS_BASE_PATH ?? "";
   const corpusDirectory = values.corpus ?? process.env.CROWN_FORMS_CORPUS_DIR;
   const authConfigPath = values["auth-config"] ?? process.env.CROWN_FORMS_AUTH_CONFIG;
+  const uploadsDirectory = values["uploads-dir"] ?? process.env.CROWN_FORMS_UPLOADS_DIR;
+  const uploadMaxBytesValue = values["uploads-max-bytes"] ?? process.env.CROWN_FORMS_UPLOADS_MAX_BYTES;
+  let uploadMaxBytes: number | undefined;
+  if (uploadMaxBytesValue !== undefined) {
+    const parsed = Number(uploadMaxBytesValue);
+    if (!Number.isInteger(parsed) || parsed < 1) throw new Error(`Invalid upload max bytes "${uploadMaxBytesValue}".`);
+    uploadMaxBytes = parsed;
+  }
   let authConfig: Record<string, unknown> | undefined;
   if (authConfigPath) {
     const parsed = JSON.parse(fs.readFileSync(authConfigPath, "utf8")) as unknown;
@@ -83,6 +95,15 @@ async function main(): Promise<void> {
         ? { auth: { globalAdminEmails } }
         : {}),
     ...(corpusDirectory ? { examples: { corpusDirectory } } : {}),
+    ...(uploadsDirectory
+      ? {
+          uploads: {
+            enabled: true,
+            ...(uploadsDirectory ? { directory: uploadsDirectory } : {}),
+            ...(uploadMaxBytes !== undefined ? { maxBytes: uploadMaxBytes } : {}),
+          },
+        }
+      : {}),
     ...(values["no-outbox"] ? { outbox: false as const } : {}),
     onAction: async (action, context) => {
       console.log(

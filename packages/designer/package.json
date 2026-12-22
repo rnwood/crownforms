@@ -2,7 +2,7 @@
   "name": "@crownforms/designer",
   "version": "2.0.0-alpha.0",
   "private": true,
-  "description": "Reusable CrownForms visual designers: expression editor, AchieveForms form designer workspace, panels and local draft helpers.",
+  "description": "Reusable CrownForms visual designers: expression editor, Service Designer workspace, panels and local draft helpers.",
   "license": "UNLICENSED",
   "type": "module",
   "main": "./dist/index.js",
@@ -23,6 +23,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
     "@crownforms/core": "workspace:*",
     "@crownforms/renderer": "workspace:*",
     "@fluentui/react-components": "9.75.3",

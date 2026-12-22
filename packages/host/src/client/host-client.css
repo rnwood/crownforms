@@ -439,9 +439,67 @@
 .cf-notice__dismiss:focus-visible,
 .cf-input:focus-visible,
 .cf-select:focus-visible,
-.cf-textarea:focus-visible {
-  outline: 3px solid rgba(29, 112, 184, 0.35);
-  outline-offset: 1px;
+.cf-textarea:focus-visible,
+.cf-link-button:focus-visible,
+.cf-modal__close:focus-visible,
+.cf-modal__tab:focus-visible,
+.cf-admin-signout:focus-visible,
+.cf-admin-menu-toggle:focus-visible,
+.cf-admin-collapse:focus-visible,
+.cf-table-title:focus-visible,
+.cf-quick-action:focus-visible,
+.cf-stat-card:focus-visible,
+.cf-admin-public-link:focus-visible,
+.cf-advanced summary:focus-visible,
+.cf-public-provider-list a:focus-visible,
+.cf-embed-shell a:focus-visible,
+.cf-embed-shell button:focus-visible,
+.cf-embed-shell input:focus-visible,
+.cf-embed-shell select:focus-visible,
+.cf-embed-shell textarea:focus-visible {
+  outline: 3px solid #0b0c0c;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #ffdd00;
+}
+
+/* Fixed/sticky admin chrome must never hide the focused control when the browser scrolls it into view. */
+.cf-admin-shell :focus,
+.cf-admin-shell [id],
+.cf-modal :focus {
+  scroll-margin-top: 74px;
+  scroll-margin-bottom: 24px;
+}
+
+@media (max-width: 900px) {
+  .cf-admin-shell :focus,
+  .cf-admin-shell [id],
+  .cf-modal :focus {
+    scroll-margin-top: 66px;
+  }
+}
+
+.cf-modal__close {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.cf-modal__tab {
+  min-height: 44px;
+}
+
+.cf-btn {
+  min-height: 36px;
+}
+
+.cf-filter-chip {
+  min-height: 36px;
+}
+
+.cf-login-role input:focus-visible,
+.cf-checkbox-row input:focus-visible {
+  outline: 3px solid #0b0c0c;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #ffdd00;
 }
 
 .cf-btn--primary {
@@ -1694,6 +1752,25 @@ body.cf-embed-page {
 .cf-embed-shell .govuk-main-wrapper {
   padding-top: 0;
   padding-bottom: 0;
+}
+
+.cf-embed-shell,
+.cf-embed-shell * {
+  max-width: 100%;
+}
+
+.cf-embed-shell .govuk-input,
+.cf-embed-shell .govuk-select,
+.cf-embed-shell .govuk-textarea,
+.cf-embed-shell .govuk-button {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.cf-embed-shell .govuk-summary-list,
+.cf-embed-shell .govuk-error-summary,
+.cf-embed-shell .govuk-table {
+  overflow-wrap: anywhere;
 }
 
 /* Admin embed instructions dialog */

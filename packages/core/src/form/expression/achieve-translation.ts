@@ -14,33 +14,82 @@ import { formatCrownFormula, type CrownFormulaNode } from "./formula";
  * - membership, containment, regex and postfix empty-value operators map to
  *   Crown Expression operators/builtins with the same meaning.
  */
-export function achieveNodeToCrown(node: ExpressionNode): CrownFormulaNode {
+export interface AchieveTranslationOptions {
+  /** Raw field/token names that take precedence over built-in date/time tokens. */
+  fieldTokens?: Iterable<string>;
+  /** Known nested subform token paths (`Parent:child` / `Parent/child`). */
+  knownTokenPaths?: Iterable<string>;
+}
+
+function hasKnownTokenPath(options: AchieveTranslationOptions | undefined, path: string): boolean {
+  if (!options?.knownTokenPaths) return false;
+  if (options.knownTokenPaths instanceof Set) return options.knownTokenPaths.has(path);
+  for (const candidate of options.knownTokenPaths) if (candidate === path) return true;
+  return false;
+}
+
+function fieldTokenSet(options?: AchieveTranslationOptions): Set<string> {
+  const set = new Set<string>();
+  for (const token of options?.fieldTokens ?? []) {
+    if (typeof token === "string" && token.trim() !== "") set.add(token.trim().toLowerCase());
+  }
+  return set;
+}
+
+function dateTokenNode(name: string): CrownFormulaNode | undefined {
+  switch (name.trim().toLowerCase()) {
+    case "today":
+    case "current_date":
+      return call("today", []);
+    case "now":
+    case "current_datetime":
+      return call("now", []);
+    case "current_time":
+      return call("timeFormat", [call("now", []), literal("HH:mm:ss")]);
+    case "current_day":
+      return call("dayName", [call("today", [])]);
+    default:
+      return undefined;
+  }
+}
+
+function fieldTokenNode(name: string, options: AchieveTranslationOptions | undefined): CrownFormulaNode {
+  const lower = name.trim().toLowerCase();
+  if (!fieldTokenSet(options).has(lower)) {
+    const dateNode = dateTokenNode(lower);
+    if (dateNode) return dateNode;
+  }
+  return { type: "identifier", path: [toFieldIdentifier(name)] };
+}
+
+export function achieveNodeToCrown(node: ExpressionNode, options?: AchieveTranslationOptions): CrownFormulaNode {
+  const convert = (child: ExpressionNode): CrownFormulaNode => achieveNodeToCrown(child, options);
   switch (node.type) {
     case "literal":
       return { type: "literal", value: node.value };
     case "token":
-      return achieveTokenToCrown(node.path);
+      return achieveTokenToCrown(node.path, options);
     case "identifier":
       return { type: "identifier", path: [toFieldIdentifier(node.name)] };
     case "unary": {
-      const argument = achieveNodeToCrown(node.argument);
+      const argument = convert(node.argument);
       if (node.operator === "!") return { type: "unary", operator: "not", argument };
       if (node.operator === "-" || node.operator === "+") return { type: "unary", operator: node.operator, argument };
-      throw new Error(`Unsupported AchieveForms unary operator "${node.operator}"`);
+      throw new Error(`Unsupported Service Designer unary operator "${node.operator}"`);
     }
     case "logical":
       return {
         type: "logical",
         operator: node.operator === "&&" ? "and" : "or",
-        left: achieveNodeToCrown(node.left),
-        right: achieveNodeToCrown(node.right),
+        left: convert(node.left),
+        right: convert(node.right),
       };
     case "conditional":
       return {
         type: "conditional",
-        test: achieveNodeToCrown(node.test),
-        consequent: achieveNodeToCrown(node.consequent),
-        alternate: achieveNodeToCrown(node.alternate),
+        test: convert(node.test),
+        consequent: convert(node.consequent),
+        alternate: convert(node.alternate),
       };
     case "call": {
       const lower = node.callee.toLowerCase();
@@ -49,7 +98,7 @@ export function achieveNodeToCrown(node: ExpressionNode): CrownFormulaNode {
         const formatToken = formatArg.name;
         if (/^[A-Za-z]{1,4}$/.test(formatToken)) {
           const args = node.arguments.map((arg, index) =>
-            index === 1 ? literal(formatToken) : achieveNodeToCrown(arg),
+            index === 1 ? literal(formatToken) : convert(arg),
           );
           return achieveCallToCrown(node.callee, args);
         }
@@ -64,19 +113,23 @@ export function achieveNodeToCrown(node: ExpressionNode): CrownFormulaNode {
         /^[A-Za-z]{1,4}$/.test(formatArg.name)
       ) {
         const args = node.arguments.map((arg, index) =>
-          index === 1 ? literal(formatArg.name) : achieveNodeToCrown(arg),
+          index === 1 ? literal(formatArg.name) : convert(arg),
         );
         return achieveCallToCrown(node.callee, args);
       }
-      return achieveCallToCrown(node.callee, node.arguments.map(achieveNodeToCrown));
+      return achieveCallToCrown(node.callee, node.arguments.map((arg) => convert(arg)));
     }
     case "binary": {
-      const left = achieveNodeToCrown(node.left);
-      const right = achieveNodeToCrown(node.right);
+      const left = convert(node.left);
+      const right = convert(node.right);
       switch (node.operator) {
         case "===":
+          if (isEmptyStringLiteral(right)) return call("empty", [left]);
+          if (isEmptyStringLiteral(left)) return call("empty", [right]);
           return binary("==", text(left), text(right));
         case "!==":
+          if (isEmptyStringLiteral(right)) return call("notEmpty", [left]);
+          if (isEmptyStringLiteral(left)) return call("notEmpty", [right]);
           return binary("!=", text(left), text(right));
         case "contains":
           return call("contains", [left, right]);
@@ -108,28 +161,40 @@ export function achieveNodeToCrown(node: ExpressionNode): CrownFormulaNode {
         case "*":
           return binary("*", left, right);
         case "/":
-          return call("if", [binary("==", right, literal(0)), literal(0), binary("/", left, right)]);
+          return call("if", [
+            binary("==", call("number", [right]), literal(0)),
+            literal(0),
+            binary("/", left, right),
+          ]);
         case "%":
-          return call("if", [binary("==", right, literal(0)), literal(0), binary("%", left, right)]);
+          return call("if", [
+            binary("==", call("number", [right]), literal(0)),
+            literal(0),
+            binary("%", left, right),
+          ]);
         case "in":
-          return binary("in", left, right);
+          return binary("in", text(left), text(right));
         case "notin":
-          return binary("not in", left, right);
+          return binary("not in", text(left), text(right));
         case "instring":
           return call("contains", [right, left, literal(true)]);
         case "inarray":
-          return binary("in", left, right);
+          return binary("in", text(left), text(right));
         case "hasvaluelist":
           return call("notEmpty", [left]);
         case "hasnovaluelist":
           return call("empty", [left]);
         default:
-          throw new Error(`Unsupported AchieveForms operator "${node.operator}"`);
+          throw new Error(`Unsupported Service Designer operator "${node.operator}"`);
       }
     }
     default:
-      throw new Error("Unsupported AchieveForms expression node");
+      throw new Error("Unsupported Service Designer expression node");
   }
+}
+
+function isEmptyStringLiteral(node: CrownFormulaNode): boolean {
+  return node.type === "literal" && node.value === "";
 }
 
 function literal(value: string | number | boolean | null): CrownFormulaNode {
@@ -210,23 +275,68 @@ const FUNCTION_ALIASES: Record<string, string> = {
   dateformat: "formatDate",
   timeformat: "timeFormat",
   datediff: "dateDiff",
+  timediff: "timediff",
+  contains: "contains",
+  add: "add",
+  join: "join",
+  filterby: "filterBy",
+  where: "where",
+  mapby: "mapBy",
+  pluck: "pluck",
+  sumwhere: "sumWhere",
+  countwhere: "countWhere",
+  avgwhere: "avgWhere",
+  minwhere: "minWhere",
+  maxwhere: "maxWhere",
+  sortby: "sortBy",
+  sort: "sort",
+  distinctby: "distinctBy",
+  unique: "unique",
+  distinct: "distinct",
+  firstwhere: "firstWhere",
+  someby: "someBy",
+  everyby: "everyBy",
+  noneby: "noneBy",
+  groupby: "groupBy",
+  slice: "slice",
+  first: "first",
+  last: "last",
+  reverse: "reverse",
+  flatten: "flatten",
+  compact: "compact",
+  removeempty: "removeEmpty",
+  append: "append",
+  prepend: "prepend",
+  merge: "merge",
+  range: "range",
+  indexofvalue: "indexOfValue",
+  lastindexofvalue: "lastIndexOfValue",
 };
 
-function achieveTokenToCrown(rawPath: string): CrownFormulaNode {
+function achieveTokenToCrown(rawPath: string, options?: AchieveTranslationOptions): CrownFormulaNode {
   const path = rawPath.trim();
+  if (path.startsWith("#")) return call("token", [literal(path)]);
   const colon = path.indexOf(":");
   if (colon > 0) {
     const prefix = path.slice(0, colon).trim();
     const suffix = path.slice(colon + 1).trim();
     const lowerSuffix = suffix.toLowerCase();
-    if (lowerSuffix === "display" || lowerSuffix === "label") {
-      return call(lowerSuffix, [{ type: "identifier", path: [toFieldIdentifier(prefix)] }]);
-    }
-    if (prefix.toLowerCase() === "querystring" || prefix.toLowerCase() === "token") {
+    const lowerPrefix = prefix.toLowerCase();
+    if (lowerPrefix === "querystring" || lowerPrefix === "token") {
       return call("token", [literal(suffix)]);
     }
+    if (lowerSuffix === "display" || lowerSuffix === "label") {
+      return call(lowerSuffix, [fieldTokenNode(prefix, options)]);
+    }
+    if (lowerSuffix === "value" || lowerSuffix === "select" || lowerSuffix === "text") {
+      return fieldTokenNode(prefix, options);
+    }
+    if (hasKnownTokenPath(options, path)) {
+      return { type: "identifier", path: [toFieldIdentifier(path)] };
+    }
+    return call("token", [literal(path)]);
   }
-  return { type: "identifier", path: [toFieldIdentifier(path)] };
+  return fieldTokenNode(path, options);
 }
 
 function dateUnitName(node: CrownFormulaNode | undefined): string | null {
@@ -255,13 +365,24 @@ function achieveCallToCrown(callee: string, args: CrownFormulaNode[]): CrownForm
     const raw = dateUnitName(args[0]);
     const mapped = raw ? DATE_UNIT_ALIASES[raw] : undefined;
     if (mapped) return call("dateDiff", [args[2]!, args[1]!, literal(mapped)]);
-    return call(callee, args);
+    // Legacy Crown order: datediff(from, to, unit) -> dateDiff(from, to, unit).
+    return call("dateDiff", args);
   }
-  if (lower === "timediff" && args.length >= 3) {
-    const raw = dateUnitName(args[0]);
-    const mapped = raw ? TIME_UNIT_ALIASES[raw] ?? DATE_UNIT_ALIASES[raw] : undefined;
-    if (mapped) return call("dateDiff", [args[2]!, args[1]!, literal(mapped)]);
-    return call(callee, args);
+  if (lower === "timediff") {
+    if (args.length >= 3) {
+      const raw = dateUnitName(args[0]);
+      const mapped = raw ? TIME_UNIT_ALIASES[raw] ?? DATE_UNIT_ALIASES[raw] : undefined;
+      if (mapped) return call("dateDiff", [args[2]!, args[1]!, literal(mapped)]);
+    }
+    // Legacy Crown order: timediff(from, to, unit) -> dateDiff(from, to, unit).
+    return call("dateDiff", args.length >= 3 ? args : [...args, literal("days")]);
+  }
+  // AchieveForms defaults dateFormat to dd/MM/yyyy and timeFormat to HH:mm:ss.
+  if (lower === "dateformat" && args.length === 1) {
+    return call("formatDate", [args[0]!, literal("dd/MM/yyyy")]);
+  }
+  if (lower === "timeformat" && args.length === 1) {
+    return call("timeFormat", [args[0]!, literal("HH:mm:ss")]);
   }
   const mapped = FUNCTION_ALIASES[lower] ?? callee;
   return call(mapped, args);
@@ -586,11 +707,15 @@ export interface AchieveExpressionTranslation {
 }
 
 /** Parse and translate one AchieveForms expression to canonical Crown Expression source. */
-export function translateAchieveExpression(source: string | null | undefined, path?: string): AchieveExpressionTranslation {
+export function translateAchieveExpression(
+  source: string | null | undefined,
+  path?: string,
+  options?: AchieveTranslationOptions,
+): AchieveExpressionTranslation {
   if (typeof source !== "string" || source.trim() === "") return { issues: [] };
   try {
     const ast = parseExpression(rewriteDateUnitPostfix(source));
-    const crown = achieveNodeToCrown(ast);
+    const crown = achieveNodeToCrown(ast, options);
     return { expression: formatCrownFormula(crown, 0, false), issues: [] };
   } catch (error) {
     return {
@@ -598,7 +723,7 @@ export function translateAchieveExpression(source: string | null | undefined, pa
         {
           severity: "error",
           code: "achieve-expression-translate",
-          message: `Could not convert AchieveForms formula "${source}": ${error instanceof Error ? error.message : String(error)}`,
+          message: `Could not convert Service Designer formula "${source}": ${error instanceof Error ? error.message : String(error)}`,
           path,
         },
       ],
@@ -607,6 +732,6 @@ export function translateAchieveExpression(source: string | null | undefined, pa
 }
 
 /** Compile a converted expression with the converted formula runtime. */
-export function translateAchieveExpressionAst(source: string): CrownFormulaNode {
-  return achieveNodeToCrown(parseExpression(rewriteDateUnitPostfix(source)));
+export function translateAchieveExpressionAst(source: string, options?: AchieveTranslationOptions): CrownFormulaNode {
+  return achieveNodeToCrown(parseExpression(rewriteDateUnitPostfix(source)), options);
 }

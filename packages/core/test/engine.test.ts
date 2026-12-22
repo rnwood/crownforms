@@ -413,7 +413,7 @@ describe("AchieveFormEngine subforms and tokens", () => {
     expect(engine.resolveToken("items")).toHaveLength(2);
     expect(engine.removeInstance("items", id3!)).toBe(true);
     expect(engine.removeInstance("items", "1")).toBe(false); // at minimum
-    expect(engine.getSnapshot().values.firstItem).toBe(" x 1");
+    expect(engine.getSnapshot().values.firstItem).toBe("Widget x 1");
   });
 
   it("validates subform children, required repeat counts and conditional sibling subforms", () => {
@@ -582,9 +582,8 @@ describe("AchieveFormEngine summary, lookups and submission", () => {
     });
     engine.setValue("address", "10");
     expect(engine.resolveToken("address:display")).toBe("10 Downing Street");
-    // Dotted/default-value fields are not recomputed after initialisation; the
-    // expression is evaluated directly through resolveToken instead.
-    expect(engine.getValue("out")).toBe("");
+    // Expression defaults are reactive and recompute when their inputs change.
+    expect(engine.getValue("out")).toBe("10 Downing Street");
 
     expect(await engine.runLookup("search")).toBe(true);
     expect(lookup).toHaveBeenCalledWith(expect.objectContaining({ fieldKey: "search", lookupId: "address" }));

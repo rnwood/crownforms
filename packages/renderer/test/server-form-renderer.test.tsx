@@ -1,0 +1,116 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { createFormAuthorityClient, type FormDefinition } from "@crownforms/core";
+import {
+  FormAuthorityService,
+  MemoryFormAuthorityStore,
+  createFormAuthorityFetchHandler,
+} from "@crownforms/server";
+import { ServerFormRenderer } from "../src";
+
+const definition: FormDefinition = {
+  format: "crownforms/form",
+  version: "1.0",
+  id: "server-form",
+  name: "server-form",
+  title: "Server authoritative form",
+  sections: [
+    {
+      id: "details",
+      title: "Details",
+      fields: [
+        {
+          key: "intro",
+          type: "static",
+          label: "Intro",
+          content: '<p>Read <strong>this</strong> first.</p><script>window.evil = 1</script>',
+        },
+        { key: "name", type: "text", label: "Your name", required: true },
+        { key: "greeting", type: "calculated", label: "Greeting", formula: 'concat("Hello ", name)' },
+      ],
+    },
+  ],
+  flow: {
+    start: "step-details",
+    stages: [
+      { id: "step-details", title: "Details", type: "form", sectionId: "details", next: "done" },
+      { id: "done", title: "Done", type: "confirmation" },
+    ],
+  },
+};
+
+function createTestStack() {
+  const onSubmit = vi.fn(async () => ({ reference: "REF-9", message: "Saved on the server." }));
+  const service = new FormAuthorityService({
+    store: new MemoryFormAuthorityStore(),
+    now: () => new Date("2026-12-22T12:00:00.000Z"),
+    onSubmit,
+  });
+  const handler = createFormAuthorityFetchHandler(service, {
+    principal: (request) => ({ id: request.headers.get("x-user") ?? "" }),
+  });
+  const fetchImpl: typeof fetch = async (input, init) => {
+    const headers = new Headers(init?.headers);
+    headers.set("x-user", "alice");
+    return handler.fetch(
+      new Request(typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url, {
+        method: init?.method,
+        headers,
+        ...(init?.body !== undefined ? { body: init.body } : {}),
+      }),
+    );
+  };
+  const client = createFormAuthorityClient({ baseUrl: "https://api.test", fetch: fetchImpl });
+  return { service, client, onSubmit, fetchImpl };
+}
+
+describe("ServerFormRenderer", () => {
+  it("renders authoritative view state and submits through the backend API", async () => {
+    const user = userEvent.setup();
+    const { service, client, onSubmit } = createTestStack();
+    await service.publishForm(definition, { version: "v1" });
+
+    const { container } = render(<ServerFormRenderer client={client} formId="server-form" chrome={false} />);
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Details" })).toBeInTheDocument());
+    const intro = container.querySelector('[data-server-field-key="intro"]') as HTMLElement;
+    expect(intro.querySelector("strong")?.textContent).toBe("this");
+    expect(intro.innerHTML).not.toContain("<script");
+    expect(intro.textContent).not.toContain("<p>");
+    expect(screen.getByLabelText("Your name")).toHaveValue("");
+    expect(screen.getByLabelText("Greeting")).toHaveValue("Hello ");
+
+    // Validation happens on the server; the error comes back in the authoritative view.
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(screen.getAllByText("Enter Your name").length).toBeGreaterThanOrEqual(1));
+    expect(screen.getByLabelText("Your name")).toHaveClass("govuk-input--error");
+
+    // Input changes round-trip through the server; calculated values update server-side.
+    await user.type(screen.getByLabelText("Your name"), "Ada");
+    await waitFor(() => expect(screen.getByLabelText("Greeting")).toHaveValue("Hello Ada"));
+    expect(screen.queryByText("Enter Your name")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Check your answers" })).toBeInTheDocument());
+    expect(screen.getByText("Ada")).toBeInTheDocument();
+    expect(screen.getByText("Hello Ada")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Application complete" })).toBeInTheDocument());
+    expect(screen.getByText("REF-9")).toBeInTheDocument();
+    expect(screen.getByText("Saved on the server.")).toBeInTheDocument();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it("resumes an existing server session and exposes the public definition without rules", async () => {
+    const { service, client } = createTestStack();
+    await service.publishForm(definition, { version: "v1" });
+    const created = await client.createSession("server-form");
+    expect(JSON.stringify(created.definition)).not.toContain("requiredWhen");
+    expect(JSON.stringify(created.definition)).not.toContain("formula");
+
+    render(<ServerFormRenderer client={client} sessionId={created.view.sessionId} chrome={false} />);
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Details" })).toBeInTheDocument());
+    expect(screen.getByLabelText("Greeting")).toHaveValue("Hello ");
+  });
+});

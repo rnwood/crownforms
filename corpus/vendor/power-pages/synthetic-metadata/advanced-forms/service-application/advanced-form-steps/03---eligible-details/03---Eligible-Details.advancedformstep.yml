@@ -1,0 +1,21 @@
+adx_autogeneratesteps: false
+adx_entitypermissionsenabled: true
+adx_entitysourcestep: 33333333-3333-4333-8333-333333333301
+adx_entitysourcetype: 100000003
+adx_formname: Eligible Details
+adx_hideformonsuccess: true
+adx_mode: 100000001
+adx_movepreviouspermitted: true
+adx_name: 3 - Eligible Details
+adx_successmessage: >-
+  [
+    {
+      "LCID": 1033,
+      "Value": "Thank you for your application. We will contact you within 10 working days."
+    }
+  ]
+adx_targetentitylogicalname: pqvd_serviceapplication
+adx_tabname: eligible
+adx_type: 100000002
+adx_webform: 22222222-2222-4222-8222-222222222222
+adx_webformstepid: 33333333-3333-4333-8333-333333333303

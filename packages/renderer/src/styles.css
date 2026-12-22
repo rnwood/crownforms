@@ -392,3 +392,9 @@ body {
     transition: none !important;
   }
 }
+
+/* Converted renderer */
+.cf-form-repeater__item { border-left: 4px solid #b1b4b6; margin-bottom: 20px; padding-left: 15px; }
+.cf-form-static p:last-child, .cf-form-html > :last-child { margin-bottom: 0; }
+.cf-form-message > :first-child { margin-top: 0; }
+

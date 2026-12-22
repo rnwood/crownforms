@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-22",
+  "method": "GitHub repository and code search, then cloned the public repositories and exported or generated the fixtures locally.",
+  "sources": [
+    {
+      "id": "goss-cchs",
+      "vendor": "goss",
+      "title": "Online Self Assessment (CCHSONLINEASSESMENTV2)",
+      "file": "goss/forms/form_CCHSONLINEASSESMENTV2.xml",
+      "repository": "west-berkshire-council/goss-icm-forms",
+      "repositoryUrl": "https://github.com/west-berkshire-council/goss-icm-forms",
+      "branch": "master",
+      "commit": "e7ba11b7600a848ec3166b8eeb98296b2badf0b0",
+      "sourceUrl": "https://github.com/west-berkshire-council/goss-icm-forms/blob/e7ba11b7600a848ec3166b8eeb98296b2badf0b0/form_CCHSONLINEASSESMENTV2.xml",
+      "format": "GOSS iCM form export (XML wrapper with embedded JSON)",
+      "licenceNote": "Repository README states the content is owned by West Berkshire Council and available for reuse under the Open Government Licence v2.0."
+    },
+    {
+      "id": "goss-rwrbin",
+      "vendor": "goss",
+      "title": "Order replacement bins, boxes, bags and caddies - Beta (RWRBINORDERV2)",
+      "file": "goss/forms/form_RWRBINORDERV2.xml",
+      "repository": "west-berkshire-council/goss-icm-forms",
+      "repositoryUrl": "https://github.com/west-berkshire-council/goss-icm-forms",
+      "branch": "icm_v10",
+      "commit": "6c80beb80ca70a37dbecfcd5d97e0f85ef52e732",
+      "sourceUrl": "https://github.com/west-berkshire-council/goss-icm-forms/blob/6c80beb80ca70a37dbecfcd5d97e0f85ef52e732/form_RWRBINORDERV2.xml",
+      "format": "GOSS iCM form export (XML wrapper with embedded JSON)",
+      "licenceNote": "Repository README states the content is owned by West Berkshire Council and available for reuse under the Open Government Licence v2.0."
+    },
+    {
+      "id": "jadu-blue-badge",
+      "vendor": "jadu",
+      "title": "Blue Badge Application (sample XFP package)",
+      "directory": "jadu/blue-badge",
+      "repository": "rf00132/JaduAutomatedFormBuilder",
+      "repositoryUrl": "https://github.com/rf00132/JaduAutomatedFormBuilder",
+      "branch": "main",
+      "commit": "dd446e5542438791121728776a965de4af47fe4a",
+      "request": "jadu/blue-badge-source.request.json",
+      "format": "Jadu XFP export package (form.json, structure/*, page-templates/*, actions/*)",
+      "licenceNote": "No licence is declared by the generator repository. The package is synthetic output generated for converter tests from the committed request using the public tool."
+    },
+    {
+      "id": "jadu-basic-complaints",
+      "vendor": "jadu",
+      "title": "Basic Complaints Form (Jadu Library)",
+      "directory": "jadu/library/basic-complaints",
+      "repository": "jadu/Library",
+      "repositoryUrl": "https://github.com/jadu/Library",
+      "branch": "master",
+      "commit": "4e1932890b90b126f5c56020184fb51e0e79bf5c",
+      "sourceUrl": "https://github.com/jadu/Library/blob/4e1932890b90b126f5c56020184fb51e0e79bf5c/Local%20Government/Corporate/Basic%20Complaints/Basic_Complaints_Form.zip",
+      "format": "Jadu XFP export ZIP, unpacked to JSON (Generation A: version.sections, hashed guid, flat mappings)",
+      "licenceNote": "Jadu Library LICENSE.md: all contents licensed under Creative Commons Attribution-ShareAlike 4.0 International. Unmodified JSON from the public form package with attribution."
+    },
+    {
+      "id": "jadu-antisocial-behaviour-report",
+      "vendor": "jadu",
+      "title": "Antisocial Behaviour Nuisance Report (Jadu Library)",
+      "directory": "jadu/library/antisocial-behaviour-report",
+      "repository": "jadu/Library",
+      "repositoryUrl": "https://github.com/jadu/Library",
+      "branch": "master",
+      "commit": "4e1932890b90b126f5c56020184fb51e0e79bf5c",
+      "sourceUrl": "https://github.com/jadu/Library/blob/4e1932890b90b126f5c56020184fb51e0e79bf5c/Local%20Government/Community%20Safety/Antisocial_Behaviour_Nuisance_Report.zip",
+      "format": "Jadu XFP export ZIP, unpacked to JSON (Generation A with maths logic, rules, placeholders and action templates)",
+      "licenceNote": "Jadu Library LICENSE.md: all contents licensed under Creative Commons Attribution-ShareAlike 4.0 International. Unmodified JSON from the public form package with attribution."
+    },
+    {
+      "id": "jadu-business-grant",
+      "vendor": "jadu",
+      "title": "Coronavirus business grant (Jadu Library)",
+      "directory": "jadu/library/business-grant",
+      "repository": "jadu/Library",
+      "repositoryUrl": "https://github.com/jadu/Library",
+      "branch": "master",
+      "commit": "4e1932890b90b126f5c56020184fb51e0e79bf5c",
+      "sourceUrl": "https://github.com/jadu/Library/blob/4e1932890b90b126f5c56020184fb51e0e79bf5c/Local%20Government/Community%20Safety/Covid%20forms%20and%20processes/Business_grant_form.zip",
+      "format": "Jadu XFP export ZIP, unpacked to JSON (Generation A with conditional sections, repeatable section, branching rules and nested sections)",
+      "licenceNote": "Jadu Library LICENSE.md: all contents licensed under Creative Commons Attribution-ShareAlike 4.0 International. Unmodified JSON from the public form package with attribution."
+    },
+    {
+      "id": "powerpages-starter-portal",
+      "vendor": "powerpages",
+      "title": "Power Apps Portals ALM starter portal (2 basic forms + 1 multistep form)",
+      "directory": "power-pages/starter-portal",
+      "repository": "sundayaz400/az400additionalfiles",
+      "repositoryUrl": "https://github.com/sundayaz400/az400additionalfiles",
+      "branch": "main",
+      "commit": "49ea68a5c4da1ba8c500b80201d2026bceb9c181",
+      "sourceUrl": "https://github.com/sundayaz400/az400additionalfiles/tree/49ea68a5c4da1ba8c500b80201d2026bceb9c181/portal/starter-portal",
+      "files": [
+        "portal/starter-portal/basic-forms/job-posting/Job-posting.basicform.yml",
+        "portal/starter-portal/basic-forms/new-ticket/New-ticket.basicform.yml",
+        "portal/starter-portal/advanced-forms/application/Application.advancedform.yml",
+        "portal/starter-portal/advanced-forms/application/advanced-form-steps/01---personal-information/01---Personal-Information.advancedformstep.yml",
+        "portal/starter-portal/advanced-forms/application/advanced-form-steps/02---condition/02---Condition.advancedformstep.yml",
+        "portal/starter-portal/advanced-forms/application/advanced-form-steps/03---employment-information/03---Employment-Information.advancedformstep.yml"
+      ],
+      "format": "Power Pages ALM YAML source (.basicform.yml, .advancedform.yml, .advancedformstep.yml)",
+      "licenceNote": "Repository declares an MIT licence. The files are copied from the public starter-portal sample under portal/starter-portal."
+    },
+    {
+      "id": "powerpages-synthetic-metadata",
+      "vendor": "powerpages",
+      "title": "Synthetic Power Pages form metadata and entity schema fixture",
+      "directory": "power-pages/synthetic-metadata",
+      "sourceUrl": "https://github.com/rnwood/crownforms/tree/master/corpus/vendor/power-pages/synthetic-metadata",
+      "format": "Power Pages ALM YAML plus optional entity-schema.json companion",
+      "licenceNote": "Authored for this repository to exercise Power Pages basic/advanced form metadata, conditions, redirects and entity schema typing; the real starter-portal files do not include Dataverse field metadata."
+    }
+  ]
+}

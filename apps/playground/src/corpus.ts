@@ -1,5 +1,6 @@
 import manifestJson from "../../../corpus/manifest.json";
-import type { FormTree } from "@crownforms/core";
+import formManifestJson from "../../../corpus/converted/manifest.json";
+import type { FormTree, FormDefinition } from "@crownforms/core";
 
 export interface CorpusForm {
   slug: string;
@@ -33,6 +34,80 @@ export interface CorpusManifest {
 }
 
 export const manifest = manifestJson as unknown as CorpusManifest;
+
+export interface FormCorpusEntry {
+  id: string;
+  vendor: "achieveforms" | "goss" | "jadu" | "powerpages" | "crownforms";
+  kind: string;
+  name: string;
+  title: string;
+  raw: string;
+  form: string;
+  rawSha256: string;
+  formSha256: string;
+  sections: number;
+  fields: number;
+  inputFields: number;
+  fieldsByType: Record<string, number>;
+  formulas: number;
+  formulaErrors: string[];
+  issueCounts: Record<string, number>;
+  issues: Array<{ severity: string; code: string; message: string; path?: string }>;
+}
+
+export interface FormCorpusManifest {
+  schemaVersion: number;
+  format: string;
+  version: string;
+  generatedAt: string;
+  totals: {
+    forms: number;
+    byVendor: Record<string, number>;
+    sections: number;
+    fields: number;
+    inputFields: number;
+    formulas: number;
+    stages: number;
+    actions: number;
+    formulaErrors: number;
+    issues: number;
+  };
+  entries: FormCorpusEntry[];
+}
+
+export const formManifest = formManifestJson as unknown as FormCorpusManifest;
+
+/** URL slug for a form-format snapshot, e.g. `form:jadu-blue-badge`. */
+export function formSlug(id: string): string {
+  return `form:${id}`;
+}
+
+export function isFormSlug(slug: string): boolean {
+  return slug.startsWith("form:");
+}
+
+export function formIdFromSlug(slug: string): string {
+  return slug.slice("form:".length);
+}
+
+const formModules = import.meta.glob<FormDefinition>("../../../corpus/converted/**/*.form.json", { import: "default" });
+
+export async function loadForm(id: string): Promise<FormDefinition> {
+  const entry = formManifest.entries.find((candidate) => candidate.id === id);
+  if (!entry) throw new Error(`No converted form named "${id}".`);
+  const suffix = `/${entry.form}`;
+  const match = Object.entries(formModules).find(([key]) => key.replaceAll("\\", "/").endsWith(suffix));
+  if (!match) throw new Error(`Converted snapshot "${entry.form}" is not bundled in this build.`);
+  return match[1]();
+}
+
+export const VENDOR_LABELS: Record<string, string> = {
+  achieveforms: "AchieveForms",
+  goss: "GOSS iCM",
+  jadu: "Jadu XFP",
+  powerpages: "Power Pages",
+  crownforms: "CrownForms format",
+};
 
 const modules = import.meta.glob<FormTree>("../../../corpus/forms/*.tree.json", { import: "default" });
 

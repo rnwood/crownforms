@@ -1,0 +1,40 @@
+- adx_adddescription: false
+  adx_attributelogicalname: pqvd_reason
+  adx_entityformmetadataid: 44444444-4444-4444-8444-444444444411
+  adx_fieldisrequired: true
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Reason for eligibility"
+      }
+    ]
+  adx_requiredfieldvalidationerrormessage: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Explain why you are eligible"
+      }
+    ]
+  adx_type: 100000000
+  adx_webformstep: 33333333-3333-4333-8333-333333333303
+- adx_adddescription: true
+  adx_attributelogicalname: pqvd_startdate
+  adx_description: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Choose the date you would like the service to start"
+      }
+    ]
+  adx_entityformmetadataid: 44444444-4444-4444-8444-444444444412
+  adx_fieldisrequired: false
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Preferred start date"
+      }
+    ]
+  adx_type: 100000000
+  adx_webformstep: 33333333-3333-4333-8333-333333333303

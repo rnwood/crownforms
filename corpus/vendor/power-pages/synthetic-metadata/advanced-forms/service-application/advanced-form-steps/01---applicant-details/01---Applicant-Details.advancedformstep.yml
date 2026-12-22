@@ -1,0 +1,23 @@
+adx_autogeneratesteps: false
+adx_captcharequired: false
+adx_entitypermissionsenabled: true
+adx_entitysourcetype: 100000003
+adx_formname: Service Application
+adx_hideformonsuccess: true
+adx_instructions: >-
+  [
+    {
+      "LCID": 1033,
+      "Value": "Tell us about the service you need."
+    }
+  ]
+adx_mode: 100000000
+adx_movepreviouspermitted: true
+adx_name: 1 - Applicant Details
+adx_nextstep: 33333333-3333-4333-8333-333333333302
+adx_targetentitylogicalname: pqvd_serviceapplication
+adx_tabname: general
+adx_type: 100000002
+adx_validationsummarylinksenabled: true
+adx_webform: 22222222-2222-4222-8222-222222222222
+adx_webformstepid: 33333333-3333-4333-8333-333333333301

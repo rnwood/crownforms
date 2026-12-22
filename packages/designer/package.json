@@ -1,0 +1,39 @@
+{
+  "name": "@crownforms/designer",
+  "version": "2.0.0-alpha.0",
+  "private": true,
+  "description": "Reusable CrownForms visual designers: expression editor, AchieveForms form designer workspace, panels and local draft helpers.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --dts --clean --sourcemap",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@crownforms/core": "workspace:*",
+    "@crownforms/renderer": "workspace:*",
+    "@fluentui/react-components": "9.75.3",
+    "@fluentui/react-icons": "2.0.348",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tsup": "9.0.0",
+    "typescript": "5.9.3"
+  }
+}

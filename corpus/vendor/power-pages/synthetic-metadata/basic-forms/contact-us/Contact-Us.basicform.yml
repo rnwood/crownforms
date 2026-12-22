@@ -1,0 +1,39 @@
+adx_appendquerystring: false
+adx_associatecurrentportaluser: false
+adx_attachfile: false
+adx_attachfileallowmultiple: false
+adx_attachfilerequired: false
+adx_attachfilerestrictaccept: false
+adx_autogeneratesteps: false
+adx_captcharequired: false
+adx_entityformid: 11111111-1111-4111-8111-111111111111
+adx_entityname: contact
+adx_entitypermissionsenabled: true
+adx_entitysourcetype: 756150001
+adx_forceallfieldsrequired: false
+adx_formname: Contact Us
+adx_geolocation_displaymap: false
+adx_geolocation_enabled: false
+adx_hideformonsuccess: true
+adx_instructions: >-
+  [
+    {
+      "LCID": 1033,
+      "Value": "Tell us how we can help and we will get back to you."
+    }
+  ]
+adx_mode: 100000000
+adx_name: Contact Us
+adx_onsuccess: 756150001
+adx_redirecturl: https://example.gov.uk/thank-you
+adx_showcaptchaforauthenticatedusers: false
+adx_showownerfields: false
+adx_showunsupportedfields: false
+adx_submitbuttontext: >-
+  [
+    {
+      "LCID": 1033,
+      "Value": "Send enquiry"
+    }
+  ]
+adx_validationsummarylinksenabled: true

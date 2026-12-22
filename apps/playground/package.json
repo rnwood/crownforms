@@ -2,7 +2,7 @@
   "name": "@crownforms/playground",
   "version": "2.0.0-alpha.0",
   "private": true,
-  "description": "Interactive playground for the CrownForms AchieveForms-compatible GDS rendering engine.",
+  "description": "Playground for CrownForms common-format, AchieveForms, GOSS, Jadu and Power Pages forms with GDS previews and Fluent UI/React Flow designers.",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
@@ -18,9 +18,11 @@
     "@crownforms/renderer": "workspace:*",
     "@fluentui/react-components": "9.75.3",
     "@fluentui/react-icons": "2.0.348",
+    "@xyflow/react": "^13.1.0",
     "govuk-frontend": "6.6.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@crownforms/designer": "workspace:*"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

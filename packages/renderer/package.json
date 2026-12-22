@@ -2,7 +2,7 @@
   "name": "@crownforms/renderer",
   "version": "2.0.0-alpha.0",
   "private": true,
-  "description": "GOV.UK Design System React renderer for the CrownForms AchieveForms-compatible engine.",
+  "description": "GOV.UK Design System React renderers for CrownForms common-format forms and AchieveForms definitions.",
   "license": "UNLICENSED",
   "type": "module",
   "main": "./dist/index.js",
@@ -15,8 +15,13 @@
     },
     "./styles.css": "./src/styles.css"
   },
-  "files": ["dist", "src/styles.css"],
-  "sideEffects": ["*.css"],
+  "files": [
+    "dist",
+    "src/styles.css"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean --sourcemap",
     "typecheck": "tsc --noEmit",
@@ -44,6 +49,7 @@
     "react-dom": "19.3.1",
     "tsup": "9.0.0",
     "typescript": "5.9.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "@crownforms/server": "workspace:*"
   }
 }

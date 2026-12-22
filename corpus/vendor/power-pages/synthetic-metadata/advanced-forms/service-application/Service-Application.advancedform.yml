@@ -1,0 +1,13 @@
+adx_authenticationrequired: false
+adx_editexistingrecordpermitted: true
+adx_multiplerecordsperuserpermitted: true
+adx_name: Service Application
+adx_progressindicatorenabled: true
+adx_progressindicatorignorelaststep: false
+adx_progressindicatorposition: 756150000
+adx_progressindicatorprependstepnum: true
+adx_progressindicatortype: 756150000
+adx_savechangeswarningonclose: true
+adx_startnewsessiononload: true
+adx_startstep: 33333333-3333-4333-8333-333333333301
+adx_webformid: 22222222-2222-4222-8222-222222222222

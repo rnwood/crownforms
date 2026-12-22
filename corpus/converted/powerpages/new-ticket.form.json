@@ -1,0 +1,99 @@
+{
+  "format": "crownforms/form",
+  "version": "1.0",
+  "id": "eb7a2255-abd4-eb11-bacc-00224820e6a0",
+  "name": "New ticket",
+  "title": "New ticket",
+  "sections": [
+    {
+      "id": "form",
+      "title": "New ticket",
+      "fields": [],
+      "extensions": {
+        "powerPages": {
+          "kind": "basicform",
+          "entityFormId": "eb7a2255-abd4-eb11-bacc-00224820e6a0",
+          "targetEntity": "ce_ticket",
+          "formName": "Portal - Create",
+          "metadata": []
+        }
+      }
+    }
+  ],
+  "submission": {
+    "continueLabel": "Submit",
+    "message": "Thank you for submitting New ticket."
+  },
+  "flow": {
+    "id": "eb7a2255-abd4-eb11-bacc-00224820e6a0-flow",
+    "name": "New ticket flow",
+    "start": "form",
+    "stages": [
+      {
+        "id": "form",
+        "title": "New ticket",
+        "type": "form",
+        "sectionId": "form",
+        "next": "confirmation",
+        "layout": {
+          "x": 80,
+          "y": 120
+        },
+        "extensions": {
+          "powerPages": {
+            "entityFormId": "eb7a2255-abd4-eb11-bacc-00224820e6a0",
+            "targetEntity": "ce_ticket",
+            "formName": "Portal - Create",
+            "captchaRequired": true,
+            "showOwnerFields": false,
+            "showUnsupportedFields": false
+          }
+        }
+      },
+      {
+        "id": "confirmation",
+        "title": "Confirmation",
+        "type": "confirmation",
+        "next": null,
+        "actions": [],
+        "layout": {
+          "x": 360,
+          "y": 120
+        }
+      }
+    ],
+    "metadata": {
+      "sourceVendor": "powerpages",
+      "kind": "basicform"
+    }
+  },
+  "metadata": {
+    "source": {
+      "vendor": "powerpages",
+      "formId": "eb7a2255-abd4-eb11-bacc-00224820e6a0",
+      "formName": "New ticket",
+      "sourceUrl": "https://github.com/sundayaz400/az400additionalfiles/tree/49ea68a5c4da1ba8c500b80201d2026bceb9c181/portal/starter-portal",
+      "retrievedAt": "2026-12-22"
+    },
+    "extensions": {
+      "powerPages": {
+        "sourcePath": "basic-forms/new-ticket/New-ticket.basicform.yml",
+        "targetEntity": "ce_ticket",
+        "formName": "Portal - Create",
+        "packageFiles": [
+          "advanced-forms/application/Application.advancedform.yml",
+          "advanced-forms/application/advanced-form-steps/01---personal-information/01---Personal-Information.advancedformstep.yml",
+          "advanced-forms/application/advanced-form-steps/02---condition/02---Condition.advancedformstep.yml",
+          "advanced-forms/application/advanced-form-steps/03---employment-information/03---Employment-Information.advancedformstep.yml",
+          "basic-forms/job-posting/Job-posting.basicform.yml",
+          "basic-forms/new-ticket/New-ticket.basicform.yml"
+        ],
+        "kind": "basicform",
+        "entityFormId": "eb7a2255-abd4-eb11-bacc-00224820e6a0",
+        "captchaRequired": true,
+        "sectionMetadata": [],
+        "nonFieldMetadata": []
+      }
+    }
+  }
+}

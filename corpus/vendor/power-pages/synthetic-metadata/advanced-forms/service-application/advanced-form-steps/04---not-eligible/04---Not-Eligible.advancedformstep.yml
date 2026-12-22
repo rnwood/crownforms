@@ -1,0 +1,11 @@
+adx_autogeneratesteps: false
+adx_entitypermissionsenabled: false
+adx_entitysourcestep: 33333333-3333-4333-8333-333333333301
+adx_mode: 100000002
+adx_name: 4 - Not Eligible
+adx_redirecturl: https://example.gov.uk/not-eligible
+adx_redirecturlcustomquerystring: source=service-application
+adx_targetentitylogicalname: pqvd_serviceapplication
+adx_type: 100000003
+adx_webform: 22222222-2222-4222-8222-222222222222
+adx_webformstepid: 33333333-3333-4333-8333-333333333304

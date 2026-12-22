@@ -1,14 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { initAll } from "govuk-frontend";
 import type { RendererMode } from "@crownforms/core";
 import { GovUkPage } from "@crownforms/renderer";
 import { LandingPage } from "./LandingPage";
-import { FormPage, type RemoteState } from "./FormPage";
-import type { RemoteFormResult } from "./corpus";
+import { AchieveFormPage, type RemoteState } from "./AchieveFormPage";
+import { FormPage } from "./FormPage";
+import { ServerFormPage } from "./ServerFormPage";
+import { isFormSlug, type RemoteFormResult } from "./corpus";
 
 const LIVE_STORAGE_KEY = "crownforms.playground.live";
 
-export type PlaygroundView = "preview" | "designer";
+const FlowDesignerPage = lazy(() => import("./FlowDesignerPage").then((module) => ({ default: module.FlowDesignerPage })));
+
+export type PlaygroundView = "preview" | "designer" | "flow";
 
 interface RouteState {
   slug: string | null;
@@ -42,7 +46,8 @@ function readRoute(): RouteState {
   const params = new URLSearchParams(window.location.search);
   const slug = params.get("form");
   const mode: RendererMode = params.get("mode") === "compatibility" ? "compatibility" : "gds";
-  const view: PlaygroundView = params.get("view") === "designer" ? "designer" : "preview";
+  const requestedView = params.get("view");
+  const view: PlaygroundView = requestedView === "designer" ? "designer" : requestedView === "flow" ? "flow" : "preview";
   const remote = slug === "live" ? readRemoteFromStorage() : null;
   return { slug, mode, view, remote };
 }
@@ -51,7 +56,7 @@ function buildUrl(slug: string | null, mode: RendererMode, view: PlaygroundView 
   if (!slug) return "/";
   const params = new URLSearchParams();
   params.set("form", slug);
-  if (view === "designer") params.set("view", "designer");
+  if (view !== "preview") params.set("view", view);
   if (mode === "compatibility") params.set("mode", "compatibility");
   return `/?${params.toString()}`;
 }
@@ -143,6 +148,13 @@ export default function App() {
     [pushRoute],
   );
 
+  const handleOpenFlow = useCallback(
+    (formId: string) => {
+      pushRoute({ slug: `form:${formId}`, mode: "gds", view: "flow", remote: null });
+    },
+    [pushRoute],
+  );
+
   const handleExit = useCallback(() => {
     pushRoute({ slug: null, mode: "gds", view: "preview", remote: null });
   }, [pushRoute]);
@@ -171,18 +183,46 @@ export default function App() {
   );
 
   if (!route.slug) {
-    return <LandingPage onOpenForm={(slug) => handleOpenForm(slug, "preview")} onOpenDesigner={handleOpenDesigner} onOpenRemote={handleOpenRemote} />;
+    return (
+      <LandingPage
+        onOpenForm={(slug) => handleOpenForm(slug, "preview")}
+        onOpenDesigner={handleOpenDesigner}
+        onOpenFlow={handleOpenFlow}
+        onOpenRemote={handleOpenRemote}
+      />
+    );
   }
 
   if (route.slug === "live" && !route.remote) {
     return <RemoteMissing onExit={handleExit} />;
   }
 
-  // Keep the workspace mounted across form/draft switches. FormPage reloads its
+  if (route.slug === "server-demo") {
+    return <ServerFormPage onExit={handleExit} />;
+  }
+
+  if (isFormSlug(route.slug)) {
+    if (route.view === "flow") {
+      return (
+        <Suspense
+          fallback={
+            <div style={{ padding: 24, fontFamily: "system-ui, sans-serif" }} role="status">
+              Loading React Flow designer.
+            </div>
+          }
+        >
+          <FlowDesignerPage slug={route.slug} onExit={handleExit} />
+        </Suspense>
+      );
+    }
+    return <FormPage slug={route.slug} onExit={handleExit} />;
+  }
+
+  // Keep the workspace mounted across form/draft switches. AchieveFormPage reloads its
   // definition when the slug changes, which lets Fluent dialogs finish closing
   // cleanly instead of being abruptly unmounted during a modal transition.
   return (
-    <FormPage
+    <AchieveFormPage
       slug={route.slug}
       mode={route.mode}
       view={route.view}

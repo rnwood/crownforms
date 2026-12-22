@@ -1,0 +1,113 @@
+import { compileExpression, evaluateNode, interpolateString } from "../expressions";
+import { canonicaliseChoiceValue, isSingleCheckbox, normalizeFieldValue } from "./choices";
+import type { EngineHost } from "./host";
+import { isoDateFromDate } from "./model";
+import type { FieldDescriptor } from "./types";
+
+export function looksLikeExpression(source: string): boolean {
+  if (source.includes("{")) return true;
+  if (/^\s*(?:if|count|dayname|startswith|endswith|trim|upperstr|lowerstr|replaceall|replace|concat|sum|round|floor|ceil|abs|min|max|length|dateformat|datediff|substr|substring)\s*\(/i.test(source)) {
+    return true;
+  }
+  return false;
+}
+
+export function computeDefaultValue(
+  host: EngineHost,
+  descriptor: FieldDescriptor,
+  scope: string,
+  key: string,
+): unknown {
+  void key;
+  const field = descriptor.field;
+  const props = field.props;
+  if (field.type === "subform") return undefined;
+  if (field.type === "html" || field.type === "staticText" || field.type === "line" || field.type === "button") {
+    return undefined;
+  }
+  const defaultType = (props.defaultType || "").trim().toLowerCase();
+  let rawValue: unknown;
+  let expressionSource: string | null = null;
+  let malformedExpression = false;
+
+  if (defaultType === "today") {
+    rawValue = isoDateFromDate(host.now);
+  } else if (defaultType === "text") {
+    const preferred = typeof props.defaultValueText === "string" && props.defaultValueText.trim() !== ""
+      ? props.defaultValueText
+      : typeof props.defaultValue === "string"
+        ? props.defaultValue
+        : null;
+    if (preferred !== null) {
+      if (host.looksLikeExpression(preferred)) expressionSource = preferred;
+      else rawValue = preferred;
+    }
+  } else if (defaultType === "specific") {
+    rawValue = props.defaultValue ?? "";
+  } else {
+    const textDefault = typeof props.defaultValueText === "string" && props.defaultValueText.trim() !== "" ? props.defaultValueText : null;
+    const valueDefault = props.defaultValue;
+    if (typeof valueDefault === "string" && host.looksLikeExpression(valueDefault)) {
+      expressionSource = valueDefault;
+    } else if (textDefault && (valueDefault === null || valueDefault === undefined || valueDefault === "")) {
+      if (host.looksLikeExpression(textDefault)) expressionSource = textDefault;
+      else rawValue = textDefault;
+    } else {
+      rawValue = valueDefault;
+    }
+  }
+
+  if (expressionSource !== null) {
+    const compiled = compileExpression(expressionSource);
+    if (compiled.ast) {
+      // A bare token, literal or call expression is intended as an expression
+      // for defaultValueText; for defaultValue we only use expressions that
+      // contain tokens or function calls.
+      const isPlainTextDefault =
+        !props.defaultValueText && defaultType !== "text" && compiled.tokens.length === 0 && compiled.functions.length === 0;
+      if (isPlainTextDefault) {
+        rawValue = expressionSource;
+      } else {
+        host.expressionDefaultKeys.add(key);
+        try {
+          rawValue = evaluateNode(compiled.ast, host.expressionContext(scope));
+        } catch (error) {
+          host.addDiagnostic({
+            code: "default-error",
+            fieldKey: descriptor.key,
+            message: `Default value expression "${expressionSource}" failed: ${error instanceof Error ? error.message : String(error)}`,
+          });
+          rawValue = props.defaultValue ?? "";
+        }
+      }
+    } else if (defaultType === "text" && !expressionSource.includes("{")) {
+      rawValue = expressionSource;
+    } else {
+      if (compiled.error) {
+        host.addDiagnostic({
+          code: "expression-error",
+          fieldKey: descriptor.key,
+          message: `Default value: ${compiled.error.message}`,
+        });
+      }
+      rawValue = expressionSource;
+      malformedExpression = true;
+    }
+  }
+
+  if (rawValue === undefined || rawValue === null) {
+    if (field.type === "checkbox" && !isSingleCheckbox(field)) return [];
+    return undefined;
+  }
+  if (Array.isArray(rawValue)) {
+    return normalizeFieldValue(field, [...rawValue]);
+  }
+  if (typeof rawValue === "string" && rawValue.includes("{") && defaultType !== "specific" && !malformedExpression) {
+    rawValue = interpolateString(rawValue, (path) => host.resolveToken(path, scope));
+  }
+  const normalised = normalizeFieldValue(field, rawValue);
+  if (field.type === "checkbox" && !isSingleCheckbox(field) && !Array.isArray(normalised)) {
+    return normalised === "" || normalised === false ? [] : [canonicaliseChoiceValue(normalised)];
+  }
+  return normalised;
+}

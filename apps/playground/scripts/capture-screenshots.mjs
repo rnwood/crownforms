@@ -43,6 +43,17 @@ await desktop.waitForTimeout(250);
 await shot(desktop, "01-landing.png", { fullPage: true });
 await shot(desktop, "01-landing-viewport.png", { fullPage: false });
 
+const platformImports = desktop.locator("#platform-imports");
+await platformImports.scrollIntoViewIfNeeded();
+await desktop.waitForTimeout(250);
+await platformImports.screenshot({ path: path.join(OUT_DIR, "17-form-vendor-imports.png") });
+console.log("captured docs\\screenshots\\17-form-vendor-imports.png");
+await desktop.goto(`${BASE_URL}/#platform-imports`, { waitUntil: "networkidle" });
+await desktop.waitForTimeout(250);
+await desktop.screenshot({ path: path.join(OUT_DIR, "26-landing-imports.png"), fullPage: true });
+console.log("captured docs\\screenshots\\26-landing-imports.png");
+await desktop.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
+
 // 2. Real public form: GDS wizard
 await desktop.goto(`${BASE_URL}/?form=form-006`, { waitUntil: "networkidle" });
 await desktop.getByRole("heading", { level: 1, name: "Your data" }).waitFor();
@@ -112,9 +123,15 @@ await desktop.getByRole("tab", { name: /Logic & validation/ }).click();
 await desktop.waitForTimeout(250);
 await shot(desktop, "12-designer-logic.png", { fullPage: false });
 
-// Visual builder with function calls and a nested ANY group.
-await desktop.getByRole("button", { name: "Open visual builder for Display condition" }).click();
-const builder = desktop.getByRole("dialog");
+await desktop.getByRole("button", { name: "Edit Display condition" }).click();
+const conditionDialog = desktop.getByRole("dialog");
+await conditionDialog.getByRole("heading", { name: /Edit display condition/i }).waitFor();
+await desktop.waitForTimeout(250);
+await shot(desktop, "12b-designer-condition-dialog.png", { fullPage: false });
+
+// Inline visual builder with function calls and a nested ANY group.
+await conditionDialog.getByRole("button", { name: "Open visual builder for Display condition" }).click();
+const builder = conditionDialog.getByRole("region", { name: "Display condition visual builder" });
 const rootGroup = builder.getByTestId("builder-group").first();
 const firstRule = rootGroup.getByTestId("builder-condition").nth(0);
 await choose(desktop, firstRule, "Left operand identifier", /^Have you contacted you landlord\? — \{contact\}$/);
@@ -142,6 +159,8 @@ await builder.getByTestId("builder-scroll").evaluate((element) => {
 await desktop.waitForTimeout(350);
 await shot(desktop, "14-designer-visual-builder.png", { fullPage: false });
 await builder.getByRole("button", { name: "Cancel" }).click();
+await conditionDialog.getByRole("button", { name: "Cancel" }).click();
+await desktop.getByRole("dialog").waitFor({ state: "hidden" });
 
 await desktop.getByRole("tab", { name: "Choices" }).click();
 await desktop.waitForTimeout(200);
@@ -169,6 +188,75 @@ await desktop.goto(`${BASE_URL}/?form=form-004&mode=compatibility`, { waitUntil:
 await desktop.getByText(/Compatibility layout is on/).waitFor();
 await desktop.waitForTimeout(300);
 await shot(desktop, "08-compatibility-form-004.png");
+
+// 4.5 Converted platform: converted Jadu wizard and GOSS handler visibility
+await desktop.goto(`${BASE_URL}/?form=form%3Ajadu-blue-badge`, { waitUntil: "networkidle" });
+await desktop.getByRole("heading", { level: 1, name: "Your details" }).waitFor();
+await desktop.waitForTimeout(300);
+await shot(desktop, "18-form-jadu-preview.png", { fullPage: false });
+
+await desktop.getByLabel("Full Name").fill("Ada Lovelace");
+await desktop.getByLabel("Email Address").fill("ada@example.gov.uk");
+await desktop.getByLabel("Date of Birth").fill("1815-12-10");
+await desktop.getByRole("button", { name: "Continue" }).click();
+await desktop.getByRole("heading", { level: 1, name: "Your address" }).waitFor();
+await desktop.getByLabel("Address Line 1").fill("1 High Street");
+await desktop.getByLabel("Postcode").fill("RG1 1AA");
+await desktop.getByLabel("Country").selectOption("Wales");
+await desktop.getByRole("button", { name: "Continue" }).click();
+await desktop.getByRole("heading", { level: 1, name: "Your circumstances" }).waitFor();
+await desktop.getByRole("radio", { name: "Yes" }).check();
+await desktop.getByRole("checkbox", { name: "PIP" }).check();
+await desktop.getByRole("checkbox", { name: "DLA" }).check();
+await desktop.getByLabel("Additional information").fill("Needs a blue badge.");
+await desktop.getByRole("button", { name: "Continue" }).click();
+await desktop.getByRole("heading", { level: 1, name: "Check your answers" }).waitFor();
+await desktop.getByRole("button", { name: "Submit" }).click();
+await desktop.getByRole("heading", { level: 1, name: "Application complete" }).waitFor();
+await desktop.getByText("Submission payload").click();
+await desktop.waitForTimeout(300);
+await shot(desktop, "20-form-confirmation.png", { fullPage: true });
+
+await desktop.goto(`${BASE_URL}/?form=form%3Agoss-rwrbinorderv2`, { waitUntil: "networkidle" });
+await desktop.getByRole("heading", { level: 1, name: "CUSTOMERDETAILS" }).waitFor();
+await desktop.getByLabel("Title", { exact: true }).selectOption("Other");
+await desktop.getByLabel("Other Title").waitFor();
+await desktop.getByLabel("Other Title").scrollIntoViewIfNeeded();
+await desktop.waitForTimeout(250);
+await shot(desktop, "19-form-goss-visibility.png", { fullPage: false });
+
+// 4.6 Power Pages converted flow and React Flow visual flow designer
+await desktop.goto(`${BASE_URL}/?form=form%3Apowerpages-service-application`, { waitUntil: "networkidle" });
+await desktop.getByRole("heading", { level: 1, name: "1 - Applicant Details" }).waitFor();
+await desktop.waitForTimeout(250);
+await shot(desktop, "22-form-powerpages-flow.png", { fullPage: false });
+await desktop.getByLabel("Applicant name").fill("Ada Lovelace");
+await desktop.getByLabel("Email address").fill("ada@example.gov.uk");
+await desktop.getByLabel("Service applied for").selectOption("blue_badge");
+await desktop.getByLabel("People in household").fill("3");
+await desktop.getByLabel("I am eligible to apply").check();
+await desktop.getByLabel("Supporting details").fill("Blue Badge eligibility criteria met");
+await desktop.getByRole("button", { name: "Continue" }).click();
+await desktop.getByRole("heading", { level: 1, name: "3 - Eligible Details" }).waitFor();
+await desktop.getByLabel("Reason for eligibility").fill("Receives qualifying benefit");
+await desktop.waitForTimeout(250);
+await shot(desktop, "23-form-powerpages-eligible-step.png", { fullPage: false });
+
+await desktop.goto(`${BASE_URL}/?form=form%3Apowerpages-service-application&view=flow`, { waitUntil: "networkidle" });
+await desktop.locator(".react-flow__node").filter({ hasText: "2 - Eligible?" }).waitFor();
+await desktop.locator(".react-flow__node").filter({ hasText: "2 - Eligible?" }).click();
+await desktop.getByLabel("Stage condition formula", { exact: true }).waitFor();
+await desktop.waitForTimeout(450);
+await shot(desktop, "21-flow-designer-powerpages.png", { fullPage: false });
+await desktop.waitForTimeout(250);
+await shot(desktop, "25-flow-designer-expression.png", { fullPage: false });
+
+await desktop.goto(`${BASE_URL}/?form=form%3Anew&view=flow`, { waitUntil: "networkidle" });
+await desktop.locator(".react-flow__node").filter({ hasText: "Your details" }).waitFor();
+await desktop.locator(".react-flow__node").filter({ hasText: "Your details" }).click();
+await desktop.getByLabel("Stage title").waitFor();
+await desktop.waitForTimeout(450);
+await shot(desktop, "24-flow-designer-new-service.png", { fullPage: false });
 
 // 4. Mobile
 const mobile = await newPage({ width: 390, height: 844 });

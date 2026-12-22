@@ -1,0 +1,134 @@
+- adx_adddescription: false
+  adx_attributelogicalname: firstname
+  adx_entityform: 11111111-1111-4111-8111-111111111111
+  adx_entityformmetadataid: 11111111-1111-4111-8111-111111111101
+  adx_fieldisrequired: true
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "First name"
+      }
+    ]
+  adx_requiredfieldvalidationerrormessage: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Enter your first name"
+      }
+    ]
+  adx_type: 100000000
+- adx_adddescription: false
+  adx_attributelogicalname: lastname
+  adx_entityform: 11111111-1111-4111-8111-111111111111
+  adx_entityformmetadataid: 11111111-1111-4111-8111-111111111102
+  adx_fieldisrequired: true
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Last name"
+      }
+    ]
+  adx_validationregularexpression: '^[A-Za-z -]+$'
+  adx_validationregularexpressionerrormessage: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Use letters, spaces and hyphens only"
+      }
+    ]
+  adx_type: 100000000
+- adx_adddescription: true
+  adx_attributelogicalname: emailaddress1
+  adx_description: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "We will reply to this address"
+      }
+    ]
+  adx_entityform: 11111111-1111-4111-8111-111111111111
+  adx_entityformmetadataid: 11111111-1111-4111-8111-111111111103
+  adx_fieldisrequired: true
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Email address"
+      }
+    ]
+  adx_type: 100000000
+- adx_adddescription: false
+  adx_attributelogicalname: telephone2
+  adx_entityform: 11111111-1111-4111-8111-111111111111
+  adx_entityformmetadataid: 11111111-1111-4111-8111-111111111104
+  adx_fieldisrequired: false
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Mobile phone"
+      }
+    ]
+  adx_type: 100000000
+- adx_adddescription: false
+  adx_attributelogicalname: pqvd_service
+  adx_entityform: 11111111-1111-4111-8111-111111111111
+  adx_entityformmetadataid: 11111111-1111-4111-8111-111111111105
+  adx_fieldisrequired: true
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Which service is this about?"
+      }
+    ]
+  adx_requiredfieldvalidationerrormessage: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Select a service"
+      }
+    ]
+  adx_type: 100000000
+- adx_adddescription: false
+  adx_attributelogicalname: description
+  adx_entityform: 11111111-1111-4111-8111-111111111111
+  adx_entityformmetadataid: 11111111-1111-4111-8111-111111111106
+  adx_fieldisrequired: true
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "How can we help?"
+      }
+    ]
+  adx_requiredfieldvalidationerrormessage: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Tell us how we can help"
+      }
+    ]
+  adx_type: 100000000
+- adx_adddescription: false
+  adx_attributelogicalname: pqvd_consent
+  adx_entityform: 11111111-1111-4111-8111-111111111111
+  adx_entityformmetadataid: 11111111-1111-4111-8111-111111111107
+  adx_fieldisrequired: true
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "I agree to be contacted about this enquiry"
+      }
+    ]
+  adx_requiredfieldvalidationerrormessage: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Confirm that we may contact you"
+      }
+    ]
+  adx_type: 100000000

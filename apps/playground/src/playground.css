@@ -111,6 +111,11 @@ body {
   max-height: 22rem;
 }
 
+.cf-inspector--panel {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
 @media (max-width: 40.0525em) {
   .cf-side-panel {
     margin-top: 20px;

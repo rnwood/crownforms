@@ -472,7 +472,7 @@ export function createCrownFormsHost(options: CrownFormsHostOptions): CrownForms
                       : "application/octet-stream";
       response.statusCode = 200;
       response.setHeader("content-type", contentType);
-      response.setHeader("cache-control", "public, max-age=3600");
+      response.setHeader("cache-control", isHostAsset ? "no-cache" : "public, max-age=86400");
       response.end(method === "HEAD" ? undefined : body);
       return;
     }

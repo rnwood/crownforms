@@ -20,6 +20,12 @@ const definition: FormDefinition = {
       id: "details",
       title: "Details",
       fields: [
+        {
+          key: "intro",
+          type: "static",
+          label: "Intro",
+          content: '<p>Read <strong>this</strong> first.</p><script>window.evil = 1</script>',
+        },
         { key: "name", type: "text", label: "Your name", required: true },
         { key: "greeting", type: "calculated", label: "Greeting", formula: 'concat("Hello ", name)' },
       ],
@@ -65,8 +71,12 @@ describe("ServerFormRenderer", () => {
     const { service, client, onSubmit } = createTestStack();
     await service.publishForm(definition, { version: "v1" });
 
-    render(<ServerFormRenderer client={client} formId="server-form" chrome={false} />);
+    const { container } = render(<ServerFormRenderer client={client} formId="server-form" chrome={false} />);
     await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Details" })).toBeInTheDocument());
+    const intro = container.querySelector('[data-server-field-key="intro"]') as HTMLElement;
+    expect(intro.querySelector("strong")?.textContent).toBe("this");
+    expect(intro.innerHTML).not.toContain("<script");
+    expect(intro.textContent).not.toContain("<p>");
     expect(screen.getByLabelText("Your name")).toHaveValue("");
     expect(screen.getByLabelText("Greeting")).toHaveValue("Hello ");
 

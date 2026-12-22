@@ -46,3 +46,8 @@ export function sanitizeFormHtml(html: unknown): string {
   if (typeof html !== "string" || html.trim() === "") return "";
   return sanitizeHtml(html, SANITIZE_OPTIONS);
 }
+
+/** True when static content contains HTML markup rather than plain text. */
+export function hasHtmlMarkup(value: unknown): boolean {
+  return typeof value === "string" && /<\/?[a-z][^>]*>/i.test(value);
+}

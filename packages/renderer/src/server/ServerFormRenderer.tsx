@@ -10,7 +10,7 @@ import {
 } from "@crownforms/core";
 import { GovUkPage, type GovUkPageProps } from "../layout/GovUkPage";
 import { GovUkErrorSummary, GovUkPanel, GovUkSummaryList } from "../components/GovUkComponents";
-import { sanitizeFormHtml } from "../achieve/sanitize";
+import { hasHtmlMarkup, sanitizeFormHtml } from "../achieve/sanitize";
 
 export interface ServerFormRendererProps {
   client: FormAuthorityClient;
@@ -357,15 +357,22 @@ export function ServerFormRenderer({
       );
     }
     if (field.type === "static") {
+      const content = field.content ?? "";
       return (
         <div key={`${keyPrefix}-${field.key}`} className="cf-form-static govuk-body" data-server-field-key={field.key}>
-          {field.content
-            ? field.content.split("\n").map((line, index) => (
+          {content ? (
+            hasHtmlMarkup(content) ? (
+              <div dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(content) }} />
+            ) : (
+              content.split("\n").map((line, index) => (
                 <p className="govuk-body" key={index}>
                   {line}
                 </p>
               ))
-            : <p className="govuk-body">{label}</p>}
+            )
+          ) : (
+            <p className="govuk-body">{label}</p>
+          )}
         </div>
       );
     }

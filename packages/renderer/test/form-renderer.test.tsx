@@ -349,6 +349,44 @@ describe("FormRenderer", () => {
     expect(screen.getByText("Choices for this field require a lookup adapter.")).toBeInTheDocument();
   });
 
+  it("renders sanitised HTML in static content and preserves plain text line breaks", () => {
+    const form: FormDefinition = {
+      format: "crownforms/form",
+      version: "1.0",
+      id: "static-content",
+      name: "static-content",
+      sections: [
+        {
+          id: "main",
+          title: "Static content",
+          fields: [
+            {
+              key: "rich",
+              type: "static",
+              label: "Rich content",
+              content:
+                '<div><p>Read <strong>this</strong> first.</p><script>window.evil = 1</script><a href="javascript:alert(1)" onclick="alert(2)">bad link</a></div>',
+            },
+            { key: "plain", type: "static", label: "Plain content", content: "Line one\nLine two" },
+          ],
+        },
+      ],
+    };
+    const { container } = render(<FormRenderer form={form} chrome={false} />);
+    const rich = container.querySelector('[data-field-key="rich"]') as HTMLElement;
+    expect(rich.querySelector("strong")?.textContent).toBe("this");
+    expect(rich.innerHTML).not.toContain("<script");
+    expect(rich.innerHTML).not.toContain("onclick");
+    expect(rich.innerHTML).not.toContain("javascript:");
+    expect(rich.textContent).not.toContain("<div>");
+
+    const plain = container.querySelector('[data-field-key="plain"]') as HTMLElement;
+    expect(plain.querySelectorAll("p")).toHaveLength(2);
+    expect(plain.textContent).toContain("Line one");
+    expect(plain.textContent).toContain("Line two");
+    expect(plain.textContent).not.toContain("<p>");
+  });
+
   it("supports server rendering without browser globals and suppresses chrome when requested", () => {
     const form = loadJaduForm();
     const html = renderToStaticMarkup(<FormRenderer form={form} chrome={false} />);

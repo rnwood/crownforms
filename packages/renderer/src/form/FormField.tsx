@@ -6,7 +6,7 @@ import {
   type FormField,
   type FormValidationError,
 } from "@crownforms/core";
-import { sanitizeFormHtml } from "../achieve/sanitize";
+import { hasHtmlMarkup, sanitizeFormHtml } from "../achieve/sanitize";
 import { describedBy, readValue } from "./helpers";
 
 export interface FormFieldRenderContext {
@@ -89,9 +89,22 @@ export function renderFormField(
       );
     }
     if (field.type === "static") {
+      const content = field.content ?? "";
       return (
         <div key={wrapperKey} className="cf-form-static govuk-body" data-field-key={field.key}>
-          {field.content ? field.content.split("\n").map((line, index) => <p key={index} className="govuk-body">{line}</p>) : <p className="govuk-body">{field.label}</p>}
+          {content ? (
+            hasHtmlMarkup(content) ? (
+              <div dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(content) }} />
+            ) : (
+              content.split("\n").map((line, index) => (
+                <p key={index} className="govuk-body">
+                  {line}
+                </p>
+              ))
+            )
+          ) : (
+            <p className="govuk-body">{field.label}</p>
+          )}
         </div>
       );
     }

@@ -50,6 +50,13 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    proxy: {
+      "/server-api": {
+        target: process.env.AUTHORITY_ORIGIN ?? "http://127.0.0.1:3100",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/server-api/, ""),
+      },
+    },
     fs: {
       allow: [path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")],
     },
@@ -57,6 +64,13 @@ export default defineConfig({
   preview: {
     port: 4173,
     strictPort: true,
+    proxy: {
+      "/server-api": {
+        target: process.env.AUTHORITY_ORIGIN ?? "http://127.0.0.1:3100",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/server-api/, ""),
+      },
+    },
   },
   build: {
     target: "es2022",

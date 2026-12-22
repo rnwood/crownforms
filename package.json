@@ -20,6 +20,7 @@
     "matrix": "node scripts/generate-matrix.mjs",
     "form:build": "pnpm --filter @crownforms/core build && node scripts/build-form-corpus.mjs",
     "corpus:refresh": "node scripts/refresh-corpus.mjs",
-    "screenshots": "node apps/playground/scripts/capture-screenshots.mjs"
+    "screenshots": "node apps/playground/scripts/capture-screenshots.mjs",
+    "demo:authority": "node scripts/run-authority-demo.mjs"
   }
 }

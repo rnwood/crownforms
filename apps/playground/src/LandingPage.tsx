@@ -354,13 +354,22 @@ export function LandingPage({ onOpenForm, onOpenDesigner, onOpenFlow, onOpenRemo
               <h2 className="govuk-heading-l" id="platform-imports-heading" style={{ marginBottom: 12 }}>
                 GOSS, Jadu and Power Pages imports in the common format
               </h2>
-              <a
-                className="govuk-button govuk-button--secondary govuk-!-margin-bottom-2"
-                href={`?form=${encodeURIComponent("form:new")}&view=flow`}
-                onClick={(event) => openWithSpa(event, () => onOpenFlow("new"))}
-              >
-                New service flow (React Flow)
-              </a>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                <a
+                  className="govuk-button govuk-button--secondary govuk-!-margin-bottom-2"
+                  href="?form=server-demo"
+                  onClick={(event) => openWithSpa(event, () => onOpenForm("server-demo"))}
+                >
+                  Authoritative backend demo
+                </a>
+                <a
+                  className="govuk-button govuk-button--secondary govuk-!-margin-bottom-2"
+                  href={`?form=${encodeURIComponent("form:new")}&view=flow`}
+                  onClick={(event) => openWithSpa(event, () => onOpenFlow("new"))}
+                >
+                  New service flow (React Flow)
+                </a>
+              </div>
             </div>
             <p className="govuk-body">
               Source definitions stay in their original format and are converted in the browser into CrownForms format

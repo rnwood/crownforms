@@ -5,6 +5,7 @@ import { GovUkPage } from "@crownforms/renderer";
 import { LandingPage } from "./LandingPage";
 import { AchieveFormPage, type RemoteState } from "./AchieveFormPage";
 import { FormPage } from "./FormPage";
+import { ServerFormPage } from "./ServerFormPage";
 import { isFormSlug, type RemoteFormResult } from "./corpus";
 
 const LIVE_STORAGE_KEY = "crownforms.playground.live";
@@ -194,6 +195,10 @@ export default function App() {
 
   if (route.slug === "live" && !route.remote) {
     return <RemoteMissing onExit={handleExit} />;
+  }
+
+  if (route.slug === "server-demo") {
+    return <ServerFormPage onExit={handleExit} />;
   }
 
   if (isFormSlug(route.slug)) {

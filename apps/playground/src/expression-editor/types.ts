@@ -16,6 +16,8 @@ export interface ExpressionEditorProps {
   dialect?: ExpressionDialect;
   /** Resolve tokens against live form state and show the current result. */
   evaluateToken?: (path: string) => unknown;
+  /** Present the visual builder in a modal dialog (default) or inline inside a hosting dialog/panel. */
+  builderMode?: "dialog" | "inline";
 }
 
 export interface Trigger {

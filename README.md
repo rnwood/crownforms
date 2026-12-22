@@ -7,7 +7,7 @@ A GDS-first e-forms platform built on one **common form format**, one **expressi
 - **Reverse export:** common-format forms can be exported as AchieveForms trees or as Power Pages packages in classic or modern layout (ZIP or files).
 - **Default rendering:** GOV.UK Design System / GOV.UK Frontend 6.6.0 — one-thing-per-page flow, GDS error summary, check-your-answers, confirmation panel and canonical components. `FormRenderer` renders converted forms and flows, including lookup-backed choices; the AchieveForms renderer keeps GDS and an opt-in **compatibility layout**.
 - **Designers:** a Fluent UI v9 workspace to inspect and edit AchieveForms definitions, and a **React Flow flow designer** for common-format services: tidy layered layout, separate handles for default and conditional routes, the syntax-highlighted Crown Expression editor for conditions/routes/field logic, field editing, local drafts, import/export, live preview and live form-state inspection in the preview panel.
-- **Default host:** `@crownforms/host` runs production-ready public forms with a SQLite authoritative store, built-in `ServerFormRenderer` UI, outbox worker, retention, backups and CLI; the common engine and renderer packages remain optional for embedding into other contexts.
+- **Default host:** `@crownforms/host` runs production-ready public forms with a SQLite authoritative store, built-in `ServerFormRenderer` UI, admin console with fake role login, outbox worker, retention, backups and CLI; the common engine and renderer packages remain optional for embedding into other contexts.
 - **Evidence:** a sample library of real public AchieveForms forms, GOSS iCM exports, Jadu Library exports and Power Pages ALM forms, verified by core, sample-library, renderer, host, accessibility and Playwright tests.
 
 > This repository is a re-imagining and extension of the original CrownForms proof of concept. Legacy code remains in git history (master through October 2022). **No open-source licence applies to this repository**; see [Licence](#licence).
@@ -111,7 +111,7 @@ pnpm corpus:refresh    # re-fetch public AchieveForms definitions (network)
 - Inspect sections, fields and loaded subform children in a filterable structure tree.
 - Edit section names, form name and description, labels, data names, field types, help text, defaults, mandatory/read-only/hidden/summary flags, choices, lookup settings and subform references/repeat settings.
 - Add/delete fields and sections, move fields, add/delete choices.
-- Edit conditions in the expression editor with syntax highlighting, context-aware completion, live validation/result preview, formula help and a visual builder for nested ALL/ANY/NOT groups, function calls, calculations and operands — covering all 1,033 AchieveForms conditional expressions in the sample library.
+- Edit conditions in the expression editor with syntax highlighting, context-aware completion, live validation/result preview, formula help and an inline visual builder for nested ALL/ANY/NOT groups, function calls, calculations and operands - covering all 1,033 AchieveForms conditional expressions in the sample library. Conditions show a compact current-formula summary; editing and details open in a focused dialog.
 - Create a new form definition, keep local drafts, export JSON and import a form tree or single definition.
 
 See [`docs/designer.md`](docs/designer.md) for the AchieveForms designer and [`docs/form-format.md`](docs/form-format.md) for the React Flow flow designer.

@@ -18,6 +18,9 @@ import {
   SqliteFormAuthorityStore,
   type SqliteFormAuthorityStoreOptions,
 } from "./sqlite-store";
+import { createAdminApiHandler, type AdminApiHandler } from "./admin-api";
+import { FakeAdminAuth } from "./admin-auth";
+import type { AdminBackupResponse } from "./admin-types";
 
 export interface CrownFormsOutboxOptions {
   autoStart?: boolean;
@@ -58,6 +61,18 @@ export interface CrownFormsHostOptions {
   retention?: CrownFormsRetentionOptions | false;
   /** Serve the built-in browser application. Default true. */
   ui?: boolean;
+  /**
+   * Built-in admin area with fake role login (admin only for now). Enabled by
+   * default for the default host; set false to disable /admin routes.
+   */
+  admin?:
+    | false
+    | {
+        sessionTtlMs?: number;
+        cookieName?: string;
+      };
+  /** Directory for admin-triggered SQLite backups. Default: database directory/backups. */
+  backupDirectory?: string;
   /** Anonymous principal cookie name (default "crownforms_user"). */
   cookieName?: string;
   /** Force the Secure cookie attribute (auto-detected from x-forwarded-proto otherwise). */
@@ -87,6 +102,7 @@ export interface CrownFormsHost {
   listen(port?: number, hostname?: string): Promise<CrownFormsListenResult>;
   close(): Promise<void>;
   backup(destination: string): Promise<void>;
+  createBackup(): Promise<AdminBackupResponse>;
   pruneSessions(): Promise<number>;
   processOutboxOnce(): Promise<number>;
   startOutbox(): void;
@@ -271,6 +287,15 @@ export function createCrownFormsHost(options: CrownFormsHostOptions): CrownForms
   if (!/^[A-Za-z0-9_-]+$/.test(cookieName)) throw new Error(`Invalid cookie name "${cookieName}".`);
   const logger = options.logger ?? console;
   const clock = options.service?.now ?? (() => new Date());
+  const startedAt = Date.now();
+  const adminEnabled = options.admin !== false;
+  const adminOptions = typeof options.admin === "object" ? options.admin : {};
+  const backupDirectory =
+    options.backupDirectory ??
+    path.join(
+      path.dirname(path.resolve(options.databasePath === ":memory:" ? path.join(process.cwd(), "crownforms.memory.sqlite") : options.databasePath)),
+      "backups",
+    );
   const store = new SqliteFormAuthorityStore({ filename: options.databasePath, ...options.sqlite });
   if (!isAuthoritativeHostStore(store)) throw new Error("The default host requires a store with submission and outbox support.");
 
@@ -337,6 +362,16 @@ export function createCrownFormsHost(options: CrownFormsHostOptions): CrownForms
   let outboxTimer: NodeJS.Timeout | null = null;
   let outboxRunning = false;
   let retentionTimer: NodeJS.Timeout | null = null;
+  let adminApi: AdminApiHandler | null = null;
+  const adminAuth = adminEnabled
+    ? new FakeAdminAuth({
+        ...(adminOptions.cookieName ? { cookieName: adminOptions.cookieName } : {}),
+        cookiePath: basePath || "/",
+        ...(adminOptions.sessionTtlMs !== undefined ? { sessionTtlMs: adminOptions.sessionTtlMs } : {}),
+        ...(options.secureCookies !== undefined ? { secureCookies: options.secureCookies } : {}),
+        now: clock,
+      })
+    : null;
 
   const cookieAttribute = (request: http.IncomingMessage, name: string, value: string): string => {
     const forwardedProto = String(request.headers["x-forwarded-proto"] ?? "").split(",")[0]?.trim().toLowerCase();
@@ -442,11 +477,37 @@ export function createCrownFormsHost(options: CrownFormsHostOptions): CrownForms
       return;
     }
 
+    if (relativePath === "/admin/api" || relativePath.startsWith("/admin/api/")) {
+      if (!adminEnabled || !adminApi) {
+        sendText(response, 404, "Not found.");
+        return;
+      }
+      const fetchRequest = await nodeRequestToFetch(request, {});
+      const fetchResponse = await adminApi.fetch(fetchRequest, relativePath);
+      await writeFetchResponse(fetchResponse, response);
+      return;
+    }
+
     if (relativePath === "/v1" || relativePath.startsWith("/v1/")) {
       const { extraHeaders, setCookies } = defaultCookieHeaders(request);
       const fetchRequest = await nodeRequestToFetch(request, extraHeaders);
       const fetchResponse = await authorityHandler.fetch(fetchRequest);
       await writeFetchResponse(fetchResponse, response, setCookies);
+      return;
+    }
+
+    if (
+      adminEnabled &&
+      options.ui !== false &&
+      (method === "GET" || method === "HEAD") &&
+      (relativePath === "/admin" || relativePath.startsWith("/admin/"))
+    ) {
+      const bootstrap = await renderBootstrap();
+      const html = renderHostHtml(bootstrap, "CrownForms admin");
+      response.statusCode = 200;
+      response.setHeader("content-type", "text/html; charset=utf-8");
+      response.setHeader("cache-control", "no-store");
+      response.end(method === "HEAD" ? undefined : html);
       return;
     }
 
@@ -580,6 +641,38 @@ export function createCrownFormsHost(options: CrownFormsHostOptions): CrownForms
     retentionTimer = null;
   };
 
+  const createBackup = async (): Promise<AdminBackupResponse> => {
+    fs.mkdirSync(backupDirectory, { recursive: true, mode: 0o700 });
+    const stamp = clock().toISOString().replace(/[:.]/g, "-");
+    let filename = `crownforms-${stamp}.sqlite`;
+    let destination = path.join(backupDirectory, filename);
+    let suffix = 1;
+    while (fs.existsSync(destination)) {
+      filename = `crownforms-${stamp}-${suffix}.sqlite`;
+      destination = path.join(backupDirectory, filename);
+      suffix += 1;
+    }
+    store.backup(destination);
+    const stats = fs.statSync(destination);
+    return { path: destination, filename, sizeBytes: stats.size };
+  };
+
+  if (adminEnabled && adminAuth) {
+    adminApi = createAdminApiHandler({
+      store,
+      auth: adminAuth,
+      basePath,
+      databasePath: options.databasePath,
+      startedAt,
+      now: clock,
+      publishForm: (definition, publishOptions = {}) => service.publishForm(definition, publishOptions),
+      processOutboxOnce,
+      pruneSessions,
+      createBackup,
+      logger,
+    });
+  }
+
   const host: CrownFormsHost = {
     store,
     service,
@@ -656,6 +749,7 @@ export function createCrownFormsHost(options: CrownFormsHostOptions): CrownForms
     async backup(destination) {
       store.backup(destination);
     },
+    createBackup,
     pruneSessions,
     processOutboxOnce,
     startOutbox,

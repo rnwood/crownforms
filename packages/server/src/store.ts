@@ -94,6 +94,53 @@ export interface FormAuthorityDeleteSessionsOptions {
   status?: AuthoritativeSessionRecord["status"];
 }
 
+export interface FormAuthorityAdminCounts {
+  forms: number;
+  sessionsTotal: number;
+  sessionsDraft: number;
+  sessionsSubmitted: number;
+  submissions: number;
+  outboxPending: number;
+  outboxProcessing: number;
+  outboxDelivered: number;
+  outboxFailed: number;
+}
+
+export interface FormAuthoritySessionSummary {
+  id: string;
+  formId: string;
+  formVersion: string;
+  ownerId: string;
+  status: AuthoritativeSessionRecord["status"];
+  revision: number;
+  phase: AuthoritativeSessionRecord["phase"];
+  createdAt: string;
+  updatedAt: string;
+  submittedAt?: string;
+}
+
+export interface FormAuthorityListResult<T> {
+  items: T[];
+  total: number;
+}
+
+export interface FormAuthorityListSubmissionsOptions {
+  formId?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface FormAuthorityListSessionsOptions {
+  status?: AuthoritativeSessionRecord["status"];
+  limit?: number;
+  offset?: number;
+}
+
+export interface FormAuthorityListOutboxOptions {
+  status?: FormAuthorityOutboxEvent["status"];
+  limit?: number;
+}
+
 /** Thrown by a store when a published `(formId, version)` already has other content. */
 export class FormAuthorityVersionConflictError extends Error {
   constructor(
@@ -112,6 +159,10 @@ export interface FormAuthorityStore {
   getCurrentFormVersion(formId: string): Promise<PublishedFormVersion | undefined> | PublishedFormVersion | undefined;
   /** Optional listing used by hosts to show available forms. */
   listCurrentFormVersions?(): Promise<PublishedFormVersion[]> | PublishedFormVersion[];
+  /** Optional: all published versions for a form (newest first). */
+  listFormVersions?(formId: string): Promise<PublishedFormVersion[]> | PublishedFormVersion[];
+  /** Optional: move the current-version pointer to an existing immutable version. */
+  setCurrentFormVersion?(formId: string, version: string, updatedAt: string): Promise<boolean> | boolean;
   createSession(record: AuthoritativeSessionRecord): Promise<void> | void;
   getSession(sessionId: string): Promise<AuthoritativeSessionRecord | undefined> | AuthoritativeSessionRecord | undefined;
   /**
@@ -145,6 +196,21 @@ export interface FormAuthorityStore {
     cutoff: string,
     options?: FormAuthorityDeleteSessionsOptions,
   ): Promise<number> | number;
+
+  /* ---- Optional host administration queries ---- */
+
+  listSubmissions?(
+    options?: FormAuthorityListSubmissionsOptions,
+  ): Promise<FormAuthorityListResult<FormAuthoritySubmissionRecord>> | FormAuthorityListResult<FormAuthoritySubmissionRecord>;
+  listSessions?(
+    options?: FormAuthorityListSessionsOptions,
+  ): Promise<FormAuthorityListResult<FormAuthoritySessionSummary>> | FormAuthorityListResult<FormAuthoritySessionSummary>;
+  listOutboxEvents?(
+    options?: FormAuthorityListOutboxOptions,
+  ): Promise<FormAuthorityOutboxEvent[]> | FormAuthorityOutboxEvent[];
+  /** Reset a failed event to pending with zero attempts and available now. */
+  retryOutboxEvent?(eventId: string, now: string): Promise<boolean> | boolean;
+  getAdminCounts?(): Promise<FormAuthorityAdminCounts> | FormAuthorityAdminCounts;
 }
 
 function clone<T>(value: T): T {
@@ -215,6 +281,20 @@ export class MemoryFormAuthorityStore implements FormAuthorityStore {
       if (current) list.push(current);
     }
     return list;
+  }
+
+  listFormVersions(formId: string): PublishedFormVersion[] {
+    const versions = this.forms.get(formId);
+    if (!versions) return [];
+    return [...versions.values()]
+      .map(clone)
+      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.version.localeCompare(b.version));
+  }
+
+  setCurrentFormVersion(formId: string, version: string, _updatedAt: string): boolean {
+    if (!this.forms.get(formId)?.has(version)) return false;
+    this.currentVersions.set(formId, version);
+    return true;
   }
 
   createSession(record: AuthoritativeSessionRecord): void {
@@ -309,5 +389,81 @@ export class MemoryFormAuthorityStore implements FormAuthorityStore {
       }
     }
     return removed;
+  }
+
+  listSubmissions(options: FormAuthorityListSubmissionsOptions = {}): FormAuthorityListResult<FormAuthoritySubmissionRecord> {
+    const filtered = [...this.submissions.values()]
+      .filter((submission) => !options.formId || submission.formId === options.formId)
+      .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt) || a.sessionId.localeCompare(b.sessionId));
+    const offset = Math.max(0, Math.floor(options.offset ?? 0));
+    const limit = Math.max(0, Math.floor(options.limit ?? 50));
+    return { items: filtered.slice(offset, offset + limit).map(clone), total: filtered.length };
+  }
+
+  listSessions(options: FormAuthorityListSessionsOptions = {}): FormAuthorityListResult<FormAuthoritySessionSummary> {
+    const filtered = [...this.sessions.values()]
+      .filter((session) => !options.status || session.status === options.status)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id))
+      .map((session): FormAuthoritySessionSummary => ({
+        id: session.id,
+        formId: session.formId,
+        formVersion: session.formVersion,
+        ownerId: session.ownerId,
+        status: session.status,
+        revision: session.revision,
+        phase: session.phase,
+        createdAt: session.createdAt,
+        updatedAt: session.updatedAt,
+        ...(session.submittedAt ? { submittedAt: session.submittedAt } : {}),
+      }));
+    const offset = Math.max(0, Math.floor(options.offset ?? 0));
+    const limit = Math.max(0, Math.floor(options.limit ?? 50));
+    return { items: clone(filtered.slice(offset, offset + limit)), total: filtered.length };
+  }
+
+  listOutboxEvents(options: FormAuthorityListOutboxOptions = {}): FormAuthorityOutboxEvent[] {
+    const limit = Math.max(0, Math.floor(options.limit ?? 100));
+    return [...this.outbox.values()]
+      .filter((event) => !options.status || event.status === options.status)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id))
+      .slice(0, limit)
+      .map(clone);
+  }
+
+  retryOutboxEvent(eventId: string, now: string): boolean {
+    const event = this.outbox.get(eventId);
+    if (!event || event.status !== "failed") return false;
+    event.status = "pending";
+    event.attempts = 0;
+    event.availableAt = now;
+    delete event.lockedAt;
+    delete event.deliveredAt;
+    delete event.lastError;
+    return true;
+  }
+
+  getAdminCounts(): FormAuthorityAdminCounts {
+    const counts: FormAuthorityAdminCounts = {
+      forms: this.currentVersions.size,
+      sessionsTotal: this.sessions.size,
+      sessionsDraft: 0,
+      sessionsSubmitted: 0,
+      submissions: this.submissions.size,
+      outboxPending: 0,
+      outboxProcessing: 0,
+      outboxDelivered: 0,
+      outboxFailed: 0,
+    };
+    for (const session of this.sessions.values()) {
+      if (session.status === "draft") counts.sessionsDraft += 1;
+      else counts.sessionsSubmitted += 1;
+    }
+    for (const event of this.outbox.values()) {
+      if (event.status === "pending") counts.outboxPending += 1;
+      else if (event.status === "processing") counts.outboxProcessing += 1;
+      else if (event.status === "delivered") counts.outboxDelivered += 1;
+      else if (event.status === "failed") counts.outboxFailed += 1;
+    }
+    return counts;
   }
 }

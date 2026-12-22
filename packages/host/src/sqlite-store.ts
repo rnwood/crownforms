@@ -11,11 +11,17 @@ import type {
 } from "@crownforms/core";
 import {
   FormAuthorityVersionConflictError,
+  type FormAuthorityAdminCounts,
   type FormAuthorityDeleteSessionsOptions,
+  type FormAuthorityListOutboxOptions,
+  type FormAuthorityListResult,
+  type FormAuthorityListSessionsOptions,
+  type FormAuthorityListSubmissionsOptions,
   type FormAuthorityOutboxClaimOptions,
   type FormAuthorityOutboxEvent,
   type FormAuthorityOutboxFailure,
   type FormAuthoritySaveSessionOptions,
+  type FormAuthoritySessionSummary,
   type FormAuthorityStore,
   type FormAuthoritySubmissionCommit,
   type FormAuthoritySubmissionRecord,
@@ -335,6 +341,35 @@ export class SqliteFormAuthorityStore implements FormAuthorityStore {
     return rows.map(toPublishedFormVersion);
   }
 
+  listFormVersions(formId: string): PublishedFormVersion[] {
+    this.assertOpen();
+    const rows = this.db
+      .prepare(
+        `SELECT form_id, version, hash, definition_json, published_at
+         FROM form_versions WHERE form_id = ?
+         ORDER BY published_at DESC, version ASC`,
+      )
+      .all(formId) as unknown as FormVersionRow[];
+    return rows.map(toPublishedFormVersion);
+  }
+
+  setCurrentFormVersion(formId: string, version: string, updatedAt: string): boolean {
+    this.assertOpen();
+    return this.transaction(() => {
+      const existing = this.db
+        .prepare("SELECT 1 AS found FROM form_versions WHERE form_id = ? AND version = ?")
+        .get(formId, version) as { found: number } | undefined;
+      if (!existing) return false;
+      this.db
+        .prepare(
+          `INSERT INTO form_current (form_id, version, updated_at) VALUES (?, ?, ?)
+           ON CONFLICT(form_id) DO UPDATE SET version = excluded.version, updated_at = excluded.updated_at`,
+        )
+        .run(formId, version, updatedAt);
+      return true;
+    });
+  }
+
   createSession(record: AuthoritativeSessionRecord): void {
     this.assertOpen();
     this.db
@@ -516,5 +551,142 @@ export class SqliteFormAuthorityStore implements FormAuthorityStore {
       ? this.db.prepare("DELETE FROM sessions WHERE updated_at < ? AND status = ?").run(cutoff, options.status)
       : this.db.prepare("DELETE FROM sessions WHERE updated_at < ?").run(cutoff);
     return Number(result.changes);
+  }
+
+  listSubmissions(
+    options: FormAuthorityListSubmissionsOptions = {},
+  ): FormAuthorityListResult<FormAuthoritySubmissionRecord> {
+    this.assertOpen();
+    const offset = Math.max(0, Math.floor(options.offset ?? 0));
+    const limit = Math.max(0, Math.floor(options.limit ?? 50));
+    const where = options.formId ? "WHERE form_id = ?" : "";
+    const params = options.formId ? [options.formId] : [];
+    const totalRow = this.db
+      .prepare(`SELECT COUNT(*) AS count FROM submissions ${where}`)
+      .get(...params) as { count: number };
+    const rows = this.db
+      .prepare(
+        `SELECT session_id, form_id, form_version, owner_id, reference, idempotency_key,
+                payload_json, confirmation_json, submitted_at
+         FROM submissions ${where}
+         ORDER BY submitted_at DESC, session_id DESC
+         LIMIT ? OFFSET ?`,
+      )
+      .all(...params, limit, offset) as unknown as SubmissionRow[];
+    return { items: rows.map(toSubmissionRecord), total: Number(totalRow.count) };
+  }
+
+  listSessions(
+    options: FormAuthorityListSessionsOptions = {},
+  ): FormAuthorityListResult<FormAuthoritySessionSummary> {
+    this.assertOpen();
+    const offset = Math.max(0, Math.floor(options.offset ?? 0));
+    const limit = Math.max(0, Math.floor(options.limit ?? 50));
+    const where = options.status ? "WHERE status = ?" : "";
+    const params = options.status ? [options.status] : [];
+    const totalRow = this.db
+      .prepare(`SELECT COUNT(*) AS count FROM sessions ${where}`)
+      .get(...params) as { count: number };
+    const rows = this.db
+      .prepare(
+        `SELECT id, form_id, form_version, owner_id, status, revision, created_at, updated_at, submitted_at, record_json
+         FROM sessions ${where}
+         ORDER BY updated_at DESC, id DESC
+         LIMIT ? OFFSET ?`,
+      )
+      .all(...params, limit, offset) as unknown as Array<{
+      id: string;
+      form_id: string;
+      form_version: string;
+      owner_id: string;
+      status: AuthoritativeSessionRecord["status"];
+      revision: number;
+      created_at: string;
+      updated_at: string;
+      submitted_at: string | null;
+      record_json: string;
+    }>;
+    const items = rows.map((row): FormAuthoritySessionSummary => {
+      let phase: AuthoritativeSessionRecord["phase"] = "form";
+      try {
+        phase = (JSON.parse(row.record_json) as { phase?: AuthoritativeSessionRecord["phase"] }).phase ?? "form";
+      } catch {
+        // Fall back to the default phase for a corrupt record.
+      }
+      return {
+        id: row.id,
+        formId: row.form_id,
+        formVersion: row.form_version,
+        ownerId: row.owner_id,
+        status: row.status,
+        revision: row.revision,
+        phase,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+        ...(row.submitted_at ? { submittedAt: row.submitted_at } : {}),
+      };
+    });
+    return { items, total: Number(totalRow.count) };
+  }
+
+  listOutboxEvents(options: FormAuthorityListOutboxOptions = {}): FormAuthorityOutboxEvent[] {
+    this.assertOpen();
+    const limit = Math.max(0, Math.floor(options.limit ?? 100));
+    const rows = options.status
+      ? (this.db
+          .prepare("SELECT * FROM outbox_events WHERE status = ? ORDER BY created_at DESC, id DESC LIMIT ?")
+          .all(options.status, limit) as unknown as OutboxRow[])
+      : (this.db
+          .prepare("SELECT * FROM outbox_events ORDER BY created_at DESC, id DESC LIMIT ?")
+          .all(limit) as unknown as OutboxRow[]);
+    return rows.map((row) => toOutboxEvent(row));
+  }
+
+  retryOutboxEvent(eventId: string, now: string): boolean {
+    this.assertOpen();
+    const result = this.db
+      .prepare(
+        `UPDATE outbox_events
+         SET status = 'pending', attempts = 0, available_at = ?, locked_at = NULL,
+             delivered_at = NULL, last_error = NULL
+         WHERE id = ? AND status = 'failed'`,
+      )
+      .run(now, eventId);
+    return Number(result.changes) > 0;
+  }
+
+  getAdminCounts(): FormAuthorityAdminCounts {
+    this.assertOpen();
+    const forms = this.db.prepare("SELECT COUNT(*) AS count FROM form_current").get() as { count: number };
+    const sessions = this.db
+      .prepare(
+        `SELECT COUNT(*) AS total,
+                COALESCE(SUM(CASE WHEN status = 'draft' THEN 1 ELSE 0 END), 0) AS draft,
+                COALESCE(SUM(CASE WHEN status = 'submitted' THEN 1 ELSE 0 END), 0) AS submitted
+         FROM sessions`,
+      )
+      .get() as { total: number; draft: number; submitted: number };
+    const submissions = this.db.prepare("SELECT COUNT(*) AS count FROM submissions").get() as { count: number };
+    const outboxRows = this.db
+      .prepare("SELECT status, COUNT(*) AS count FROM outbox_events GROUP BY status")
+      .all() as Array<{ status: string; count: number }>;
+    const counts: FormAuthorityAdminCounts = {
+      forms: Number(forms.count),
+      sessionsTotal: Number(sessions.total),
+      sessionsDraft: Number(sessions.draft),
+      sessionsSubmitted: Number(sessions.submitted),
+      submissions: Number(submissions.count),
+      outboxPending: 0,
+      outboxProcessing: 0,
+      outboxDelivered: 0,
+      outboxFailed: 0,
+    };
+    for (const row of outboxRows) {
+      if (row.status === "pending") counts.outboxPending = Number(row.count);
+      else if (row.status === "processing") counts.outboxProcessing = Number(row.count);
+      else if (row.status === "delivered") counts.outboxDelivered = Number(row.count);
+      else if (row.status === "failed") counts.outboxFailed = Number(row.count);
+    }
+    return counts;
   }
 }

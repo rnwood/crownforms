@@ -25,11 +25,14 @@ Open it from **Inspect** in the AchieveForms table, **Open designer** in the pre
 
 All conditions use the expression editor:
 
-- syntax-highlighted editable formula with an overlaid mirror layer;
-- autocomplete for identifiers, functions and operators, triggered while typing or after `{`;
-- live validation with an error message and, where values are available, a "Currently" result;
-- formula help with tabs for fields & tokens, functions, operators and examples;
-- a **Visual builder** that opens with the current expression parsed into nested ALL/ANY/NOT groups, comparisons, function calls and calculations. Users who are not comfortable with syntax can edit the tree and apply it to regenerate AchieveForms-syntax text.
+- **Logic & validation** lists each condition (display, required, read-only and custom validation for fields; display and validation for sections) as a compact card showing only its current formula or a **Not set** state. Select **Edit** to open the condition dialog; **Cancel** discards draft changes, **Apply condition** saves them and **Remove condition** clears the rule.
+- Inside the condition dialog the full expression editor provides:
+  - syntax-highlighted editable formula with an overlaid mirror layer;
+  - autocomplete for identifiers, functions and operators, triggered while typing or after `{`;
+  - live validation with an error message and, where values are available, a "Currently" result;
+  - formula help with tabs for fields & tokens, functions, operators and examples;
+  - a **Visual builder** that opens inline in the dialog with the current expression parsed into nested ALL/ANY/NOT groups, comparisons, function calls and calculations. Users who are not comfortable with syntax can edit the tree and apply it to regenerate AchieveForms-syntax text.
+- Lookup integration settings and validation/message fields are grouped into separate tidy sections below Conditions.
 
 In the AchieveForms designer the editor uses AchieveForms dialect (`{field}` tokens, `is`/`isnt`, AchieveForms function names and its shared `and`/`or` precedence).
 

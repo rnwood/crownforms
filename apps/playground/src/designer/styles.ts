@@ -256,6 +256,106 @@ export const useDesignerStyles = makeStyles({
   hiddenInput: {
     display: "none",
   },
+  logicStack: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "16px",
+  },
+  logicSection: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "10px",
+    ...shorthands.padding("12px"),
+    border: `1px solid ${tokens.colorNeutralStroke2}`,
+    borderRadius: tokens.borderRadiusLarge,
+    backgroundColor: tokens.colorNeutralBackground1,
+  },
+  logicSectionHeader: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "2px",
+  },
+  logicSectionHint: {
+    color: tokens.colorNeutralForeground3,
+  },
+  logicGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+    columnGap: "12px",
+    rowGap: "12px",
+  },
+  conditionList: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "8px",
+  },
+  conditionCard: {
+    display: "flex",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    columnGap: "12px",
+    ...shorthands.padding("10px", "12px"),
+    border: `1px solid ${tokens.colorNeutralStroke2}`,
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground1,
+  },
+  conditionCardBody: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "5px",
+    minWidth: 0,
+    flexGrow: 1,
+  },
+  conditionCardHeader: {
+    display: "flex",
+    alignItems: "center",
+    flexWrap: "wrap",
+    columnGap: "8px",
+    rowGap: "4px",
+  },
+  conditionLabel: {
+    fontSize: tokens.fontSizeBase300,
+    fontWeight: tokens.fontWeightSemibold,
+    color: tokens.colorNeutralForeground1,
+  },
+  conditionFormula: {
+    margin: 0,
+    padding: "7px 9px",
+    maxHeight: "96px",
+    overflow: "auto",
+    fontFamily: tokens.fontFamilyMonospace,
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: "18px",
+    whiteSpace: "pre-wrap",
+    overflowWrap: "anywhere",
+    color: tokens.colorNeutralForeground1,
+    backgroundColor: tokens.colorNeutralBackground2,
+    border: `1px solid ${tokens.colorNeutralStroke3}`,
+    borderRadius: tokens.borderRadiusSmall,
+  },
+  conditionEmpty: {
+    color: tokens.colorNeutralForeground3,
+    lineHeight: "18px",
+  },
+  conditionDialogSurface: {
+    maxWidth: "820px",
+    width: "min(820px, 96vw)",
+  },
+  conditionDialogContent: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "10px",
+    maxHeight: "64vh",
+    overflowY: "auto",
+    ...shorthands.padding("2px", "4px", "2px", "0"),
+  },
+  conditionDialogHelp: {
+    color: tokens.colorNeutralForeground2,
+  },
+  conditionDialogActions: {
+    flexWrap: "wrap",
+    rowGap: "6px",
+  },
 });
 
 export type DesignerStyles = ReturnType<typeof useDesignerStyles>;

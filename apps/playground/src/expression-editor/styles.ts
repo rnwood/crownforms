@@ -325,6 +325,29 @@ export const useStyles = makeStyles({
     color: tokens.colorNeutralForeground3,
     fontSize: tokens.fontSizeBase200,
   },
+  inlineBuilder: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "10px",
+    width: "100%",
+    ...shorthands.padding("10px"),
+    border: `1px solid ${tokens.colorNeutralStroke2}`,
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  inlineBuilderTitle: {
+    margin: 0,
+    fontSize: tokens.fontSizeBase400,
+    fontWeight: tokens.fontWeightSemibold,
+    color: tokens.colorNeutralForeground1,
+  },
+  inlineBuilderActions: {
+    display: "flex",
+    justifyContent: "flex-end",
+    flexWrap: "wrap",
+    columnGap: "8px",
+    rowGap: "6px",
+  },
 });
 
 export type ExpressionEditorStyles = ReturnType<typeof useStyles>;

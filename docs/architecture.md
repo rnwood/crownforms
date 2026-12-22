@@ -14,7 +14,7 @@ platform's documentation is [compatibility.md](compatibility.md).
 | --- | --- |
 | `@crownforms/core` (`packages/core`) | AchieveForms types and runtime (`AchieveFormEngine`, expression engine), the common form/flow model, Crown Expression, converters (AchieveForms, GOSS iCM, Jadu XFP, Power Pages), reverse exporters, lookup adapter contract, public form resolver and the runtime support registry. No React dependency. |
 | `@crownforms/server` (`packages/server`) | Authoritative backend service: immutable form versions, server sessions/revisions, server-only rules/calculations/script plans, authenticated Fetch/Node handlers, lookup adapter, server actions, idempotent submissions, optimistic concurrency, transactional submission/outbox extension and store contract. |
-| `@crownforms/host` (`packages/host`) | Default host: SQLite store (`node:sqlite`, WAL, migrations, `0600` file), built-in `ServerFormRenderer` browser UI, anonymous cookie or pluggable auth, outbox worker with retries, session retention cleanup, backups, health endpoint and CLI. |
+| `@crownforms/host` (`packages/host`) | Default host: SQLite store (`node:sqlite`, WAL, migrations, `0600` file), built-in `ServerFormRenderer` browser UI, admin console with fake role login (admin), overview/forms/versions/submissions/outbox/sessions/maintenance screens, anonymous cookie or pluggable auth, outbox worker with retries, session retention cleanup, backups, health endpoint and CLI. |
 | `@crownforms/renderer` (`packages/renderer`) | GOV.UK Frontend 6.6.0 React renderer: page chrome, GDS wizard, error summary, check-your-answers, confirmation, file/date/choice controls, HTML sanitising, AchieveForms renderer (GDS or compatibility layout) and `FormRenderer` for common-format forms and flows. Server-renderable. |
 | `@crownforms/playground` (`apps/playground`) | Landing page, previews (GDS, compatibility and converted), state inspectors, Fluent UI v9 AchieveForms designer, React Flow flow designer, local drafts and live public-form retrieval middleware. |
 
@@ -43,9 +43,12 @@ packages/core/src/
 packages/server/src/
   store / service / http / node   authoritative sessions, evaluation, API handler and Node listener
 packages/host/src/
-  sqlite-store.ts         SQLite FormAuthorityStore + migrations/outbox/backup/retention
+  sqlite-store.ts         SQLite FormAuthorityStore + migrations/outbox/backup/retention/admin queries
   host.ts                 createCrownFormsHost: host lifecycle, cookie/pluggable auth, UI/API/asset server, outbox and retention workers
-  client/                 built-in ServerFormRenderer browser UI bundled to dist/client
+  admin-auth.ts           fake role login/session manager and admin cookie handling
+  admin-api.ts            admin endpoints: session, overview, forms/versions, submissions, sessions, outbox, maintenance
+  admin-types.ts          shared admin API response types
+  client/                 built-in public UI + admin console, bundled to dist/client
   cli.ts                  crownforms-host CLI
 packages/renderer/src/
   achieve/        AchieveForms renderer modules (fields, summary, submission, sanitising)

@@ -179,15 +179,47 @@ test.describe("CrownForms playground", () => {
     await expect(page.getByLabel("Data name", { exact: true })).toHaveValue("date");
     await expect(page.getByRole("button", { name: "Field type" })).toContainText("Date (date)");
 
-    // Formula editor: highlighted syntax, validation, live preview of the result.
+    // Conditions show only the current formula until the edit dialog is opened.
     await page.getByRole("tab", { name: /Logic & validation/ }).click();
-    const formula = page.getByRole("textbox", { name: "Display condition formula", exact: true });
+    const conditionCard = page.locator('[data-condition-key="displayCondition"]');
+    await expect(conditionCard.getByText("Display condition", { exact: true })).toBeVisible();
+    await expect(conditionCard.getByLabel("Display condition current formula")).toHaveText("{contact} is 'yes'");
+    await expect(page.getByRole("textbox", { name: "Display condition formula", exact: true })).toHaveCount(0);
+    await expect(page.locator('[data-condition-key]')).toHaveCount(4);
+
+    // Dialog edits are draft until applied; Cancel discards changes.
+    await page.getByRole("button", { name: "Edit Mandatory condition" }).click();
+    const cancelDialog = page.getByRole("dialog");
+    await cancelDialog.getByRole("textbox", { name: "Mandatory condition formula", exact: true }).fill("{contact} is 'yes'");
+    await cancelDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(cancelDialog).toHaveCount(0);
+    await expect(page.locator('[data-condition-key="mandatoryCondition"]').getByText("Not set", { exact: true })).toBeVisible();
+
+    // A saved condition updates its card summary and can be removed in the dialog.
+    await page.getByRole("button", { name: "Edit Read-only condition" }).click();
+    const readOnlyDialog = page.getByRole("dialog");
+    await readOnlyDialog.getByRole("textbox", { name: "Read-only condition formula", exact: true }).fill("{contact} is 'no'");
+    await readOnlyDialog.getByRole("button", { name: "Apply condition" }).click();
+    const readOnlyCard = page.locator('[data-condition-key="readonlyCondition"]');
+    await expect(readOnlyCard.getByLabel("Read-only condition current formula")).toHaveText("{contact} is 'no'");
+    await page.getByRole("button", { name: "Edit Read-only condition" }).click();
+    const removeDialog = page.getByRole("dialog");
+    await removeDialog.getByRole("button", { name: "Remove condition" }).click();
+    await expect(removeDialog).toHaveCount(0);
+    await expect(readOnlyCard.getByText("Not set", { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Edit Display condition" }).click();
+    const conditionDialog = page.getByRole("dialog");
+    await expect(conditionDialog.getByRole("heading", { name: "Edit display condition" })).toBeVisible();
+
+    // Formula editor in the dialog: highlighted syntax, validation, live preview.
+    const formula = conditionDialog.getByRole("textbox", { name: "Display condition formula", exact: true });
     await expect(formula).toHaveValue('{contact} is \'yes\'');
-    await expect(page.locator(".expr-token").first()).toHaveText("{contact}");
-    await expect(page.locator(".expr-keyword").first()).toHaveText("is");
-    await expect(page.locator(".expr-string").first()).toHaveText("'yes'");
-    await expect(page.getByText("Valid expression")).toBeVisible();
-    await expect(page.getByText(/Currently: false/)).toBeVisible();
+    await expect(conditionDialog.locator(".expr-token").first()).toHaveText("{contact}");
+    await expect(conditionDialog.locator(".expr-keyword").first()).toHaveText("is");
+    await expect(conditionDialog.locator(".expr-string").first()).toHaveText("'yes'");
+    await expect(conditionDialog.getByText("Valid expression")).toBeVisible();
+    await expect(conditionDialog.getByText(/Currently: false/)).toBeVisible();
 
     // Context-aware token autocomplete ranks path matches and inserts with Enter.
     await formula.click();
@@ -207,16 +239,16 @@ test.describe("CrownForms playground", () => {
     await formula.fill("{contact} is 'yes'");
 
     // Integrated formula help inserts tokens and functions at the caret.
-    const helpTabs = page.getByRole("tablist", { name: "Display condition formula help" });
+    const helpTabs = conditionDialog.getByRole("tablist", { name: "Display condition formula help" });
     await helpTabs.getByRole("tab", { name: "Functions" }).click();
-    await expect(page.getByText("if(condition, whenTrue, whenFalse)").first()).toBeVisible();
+    await expect(conditionDialog.getByText("if(condition, whenTrue, whenFalse)").first()).toBeVisible();
     await helpTabs.getByRole("tab", { name: "Fields & tokens" }).click();
-    await expect(page.getByRole("button", { name: "{contact}", exact: true }).first()).toBeVisible();
+    await expect(conditionDialog.getByRole("button", { name: "{contact}", exact: true }).first()).toBeVisible();
 
-    // Visual builder: edit an existing rule, then add function operands and a
-    // nested ANY group inside the top-level ALL group.
-    await page.getByRole("button", { name: "Open visual builder for Display condition" }).click();
-    const dialog = page.getByRole("dialog");
+    // Visual builder: edit an existing rule inline in the dialog, then add
+    // function operands and a nested ANY group inside the top-level ALL group.
+    await conditionDialog.getByRole("button", { name: "Open visual builder for Display condition" }).click();
+    const dialog = conditionDialog.getByRole("region", { name: "Display condition visual builder" });
     await expect(dialog.getByRole("heading", { name: /Visual expression builder/ })).toBeVisible();
     const rootGroup = dialog.getByTestId("builder-group").first();
     const firstCondition = rootGroup.getByTestId("builder-condition").nth(0);
@@ -275,10 +307,16 @@ test.describe("CrownForms playground", () => {
     await dialog.getByRole("button", { name: "Apply expression" }).click();
     await expect(dialog).toHaveCount(0);
     await expect(formula).toHaveValue(generated);
-    await expect(page.getByText("Valid expression")).toBeVisible();
-    await expect(page.locator(".expr-function").first()).toHaveText("count");
-    await expect(page.locator(".expr-function").nth(1)).toHaveText("startsWith");
-    await expect(page.locator(".expr-keyword").first()).toHaveText("is");
+    await expect(conditionDialog.getByText("Valid expression")).toBeVisible();
+    await expect(conditionDialog.locator(".expr-function").first()).toHaveText("count");
+    await expect(conditionDialog.locator(".expr-function").nth(1)).toHaveText("startsWith");
+    await expect(conditionDialog.locator(".expr-keyword").first()).toHaveText("is");
+
+    // Applying the dialog updates the simple formula summary on the condition card.
+    await conditionDialog.getByRole("button", { name: "Apply condition" }).click();
+    await expect(conditionDialog).toHaveCount(0);
+    await expect(conditionCard.getByLabel("Display condition current formula")).toHaveText(generated);
+    await expect(page.getByRole("textbox", { name: "Display condition formula", exact: true })).toHaveCount(0);
 
     // JSON tab reflects the edited expression and remains read-only.
     await page.getByRole("tab", { name: "JSON" }).click();
@@ -401,7 +439,15 @@ test.describe("CrownForms playground", () => {
     await page.getByRole("button", { name: "Field type" }).click();
     await page.getByRole("menuitemradio", { name: "Number (number)" }).click();
     await page.getByRole("tab", { name: /Logic & validation/ }).click();
-    await expect(page.getByRole("textbox", { name: "Mandatory condition formula", exact: true })).toBeVisible();
+    const mandatoryConditionCard = page.locator('[data-condition-key="mandatoryCondition"]');
+    await expect(mandatoryConditionCard.getByText("Not set", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Edit Mandatory condition" }).click();
+    const conditionDialog = page.getByRole("dialog");
+    await expect(
+      conditionDialog.getByRole("textbox", { name: "Mandatory condition formula", exact: true }),
+    ).toBeVisible();
+    await conditionDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(conditionDialog).toHaveCount(0);
 
     // Live preview reflects both edits.
     const preview = page.getByTestId("live-preview");

@@ -354,8 +354,8 @@ export function FormPage({
         beforeContent: playgroundBar,
         footerMetaLinks: [
           { text: "All forms", href: "/" },
-          { text: "Compatibility matrix", href: "https://github.com/rnwood/crownforms/blob/v2/docs/compatibility.md" },
-          { text: "Architecture", href: "https://github.com/rnwood/crownforms/blob/v2/docs/architecture.md" },
+          { text: "Compatibility matrix", href: "https://github.com/rnwood/crownforms/blob/master/docs/compatibility.md" },
+          { text: "Architecture", href: "https://github.com/rnwood/crownforms/blob/master/docs/architecture.md" },
         ],
       }}
     />

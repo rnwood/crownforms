@@ -109,5 +109,6 @@ Generated syntax is canonical (for example `=` becomes `is`, values are quoted, 
 - One root definition at a time; there is no visual multi-form service graph or AchieveForms process/stage editor.
 - Draft persistence is per browser; there is no server-side draft store, revision history or merge UI.
 - JSON tab is read-only; edits happen via structured controls.
-- Formula builder covers the grammar above; unusual arithmetic or mixed function/logical forms are left to the code editor.
+- Formula builder covers the existing-expression grammar above; unusual forms can always fall back to the code editor.
+- The designer still edits AchieveForms definitions and formula syntax. GOSS iCM and Jadu XFP inputs are converted into neutral forms and rendered by `NeutralFormRenderer`; neutral-native designer authoring and vendor export are the next step. See [`neutral.md`](neutral.md).
 - Local drafts are test fixtures for development. Export JSON if you need a durable, portable copy.

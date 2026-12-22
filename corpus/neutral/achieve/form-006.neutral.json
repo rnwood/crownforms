@@ -1,0 +1,641 @@
+{
+  "format": "crownforms/neutral",
+  "version": "1.0",
+  "id": "AF-Form-5f06f2bf-ce3a-4a8b-8ff3-fb8ddf3933c1",
+  "name": "Housing disrepair enquiry",
+  "title": "Housing disrepair enquiry",
+  "sections": [
+    {
+      "id": "AF_Section_73ba1788_fa47_4768_924a_47bafe8de521",
+      "title": "Your data",
+      "fields": [
+        {
+          "key": "statictext2",
+          "type": "static",
+          "label": "staticText 2",
+          "content": "<div>\n<p><span style=\"font-size: 12pt;\">You will be asked to provide some personal information (such as name, address) in order to fulfil your request.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\">The information you provide will be held securely in accordance with the <span style=\"text-decoration: underline; color: #0000ff;\"><a href=\"https://ico.org.uk/for-organisations/guide-to-the-general-data-protection-regulation-gdpr\" target=\"_blank\" style=\"text-decoration: underline; color: #0000ff;\" rel=\"noopener\">General Data Protection Regulation</a></span></span></p>\n<p><span style=\"font-size: 12pt;\">The data we are collecting is necessary to provide this&nbsp;service.</span><span style=\"font-size: 12pt;\">&nbsp;</span><span style=\"font-size: 12pt;\">&nbsp;<br /><br /></span><span style=\"font-size: 12pt;\">Further information can be found in our <span style=\"color: #0000ff;\"><a href=\"https://www.cheshirewestandchester.gov.uk/system-pages/privacy-policy.aspx\" target=\"_blank\" rel=\"noopener\" style=\"color: #0000ff;\"><span style=\"text-decoration: underline;\">Privacy notice</span></a></span></span></p>\n</div>"
+        }
+      ],
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_b197ac65_bef3_400b_a88c_11449610216e",
+      "title": "Enquiry details",
+      "fields": [
+        {
+          "key": "statictext1",
+          "type": "static",
+          "label": "staticText 1",
+          "content": "<p><span style=\"font-size: 12pt;\"><strong>Please note:</strong> you should only complete this form if you live in private rented property.</span></p>\n<p><span style=\"font-size: 12pt;\">Further information about repairs/enquiries for Council-managed Housing can be found on our <span style=\"text-decoration: underline;\"><a href=\"https://www.cheshirewestandchester.gov.uk/residents/housing/council-housing\" target=\"_blank\" rel=\"noopener\">Council Housing pages.</a></span></span></p>"
+        },
+        {
+          "key": "occupant",
+          "type": "textarea",
+          "label": "Number and ages of occupants",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "width": "30",
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "landlordDetails",
+          "type": "group",
+          "label": "Landlord or agent details",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "First_Name",
+              "type": "text",
+              "label": "First name",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Surname",
+              "type": "text",
+              "label": "Last name",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Email_Address",
+              "type": "text",
+              "label": "Email address",
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^[-a-z0-9~!$%^&*#_=+}{\\'?]+(\\.[-a-z0-9~!$%^&*#_=+}{\\'?]+)*@[a-z0-9][-a-z0-9_]*(\\.[-a-z0-9_]+)(\\.[a-z0-9]+)*$",
+                "patternFlags": "im",
+                "patternMessage": "Please input a valid email address"
+              },
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "phoneNumber",
+              "type": "text",
+              "label": "Phone number",
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^\\(?(?:(?:0(?:0|11)\\)?[\\s-]?\\(?|\\+)?44\\)?[\\s-]?\\(?(?:0\\)?[\\s-]?\\(?)?|0)(?:\\d{5}\\)?[\\s-]?\\d{4,5}|\\d{4}\\)?[\\s-]?(?:\\d{5}|\\d{3}[\\s-]?\\d{3})|\\d{3}\\)?[\\s-]?\\d{3}[\\s-]?\\d{3,4}|\\d{2}\\)?[\\s-]?\\d{4}[\\s-]?\\d{4}|8(?:00[\\s-]?11[\\s-]?11|45[\\s-]?46[\\s-]?4\\d))(?:(?:[\\s-]?(?:x|ext\\.?\\s?|\\#)\\d+)?)$",
+                "patternFlags": "im",
+                "patternMessage": "Please enter a valid phone number"
+              },
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "line1_2",
+              "type": "divider",
+              "label": ""
+            },
+            {
+              "key": "postcode_search",
+              "type": "text",
+              "label": "Postcode",
+              "visibleWhen": "text(manualAddress) == text('')",
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^(GIR 0AA)|(((A[BL]|B[ABDHLNRSTX]?|C[ABFHMORTVW]|D[ADEGHLNTY]|E[HNX]?|F[KY]|G[LUY]?|H[ADGPRSUX]|I[GMPV]|JE|K[ATWY]|L[ADELNSU]?|M[EKL]?|N[EGNPRW]?|O[LX]|P[AEHLOR]|R[GHM]|S[AEGKLMNOPRSTY]?|T[ADFNQRSW]|UB|W[ADFNRSV]|YO|ZE)[1-9]?[0-9]|((E|N|NW|SE|SW|W)1|EC[1-4]|WC[12])[A-HJKMNPR-Y]|(SW|W)([2-9]|[1-9][0-9])|EC[1-9][0-9])\\s?[0-9][ABD-HJLNP-UW-Z]{2})$",
+                "patternFlags": "im",
+                "patternMessage": "Please input a valid postcode"
+              },
+              "layout": {
+                "width": "10",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Choose_Address",
+              "type": "select",
+              "label": "Address",
+              "visibleWhen": "text(manualAddress) == text('')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "20",
+                "labelPosition": "inline"
+              },
+              "options": [],
+              "selectLabel": "Select...",
+              "extensions": {
+                "achieve": {
+                  "lookup": "580f214c7f5b5",
+                  "listSource": "lookup"
+                }
+              }
+            },
+            {
+              "key": "manualAddress",
+              "type": "checkbox",
+              "label": "Enter address manually",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "hidden",
+                "displayStyle": "horizontal"
+              },
+              "defaultValue": false,
+              "extensions": {
+                "achieve": {
+                  "type": "checkbox",
+                  "tickedValue": "manual"
+                }
+              }
+            },
+            {
+              "key": "autolookup1",
+              "type": "lookup",
+              "label": "autolookup1",
+              "visibleWhen": "text(Choose_Address) != text('')",
+              "extensions": {
+                "achieve": {
+                  "type": "autoLookup",
+                  "lookup": "580f22042a39a",
+                  "lookupCondition": "onDisplayInputChange"
+                }
+              }
+            },
+            {
+              "key": "flat",
+              "type": "text",
+              "label": "Flat number",
+              "visibleWhen": "text(flat) != text('')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "10",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "house",
+              "type": "text",
+              "label": "House number",
+              "visibleWhen": "text(manualAddress) != text('') or text(house) != text('')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "10",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "street",
+              "type": "text",
+              "label": "Street",
+              "visibleWhen": "text(manualAddress) != text('') or text(street) != text('')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "town",
+              "type": "text",
+              "label": "Town",
+              "visibleWhen": "text(manualAddress) != text('') or text(town) != text('')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "county",
+              "type": "text",
+              "label": "County",
+              "visibleWhen": "text(manualAddress) != text('') or text(county) != text('')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "postcode",
+              "type": "text",
+              "label": "Postcode",
+              "visibleWhen": "text(manualAddress) != text('') or text(postcode) != text('')",
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^(GIR 0AA)|(((A[BL]|B[ABDHLNRSTX]?|C[ABFHMORTVW]|D[ADEGHLNTY]|E[HNX]?|F[KY]|G[LUY]?|H[ADGPRSUX]|I[GMPV]|JE|K[ATWY]|L[ADELNSU]?|M[EKL]?|N[EGNPRW]?|O[LX]|P[AEHLOR]|R[GHM]|S[AEGKLMNOPRSTY]?|T[ADFNQRSW]|UB|W[ADFNRSV]|YO|ZE)[1-9]?[0-9]|((E|N|NW|SE|SW|W)1|EC[1-4]|WC[12])[A-HJKMNPR-Y]|(SW|W)([2-9]|[1-9][0-9])|EC[1-9][0-9])\\s?[0-9][ABD-HJLNP-UW-Z]{2})$",
+                "patternFlags": "im",
+                "patternMessage": "Please input a valid postcode"
+              },
+              "layout": {
+                "width": "10",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "uprn",
+              "type": "text",
+              "label": "UPRN",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            }
+          ]
+        },
+        {
+          "key": "line1",
+          "type": "divider",
+          "label": ""
+        },
+        {
+          "key": "propertyDescription",
+          "type": "textarea",
+          "label": "Description of property, number of bedrooms",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "width": "30",
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "natureAndLocation",
+          "type": "textarea",
+          "label": "Nature and location of the disrepairs eg mould growth in the bathroom",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "width": "30",
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "contact",
+          "type": "radio",
+          "label": "Have you contacted you landlord?",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline",
+            "displayStyle": "horizontal"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "date",
+          "type": "date",
+          "label": "What date?",
+          "visibleWhen": "text(contact) == text('yes')",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "validation": {
+            "max": "{today}",
+            "maxMessage": "Please input a date no later than today"
+          },
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "response",
+          "type": "textarea",
+          "label": "What was your landlord's response?",
+          "visibleWhen": "text(contact) == text('yes')",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "width": "30",
+            "labelPosition": "inline"
+          }
+        }
+      ],
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_e74b7b05_61f8_479d_9a6c_54759c9dfc68",
+      "title": "Your details",
+      "fields": [
+        {
+          "key": "customerDetails",
+          "type": "group",
+          "label": "customerDetails",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "First_Name_2",
+              "type": "text",
+              "label": "First name",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Surname_2",
+              "type": "text",
+              "label": "Last name",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Email_Address_2",
+              "type": "text",
+              "label": "Email address",
+              "requiredWhen": "text(phoneNumber_2) == text('')",
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^[-a-z0-9~!$%^&*#_=+}{\\'?]+(\\.[-a-z0-9~!$%^&*#_=+}{\\'?]+)*@[a-z0-9][-a-z0-9_]*(\\.[-a-z0-9_]+)(\\.[a-z0-9]+)*$",
+                "patternFlags": "im",
+                "patternMessage": "Please input a valid email address"
+              },
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "phoneNumber_2",
+              "type": "text",
+              "label": "Phone number",
+              "requiredWhen": "text(Email_Address_2) == text('')",
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^\\(?(?:(?:0(?:0|11)\\)?[\\s-]?\\(?|\\+)?44\\)?[\\s-]?\\(?(?:0\\)?[\\s-]?\\(?)?|0)(?:\\d{5}\\)?[\\s-]?\\d{4,5}|\\d{4}\\)?[\\s-]?(?:\\d{5}|\\d{3}[\\s-]?\\d{3})|\\d{3}\\)?[\\s-]?\\d{3}[\\s-]?\\d{3,4}|\\d{2}\\)?[\\s-]?\\d{4}[\\s-]?\\d{4}|8(?:00[\\s-]?11[\\s-]?11|45[\\s-]?46[\\s-]?4\\d))(?:(?:[\\s-]?(?:x|ext\\.?\\s?|\\#)\\d+)?)$",
+                "patternFlags": "im",
+                "patternMessage": "Please enter a valid phone number"
+              },
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "line1_3",
+              "type": "divider",
+              "label": ""
+            },
+            {
+              "key": "postcode_search_2",
+              "type": "text",
+              "label": "Postcode",
+              "visibleWhen": "text(manualAddress_2) == text('')",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^(GIR 0AA)|(((A[BL]|B[ABDHLNRSTX]?|C[ABFHMORTVW]|D[ADEGHLNTY]|E[HNX]?|F[KY]|G[LUY]?|H[ADGPRSUX]|I[GMPV]|JE|K[ATWY]|L[ADELNSU]?|M[EKL]?|N[EGNPRW]?|O[LX]|P[AEHLOR]|R[GHM]|S[AEGKLMNOPRSTY]?|T[ADFNQRSW]|UB|W[ADFNRSV]|YO|ZE)[1-9]?[0-9]|((E|N|NW|SE|SW|W)1|EC[1-4]|WC[12])[A-HJKMNPR-Y]|(SW|W)([2-9]|[1-9][0-9])|EC[1-9][0-9])\\s?[0-9][ABD-HJLNP-UW-Z]{2})$",
+                "patternFlags": "im",
+                "patternMessage": "Please input a valid postcode"
+              },
+              "layout": {
+                "width": "10",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Choose_Address_2",
+              "type": "select",
+              "label": "Address",
+              "visibleWhen": "text(manualAddress_2) == text('')",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "20",
+                "labelPosition": "inline"
+              },
+              "options": [],
+              "selectLabel": "Select...",
+              "extensions": {
+                "achieve": {
+                  "lookup": "580f214c7f5b5",
+                  "listSource": "lookup"
+                }
+              }
+            },
+            {
+              "key": "manualAddress_2",
+              "type": "checkbox",
+              "label": "Enter address manually",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "hidden",
+                "displayStyle": "horizontal"
+              },
+              "defaultValue": false,
+              "extensions": {
+                "achieve": {
+                  "type": "checkbox",
+                  "tickedValue": "manual"
+                }
+              }
+            },
+            {
+              "key": "flat_2",
+              "type": "text",
+              "label": "Flat number",
+              "visibleWhen": "text(Choose_Address_flat) != text('')",
+              "requiredMessage": "This field is required",
+              "defaultValue": "{Choose_Address:flat}",
+              "layout": {
+                "width": "10",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "house_2",
+              "type": "text",
+              "label": "House number",
+              "visibleWhen": "text(manualAddress_2) != text('') or text(Choose_Address_house) != text('')",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{Choose_Address:house}",
+              "layout": {
+                "width": "10",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "street_2",
+              "type": "text",
+              "label": "Street",
+              "visibleWhen": "text(manualAddress_2) != text('') or text(Choose_Address_street) != text('')",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{Choose_Address:street}",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "town_2",
+              "type": "text",
+              "label": "Town",
+              "visibleWhen": "text(manualAddress_2) != text('') or text(Choose_Address_town) != text('')",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{Choose_Address:town}",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "county_2",
+              "type": "text",
+              "label": "County",
+              "visibleWhen": "text(manualAddress_2) != text('') or text(Choose_Address_county) != text('')",
+              "requiredMessage": "This field is required",
+              "defaultValue": "{Choose_Address:county}",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "postcode_2",
+              "type": "text",
+              "label": "Postcode",
+              "visibleWhen": "text(manualAddress_2) != text('') or text(Choose_Address_postcode) != text('')",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^(GIR 0AA)|(((A[BL]|B[ABDHLNRSTX]?|C[ABFHMORTVW]|D[ADEGHLNTY]|E[HNX]?|F[KY]|G[LUY]?|H[ADGPRSUX]|I[GMPV]|JE|K[ATWY]|L[ADELNSU]?|M[EKL]?|N[EGNPRW]?|O[LX]|P[AEHLOR]|R[GHM]|S[AEGKLMNOPRSTY]?|T[ADFNQRSW]|UB|W[ADFNRSV]|YO|ZE)[1-9]?[0-9]|((E|N|NW|SE|SW|W)1|EC[1-4]|WC[12])[A-HJKMNPR-Y]|(SW|W)([2-9]|[1-9][0-9])|EC[1-9][0-9])\\s?[0-9][ABD-HJLNP-UW-Z]{2})$",
+                "patternFlags": "im",
+                "patternMessage": "Please input a valid postcode"
+              },
+              "defaultValue": "{Choose_Address:postcode}",
+              "layout": {
+                "width": "10",
+                "labelPosition": "inline"
+              }
+            }
+          ]
+        }
+      ],
+      "validationMessage": "This Section is Invalid"
+    }
+  ],
+  "submission": {
+    "message": "<p><span style=\"font-size: 12pt;\">Thank you for your enquiry. Your reference number is:&nbsp;<strong>{case_ref}</strong></span><span style=\"font-size: 12pt;\"><strong></strong></span><span style=\"font-size: 12pt;\"><strong></strong></span></p>\n<p><span style=\"font-size: 12pt;\">Your request has been passed on to the relevant team.</span></p>\n<p><span style=\"font-size: 12pt;\">Please use your reference number if you contact us about this enquiry.</span></p>",
+    "continueLabel": "Continue",
+    "api": "/form/submit/"
+  },
+  "metadata": {
+    "source": {
+      "vendor": "achieveforms",
+      "formId": "AF-Form-5f06f2bf-ce3a-4a8b-8ff3-fb8ddf3933c1",
+      "formName": "Housing disrepair enquiry"
+    },
+    "extensions": {
+      "achieve": {
+        "props": {
+          "id": "AF-Form-5f06f2bf-ce3a-4a8b-8ff3-fb8ddf3933c1",
+          "category": "AF-Category-767a2d53-28ed-4dbd-b14c-5559b81718c9",
+          "saveSubmissionData": true,
+          "usePHPIntegrations": true,
+          "serverSideLookupValidation": false,
+          "tags": "",
+          "navigateAwayWarning": "Are you sure you want to navigate away? All progress in this form will be lost.",
+          "navigateAwayWarn": true,
+          "validateOnInit": true,
+          "stopOnFailure": false,
+          "stickyError": false,
+          "showFormReference": false,
+          "mustBeValid": true,
+          "hideHeader": false,
+          "isPublished": false,
+          "isSubform": false,
+          "integrations": [],
+          "notes": false,
+          "submission": {
+            "message": "<p><span style=\"font-size: 12pt;\">Thank you for your enquiry. Your reference number is:&nbsp;<strong>{case_ref}</strong></span><span style=\"font-size: 12pt;\"><strong></strong></span><span style=\"font-size: 12pt;\"><strong></strong></span></p>\n<p><span style=\"font-size: 12pt;\">Your request has been passed on to the relevant team.</span></p>\n<p><span style=\"font-size: 12pt;\">Please use your reference number if you contact us about this enquiry.</span></p>",
+            "api": "/form/submit/",
+            "download": "Download PDF",
+            "cancel_redirect": null,
+            "continue": "Continue",
+            "conditionInputs": "",
+            "showDownload": false,
+            "showMessage": true,
+            "serverSubmit": false,
+            "redirect": null,
+            "condition": "",
+            "printableIntegrationId": "",
+            "newPaymentMethod": false
+          },
+          "save": {
+            "lim": "5848172cc940a",
+            "displayCondition": "",
+            "conditionInputs": "",
+            "redirect": null,
+            "allow": false,
+            "fromName": "",
+            "message": "",
+            "subject": "",
+            "mail": false,
+            "from": "",
+            "disableSaveNotify": false
+          },
+          "hideSaveUrl": false,
+          "usePHPIntregration": false
+        },
+        "subforms": [
+          {
+            "key": "landlordDetails",
+            "formId": "AF-Form-15c29c84-a3c2-4997-be02-deeab631c60c",
+            "formName": "SF Non-Mandatory Customer Details (Master External)"
+          },
+          {
+            "key": "customerDetails",
+            "formId": "AF-Form-c54f79cf-bbbe-4085-9d73-ee76a7cd7047",
+            "formName": "Housing disrepair customer details"
+          }
+        ]
+      }
+    },
+    "conversion": [
+      {
+        "severity": "warning",
+        "code": "achieve-dynamic-choices",
+        "message": "Choices for \"Address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a neutral data source.",
+        "path": "AF_Section_b197ac65_bef3_400b_a88c_11449610216e.Choose_Address"
+      },
+      {
+        "severity": "warning",
+        "code": "achieve-dynamic-choices",
+        "message": "Choices for \"Address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a neutral data source.",
+        "path": "AF_Section_e74b7b05_61f8_479d_9a6c_54759c9dfc68.Choose_Address_2"
+      }
+    ]
+  }
+}

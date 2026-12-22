@@ -1,0 +1,651 @@
+import type {
+  ConversionIssue,
+  ConversionResult,
+  NeutralChoice,
+  NeutralField,
+  NeutralForm,
+  NeutralSection,
+  NeutralValidation,
+} from "./types";
+import {
+  NEUTRAL_FORMAT,
+  NEUTRAL_VERSION,
+  toNeutralIdentifier,
+  uniqueNeutralIdentifier,
+} from "./types";
+import { translateGossHandler } from "./goss-handler";
+
+/** Raw GOSS iCM structures as observed in public exports. */
+export interface GossProperty {
+  NAME?: string;
+  TYPE?: string;
+  VALUE?: unknown;
+}
+export type GossProperties = Record<string, GossProperty>;
+export interface GossField {
+  ID?: string;
+  NAME?: string;
+  TYPENAME?: string;
+  ISCONTAINERFIELD?: boolean;
+  CONTAINERFIELD?: string;
+  CONTAINEDFIELDS?: GossField[];
+  PROPERTIES?: GossProperties;
+  FIELDGROUP?: string;
+}
+export interface GossPage {
+  ID?: string;
+  NAME?: string;
+  PROPERTIES?: GossProperties;
+  FIELDS?: GossField[];
+}
+export interface GossForm {
+  ACCESS?: string;
+  FAMILY?: string;
+  FAMILYID?: number;
+  EXTERNALTYPE?: string;
+  ID?: string;
+  NAME?: string;
+  TITLE?: string;
+  PROPERTIES?: GossProperties;
+  PAGES?: GossPage[];
+  HIDDENFIELDS?: unknown[];
+}
+export interface GossDocument {
+  FORMINFO?: Record<string, unknown>;
+  FORM?: GossForm;
+}
+
+function decodeXmlEntities(value: string): string {
+  return value
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#x([0-9a-f]+);/gi, (_match, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16)))
+    .replace(/&#([0-9]+);/g, (_match, digits: string) => String.fromCodePoint(Number.parseInt(digits, 10)))
+    .replace(/&amp;/g, "&");
+}
+
+function parseAttributes(source: string): Record<string, string> {
+  const attributes: Record<string, string> = {};
+  for (const match of source.matchAll(/([A-Za-z_:][\w:.-]*)\s*=\s*"([^"]*)"/g)) {
+    attributes[match[1]!] = decodeXmlEntities(match[2]!);
+  }
+  return attributes;
+}
+
+export interface ParsedGossXml {
+  icmVersion?: string;
+  attributes: Record<string, string>;
+  description?: string;
+  document: GossDocument;
+}
+
+/** Parse a GOSS iCM XML export (`<icm><form ...><data><![CDATA[{...}]]>`). */
+export function parseGossXml(source: string): ParsedGossXml {
+  const xml = source.trim();
+  if (!xml.startsWith("<")) throw new Error("Not a GOSS iCM XML export");
+  const icm = /<icm\b([^>]*)>/i.exec(xml);
+  if (!icm) throw new Error("Missing <icm> root element");
+  const icmAttrs = parseAttributes(icm[1]!);
+  const formTag = /<form\b([^>]*)>/i.exec(xml);
+  if (!formTag) throw new Error("Missing <form> element");
+  const attributes = parseAttributes(formTag[1]!);
+  const descriptionMatch = /<description>([\s\S]*?)<\/description>/i.exec(xml);
+  const cdata = /<!\[CDATA\[([\s\S]*?)\]\]>/.exec(xml);
+  let jsonText: string | undefined = cdata?.[1];
+  if (!jsonText) {
+    const data = /<data>([\s\S]*?)<\/data>/i.exec(xml);
+    if (data) jsonText = decodeXmlEntities(data[1]!);
+  }
+  if (!jsonText) throw new Error("GOSS form export has no embedded JSON <data> block");
+  const parsed = JSON.parse(jsonText) as GossDocument | GossForm;
+  const document: GossDocument = "FORM" in parsed && parsed.FORM ? (parsed as GossDocument) : { FORM: parsed as GossForm };
+  if (!document.FORM || typeof document.FORM !== "object") throw new Error("GOSS export JSON has no FORM object");
+  return {
+    icmVersion: icmAttrs.version,
+    attributes,
+    description: descriptionMatch ? decodeXmlEntities(descriptionMatch[1]!).trim() : undefined,
+    document,
+  };
+}
+
+function propValue(props: GossProperties | undefined, name: string): unknown {
+  return props?.[name]?.VALUE;
+}
+
+function stringValue(value: unknown): string | undefined {
+  if (typeof value === "string") return value;
+  if (typeof value === "number") return String(value);
+  return undefined;
+}
+
+function boolValue(value: unknown): boolean | undefined {
+  if (typeof value === "boolean") return value;
+  if (typeof value === "string") {
+    if (value.toLowerCase() === "true") return true;
+    if (value.toLowerCase() === "false") return false;
+  }
+  return undefined;
+}
+
+function numberValue(value: unknown): number | undefined {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) return Number(value);
+  return undefined;
+}
+
+interface ParsedOptions {
+  choices: NeutralChoice[];
+  selectLabel?: string;
+}
+
+function parseOptions(raw: unknown, fieldName: string, issues: ConversionIssue[], path: string): ParsedOptions {
+  let parsed: unknown = raw;
+  if (typeof raw === "string") {
+    if (raw.trim() === "") return { choices: [] };
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      issues.push({ severity: "warning", code: "goss-options-invalid", message: `Could not parse OPTIONS for ${fieldName}.`, path });
+      return { choices: [] };
+    }
+  }
+  if (!parsed || typeof parsed !== "object") return { choices: [] };
+  const fixed = (parsed as { fixed?: unknown }).fixed;
+  if (!Array.isArray(fixed)) return { choices: [] };
+  const choices: NeutralChoice[] = [];
+  let selectLabel: string | undefined;
+  for (const entry of fixed) {
+    let value = "";
+    let label = "";
+    if (Array.isArray(entry)) {
+      value = stringValue(entry[0]) ?? "";
+      label = stringValue(entry[1]) ?? value;
+    } else if (entry && typeof entry === "object") {
+      const record = entry as Record<string, unknown>;
+      value = stringValue(record.value ?? record.id) ?? "";
+      label = stringValue(record.text ?? record.label ?? record.value) ?? value;
+    } else {
+      continue;
+    }
+    if (value === "" && label === "") {
+      if (fixed.indexOf(entry) === 0) selectLabel = "Please select";
+      continue;
+    }
+    if (value === "") {
+      if (selectLabel === undefined) selectLabel = label || "Please select";
+      continue;
+    }
+    choices.push({ value, label: label || value });
+  }
+  return { choices, selectLabel };
+}
+
+function extractPattern(raw: unknown): { pattern: string; flags?: string } | null {
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed === "/.*/" || trimmed === ".*") return null;
+  const literal = /^\/([\s\S]*)\/([a-z]*)$/i.exec(trimmed);
+  if (literal) {
+    if (literal[1] === ".*") return null;
+    const flags = literal[2]!.replace(/[gy]/g, "");
+    return flags ? { pattern: literal[1]!, flags } : { pattern: literal[1]! };
+  }
+  return { pattern: trimmed };
+}
+
+function buildValidation(props: GossProperties, type: "text" | "textarea"): NeutralValidation | undefined {
+  const validation: NeutralValidation = {};
+  const maxLength = numberValue(propValue(props, "MAXLENGTH"));
+  const message = stringValue(propValue(props, "ERRMSG"));
+  if (maxLength !== undefined && maxLength > 0) {
+    validation.maxLength = maxLength;
+    if (message) validation.maxLengthMessage = message;
+  }
+  const customRegex = extractPattern(propValue(props, "REGEX"));
+  const predefined = extractPattern(propValue(props, "PREDEFREGEX"));
+  const pattern = customRegex ?? predefined;
+  if (pattern) {
+    validation.pattern = pattern.pattern;
+    if (pattern.flags) validation.patternFlags = pattern.flags;
+    if (message) validation.patternMessage = message;
+  }
+  if (type === "text") {
+    const finalMessage = stringValue(propValue(props, "ERRMSG"));
+    if (finalMessage && (validation.pattern || validation.maxLength !== undefined)) {
+      validation.patternMessage = validation.patternMessage ?? finalMessage;
+    }
+  }
+  return Object.keys(validation).length ? validation : undefined;
+}
+
+const SKIPPED_TYPES = new Set(["WIZARD", "VALERRORS", "BUTTON", "ACTIONDATABASE", "ACTIONMESSAGE", "ACTIONEMAIL", "ACTIONCUSTOM"]);
+
+function walkFields(fields: GossField[] | undefined, visit: (field: GossField, parents: GossField[]) => void, parents: GossField[] = []): void {
+  for (const field of fields ?? []) {
+    visit(field, parents);
+    if (field.CONTAINEDFIELDS?.length) walkFields(field.CONTAINEDFIELDS, visit, [...parents, field]);
+  }
+}
+
+interface GossActions {
+  messages: string[];
+  emails: Array<Record<string, unknown>>;
+  skipped: Array<{ page?: string; name?: string; type?: string; raw: GossField }>;
+}
+
+/** Convert a parsed GOSS document into a neutral form. */
+export function gossDocumentToNeutral(
+  parsed: ParsedGossXml,
+  options: { sourceUrl?: string; retrievedAt?: string } = {},
+): ConversionResult<NeutralForm> {
+  const formRaw = parsed.document.FORM!;
+  const issues: ConversionIssue[] = [];
+  const pages = formRaw.PAGES ?? [];
+  const usedKeys = new Set<string>();
+  const keys = new Map<GossField, string>();
+  const rawToKey = new Map<string, string>();
+  const checkboxValues = new Map<string, string>();
+  const fieldByKey = new Map<string, GossField>();
+
+  // Pass 1: stable field keys and raw-name lookup for handlers and actions.
+  for (const page of pages) {
+    walkFields(page.FIELDS, (field) => {
+      const rawName = stringValue(field.NAME) ?? stringValue(field.ID) ?? stringValue(propValue(field.PROPERTIES, "LABEL")) ?? field.TYPENAME ?? "field";
+      const key = uniqueNeutralIdentifier(rawName, usedKeys, field.TYPENAME ? field.TYPENAME.toLowerCase() : "field");
+      keys.set(field, key);
+      if (!rawToKey.has(rawName)) rawToKey.set(rawName, key);
+      fieldByKey.set(key, field);
+      if (field.TYPENAME === "CHECKBOX") {
+        checkboxValues.set(key, stringValue(propValue(field.PROPERTIES, "TICKEDVALUE")) ?? "Yes");
+      }
+    });
+  }
+  const resolveField = (rawName: string): string => rawToKey.get(rawName) ?? toNeutralIdentifier(rawName);
+
+  // Pass 2: translate handlers symbolically into visibility expressions.
+  const visibility = new Map<string, string>();
+  const fieldHandlersUnsupported = new WeakMap<GossField, string>();
+  const pageHandlersTranslated = new WeakMap<GossPage, boolean>();
+  const applyRules = (rules: Array<{ field: string; expression: string }>, label: string, pageOrFieldPath: string): void => {
+    for (const rule of rules) {
+      if (rule.expression.trim() === "false") continue;
+      if (!fieldByKey.has(rule.field)) {
+        issues.push({
+          severity: "warning",
+          code: "goss-handler-target-missing",
+          message: `Handler on ${label} targets "${rule.field}", which is not a field in the converted form.`,
+          path: pageOrFieldPath,
+        });
+        continue;
+      }
+      const existing = visibility.get(rule.field);
+      visibility.set(rule.field, existing ? `(${existing}) or (${rule.expression})` : rule.expression);
+    }
+  };
+
+  for (const page of pages) {
+    const pageName = stringValue(page.NAME) ?? stringValue(page.ID) ?? "page";
+    const pageHandler = stringValue(propValue(page.PROPERTIES, "PAGEINITHANDLER"));
+    if (pageHandler && pageHandler.trim() !== "") {
+      const result = translateGossHandler(pageHandler, { label: `${pageName}.PAGEINITHANDLER`, resolveField, checkboxValues });
+      issues.push(...result.issues);
+      const failed = result.issues.some((entry) => entry.code === "goss-handler-unsupported");
+      pageHandlersTranslated.set(page, !failed);
+      if (!failed) applyRules(result.visibility, `${pageName}.PAGEINITHANDLER`, `${pageName}.PAGEINITHANDLER`);
+    }
+    walkFields(page.FIELDS, (field) => {
+      const handler = stringValue(propValue(field.PROPERTIES, "HANDLERS"));
+      if (!handler || handler.trim() === "") return;
+      const fieldName = stringValue(field.NAME) ?? keys.get(field) ?? "field";
+      const result = translateGossHandler(handler, {
+        fieldKey: stringValue(field.NAME),
+        label: `${pageName}/${fieldName}.HANDLERS`,
+        resolveField,
+        checkboxValues,
+      });
+      issues.push(...result.issues);
+      const failed = result.issues.some((entry) => entry.code === "goss-handler-unsupported");
+      if (failed) {
+        fieldHandlersUnsupported.set(field, handler);
+      } else {
+        applyRules(result.visibility, `${pageName}/${fieldName}.HANDLERS`, `${pageName}.${fieldName}.HANDLERS`);
+      }
+    });
+  }
+
+  const actions: GossActions = { messages: [], emails: [], skipped: [] };
+  const skippedTypes = new Set<string>();
+
+  const convertField = (field: GossField, pageName: string): NeutralField | null => {
+    const props = field.PROPERTIES ?? {};
+    const rawName = stringValue(field.NAME) ?? stringValue(field.ID) ?? keys.get(field) ?? "field";
+    const key = keys.get(field)!;
+    const path = `${pageName}.${rawName}`;
+    const typeName = (field.TYPENAME ?? "UNKNOWN").toUpperCase();
+    const label = stringValue(propValue(props, "LABEL")) ?? "";
+    const visibleWhen = visibility.get(key);
+
+    if (typeName === "ACTIONMESSAGE") {
+      const message = stringValue(propValue(props, "MESSAGE"));
+      if (message) actions.messages.push(message);
+      actions.skipped.push({ page: pageName, name: rawName, type: typeName, raw: field });
+      return null;
+    }
+    if (typeName === "ACTIONEMAIL") {
+      actions.emails.push({
+        to: propValue(props, "TO"),
+        from: propValue(props, "FROM"),
+        cc: propValue(props, "CC"),
+        bcc: propValue(props, "BCC"),
+        subject: propValue(props, "SUBJECT"),
+        body: propValue(props, "BODY"),
+      });
+      actions.skipped.push({ page: pageName, name: rawName, type: typeName, raw: field });
+      return null;
+    }
+    if (SKIPPED_TYPES.has(typeName) || typeName.startsWith("ACTION")) {
+      actions.skipped.push({ page: pageName, name: rawName, type: typeName, raw: field });
+      return null;
+    }
+    if (typeName === "VERT" || typeName === "HORZ" || field.ISCONTAINERFIELD) {
+      const children = (field.CONTAINEDFIELDS ?? []).map((child) => convertField(child, pageName)).filter((child): child is NeutralField => child !== null);
+      if (children.length === 0) {
+        if (!label.trim()) return null;
+        return {
+          key,
+          type: "heading",
+          label,
+          ...(visibleWhen ? { visibleWhen } : {}),
+          extensions: { goss: { type: typeName, id: field.ID, sourceName: rawName } },
+        };
+      }
+      const group: NeutralField = {
+        key,
+        type: "group",
+        label,
+        children,
+        ...(visibleWhen ? { visibleWhen } : {}),
+        extensions: { goss: { type: typeName, id: field.ID, sourceName: rawName } },
+      };
+      if (propValue(props, "SHOWLABEL") === false) group.layout = { labelPosition: "hidden" };
+      return group;
+    }
+
+    const commonExtras: Record<string, unknown> = { type: typeName, id: field.ID, sourceName: rawName };
+    const valueFunc = stringValue(propValue(props, "VALFUNC"));
+    const defaultFunc = stringValue(propValue(props, "DEFFUNC"));
+    if (valueFunc && valueFunc.trim() !== "") {
+      issues.push({ severity: "warning", code: "goss-validation-script", message: `GOSS validation script on "${rawName}" is not translated and is preserved in extensions.`, path });
+      commonExtras["valfunc"] = valueFunc;
+    }
+    if (defaultFunc && defaultFunc.trim() !== "") {
+      issues.push({ severity: "warning", code: "goss-script-unsupported", message: `GOSS script on "${rawName}" is not translated and is preserved in extensions.`, path });
+      commonExtras["deffunc"] = defaultFunc;
+    }
+    if (fieldHandlersUnsupported.has(field)) commonExtras["handlerUnsupported"] = fieldHandlersUnsupported.get(field);
+    const base: NeutralField = {
+      key,
+      type: "unknown",
+      label,
+      ...(visibleWhen ? { visibleWhen } : {}),
+    };
+    if (propValue(props, "SHOWLABEL") === false) base.layout = { labelPosition: "hidden" };
+    if (propValue(props, "READONLY") === true) base.readOnly = true;
+    const required = boolValue(propValue(props, "CHECKREQUIRED")) === true || boolValue(propValue(props, "REQUIRED")) === true;
+    if (required) base.required = true;
+    const errorMessage = stringValue(propValue(props, "ERRMSG"));
+    if (required && errorMessage) base.requiredMessage = errorMessage;
+    const hint = stringValue(propValue(props, "HELPTEXT")) ?? stringValue(propValue(props, "HINT"));
+    if (hint) base.hint = hint;
+
+    const guidanceText = stringValue(propValue(props, "TEXT"));
+    if (typeName === "GUIDANCETEXT") {
+      const allowHtml = boolValue(propValue(props, "ALLOWHTML")) === true;
+      return {
+        ...base,
+        type: allowHtml ? "html" : "static",
+        content: guidanceText ?? "",
+        extensions: { goss: { ...commonExtras, show: propValue(props, "SHOW"), justification: propValue(props, "JUSTIFICATION") } },
+      };
+    }
+    if (typeName === "HTML") {
+      return {
+        ...base,
+        type: "html",
+        label: stringValue(propValue(props, "LABEL")) ?? "",
+        content: stringValue(propValue(props, "HTML")) ?? "",
+        extensions: { goss: commonExtras },
+      };
+    }
+    if (typeName === "HORIZONTALRULE") {
+      return { ...base, type: "divider", label: "", extensions: { goss: commonExtras } };
+    }
+    if (typeName === "CHECKBOX") {
+      const tickedValue = stringValue(propValue(props, "TICKEDVALUE")) ?? "Yes";
+      return {
+        ...base,
+        type: "checkbox",
+        defaultValue: boolValue(propValue(props, "DEFAULT")) ?? false,
+        extensions: { goss: { ...commonExtras, tickedValue, searchable: propValue(props, "SEARCHABLE") } },
+      };
+    }
+    if (typeName === "TEXT") {
+      const maxLength = numberValue(propValue(props, "MAXLENGTH"));
+      const defaultValue = stringValue(propValue(props, "DEFAULT"));
+      return {
+        ...base,
+        type: "text",
+        ...(defaultValue !== undefined && defaultValue !== "" ? { defaultValue } : {}),
+        ...(buildValidation(props, "text") ? { validation: buildValidation(props, "text") } : {}),
+        layout: { ...(base.layout ?? {}), ...(stringValue(propValue(props, "WIDTH")) ? { width: stringValue(propValue(props, "WIDTH"))! } : {}) },
+        extensions: { goss: { ...commonExtras, ...(maxLength !== undefined ? { maxLength } : {}) } },
+      };
+    }
+    if (typeName === "TEXTAREA") {
+      const defaultValue = stringValue(propValue(props, "DEFAULT"));
+      const rows = numberValue(propValue(props, "ROWS"));
+      const columns = numberValue(propValue(props, "COLUMNS"));
+      const layout = {
+        ...(base.layout ?? {}),
+        ...(rows !== undefined ? { rows } : {}),
+        ...(columns !== undefined ? { columns } : {}),
+      };
+      return {
+        ...base,
+        type: "textarea",
+        ...(defaultValue !== undefined && defaultValue !== "" ? { defaultValue } : {}),
+        ...(buildValidation(props, "textarea") ? { validation: buildValidation(props, "textarea") } : {}),
+        ...(Object.keys(layout).length ? { layout } : {}),
+        extensions: { goss: commonExtras },
+      };
+    }
+    if (typeName === "SELECT" || typeName === "RADIOGROUP") {
+      const { choices, selectLabel } = parseOptions(propValue(props, "OPTIONS"), rawName, issues, `${path}.OPTIONS`);
+      const defaultValue = stringValue(propValue(props, "DEFAULT"));
+      const isSelect = typeName === "SELECT";
+      const layout = { ...(base.layout ?? {}) };
+      if (!isSelect) {
+        const displayType = stringValue(propValue(props, "TYPE"));
+        if (displayType) layout.displayStyle = displayType;
+      }
+      const neutral: NeutralField = {
+        ...base,
+        type: isSelect ? "select" : "radio",
+        options: choices,
+        ...(defaultValue !== undefined && defaultValue !== "" ? { defaultValue } : {}),
+        ...(isSelect && selectLabel ? { selectLabel } : {}),
+        ...(Object.keys(layout).length ? { layout } : {}),
+        extensions: { goss: { ...commonExtras, rawOptions: propValue(props, "OPTIONS") } },
+      };
+      if (choices.length === 0) {
+        issues.push({ severity: "warning", code: "goss-empty-options", message: `No fixed choices were found for ${rawName}.`, path });
+      }
+      return neutral;
+    }
+    if (typeName === "HIDDEN") {
+      return {
+        ...base,
+        type: "hidden",
+        label: stringValue(propValue(props, "LABEL")) ?? "",
+        defaultValue: propValue(props, "VALUE") ?? "",
+        hidden: true,
+        extensions: { goss: commonExtras },
+      };
+    }
+    if (typeName === "SCRIPTBUTTON") {
+      issues.push({
+        severity: "warning",
+        code: "goss-script-button",
+        message: `GOSS script button "${label || rawName}" is not converted; its script is preserved in metadata.`,
+        path,
+      });
+      actions.skipped.push({ page: pageName, name: rawName, type: typeName, raw: field });
+      return null;
+    }
+    if (typeName === "BUTTON") {
+      actions.skipped.push({ page: pageName, name: rawName, type: typeName, raw: field });
+      return null;
+    }
+    issues.push({ severity: "warning", code: "goss-field-type-unsupported", message: `Unsupported GOSS field type "${typeName}" was converted as an unknown field.`, path });
+    skippedTypes.add(typeName);
+    return { ...base, extensions: { goss: { ...commonExtras, properties: props } } };
+  };
+
+  const usedSections = new Set<string>();
+  const sections: NeutralSection[] = [];
+  let continueLabel: string | undefined;
+  for (const page of pages) {
+    const pageName = stringValue(page.NAME) ?? stringValue(page.ID) ?? `page_${sections.length + 1}`;
+    const title = stringValue(propValue(page.PROPERTIES, "TITLE")) ?? pageName;
+    const fields: NeutralField[] = [];
+    walkFields(page.FIELDS, (rawField) => {
+      if (rawField.TYPENAME === "WIZARD") {
+        const finish = stringValue(propValue(rawField.PROPERTIES, "FINISHLABEL"));
+        if (finish) continueLabel = finish;
+      }
+      if (rawField.TYPENAME === "BUTTON") {
+        const buttonLabel = stringValue(propValue(rawField.PROPERTIES, "LABEL"));
+        if (buttonLabel && buttonLabel.toLowerCase() !== "back" && !continueLabel) continueLabel = buttonLabel;
+      }
+    });
+    for (const rawField of page.FIELDS ?? []) {
+      const converted = convertField(rawField, pageName);
+      if (converted) fields.push(converted);
+    }
+    if (fields.length === 0) {
+      issues.push({ severity: "warning", code: "goss-page-empty", message: `Page "${pageName}" has no convertible questions and was omitted.`, path: pageName });
+      continue;
+    }
+    const idBase = toNeutralIdentifier(stringValue(page.ID) ?? pageName, `page_${sections.length + 1}`);
+    let id = idBase;
+    let suffix = 2;
+    while (usedSections.has(id)) {
+      id = `${idBase}_${suffix}`;
+      suffix += 1;
+    }
+    usedSections.add(id);
+    sections.push({
+      id,
+      title,
+      fields,
+      extensions: {
+        goss: {
+          pageId: page.ID,
+          pageName: page.NAME,
+          optional: propValue(page.PROPERTIES, "OPTIONAL"),
+          ...(pageHandlersTranslated.has(page) && pageHandlersTranslated.get(page) === false
+            ? { pageInitHandler: propValue(page.PROPERTIES, "PAGEINITHANDLER") }
+            : {}),
+        },
+      },
+    });
+  }
+
+  const pageProps: Record<string, unknown> = {};
+  for (const [name, property] of Object.entries(formRaw.PROPERTIES ?? {})) {
+    if (name === "FORMINITHANDLER") continue;
+    pageProps[name] = property.VALUE;
+  }
+  const initHandler = stringValue(formRaw.PROPERTIES?.FORMINITHANDLER?.VALUE);
+  if (initHandler && initHandler.trim() !== "") {
+    issues.push({
+      severity: "warning",
+      code: "goss-form-init-script",
+      message: "GOSS form init handler is JavaScript and was preserved in metadata rather than converted.",
+      path: "FORM.FORMINITHANDLER",
+    });
+  }
+
+  const title = stringValue(formRaw.TITLE) ?? stringValue(propValue(formRaw.PROPERTIES, "TITLE")) ?? stringValue(parsed.attributes.name) ?? stringValue(formRaw.NAME) ?? "Untitled GOSS form";
+  const name = stringValue(formRaw.NAME) ?? stringValue(parsed.attributes.name) ?? title;
+  const form: NeutralForm = {
+    format: NEUTRAL_FORMAT,
+    version: NEUTRAL_VERSION,
+    id: stringValue(parsed.attributes.id) ?? stringValue(formRaw.ID) ?? name,
+    name,
+    title,
+    sections,
+  };
+  if (parsed.description && parsed.description !== title) form.description = parsed.description;
+  const emailAction = actions.emails.find((email) => stringValue(email.to));
+  const to = emailAction ? stringValue(emailAction.to) : undefined;
+  if (actions.messages.length > 0 || continueLabel || to) {
+    form.submission = {};
+    if (actions.messages.length > 0) form.submission.message = actions.messages[actions.messages.length - 1];
+    if (continueLabel) form.submission.continueLabel = continueLabel;
+    if (to) {
+      form.submission.emailRecipients = to
+        .split(/[;,]/)
+        .map((value) => value.trim())
+        .filter(Boolean);
+    }
+    const from = emailAction ? stringValue(emailAction.from) : undefined;
+    if (from) form.submission.replyTo = from;
+    if (!form.submission.continueLabel) form.submission.continueLabel = "Submit";
+  }
+  form.metadata = {
+    source: {
+      vendor: "goss",
+      formId: stringValue(parsed.attributes.id) ?? stringValue(formRaw.ID) ?? name,
+      formName: name,
+      version: parsed.icmVersion,
+      sourceUrl: options.sourceUrl,
+      retrievedAt: options.retrievedAt,
+    },
+    extensions: {
+      goss: {
+        attributes: parsed.attributes,
+        icmVersion: parsed.icmVersion,
+        description: parsed.description,
+        family: formRaw.FAMILY,
+        familyId: formRaw.FAMILYID,
+        access: formRaw.ACCESS,
+        properties: pageProps,
+        ...(initHandler && initHandler.trim() !== "" ? { formInitHandler: initHandler } : {}),
+        actions,
+        skippedTypes: [...skippedTypes],
+        checkboxValues: Object.fromEntries(checkboxValues),
+      },
+    },
+    ...(issues.length ? { conversion: issues } : {}),
+  };
+  return { form, sourceFormat: "goss", issues };
+}
+
+/** Parse a GOSS XML export and convert it to a neutral form. */
+export function gossXmlToNeutral(source: string, options: { sourceUrl?: string; retrievedAt?: string } = {}): ConversionResult<NeutralForm> {
+  let parsed: ParsedGossXml;
+  try {
+    parsed = parseGossXml(source);
+  } catch (error) {
+    throw new Error(`Could not parse GOSS form: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  return gossDocumentToNeutral(parsed, options);
+}
+
+/** Cheap content sniff used by the unified importer. */
+export function looksLikeGossXml(value: unknown): boolean {
+  return typeof value === "string" && /^\s*<\?xml[\s\S]*?<icm\b|<icm\b/i.test(value) && /FORM/.test(value);
+}

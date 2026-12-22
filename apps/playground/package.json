@@ -2,7 +2,7 @@
   "name": "@crownforms/playground",
   "version": "2.0.0-alpha.0",
   "private": true,
-  "description": "Interactive playground for the CrownForms AchieveForms-compatible GDS rendering engine.",
+  "description": "Playground for CrownForms neutral, AchieveForms, GOSS and Jadu forms with GDS previews and a Fluent designer.",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {

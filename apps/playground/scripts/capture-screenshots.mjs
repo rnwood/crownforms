@@ -43,6 +43,12 @@ await desktop.waitForTimeout(250);
 await shot(desktop, "01-landing.png", { fullPage: true });
 await shot(desktop, "01-landing-viewport.png", { fullPage: false });
 
+const neutralImports = desktop.locator("#neutral-imports");
+await neutralImports.scrollIntoViewIfNeeded();
+await desktop.waitForTimeout(250);
+await neutralImports.screenshot({ path: path.join(OUT_DIR, "17-neutral-vendor-imports.png") });
+console.log("captured docs\\screenshots\\17-neutral-vendor-imports.png");
+
 // 2. Real public form: GDS wizard
 await desktop.goto(`${BASE_URL}/?form=form-006`, { waitUntil: "networkidle" });
 await desktop.getByRole("heading", { level: 1, name: "Your data" }).waitFor();
@@ -169,6 +175,42 @@ await desktop.goto(`${BASE_URL}/?form=form-004&mode=compatibility`, { waitUntil:
 await desktop.getByText(/Compatibility layout is on/).waitFor();
 await desktop.waitForTimeout(300);
 await shot(desktop, "08-compatibility-form-004.png");
+
+// 4.5 Neutral platform: converted Jadu wizard and GOSS handler visibility
+await desktop.goto(`${BASE_URL}/?form=neutral%3Ajadu-blue-badge`, { waitUntil: "networkidle" });
+await desktop.getByRole("heading", { level: 1, name: "Your details" }).waitFor();
+await desktop.waitForTimeout(300);
+await shot(desktop, "18-neutral-jadu-preview.png", { fullPage: false });
+
+await desktop.getByLabel("Full Name").fill("Ada Lovelace");
+await desktop.getByLabel("Email Address").fill("ada@example.gov.uk");
+await desktop.getByLabel("Date of Birth").fill("1815-12-10");
+await desktop.getByRole("button", { name: "Continue" }).click();
+await desktop.getByRole("heading", { level: 1, name: "Your address" }).waitFor();
+await desktop.getByLabel("Address Line 1").fill("1 High Street");
+await desktop.getByLabel("Postcode").fill("RG1 1AA");
+await desktop.getByLabel("Country").selectOption("Wales");
+await desktop.getByRole("button", { name: "Continue" }).click();
+await desktop.getByRole("heading", { level: 1, name: "Your circumstances" }).waitFor();
+await desktop.getByRole("radio", { name: "Yes" }).check();
+await desktop.getByRole("checkbox", { name: "PIP" }).check();
+await desktop.getByRole("checkbox", { name: "DLA" }).check();
+await desktop.getByLabel("Additional information").fill("Needs a blue badge.");
+await desktop.getByRole("button", { name: "Continue" }).click();
+await desktop.getByRole("heading", { level: 1, name: "Check your answers" }).waitFor();
+await desktop.getByRole("button", { name: "Submit" }).click();
+await desktop.getByRole("heading", { level: 1, name: "Application complete" }).waitFor();
+await desktop.getByText("Neutral submission payload").click();
+await desktop.waitForTimeout(300);
+await shot(desktop, "20-neutral-confirmation.png", { fullPage: true });
+
+await desktop.goto(`${BASE_URL}/?form=neutral%3Agoss-rwrbinorderv2`, { waitUntil: "networkidle" });
+await desktop.getByRole("heading", { level: 1, name: "CUSTOMERDETAILS" }).waitFor();
+await desktop.getByLabel("Title", { exact: true }).selectOption("Other");
+await desktop.getByLabel("Other Title").waitFor();
+await desktop.getByLabel("Other Title").scrollIntoViewIfNeeded();
+await desktop.waitForTimeout(250);
+await shot(desktop, "19-neutral-goss-visibility.png", { fullPage: false });
 
 // 4. Mobile
 const mobile = await newPage({ width: 390, height: 844 });

@@ -1,0 +1,795 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ChangeEvent,
+  type FormEvent,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
+import {
+  NeutralFormEngine,
+  neutralFieldDomId,
+  type NeutralEngineOptions,
+  type NeutralField,
+  type NeutralForm,
+  type NeutralSection,
+  type NeutralSubmitPayload,
+  type NeutralValidationError,
+} from "@crownforms/core";
+import { sanitizeFormHtml } from "./FormRenderer";
+import { GovUkPage, type GovUkPageProps } from "./layout/GovUkPage";
+import { GovUkErrorSummary, GovUkPanel, GovUkSummaryList } from "./components/GovUkComponents";
+
+export interface NeutralSubmitContext {
+  payload: NeutralSubmitPayload;
+  engine: NeutralFormEngine;
+  form: NeutralForm;
+}
+
+export interface NeutralSubmitResult {
+  reference?: string;
+  message?: string;
+  redirectUrl?: string;
+  [key: string]: unknown;
+}
+
+export interface NeutralFormRendererProps {
+  form: NeutralForm;
+  engineOptions?: Omit<NeutralEngineOptions, "now"> & { now?: Date | string };
+  /** Render the GOV.UK page chrome. Defaults to true. */
+  chrome?: boolean;
+  /** Props for the GOV.UK page chrome. */
+  page?: Partial<Omit<GovUkPageProps, "children">>;
+  /** Show the check-your-answers step before submitting. Defaults to true. */
+  showSummary?: boolean;
+  /** Skip straight to confirmation (useful in tests/storybook). */
+  initialPhase?: "form" | "check";
+  onSubmit?: (context: NeutralSubmitContext) => Promise<NeutralSubmitResult | void> | NeutralSubmitResult | void;
+  onSubmitted?: (context: NeutralSubmitContext, result: NeutralSubmitResult) => void;
+  onBackToStart?: () => void;
+  backHref?: string;
+  beforeForm?: ReactNode;
+  afterForm?: ReactNode;
+  /** Called when a neutral `button` field is activated. */
+  onAction?: (field: NeutralField, engine: NeutralFormEngine) => void;
+}
+
+type Phase = "form" | "check" | "success";
+
+function localReference(): string {
+  return `CF-${Date.now().toString().slice(-6)}`;
+}
+
+function readValue(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  return String(value);
+}
+
+function interpolateMessage(template: string, form: NeutralForm, reference: string, submittedAt: string): string {
+  return template
+    .replaceAll("{{0}}", reference)
+    .replaceAll("#HIDDENUNQFORMREFNO#", reference)
+    .replaceAll("{{1}}", form.title ?? form.name)
+    .replaceAll("{{5}}", submittedAt.slice(0, 10));
+}
+
+function messageHasMarkup(message: string): boolean {
+  return /<\/?[a-z][\s\S]*>/i.test(message);
+}
+
+export function NeutralFormRenderer({
+  form,
+  engineOptions,
+  chrome = true,
+  page,
+  showSummary = true,
+  initialPhase = "form",
+  onSubmit,
+  onSubmitted,
+  onBackToStart,
+  backHref = "/",
+  beforeForm,
+  afterForm,
+  onAction,
+}: NeutralFormRendererProps) {
+  const initialValues = engineOptions?.initialValues;
+  const tokens = engineOptions?.tokens;
+  const now = engineOptions?.now;
+  const engine = useMemo(
+    () => new NeutralFormEngine(form, { initialValues, tokens, now, validateOnInit: engineOptions?.validateOnInit }),
+    [form, initialValues, tokens, now, engineOptions?.validateOnInit],
+  );
+  const subscribe = useCallback((listener: () => void) => engine.subscribe(listener), [engine]);
+  const getSnapshot = useCallback(() => engine.getVersion(), [engine]);
+  const renderVersion = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+
+  const [phase, setPhase] = useState<Phase>(initialPhase);
+  const [step, setStep] = useState(0);
+  const [errors, setErrors] = useState<NeutralValidationError[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [result, setResult] = useState<NeutralSubmitResult | null>(null);
+  const [submittedAt, setSubmittedAt] = useState<string>("");
+  const errorSummaryId = useRef(`neutral-error-summary-${form.id.replace(/[^A-Za-z0-9_-]/g, "-")}`).current;
+
+  useEffect(() => {
+    setPhase(initialPhase);
+    setStep(0);
+    setErrors([]);
+    setSubmitting(false);
+    setSubmitError(null);
+    setResult(null);
+    setSubmittedAt("");
+    // Reset only when a new engine/form is supplied.
+  }, [engine, initialPhase]);
+
+  const previousErrorCount = useRef(0);
+  useEffect(() => {
+    const hadErrors = previousErrorCount.current > 0;
+    previousErrorCount.current = errors.length;
+    // Move focus when errors first appear, but not when typing clears one of
+    // several errors (that would steal focus from the input being edited).
+    if (errors.length > 0 && !hadErrors) {
+      const target = document.getElementById(errorSummaryId);
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true });
+    }
+  }, [errors, errorSummaryId]);
+
+  const scrollTop = (): void => {
+    if (typeof window !== "undefined") window.scrollTo(0, 0);
+  };
+
+  const visibleSections = engine.getVisibleSections();
+  const safeStep = Math.min(step, Math.max(visibleSections.length - 1, 0));
+  const currentSection: NeutralSection | undefined = visibleSections[safeStep];
+  const readOnly = (field: NeutralField, scope?: Record<string, unknown>): boolean => engine.isFieldReadOnly(field, scope);
+  const fieldError = useCallback(
+    (key: string, fieldKey: string, scopePrefix?: string): NeutralValidationError | undefined => {
+      const expected = scopePrefix ? `${scopePrefix}.${key}` : key;
+      return errors.find((error) => error.key === expected) ?? errors.find((error) => error.fieldKey === fieldKey && (scopePrefix ? error.path === scopePrefix : !error.path));
+    },
+    [errors],
+  );
+
+  const handleContinue = (event?: FormEvent): void => {
+    event?.preventDefault();
+    if (!currentSection) {
+      if (showSummary) setPhase("check");
+      return;
+    }
+    const sectionErrors = engine.validateSection(currentSection);
+    if (sectionErrors.length > 0) {
+      setErrors(sectionErrors);
+      return;
+    }
+    setErrors([]);
+    if (safeStep < visibleSections.length - 1) {
+      setStep(safeStep + 1);
+      scrollTop();
+    } else if (showSummary) {
+      setPhase("check");
+      scrollTop();
+    } else {
+      void handleSubmit();
+    }
+  };
+
+  const handleBack = (event?: MouseEvent): void => {
+    event?.preventDefault();
+    setErrors([]);
+    if (phase === "check") {
+      setPhase("form");
+      setStep(Math.max(visibleSections.length - 1, 0));
+      scrollTop();
+      return;
+    }
+    if (safeStep > 0) {
+      setStep(safeStep - 1);
+      scrollTop();
+      return;
+    }
+    if (onBackToStart) onBackToStart();
+  };
+
+  const handleSubmit = async (): Promise<void> => {
+    const validationErrors = engine.validate();
+    if (validationErrors.length > 0) {
+      setErrors(validationErrors);
+      setPhase("form");
+      const first = validationErrors[0]!;
+      const index = visibleSections.findIndex((section) => section.id === first.sectionId);
+      if (index >= 0) setStep(index);
+      scrollTop();
+      return;
+    }
+    setSubmitting(true);
+    setSubmitError(null);
+    const context: NeutralSubmitContext = { payload: engine.buildPayload(true), engine, form };
+    try {
+      const outcome = (await onSubmit?.(context)) ?? {};
+      const finalResult: NeutralSubmitResult = {
+        ...outcome,
+        reference: outcome.reference ?? localReference(),
+      };
+      const at = new Date().toISOString();
+      setResult(finalResult);
+      setSubmittedAt(at);
+      setErrors([]);
+      setPhase("success");
+      scrollTop();
+      onSubmitted?.(context, finalResult);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const renderSummaryMessage = (): ReactNode => {
+    const reference = result?.reference ?? "";
+    const template = form.submission?.message;
+    if (!template) return null;
+    const interpolated = interpolateMessage(template, form, reference, submittedAt);
+    if (messageHasMarkup(interpolated)) {
+      return <div className="govuk-body cf-neutral-message" dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(interpolated) }} />;
+    }
+    return <p className="govuk-body cf-neutral-message">{interpolated}</p>;
+  };
+
+  const renderErrorSummary = (): ReactNode => {
+    if (errors.length === 0) return null;
+    return (
+      <GovUkErrorSummary
+        id={errorSummaryId}
+        errors={errors.map((error) => ({ text: error.message, href: `#${error.targetId}` }))}
+        onErrorClick={() => undefined}
+      />
+    );
+  };
+
+  const describedBy = (id: string, hint?: string, error?: string): string | undefined => {
+    const ids = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean);
+    return ids.length ? ids.join(" ") : undefined;
+  };
+
+  const renderField = (field: NeutralField, scope?: Record<string, unknown>, scopePrefix?: string, instanceIndex?: number): ReactNode => {
+    if (!engine.isFieldVisible(field, scope)) return null;
+    const error = fieldError(field.key, field.key, scopePrefix);
+    const fieldReadOnly = readOnly(field, scope);
+    const value = engine.getValue(field.key, scope);
+    const baseId = neutralFieldDomId(field.key);
+    const id = scopePrefix ? `${baseId}-${scopePrefix.replace(/[^A-Za-z0-9]+/g, "-")}` : baseId;
+    const hint = field.hint ?? field.description;
+    const hintId = `${id}-hint`;
+    const errorId = `${id}-error`;
+    const aria = describedBy(id, hint, error?.message);
+    const keySuffix = scopePrefix ?? "";
+    const wrapperKey = `${field.key}${keySuffix ? `-${keySuffix}` : ""}`;
+    const labelText = field.label || field.key;
+    const hiddenLabel = field.layout?.labelPosition === "hidden";
+    const hintNode = hint ? (
+      <div className="govuk-hint" id={hintId} key="hint">
+        {hint}
+      </div>
+    ) : null;
+    const errorNode = error ? (
+      <p className="govuk-error-message" id={errorId} key="error">
+        <span className="govuk-visually-hidden">Error:</span> {error.message}
+      </p>
+    ) : null;
+    const errorClass = error ? " govuk-form-group--error" : "";
+    const inputErrorClass = error ? " govuk-input--error" : "";
+    const update = (next: unknown): void => {
+      engine.setValue(field.key, next, scope);
+      if (errors.length > 0) {
+        const expectedKey = scopePrefix ? `${scopePrefix}.${field.key}` : field.key;
+        setErrors((current) =>
+          current.filter((candidate) => !(candidate.key === expectedKey || (candidate.fieldKey === field.key && (scopePrefix ? candidate.path === scopePrefix : !candidate.path)))),
+        );
+      }
+    };
+    const textInputClass = `govuk-input${inputErrorClass}`;
+
+    if (field.type === "html") {
+      return (
+        <div key={wrapperKey} className="cf-neutral-html govuk-body" data-field-key={field.key}>
+          {field.label ? <h2 className="govuk-heading-m">{field.label}</h2> : null}
+          <div dangerouslySetInnerHTML={{ __html: sanitizeFormHtml(field.content ?? "") }} />
+        </div>
+      );
+    }
+    if (field.type === "static") {
+      return (
+        <div key={wrapperKey} className="cf-neutral-static govuk-body" data-field-key={field.key}>
+          {field.content ? field.content.split("\n").map((line, index) => <p key={index} className="govuk-body">{line}</p>) : <p className="govuk-body">{field.label}</p>}
+        </div>
+      );
+    }
+    if (field.type === "heading") {
+      return (
+        <h2 key={wrapperKey} className="govuk-heading-m" data-field-key={field.key}>
+          {field.label}
+        </h2>
+      );
+    }
+    if (field.type === "divider") {
+      return <hr key={wrapperKey} className="govuk-section-break govuk-section-break--l govuk-section-break--visible" data-field-key={field.key} />;
+    }
+    if (field.type === "hidden") {
+      return <input key={wrapperKey} type="hidden" id={id} name={field.key} value={readValue(value)} readOnly />;
+    }
+    if (field.type === "group") {
+      const children = (field.children ?? []).map((child) => renderField(child, scope, scopePrefix, instanceIndex));
+      if (!field.label) {
+        return (
+          <div key={wrapperKey} className="cf-neutral-group" data-field-key={field.key}>
+            {children}
+          </div>
+        );
+      }
+      return (
+        <fieldset key={wrapperKey} className="govuk-fieldset cf-neutral-group" data-field-key={field.key}>
+          <legend className={`govuk-fieldset__legend govuk-fieldset__legend--m${hiddenLabel ? " govuk-visually-hidden" : ""}`}>{field.label}</legend>
+          {children}
+        </fieldset>
+      );
+    }
+    if (field.type === "repeater") {
+      const instances = engine.getRepeaterInstances(field.key);
+      const canAdd = field.maxItems === undefined || instances.length < field.maxItems;
+      const canRemove = instances.length > (field.minItems ?? 0);
+      const groupError = errors.find((candidate) => candidate.key === (scopePrefix ? `${scopePrefix}.${field.key}` : field.key) && candidate.fieldKey === field.key);
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${groupError ? " govuk-form-group--error" : ""} cf-neutral-repeater`} data-field-key={field.key}>
+          <fieldset className="govuk-fieldset">
+            <legend className="govuk-fieldset__legend govuk-fieldset__legend--m">{labelText}</legend>
+            {hintNode}
+            {groupError ? (
+              <p className="govuk-error-message" id={`${id}-error`}>
+                <span className="govuk-visually-hidden">Error:</span> {groupError.message}
+              </p>
+            ) : null}
+            {instances.map((instance, index) => (
+              <div className="cf-neutral-repeater__item" key={index} data-repeater-index={index}>
+                <h3 className="govuk-heading-s">{(field.label || "Item") + " " + (index + 1)}</h3>
+                {(field.children ?? []).map((child) => renderField(child, instance, `${field.key}[${index}]`, index))}
+                {canRemove ? (
+                  <button
+                    type="button"
+                    className="govuk-button govuk-button--warning govuk-button--secondary govuk-!-margin-bottom-4"
+                    onClick={() => engine.removeRepeaterItem(field.key, index)}
+                  >
+                    {field.removeLabel ?? "Remove"}
+                  </button>
+                ) : null}
+              </div>
+            ))}
+            {canAdd ? (
+              <button
+                type="button"
+                className="govuk-button govuk-button--secondary"
+                onClick={() => engine.addRepeaterItem(field.key)}
+              >
+                {field.addLabel ?? "Add another"}
+              </button>
+            ) : null}
+          </fieldset>
+        </div>
+      );
+    }
+    if (field.type === "button") {
+      return (
+        <div key={wrapperKey} className="govuk-form-group">
+          <button
+            type="button"
+            className="govuk-button govuk-button--secondary"
+            id={id}
+            data-field-key={field.key}
+            onClick={() => onAction?.(field, engine)}
+          >
+            {labelText}
+          </button>
+        </div>
+      );
+    }
+
+    const legend = hiddenLabel ? null : (
+      <legend className="govuk-fieldset__legend govuk-fieldset__legend--m">{labelText}</legend>
+    );
+
+    if (field.type === "radio") {
+      const selected = readValue(value);
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-neutral-field`} data-field-key={field.key}>
+          <fieldset className="govuk-fieldset" aria-describedby={aria}>
+            {legend}
+            {hintNode}
+            {errorNode}
+            <div className="govuk-radios" data-module="govuk-radios">
+              {(field.options ?? []).map((option, index) => {
+                const optionId = `${id}-${index}`;
+                return (
+                  <div className="govuk-radios__item" key={option.value}>
+                    <input
+                      className="govuk-radios__input"
+                      id={optionId}
+                      name={field.key}
+                      type="radio"
+                      value={option.value}
+                      checked={selected === option.value}
+                      disabled={fieldReadOnly || option.disabled}
+                      aria-describedby={aria}
+                      onChange={() => update(option.value)}
+                    />
+                    <label className="govuk-label govuk-radios__label" htmlFor={optionId}>
+                      {option.label}
+                    </label>
+                  </div>
+                );
+              })}
+            </div>
+          </fieldset>
+        </div>
+      );
+    }
+
+    if (field.type === "checkboxes") {
+      const selected = Array.isArray(value) ? value.map(String) : [];
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-neutral-field`} data-field-key={field.key}>
+          <fieldset className="govuk-fieldset" aria-describedby={aria}>
+            {legend}
+            {hintNode}
+            {errorNode}
+            <div className="govuk-checkboxes" data-module="govuk-checkboxes">
+              {(field.options ?? []).map((option, index) => {
+                const optionId = `${id}-${index}`;
+                return (
+                  <div className="govuk-checkboxes__item" key={option.value}>
+                    <input
+                      className="govuk-checkboxes__input"
+                      id={optionId}
+                      name={field.key}
+                      type="checkbox"
+                      value={option.value}
+                      checked={selected.includes(option.value)}
+                      disabled={fieldReadOnly || option.disabled}
+                      aria-describedby={aria}
+                      onChange={(event) => {
+                        const next = new Set(selected);
+                        if (event.currentTarget.checked) next.add(option.value);
+                        else next.delete(option.value);
+                        update([...next]);
+                      }}
+                    />
+                    <label className="govuk-label govuk-checkboxes__label" htmlFor={optionId}>
+                      {option.label}
+                    </label>
+                  </div>
+                );
+              })}
+            </div>
+          </fieldset>
+        </div>
+      );
+    }
+
+    if (field.type === "checkbox") {
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-neutral-field`} data-field-key={field.key}>
+          <div className="govuk-checkboxes" data-module="govuk-checkboxes">
+            <div className="govuk-checkboxes__item">
+              <input
+                key="control"
+                className="govuk-checkboxes__input"
+                id={id}
+                name={field.key}
+                type="checkbox"
+                checked={value === true}
+                disabled={fieldReadOnly}
+                aria-describedby={aria}
+                onChange={(event) => update(event.currentTarget.checked)}
+              />
+              <label className="govuk-label govuk-checkboxes__label" htmlFor={id} key="label">
+                {labelText}
+              </label>
+              {hint ? (
+                <div className="govuk-hint govuk-checkboxes__hint" id={hintId} key="hint">
+                  {hint}
+                </div>
+              ) : null}
+              {error ? (
+                <p className="govuk-error-message" id={errorId} key="error">
+                  <span className="govuk-visually-hidden">Error:</span> {error.message}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (field.type === "select") {
+      const selected = field.multiple && Array.isArray(value) ? value.map(String) : readValue(value);
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-neutral-field`} data-field-key={field.key}>
+          {hiddenLabel ? null : (
+            <label className="govuk-label" htmlFor={id} key="label">
+              {labelText}
+            </label>
+          )}
+          {hintNode}
+          {errorNode}
+          <select
+            key="control"
+            className={`govuk-select${error ? " govuk-select--error" : ""}`}
+            id={id}
+            name={field.key}
+            value={selected}
+            multiple={field.multiple}
+            disabled={fieldReadOnly}
+            aria-describedby={aria}
+            aria-invalid={error ? true : undefined}
+            onChange={(event) => {
+              if (field.multiple) update(Array.from(event.currentTarget.selectedOptions).map((option) => option.value));
+              else update(event.currentTarget.value);
+            }}
+          >
+            {!field.multiple ? <option value="">{field.selectLabel ?? "Select an option"}</option> : null}
+            {(field.options ?? []).map((option) => (
+              <option key={option.value} value={option.value} disabled={option.disabled}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      );
+    }
+
+    if (field.type === "textarea" || field.type === "richText") {
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-neutral-field`} data-field-key={field.key}>
+          {hiddenLabel ? null : (
+            <label className="govuk-label" htmlFor={id} key="label">
+              {labelText}
+            </label>
+          )}
+          {hintNode}
+          {errorNode}
+          <textarea
+            key="control"
+            className={`govuk-textarea${error ? " govuk-textarea--error" : ""}`}
+            id={id}
+            name={field.key}
+            rows={field.layout?.rows ?? 5}
+            value={readValue(value)}
+            disabled={fieldReadOnly}
+            aria-describedby={aria}
+            aria-invalid={error ? true : undefined}
+            onChange={(event) => update(event.currentTarget.value)}
+          />
+        </div>
+      );
+    }
+
+    if (field.type === "file") {
+      const files = Array.isArray(value) ? value : [];
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-neutral-field`} data-field-key={field.key}>
+          {hiddenLabel ? null : (
+            <label className="govuk-label" htmlFor={id} key="label">
+              {labelText}
+            </label>
+          )}
+          {hintNode}
+          {errorNode}
+          <input
+            key="control"
+            className={`govuk-file-upload${error ? " govuk-file-upload--error" : ""}`}
+            id={id}
+            name={field.key}
+            type="file"
+            accept={field.validation?.accept?.join(",")}
+            multiple={(field.validation?.maxFiles ?? 1) > 1}
+            disabled={fieldReadOnly}
+            aria-describedby={aria}
+            aria-invalid={error ? true : undefined}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => update(Array.from(event.currentTarget.files ?? []))}
+          />
+          {files.length > 0 ? (
+            <ul className="govuk-list govuk-list--bullet govuk-!-margin-top-2">
+              {files.map((file, index) => (
+                <li key={index}>{typeof file === "object" && file && "name" in file ? String((file as { name?: unknown }).name ?? "File") : String(file)}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      );
+    }
+
+    // text, number, date, datetime, time, calculated, lookup, map and unknown
+    const inputType =
+      field.type === "date"
+        ? "date"
+        : field.type === "datetime"
+          ? "datetime-local"
+          : field.type === "time"
+            ? "time"
+            : field.type === "number"
+              ? "text"
+              : "text";
+    const inputMode = field.type === "number" ? "decimal" : field.type === "map" ? "text" : undefined;
+    const computed = field.type === "calculated";
+    const displayValue = computed && typeof value === "number" ? String(value) : readValue(value);
+    const placeholder = field.placeholder ?? (field.type === "map" ? "latitude, longitude" : undefined);
+    const inputHint =
+      field.type === "map" && !hint ? "Enter coordinates as latitude, longitude (for example 53.0, -2.0)." : hint;
+    return (
+      <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-neutral-field`} data-field-key={field.key}>
+        {hiddenLabel ? null : (
+          <label className="govuk-label" htmlFor={id} key="label">
+            {labelText}
+          </label>
+        )}
+        {inputHint ? (
+          <div className="govuk-hint" id={hintId} key="hint">
+            {inputHint}
+          </div>
+        ) : null}
+        {errorNode}
+        <input
+          key="control"
+          className={textInputClass}
+          id={id}
+          name={field.key}
+          type={inputType}
+          inputMode={inputMode}
+          value={displayValue}
+          placeholder={placeholder}
+          readOnly={fieldReadOnly || computed}
+          disabled={fieldReadOnly && !computed}
+          aria-describedby={aria}
+          aria-invalid={error ? true : undefined}
+          onChange={(event) => update(event.currentTarget.value)}
+        />
+      </div>
+    );
+  };
+
+  const backVisible = phase !== "success" && (phase === "check" || safeStep > 0 || Boolean(onBackToStart || backHref));
+  const backLink = backVisible ? (
+    <a href={backHref} className="govuk-back-link" onClick={(event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      handleBack(event);
+    }}>
+      Back
+    </a>
+  ) : null;
+
+  const inner = (
+      <div data-neutral-render-version={renderVersion}>
+        {beforeForm}
+        {phase === "success" ? (
+          <>
+            {renderErrorSummary()}
+            <GovUkPanel title="Application complete">
+              <p className="govuk-body">Your reference number</p>
+              <p className="govuk-body">
+                <strong>{result?.reference}</strong>
+              </p>
+            </GovUkPanel>
+            {renderSummaryMessage()}
+            {result?.message && result.message !== form.submission?.message ? <p className="govuk-body">{result.message}</p> : null}
+            {onBackToStart ? (
+              <p className="govuk-body">
+                <a className="govuk-link" href="/" onClick={(event) => { event.preventDefault(); onBackToStart(); }}>
+                  Return to the playground
+                </a>
+              </p>
+            ) : null}
+          </>
+        ) : phase === "check" ? (
+          <>
+            {backLink}
+            {renderErrorSummary()}
+            {submitError ? (
+              <div className="govuk-error-summary" role="alert">
+                <h2 className="govuk-error-summary__title">There is a problem</h2>
+                <div className="govuk-error-summary__body">
+                  <p className="govuk-body">{submitError}</p>
+                </div>
+              </div>
+            ) : null}
+            <h1 className="govuk-heading-xl">Check your answers</h1>
+            {visibleSections.map((section) => {
+              const rows = engine.getSummary(section.id);
+              if (rows.length === 0) return null;
+              const sectionIndex = visibleSections.findIndex((candidate) => candidate.id === section.id);
+              const sectionError = errors.find((error) => error.sectionId === section.id);
+              return (
+                <div key={section.id} className="cf-neutral-summary-section">
+                  <h2 className="govuk-heading-m">{section.title}</h2>
+                  {sectionError ? <p className="govuk-error-message">{sectionError.message}</p> : null}
+                  <GovUkSummaryList
+                    rows={rows.map((row) => ({
+                      key: row.key,
+                      label: row.label,
+                      value: row.value,
+                      changeHref: "#",
+                      visuallyHiddenChangeText: row.label,
+                      onChange: () => {
+                        setErrors([]);
+                        setPhase("form");
+                        setStep(sectionIndex >= 0 ? sectionIndex : 0);
+                        scrollTop();
+                      },
+                    }))}
+                  />
+                </div>
+              );
+            })}
+            <button type="button" className="govuk-button" data-module="govuk-button" id="neutral-submit" onClick={() => void handleSubmit()} disabled={submitting} aria-disabled={submitting ? true : undefined}>
+              {submitting ? "Submitting." : form.submission?.continueLabel ?? "Submit"}
+            </button>
+          </>
+        ) : (
+          <form onSubmit={handleContinue} noValidate>
+            {backLink}
+            {renderErrorSummary()}
+            {visibleSections.length > 0 && visibleSections.length > 1 ? (
+              <div className="govuk-caption-l cf-neutral-step" aria-live="polite">
+                Step {safeStep + 1} of {visibleSections.length}
+              </div>
+            ) : null}
+            {currentSection ? (
+              <>
+                <h1 className="govuk-heading-xl">{currentSection.title || form.title || form.name}</h1>
+                {currentSection.description ? <p className="govuk-body-l">{currentSection.description}</p> : null}
+                {safeStep === 0 && !currentSection.description && form.description && form.sections.length > 1 ? (
+                  <p className="govuk-body-l">{form.description}</p>
+                ) : null}
+                {currentSection.fields.map((field) => renderField(field))}
+                <button type="submit" className="govuk-button" data-module="govuk-button" id="neutral-continue">
+                  Continue
+                </button>
+              </>
+            ) : (
+              <>
+                <h1 className="govuk-heading-xl">{form.title ?? form.name}</h1>
+                <p className="govuk-body">This form has no visible questions.</p>
+                <button type="button" className="govuk-button" onClick={() => void handleSubmit()}>
+                  {form.submission?.continueLabel ?? "Submit"}
+                </button>
+              </>
+            )}
+          </form>
+        )}
+        {afterForm}
+      </div>
+  );
+
+  if (!chrome) {
+    return (
+      <main id={page?.mainId ?? "main-content"} className={`govuk-main-wrapper ${page?.mainClasses ?? ""}`.trim()}>
+        {inner}
+      </main>
+    );
+  }
+  const serviceName = page?.serviceName ?? form.title ?? form.name;
+  return (
+    <GovUkPage
+      phase="alpha"
+      phaseText="This is a new service - your feedback will help us to improve it."
+      {...page}
+      serviceName={serviceName}
+    >
+      {inner}
+    </GovUkPage>
+  );
+}
+
+export type { NeutralFormRendererProps as NeutralFormProps };

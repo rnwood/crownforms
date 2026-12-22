@@ -1,0 +1,4706 @@
+{
+  "format": "crownforms/neutral",
+  "version": "1.0",
+  "id": "AF-Form-5e2e84b4-f7f4-49a1-a944-412572639231",
+  "name": "Enquire about special educational needs travel assistance",
+  "title": "Enquire about special educational needs travel assistance",
+  "sections": [
+    {
+      "id": "AF_Section_e4800557_7079_4bd7_8f22_55a934a11bcf",
+      "title": "Information",
+      "fields": [
+        {
+          "key": "importantUpdates",
+          "type": "group",
+          "label": "Important Updates",
+          "visibleWhen": "contains(product1, 'service', true)",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "html2_2",
+              "type": "html",
+              "label": "html 2",
+              "content": "<style>\n\n \n\n<style>\n    * {\n  font-family: Roboto;\n}\n/* GENERAL INFOMATION \n- Green header\n- Green links  */\n\n \n\n.general-info {\n    background: inherit\n}\n\n \n\nspan.general-info a {\n    color: white !important;\n}\n\n \n\nspan.general-info h4 {\n    color: #2d8931 !important;\n}\n\n \n\nspan.general-info h3 {\n    color: #2d8931 !important;\n}\n\n \n\nspan.general-info h2 {\n    color: #2d8931 !important;\n}\n\n \n\nspan.general-info a:hover {\n    color: #0036f7 !important;\n}\n\n \n\nspan.update-alert-box a:visited {\n    color: #0036f7 !important;\n}\n\n \n\n \n\n   \n\n/* UPDATE ALERT BOX  */\n.update-alert-box {\n    padding: 20px;\n    padding-left: 35px;\n    margin: 10px 0;\n    border: 1px solid transparent;\n    border-radius: 5px;\n    display: block;\n    border-color: white;\n    color: #0a0a0a;\n    position: relative;\n    font-size: 12pt;\n    line-height: 12pt; \n    border-left: 5px solid #054fb9; \n    height: auto;\n    width:auto;\n    \n}\n\n \n\n.update-alert-box:before {\n    content: '';\n  font-family: FontAwesome;\n  position: absolute;\n  display: block;\n  background: inherit;\n  top: -21px;\n  left: 2%;\n  margin:0 -21px;\n  font-size: 24px;\n  line-height: 24px;\n  text-align: center;\n  width: 50px;\n  padding:10px;\n  \n  box-shadow:0 5px 10px rgba(0,0,0,.25);\n  \n  border-radius:50%;\n  border: 2px solid transparent;\n  z-index: 2;\n }\n \nspan.update-alert-box:before{content:'\\f1ea';}\nspan.update-alert-box{background: #FFFFFF;}\n\n \n\nspan.update-alert-box a {\n   color: #ffffff !important;\n}\n\n \n\nspan.update-alert-box a:hover {\n    color: #ffffff !important;\n}\n\n \n\nspan.update-alert-box a:visited {\n    color: #ffffff !important;\n}\n\n \n\nspan.update-alert-box h4 {\n    color: #054fb9 !important;\n}\n\n \n\nspan.update-alert-box h3 {\n    color: #054fb9 !important;\n}\n\n \n\nspan.update-alert-box h2 {\n    color: #054fb9 !important;\n}\n\n.fieldContentOverride {\n    position:absolute !important;\n}\n    \n</style>"
+            },
+            {
+              "key": "processId",
+              "type": "text",
+              "label": "processId",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{process_id}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "id",
+              "type": "text",
+              "label": "id",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gMessageAlt",
+              "type": "richText",
+              "label": "gMessageAlt",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gMessage",
+              "type": "textarea",
+              "label": "gMessage",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{gMessageAlt}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gAuth",
+              "type": "text",
+              "label": "gAuth",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gDate",
+              "type": "date",
+              "label": "gDate",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gStart",
+              "type": "date",
+              "label": "gStart",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gEnd",
+              "type": "date",
+              "label": "gEnd",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "2024-07-20",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sMessageAlt",
+              "type": "richText",
+              "label": "sMessageAlt",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sMessage",
+              "type": "textarea",
+              "label": "sMessage",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{sMessageAlt}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sAuth",
+              "type": "text",
+              "label": "sAuth",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sDate",
+              "type": "date",
+              "label": "sDate",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sStart",
+              "type": "date",
+              "label": "sStart",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sEnd",
+              "type": "date",
+              "label": "sEnd",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rMessageAlt",
+              "type": "richText",
+              "label": "rMessageAlt",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rMessage",
+              "type": "textarea",
+              "label": "rMessage",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{rMessageAlt}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rAuth",
+              "type": "text",
+              "label": "rAuth",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rDate",
+              "type": "date",
+              "label": "rDate",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rStart",
+              "type": "date",
+              "label": "rStart",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rEnd",
+              "type": "date",
+              "label": "rEnd",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tMessageAlt",
+              "type": "richText",
+              "label": "tMessageAlt",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tMessage",
+              "type": "textarea",
+              "label": "tMessage",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{tMessageAlt}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tAuth",
+              "type": "text",
+              "label": "tAuth",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tDate",
+              "type": "date",
+              "label": "tDate",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tStart",
+              "type": "date",
+              "label": "tStart",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tEnd",
+              "type": "date",
+              "label": "tEnd",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "getMessages",
+              "type": "lookup",
+              "label": "autoLookup 1",
+              "extensions": {
+                "achieve": {
+                  "type": "autoLookup",
+                  "lookup": "6790b4c370c5e",
+                  "lookupCondition": "onDisplayInputChange"
+                }
+              }
+            },
+            {
+              "key": "gLink1",
+              "type": "text",
+              "label": "gLink1",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gLinkName1",
+              "type": "text",
+              "label": "gLinkName1",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gLink1Hide",
+              "type": "text",
+              "label": "gLink1Hide",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({gLink1} isnt '', '', 'none')",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gLink2",
+              "type": "text",
+              "label": "gLink2",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gLinkName2",
+              "type": "text",
+              "label": "gLinkName2",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gLink2Hide",
+              "type": "text",
+              "label": "gLink2Hide",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({gLink2} isnt '', '', 'none')",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gLink3",
+              "type": "text",
+              "label": "gLink3",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gLinkName3",
+              "type": "text",
+              "label": "gLinkName3",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "gLink3Hide",
+              "type": "text",
+              "label": "gLink3Hide",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({gLink3} isnt '', '', 'none')",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sLink1",
+              "type": "text",
+              "label": "sLink1",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sLinkName1",
+              "type": "text",
+              "label": "sLinkName1",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sLink1Hide",
+              "type": "text",
+              "label": "sLink1Hide",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({sLink1} isnt '', '', 'none')",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sLink2",
+              "type": "text",
+              "label": "sLink2",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sLinkName2",
+              "type": "text",
+              "label": "sLinkName2",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sLink2Hide",
+              "type": "text",
+              "label": "sLink2Hide",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({sLink2} isnt '', '', 'none')",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sLink3",
+              "type": "text",
+              "label": "sLink3",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sLinkName3",
+              "type": "text",
+              "label": "sLinkName3",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sLink3Hide",
+              "type": "text",
+              "label": "sLink3Hide",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({sLink3} isnt '', '', 'none')",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rLink1",
+              "type": "text",
+              "label": "rLink1",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rLinkName1",
+              "type": "text",
+              "label": "rLinkName1",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rLink1Hide",
+              "type": "text",
+              "label": "rLink1Hide",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({rLink1} isnt '', '', 'none')",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rLink2",
+              "type": "text",
+              "label": "rLink2",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rLinkName2",
+              "type": "text",
+              "label": "rLinkName2",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rLink2Hide",
+              "type": "text",
+              "label": "rLink2Hide",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({rLink2} isnt '', '', 'none')",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rLink3",
+              "type": "text",
+              "label": "rLink3",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rLinkName3",
+              "type": "text",
+              "label": "rLinkName3",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "rLink3Hide",
+              "type": "text",
+              "label": "rLink3Hide",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({rLink3} isnt '', '', 'none')",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tLink1",
+              "type": "text",
+              "label": "tLink1",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tLinkName1",
+              "type": "text",
+              "label": "tLinkName1",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tLink1Hide",
+              "type": "text",
+              "label": "tLink1Hide",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({tLink1} isnt '', '', 'none')",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tLink2",
+              "type": "text",
+              "label": "tLink2",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tLinkName2",
+              "type": "text",
+              "label": "tLinkName2",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tLink2Hide",
+              "type": "text",
+              "label": "tLink2Hide",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({tLink2} isnt '', '', 'none')",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tLink3",
+              "type": "text",
+              "label": "tLink3",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tLinkName3",
+              "type": "text",
+              "label": "tLinkName3",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "tLink3Hide",
+              "type": "text",
+              "label": "tLink3Hide",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({tLink3} isnt '', '', 'none')",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "html1_2",
+              "type": "html",
+              "label": "html 1",
+              "visibleWhen": "today >= gStart and today <= gEnd",
+              "content": "<span class=\"update-alert-box\">\n\n<h2>Urgent Update</h2>\n\n<p></p>\n\n<p><pre style=\"border-style: none; background:white; font-family: Arial, 'Open Sans', sans-serif; font-size: 12pt; line-height: 12pt; word-break: normal; word-wrap: break-word; white-space: pre-wrap; overflow: auto; position: relative\">{#gMessage}</pre></p>\n\n<p></p>\n\n<a style=\"display:{gLink1Hide};\" href=\"{gLink1} \" target=\"_blank\" class=\"btn btn-success green-b\"><b>{gLinkName1}</b></a>\n\n<a style=\"display:{gLink2Hide}\" href=\"{gLink2} \" target=\"_blank\" class=\"btn btn-success green-b\"><b>{gLinkName2}</b></a>\n\n<a style=\"display:{gLink3Hide}\" href=\"{gLink3} \" target=\"_blank\" class=\"btn btn-success green-b\"><b>{gLinkName3}</b></a>\n\n<p><b><i>{gAuth} - {gDate}</i></b></p>\n</span>"
+            },
+            {
+              "key": "html3_2",
+              "type": "html",
+              "label": "html 3",
+              "visibleWhen": "today >= sStart and today <= sEnd",
+              "content": "<span class=\"update-alert-box\">\n\n<h2>Departmental update</h2>\n\n<p></p>\n\n<p><pre style=\"border-style: none; background:white; font-family: Arial, 'Open Sans', sans-serif; font-size: 12pt; line-height: 12pt; word-break: normal; word-wrap: break-word; white-space: pre-wrap; overflow: auto; position: relative\">{#sMessage}</pre></p>\n\n<p>\n\n<a style=\"display:{sLink1Hide};\" href=\"{sLink1} \" target=\"_blank\" class=\"btn btn-success green-b\"><b>{sLinkName1}</b></a>\n\n<a style=\"display:{sLink2Hide}\" href=\"{sLink2} \" target=\"_blank\" class=\"btn btn-success green-b\"><b>{sLinkName2}</b></a>\n\n<a style=\"display:{sLink3Hide}\" href=\"{sLink3} \" target=\"_blank\" class=\"btn btn-success green-b\"><b>{sLinkName3}</b></a>\n\n<p><b><i>{sAuth} - {sDate}</i></b></p>\n</span>"
+            },
+            {
+              "key": "html4_2",
+              "type": "html",
+              "label": "html 4",
+              "visibleWhen": "today >= rStart and today <= rEnd",
+              "content": "<span class=\"update-alert-box\">\n\n<h2>Wider service update</h2>\n\n<p></p>\n\n<p><pre style=\"border-style: none; background:white; font-family: Arial, 'Open Sans', sans-serif; font-size: 12pt; line-height: 12pt; word-break: normal; word-wrap: break-word; white-space: pre-wrap; overflow: auto; position: relative\">{#rMessage}</pre></p>\n\n<p>\n\n<a style=\"display:{rLink1Hide};\" href=\"{rLink1} \" target=\"_blank\" class=\"btn btn-success green-b\"><b>{rLinkName1}</b></a>\n\n<a style=\"display:{rLink2Hide}\" href=\"{rLink2} \" target=\"_blank\" class=\"btn btn-success green-b\"><b>{rLinkName2}</b></a>\n\n<a style=\"display:{rLink3Hide}\" href=\"{rLink3} \" target=\"_blank\" class=\"btn btn-success green-b\"><b>{rLinkName3}</b></a>\n\n<p><b><i>{rAuth} - {rDate}</i></b></p>\n</span>"
+            },
+            {
+              "key": "html5_2",
+              "type": "html",
+              "label": "html 5",
+              "visibleWhen": "today >= tStart and today <= tEnd",
+              "content": "<span class=\"update-alert-box\">\n\n<h2>Process update</h2>\n\n<p>\n\n<p><pre style=\"border-style: none; background:white; font-family: Arial, 'Open Sans', sans-serif; font-size: 12pt; line-height: 12pt; word-break: normal; word-wrap: break-word; white-space: pre-wrap; overflow: auto; position: relative\">{#tMessage}</pre></p>\n\n<p></p>\n\n<a style=\"display:{tLink1Hide};\" href=\"{tLink1} \" target=\"_blank\" class=\"btn btn-success green-b\"><b>{tLinkName1}</b></a>\n\n<a style=\"display:{tLink2Hide}\" href=\"{tLink2} \" target=\"_blank\" class=\"btn btn-success green-b\"><b>{tLinkName2}</b></a>\n\n<a style=\"display:{tLink3Hide}\" href=\"{tLink3} \" target=\"_blank\" class=\"btn btn-success green-b\"><b>{tLinkName3}</b></a>\n\n<p><b><i>{tAuth} - {tDate}</i></b></p>\n</span>"
+            }
+          ]
+        },
+        {
+          "key": "selfURL",
+          "type": "group",
+          "label": "Returns Self no log in/not visible URL",
+          "visibleWhen": "contains(product1, 'forms', true)",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "html1_3",
+              "type": "html",
+              "label": "html 1",
+              "content": "<span class=\"info-alert-box\">\n        <h4>This subform returns the URL of a process which has been published to Self Not Visible </h4>\n<hr>\n<p>This will work for any category that does not require Self sign in\n<ul>\n    <li>Self Not Visible\n    <li>Self - No login\n</ul>\n<hr>\n<p>Returning a URL for a Self-Forced Log in Process is underway and shall be with you in the near future</p>\n</span>"
+            },
+            {
+              "key": "processID",
+              "type": "text",
+              "label": "Process ID",
+              "requiredMessage": "This field is required",
+              "defaultValue": "{process_id}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "stageID",
+              "type": "text",
+              "label": "Stage ID",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{stage_id}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "selfURL_2",
+              "type": "text",
+              "label": "Self URL",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Self URL'",
+              "defaultValue": "'https://forms.nottinghamshire.gov.uk/en/AchieveForms/?form_uri=sandbox-publish://'+{processID}+'/'+{stageID}+'/definition.json&redirectlink=%2Fen&cancelRedirectLink=%2Fen&consentMessage=yes'",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "dASHURL",
+              "type": "text",
+              "label": "DASH URL",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'DASH URL'",
+              "defaultValue": "'https://nottinghamshire-dash.achieveservice.com/en/AchieveForms/?form_uri=sandbox-publish://'+{processID}+'/'+{stageID}+'/definition.json&redirectlink=%2Fen&cancelRedirectLink=%2Fen&consentMessage=yes'",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "html2_3",
+              "type": "html",
+              "label": "html 2",
+              "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+            }
+          ]
+        },
+        {
+          "key": "anonBlock",
+          "type": "group",
+          "label": "Anon block",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "html1_4",
+              "type": "html",
+              "label": "html 1",
+              "visibleWhen": "text(1) == text(2)",
+              "content": "<span style=\"color:white; background-color:grey\">\n<font color = \"yellow\">this will only show in forms!</font>\n<br><br>\n    Dataname for this subform = <b>anonBlock</b>\n    <br><br>to control progress through a form when the agent is using \"raise case anonymously\" the display condition will be:<br><br>\n    anonBlock/UCRN > '1'<br><br>\n    and will need to be applied (usually) to the \"Enquiry Answered?\" question at the beginning of the process, or whatever controls progression through the rest of the form\n</span>"
+            },
+            {
+              "key": "designBypass",
+              "type": "radio",
+              "label": "this will only show in forms!",
+              "visibleWhen": "contains(product1, 'Forms', true)",
+              "requiredMessage": "This field is required",
+              "defaultValue": "123456",
+              "layout": {
+                "labelPosition": "above",
+                "displayStyle": "vertical"
+              },
+              "options": [
+                {
+                  "value": "0",
+                  "label": "Case Raised anonymously"
+                },
+                {
+                  "value": "123456",
+                  "label": "Customer has been identified"
+                }
+              ]
+            },
+            {
+              "key": "UCRN",
+              "type": "text",
+              "label": "Case raised anonymously ",
+              "hidden": true,
+              "readOnly": true,
+              "hint": "0 = case was using anonymously function",
+              "requiredMessage": "This field is required",
+              "defaultValue": "{designBypass}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "html9_2",
+              "type": "html",
+              "label": "html 9",
+              "visibleWhen": "contains(product1, 'service', true) and UCRN < 1",
+              "content": "<span class=\"warning-alert-box\">\n      <p>You have not created a customer record, you will need to do this before you can carry on.</p>\n      <p><ul>\n        <li>Click the customer tab above to leave this page.</p>\n        <li>Raise a case against the customer.</p>\n       </ul>\n  </span>\n</div>"
+            },
+            {
+              "key": "html2_4",
+              "type": "html",
+              "label": "html 2",
+              "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+            }
+          ]
+        },
+        {
+          "key": "productConfig",
+          "type": "group",
+          "label": "ProductConfig",
+          "visibleWhen": "contains(product1, 'forms', true)",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "designProduct",
+              "type": "text",
+              "label": "Build product - always hidden",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{product}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "selectProduct",
+              "type": "radio",
+              "label": "Select product",
+              "visibleWhen": "contains(designProduct, 'forms', true)",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Select Product'",
+              "layout": {
+                "labelPosition": "above",
+                "displayStyle": "vertical"
+              },
+              "options": [
+                {
+                  "value": "Service forms",
+                  "label": "Service"
+                },
+                {
+                  "value": "Dash forms",
+                  "label": "Dash"
+                },
+                {
+                  "value": "Self forms",
+                  "label": "Self"
+                },
+                {
+                  "value": "Forms",
+                  "label": "Forms"
+                }
+              ]
+            },
+            {
+              "key": "isThisATest",
+              "type": "checkbox",
+              "label": "Is this a test?",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "hidden",
+                "displayStyle": "vertical"
+              },
+              "defaultValue": false,
+              "extensions": {
+                "achieve": {
+                  "type": "checkbox",
+                  "tickedValue": "Is this a test?"
+                }
+              }
+            },
+            {
+              "key": "html2_5",
+              "type": "html",
+              "label": "html 2",
+              "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+            }
+          ]
+        },
+        {
+          "key": "globalBootstraps",
+          "type": "group",
+          "label": "globalBootstraps",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "html2_6",
+              "type": "html",
+              "label": "html 2",
+              "visibleWhen": "text(1) == text(2)",
+              "content": "<p>token used: gdprGlobal</p>"
+            },
+            {
+              "key": "globalBootstrapMessageAlt1",
+              "type": "richText",
+              "label": "globalBootstrapMessageAlt1",
+              "requiredMessage": "This field is required",
+              "defaultValue": "{gdprGlobal}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "globalBootstrapMessage1",
+              "type": "textarea",
+              "label": "globalBootstrapMessage1",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{#globalBootstrapMessageAlt1}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "html1_5",
+              "type": "html",
+              "label": "html 1",
+              "content": "<span class=\"info-alert-box\">\n\n<p>{#globalBootstrapMessage1}</p>\n\n\n</span>"
+            },
+            {
+              "key": "html3_3",
+              "type": "html",
+              "label": "html 3",
+              "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+            }
+          ]
+        },
+        {
+          "key": "product1",
+          "type": "text",
+          "label": "product1",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This Field Is Required",
+          "defaultValue": "if({productConfig/selectProduct} is '',{product},{productConfig/selectProduct})",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "workspace1",
+          "type": "text",
+          "label": "Workspace",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{Session_area}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "stage1",
+          "type": "text",
+          "label": "Completed by",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{user_fullname}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html26",
+          "type": "html",
+          "label": "html 26",
+          "visibleWhen": "not contains(product1, 'self', true)",
+          "content": "<span style=\"color:purple\">\n<p><i class=\"fa faa-burst animated\"></i> <b><img class=\"self-icon\" src=\"/assets/img/self-icon.png\" align=\"middle\"></img>    Available on Self</p>\n</span>"
+        },
+        {
+          "key": "areYou",
+          "type": "radio",
+          "label": "Are you",
+          "visibleWhen": "text(1) == text(2)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Are you'",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "Applying for new SEN travel",
+              "label": "Applying for new SEN travel"
+            },
+            {
+              "value": "Reinstating existing travel",
+              "label": "Reinstating existing travel"
+            }
+          ]
+        },
+        {
+          "key": "html13",
+          "type": "html",
+          "label": "html 1",
+          "visibleWhen": "contains(product1, 'dash', true) or contains(areYou, 'Applying for new SEN travel', true) or contains(product1, 'Service', true)",
+          "content": "<div title =\"Use this to see what the team provide\">\n<a href=\"http://www.nottinghamshire.gov.uk/education/travel-to-schools/special-transport-needs\" target=\"_blank\" class=\"btn btn-success green-b\"> <b>Special educational needs travel assistance - use this to see what the team provide</b></a>\n</div>"
+        },
+        {
+          "key": "html3",
+          "type": "html",
+          "label": "html 3",
+          "visibleWhen": "contains(product1, 'dash', true) or contains(areYou, 'Applying for new SEN travel', true)",
+          "content": "<span class=\"info-alert-box\">\n        <p>Please read the Home to school/college travel assistance for children, young people and post-16 students with special educational needs, medical needs or a disability  <a href=\"https://www.nottinghamshire.gov.uk/education/travel-to-schools/special-transport-needs\" target=\"_blank\"> <strong>Special transport needs</strong></a> before completing this form.</p>\n\n    </span>"
+        },
+        {
+          "key": "html7",
+          "type": "html",
+          "label": "html 7",
+          "visibleWhen": "contains(areYou, 'Reinstating existing travel', true)",
+          "content": "<span class=\"info-alert-box\">\n        <p>If you are a Post 16 student, you need to complete a new application form. Please re-select the above option 'Applying for new SEN travel'.\n</p>\n\n    </span>"
+        },
+        {
+          "key": "displayFAQs",
+          "type": "checkbox",
+          "label": "Display FAQs",
+          "visibleWhen": "contains(product1, 'service', true)",
+          "requiredMessage": "This field is required",
+          "defaultValue": [],
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "vertical"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "checkbox",
+              "tickedValue": "Display FAQs"
+            }
+          }
+        },
+        {
+          "key": "html4",
+          "type": "html",
+          "label": "html 4",
+          "content": "<!-- CSS for the accordions -->\n\n<style>\n.accordion {\nbackground-color: #1a541c;\ncolor: #ffffff;\ncursor: pointer;\npadding: 18px;\nwidth: 100%;\nfont-family: Tahoma, Tahoma;\nborder-radius: 10px;\ntext-align: left;\noutline: none;\nfont-size: 18px;\ntransition: 0.4s;\nmargin-bottom: 7.5px;\n\n}\n\ni.fa.fa-chevron-down {\n  float: right;\n  margin-right: .5em;\n  padding-top: .3em;\n}\n\n.active.accordion, .accordion:hover {\n background-color: #00cc00;\n}\n\n.panel {\npadding: 20px;\ndisplay: none;\nbackground-color: white;\noverflow: hidden;\n}\ntable {\nfont-family: Tahoma, Tahoma;\nborder-collapse: collapse;\nborder-radius: 50px;\nwidth: 50%;\n}\n\ntd, th {\nborder-radius: 15px / 50px solid #dddddd;\ntext-align: left;\npadding: 30px;\nfont-family: Arial, sans-serif;\n}\n\n</style>"
+        },
+        {
+          "key": "html41",
+          "type": "html",
+          "label": "html 41",
+          "visibleWhen": "contains(displayFAQs, 'Display FAQs', true)",
+          "content": "<!DOCTYPE html>\n<html>\n<head>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\n</head>\n<body>\n<button class=\"accordion\">What happens if arranged transport doesn’t arrive?<i class=\"fa fa-chevron-down\"></i></button>\n<div class=\"panel\">\n  <p></p>\n<p>In the event that arranged transport does not arrive:</p>\n<p>If the child attends a SEND school please call  0115 977 3493.</p>\n<p>If the child attends EOTAS (Education Otherwise Than At School) provision or social care please call  0115 977 4727.</p>\n</div>\n</body>\n\n<body>\n<button class=\"accordion\">Emergency school closures<i class=\"fa fa-chevron-down\"></i></button>\n<div class=\"panel\">\n  <p></p>\n<p>In an emergency (school closure- weather etc) we would expect that the school would let Transport know about this and would not usually take instruction from the family directly.\n    <p>In the event of an emergency, please send a back office to the team or contact 0115 977 4727.\n</p>\n</div>\n</body>\n\n<body>\n<button class=\"accordion\">Illness of a student at school<i class=\"fa fa-chevron-down\"></i></button>\n<div class=\"panel\">\n  <p></p>\n<p>Transport would not send a vehicle early to pick up a sick student as this is a parent/carer responsibility. </p>\n</div>\n</body>\n\n<body>\n<button class=\"accordion\">Appointments for a student<i class=\"fa fa-chevron-down\"></i></button>\n<div class=\"panel\">\n  <p></p>\n<p>Transport do not usually change transport times to accommodate appointments – this is a parent/carer responsibility. </p>\n</div>\n</body>\n\n<body>\n<button class=\"accordion\">Change to a students' full-time timetable<i class=\"fa fa-chevron-down\"></i></button>\n<div class=\"panel\">\n  <p></p>\n<p>This request would have to come from ICDS, and school and transport times would not be accommodated unless this is a permanent change.</p>\n<p>This request if agreed may require new transport being set up and would usually take up to 20 working days from the request being agreed. </p>\n</div>\n</body>\n\n<body>\n<button class=\"accordion\">Ad-hoc changes to a pick-up<i class=\"fa fa-chevron-down\"></i></button>\n<div class=\"panel\">\n  <p></p>\n<p>It is unlikely that this would be agreed by transport, especially for shared transport arrangements.</p>\n</div>\n</body>\n\n<script>\nvar acc = document.getElementsByClassName(\"accordion\");\nvar i;\n\nfor (i = 0; i < acc.length; i++) {\nacc[i].addEventListener(\"click\", function() {\nthis.classList.toggle(\"active\");\nvar panel = this.nextElementSibling;\nif (panel.style.display === \"block\") {\npanel.style.display = \"none\";\n} else {\npanel.style.display = \"block\";\n}\n});\n}\n</script>\n\n</body>\n</html>"
+        },
+        {
+          "key": "enquiryAnswered",
+          "type": "radio",
+          "label": "Enquiry answered?",
+          "visibleWhen": "contains(product1, 'service', true) and anonBlock_UCRN > 1",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Enquiry answered?'",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Enquiry answered"
+            },
+            {
+              "value": "no",
+              "label": "Proceed to process"
+            }
+          ]
+        },
+        {
+          "key": "selectAppro",
+          "type": "radio",
+          "label": "Nature of enquiry",
+          "visibleWhen": "contains(enquiryAnswered, 'no', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Nature of enquiry'",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "Apply over the phone",
+              "label": "Apply over the phone"
+            },
+            {
+              "value": "Change1",
+              "label": "Change of address"
+            },
+            {
+              "value": "appeal",
+              "label": "Reviews and appeals"
+            },
+            {
+              "value": "Moving",
+              "label": "Moving schools"
+            },
+            {
+              "value": "General enquiry",
+              "label": "Other enquiry"
+            }
+          ]
+        },
+        {
+          "key": "html19",
+          "type": "html",
+          "label": "html 19",
+          "visibleWhen": "contains(selectAppro, 'General enquiry', true)",
+          "content": "<span class=\"info-alert-box\">\n<h4>Siblings of SEN eligible pupils</h4>\n<p>\n<p>Siblings who go to the same school are unable to travel in the SEN Transport vehicle provided by the council as all spaces are reserved for SEN eligible pupils.</p>\n\n<p>If you have multiple children attending the same school consider selecting either the Parental Mileage Allowance or the Direct Travel Assistance Payment (DTAP) option when applying.</p>\n\n    </span>"
+        },
+        {
+          "key": "areYouChasing",
+          "type": "radio",
+          "label": "Are you",
+          "visibleWhen": "contains(selectAppro, 'General enquiry', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Are you'",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "Chasing an application / letter",
+              "label": "Chasing an application outcome / transport"
+            },
+            {
+              "value": "Anything else",
+              "label": "Anything else"
+            }
+          ]
+        },
+        {
+          "key": "html30",
+          "type": "html",
+          "label": "html 30",
+          "visibleWhen": "contains(areYouChasing, 'Chasing an application / letter', true) or contains(areYouChasing, 'Anything else', true)",
+          "content": "<span class=\"info-alert-box\">\n<h4>SEN Timescales</h4>\n<p>\n<ul>\n<li><strong>Applications for next academic year (starting in September)  </strong> <p>Applications are processed throughout August and the customer will be contacted by letter/email before the start of term. Reassure the customer that all applications are being processed and they will receive confirmation before the start of term. If a parent/carer has a more specific enquiry, submit a back office. </li> \n\n<li><strong>Applications for the current year\n- These will be processed within 20 working days.</strong></li>\n<p>If customers are chasing up an application please first of all check if its for the next academic school year and if it is advise the timescale above, instead of sending a back office.</p>\n</ul>\n\n<p>Once the travel team has processed their application they will write/email to them with the outcome.\n<p>In the meantime:</p>\n\n<ol>\n<li>Check their case history to make sure they have submitted an application.</li\n><li>Check they don't have any duplicate records (which the application could have been submitted against).</li>\n<li>Check they were the one who submitted the application (and not another parent/carer).</li>\n    </ol>\n    <p>\n<p>If you're confident there isn't a submitted application signpost them to submit online or complete the application with them over the phone.</p>\n\n\n    </span>"
+        },
+        {
+          "key": "html6",
+          "type": "html",
+          "label": "html 6",
+          "visibleWhen": "not contains(product1, 'self', true) and anonBlock_UCRN > 1 and contains(selectAppro, 'appeal', true)",
+          "content": "<span class=\"info-alert-box\">\n       <h4>Reviews and Appeals</h4>\n       <p>\n        <p>If the SEN travel application has been refused and the parent/carer would like to appeal this decision, they will need to refer to our website: \n    <a href=\"https://www.nottinghamshire.gov.uk/education/travel-to-schools/how-to-request-a-review\" target=\"blank\">How to request a review | Nottinghamshire County Council </a> \n        \n        <p>They will need to complete the travel review form, under the ‘How should I submit my request for a review?’ information.</p>\n        <p>The request will be assessed by the Client and Engagement Officer in Transport and Travel Services within 20 working days of receipt of the completed travel review form.</p> \n        <p>The parent/carer should add as much information as they feel is necessary and relevant to aid the officer in assessing the appeal.</p> \n        <p>The decision will be sent to the parent/carer by email.</p> \n        <p>Alternatively, if the customer requires assistance in completing the form. You can do this by raising new a new case through service and completing the form on the phone with the customer.</p>\n\t\t</span>"
+        },
+        {
+          "key": "html14",
+          "type": "html",
+          "label": "html 14",
+          "visibleWhen": "contains(selectAppro, 'Change', true)",
+          "content": "<span class=\"info-alert-box\">\n<strong><p>If the family are already in the new address make sure you have first updated this on their record in Service.</strong></p>\n<p>If the family of a pupil at a special school changes address, the ICDS team need to check that the school placement is still appropriate.  If a family moves some distance, there may be another school closer to the new home that can meet the pupil’s needs.</p>\n\n<p>Complete the back office and the customer will be contacted if this is the case.</p>\n</span>"
+        },
+        {
+          "key": "html27",
+          "type": "html",
+          "label": "html 27",
+          "visibleWhen": "contains(selectAppro, 'Moving', true)",
+          "content": "<span class=\"info-alert-box\">\n        <p>If a child has moved schools/moving schools. they will need to reapply for the SEN Travel as the service may change with the change of school.</p>\n\n<p>Advise the customer that they can complete the application online themselves or offer to complete the application over the phone with the customer now.</p>\n</span>"
+        },
+        {
+          "key": "html21",
+          "type": "html",
+          "label": "html 21",
+          "visibleWhen": "contains(product1, 'dash', true) or contains(selectAppro, 'Apply over the phone', true) or contains(areYou, 'Applying for new SEN travel', true)",
+          "content": "<span class=\"info-alert-box\">\n       <p>The academic school year runs from the 1st September to the 31st August.</p>\n  </span>"
+        },
+        {
+          "key": "transportNeeded",
+          "type": "radio",
+          "label": "Which academic school year are you applying for?",
+          "visibleWhen": "contains(product1, 'dash', true) or contains(selectAppro, 'Apply over the phone', true) or contains(product1, 'self', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Which academic school year are you applying for?.",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "Immediately/ current school year",
+              "label": "Current academic school year"
+            },
+            {
+              "value": "September",
+              "label": "Next academic school year"
+            }
+          ]
+        },
+        {
+          "key": "appliedDate",
+          "type": "text",
+          "label": "Applied date",
+          "hidden": true,
+          "readOnly": true,
+          "visibleWhen": "text(transportNeeded) != text('')",
+          "requiredMessage": "This field is required",
+          "defaultValue": "{today_en}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "applicationSubmissi",
+          "type": "text",
+          "label": "Application submission",
+          "hidden": true,
+          "readOnly": true,
+          "visibleWhen": "text(transportNeeded) != text('')",
+          "requiredMessage": "This field is required",
+          "defaultValue": "'The customer applied on ' + {appliedDate}",
+          "layout": {
+            "labelPosition": "hidden"
+          }
+        },
+        {
+          "key": "typesOfTravelAsst",
+          "type": "radio",
+          "label": "What type of travel assistance is required",
+          "visibleWhen": "text(transportNeeded) != text('')",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'What type of travel assistance is required'",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "Personal Transport Budget (PTB)*",
+              "label": "Direct Travel Assistance Payment (DTAP)"
+            },
+            {
+              "value": "Parental mileage allowance and transport my child myself",
+              "label": "Parental mileage allowance"
+            },
+            {
+              "value": "Home to school/college transport from the Council (normally provided to and from a pick-up point)",
+              "label": "Arranged Transport (normally provided to and from a pick up point)"
+            }
+          ]
+        },
+        {
+          "key": "html44",
+          "type": "html",
+          "label": "html 44",
+          "visibleWhen": "contains(typesOfTravelAsst, 'Personal Transport Budget (PTB)*', true)",
+          "content": "<span class=\"info-alert-box\">\n\n<h4>Provision of a Direct Travel Assistance Payment (DTAP) </h4>\n<p>\n<p>A DTAP is available to families of children/young people who hold an Education Health and Care Plan (EHCP) and who are determined by TTS as being eligible for travel assistance from the County Council. Children/young people who do not hold an ECHP are not eligible for this form of assistance.</p>\n\n<p>A DTAP is a personal budget payment that is made to a parent/carer to enable them to make their own home to school/college travel arrangements. Many families choose this option as it gives them more flexibility with travel arrangements. For example:</p>\n\n<p><ul>\n<li>Using the most appropriate arrangements to get a child to and from school/college/provision to fit in with a parent/carer’s personal circumstances.</li> \n<li>More freedom to look at other ways of transporting a child. \n<li>An alternative to the traditional services that the council can provide. </li> \n<li>Choice and control over how funding is used to get a child to and from school/college. </li> \n<li>Flexibility on where a child is picked up and variation with times, e.g. to attend an after-school club or to go to a grandparent or other carer after school/college.</li>  \n<li>To enable a child to attend outside appointments such as dentist/ doctor and still get their transport to/from school/college. </li> \n</ul></p>\n\n<p>The amount of money a parent/carer/student would receive for mileage would be based on the distance between the family home and the child/young person’s school/college and would be paid at 45p a mile based on two return journeys each day. If a young person has been assessed as requiring an escort to support them when they travel the DTAP would also include a payment for the escort.</p>\n\n<p>Parents/carers/students who request a DTAP will be sent a contract which details the terms and conditions of the DTAP which includes what can and cannot be purchased. Parents/carers/student will be issued with a pre-payment card to purchase travel related goods and services. The card will be loaded with the agreed amount at the beginning of each term.</p>\n\n<p>In general, the DTAP can be used to purchase travel related goods/services that are essential in getting a young person to school/college. For example:</p>\n\n<p><ul>\n<li>You can use this for fuel. </li> \n<li>Pay for car insurance, MOT and Servicing costs.</li>  \n<li>Use for occasional taxi travel (it will not pay for a taxi every day) bus or train travel. </li> \n<li>To purchase a travel pass for a child/young person to access public transport, including trains/trams. </li> \n</ul></p>\n\n<p>DTAPs are voluntary and if you find that you can’t keep up the commitment, you will be able to leave the scheme at the end of term. You will need to give notice of at least four weeks. This will allow sufficient time for alternative travel arrangements to be made by the Council.</p>\n\n<p>The Council could cancel your DTAP if:</p>\n\n<ul><li>Your child’s attendance is unacceptable and/or they are late for school/college/provision. </li> \n<li>You move home and your child is no longer eligible for home to school travel support. </li> \n<li>You have not made safe travel arrangements for your child. \n<li>Your child leaves the school. </li> \n</ul>\n </span>"
+        },
+        {
+          "key": "html45",
+          "type": "html",
+          "label": "html 45",
+          "visibleWhen": "contains(typesOfTravelAsst, 'Parental mileage allowance and transport my child myself', true)",
+          "content": "<span class=\"info-alert-box\">\n<h4>Parental mileage allowance</h4>\n<p>\n<p>A Parental Mileage Allowance. This is a reimbursement of travel costs paid in arrears at the end of each month depending on how many days the child/young person has attended school/college/provision. This is paid directly into the parent/carers bank account and is not audited. This is worked out at 22.6p per mile for 4 journeys between home and school per day.</p>\n\n<p>A parent mileage allowance is available to families of children/young people who are determined by TTS as being eligible for travel assistance from the County Council. This is available for eligible children who hold an Education Health and Care Plan (EHCP) AND for those who do not hold an EHCP. </p>\n </span>"
+        },
+        {
+          "key": "html46",
+          "type": "html",
+          "label": "html 46",
+          "visibleWhen": "contains(typesOfTravelAsst, 'Home to school/college transport from the Council (normally provided to and from a pick-up point)', true)",
+          "content": "<span class=\"info-alert-box\">\n<h4>Provision of special/medical transport</h4>\n<p>\n<p>Where special transport is provided this will normally be to and from a designated collection/drop off point located within one mile of the home address. A pick-up and/or drop off at home will only be provided in exceptional circumstances; additional medical information may be required to support the request.</p>\n\n<p>Transport will normally be in the form of a shared vehicle. Individual transport will only be provided in exceptional circumstances: additional information may be required to support the request.</p>\n\n<p>Parents/carers are responsible for escorting their child to and from the vehicle at the designated collection/drop-off point. Where a parent/carer consistently fails to deliver/receive their child at the pick-up/drop-off point at the agreed time, the provision of transport will be reviewed and may be withdrawn.</p> \n\n<p>Where a child requires medical intervention on transport, a transport care plan will need to be provided by the parent/carer before the application is assessed and progressed. The requirements in the transport care plan will define the travel assistance needed. It may require a parent/carer to accompany their child to school if the medical needs exceed those provided by the procured transport provision. This transport may take longer to procure once agreed due to the complexity of the provision required.</p>\n\n\n</span>"
+        },
+        {
+          "key": "html25",
+          "type": "html",
+          "label": "html 25",
+          "visibleWhen": "text(transportNeeded) != text('')",
+          "content": "<span class=\"info-alert-box\">\n<p>It is important to ensure that the correct type of travel assistance is selected at this point, making the wrong selection here can delay the application process.</p>\n</span>"
+        },
+        {
+          "key": "haveYouChosenThe",
+          "type": "radio",
+          "label": "Have you chosen the correct travel provision option?",
+          "visibleWhen": "text(transportNeeded) != text('')",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Have you chosen the correct travel provision option?'",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "typeOfApplication",
+          "type": "radio",
+          "label": "Type of application",
+          "visibleWhen": "contains(transportNeeded, 'Immediately/ current school year', true) or contains(transportNeeded, 'September', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Type of application'",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "Under 16",
+              "label": "Student is under 16yrs"
+            },
+            {
+              "value": "Post 16",
+              "label": "Student is 16yrs+"
+            }
+          ]
+        },
+        {
+          "key": "willYouBeAttendin",
+          "type": "radio",
+          "label": "Will you be attending more than 15hrs a week",
+          "visibleWhen": "contains(typeOfApplication, 'Post 16', true) and contains(areYouAttendingA, 'College', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Will you be attending more than 15hrs a week'",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "dOB",
+          "type": "date",
+          "label": "Students date of birth",
+          "visibleWhen": "contains(transportNeeded, 'Immediately/ current school year', true) or contains(transportNeeded, 'September', true) or contains(selectAppro, 'Change1', true) or contains(selectAppro, 'other', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Students date of birth'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "lookedAfter",
+          "type": "radio",
+          "label": "Is the student a CLA (Child Looked After) by the local authority?",
+          "visibleWhen": "contains(transportNeeded, 'Immediately/ current school year', true) or contains(transportNeeded, 'September', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Is the student a CLA (Child Looked After) by the local authority'",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "nameAuthority",
+          "type": "text",
+          "label": "Name of the authority",
+          "visibleWhen": "contains(lookedAfter, 'yes', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Name of the authority'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "socialWorker",
+          "type": "text",
+          "label": "Social Worker",
+          "visibleWhen": "contains(lookedAfter, 'yes', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Social Worker'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "contactNumber",
+          "type": "text",
+          "label": "Contact number",
+          "visibleWhen": "contains(lookedAfter, 'yes', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Contact number'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html17",
+          "type": "html",
+          "label": "html 17",
+          "visibleWhen": "contains(ageIFStatement, 'true', true) and text(ageCalc) != text('') and not contains(selectAppro, 'Change1', true)",
+          "content": "<span class=\"info-alert-box\">\n<p>It is a legal requirement for children under 12 years old to use a car seat or 135 centimetres tall, whichever comes first.</p>\n\n<p>To determine whether the student will need a car seat, please provide details of their height and weight, if not known, please provide an estimate.</p>\n\n<p>See height conversion chart if required:  <a href=\"https://www.rapidtables.com/convert/length/feet-inch-to-cm.html\" target=\"_blank\"> https://www.rapidtables.com/convert/length/feet-inch-to-cm.html</a></p>\n</span>"
+        },
+        {
+          "key": "childsHeightcm",
+          "type": "text",
+          "label": "Student's height (cm)",
+          "visibleWhen": "contains(ageIFStatement, 'true', true) and text(ageCalc) != text('') and not contains(selectAppro, 'Change1', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Student's height'",
+          "validation": {
+            "pattern": "^\\w+$",
+            "patternFlags": "im",
+            "patternMessage": "Please input text of the format: _validation_mask_"
+          },
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "childsWeightkg",
+          "type": "text",
+          "label": "Student's weight (kg)",
+          "visibleWhen": "contains(ageIFStatement, 'true', true) and text(ageCalc) != text('') and not contains(selectAppro, 'Change1', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Student's weight'",
+          "validation": {
+            "pattern": "^\\w+$",
+            "patternFlags": "im",
+            "patternMessage": "Please input text of the format: _validation_mask_"
+          },
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html1",
+          "type": "html",
+          "label": "html 1",
+          "visibleWhen": "contains(isEnquiryUrgent, 'urgent', true)",
+          "content": "<span class=\"info-alert-box\">\n<p>If the call is regarding a cancellation or changes and it is urgent, call the golden number:  0115 9774727.\n<p>For chasing application progress and it is deemed urgent, call Transport Solutions Team on:\n<ul>\n<li>Linda Blaney -  0115 9773493.</li>\n<li>Sally Boote -  0115 9772417.</li>\n<li>Nicola Eyre -  0115 8044930.</li>\n<li>Ben Goodman -  0115 8043604.</li>\n</ul>\n<p>\n<p>If the call is OOH or the team are unavailable, then submit a back office below and the team will contact the customer back within 3-5 days.</p> \n<p>If the call is relating to a Pre Paid card, transfer through to the Commissioning Team on: 0115 8042677. </p>\n</span>"
+        },
+        {
+          "key": "outcome",
+          "type": "radio",
+          "label": "Outcome",
+          "visibleWhen": "contains(isEnquiryUrgent, 'urgent', true) or contains(areYouChasing, 'Chasing an application / letter', true) or contains(areYouChasing, 'Anything else', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Outcome'",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "transferred",
+              "label": "Call transferred"
+            },
+            {
+              "value": "information provided",
+              "label": "Information provided"
+            },
+            {
+              "value": "back office",
+              "label": "Submit back office"
+            }
+          ]
+        },
+        {
+          "key": "areYouAttendingA",
+          "type": "radio",
+          "label": "Student is attending a",
+          "visibleWhen": "text(typeOfApplication) != text('') or contains(selectAppro, 'Change1', true) or contains(selectAppro, 'General enquiry', true) or contains(areYou, 'Reinstating existing travel', true) or contains(outcome, 'back office', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Student is attending a'",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "School",
+              "label": "School"
+            },
+            {
+              "value": "College",
+              "label": "College"
+            }
+          ]
+        },
+        {
+          "key": "schoolCollege",
+          "type": "text",
+          "label": "Name of {areYouAttendingA}",
+          "summary": true,
+          "visibleWhen": "text(areYouAttendingA) != text('')",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Name of {areYouAttendingA}'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "areYouAttendingAA",
+          "type": "text",
+          "label": "{areYouAttendingA} address",
+          "visibleWhen": "text(areYouAttendingA) != text('')",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Address'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "nameOfLevelOrCou",
+          "type": "text",
+          "label": "Name of level or course",
+          "visibleWhen": "contains(areYouAttendingA, 'College', true)",
+          "required": true,
+          "requiredMessage": "Please complete the field for 'Name of level or course'.",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "isTheStudentIn",
+          "type": "radio",
+          "label": "Is the student in",
+          "visibleWhen": "contains(outcome, 'back office', true) or contains(backOffice, 'yes', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Is the student in'",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "U16",
+              "label": "Under 16 education"
+            },
+            {
+              "value": "P16",
+              "label": "Post 16 education"
+            }
+          ]
+        },
+        {
+          "key": "ageCalc",
+          "type": "text",
+          "label": "Age calculation",
+          "hidden": true,
+          "readOnly": true,
+          "visibleWhen": "text(dOB) != text('')",
+          "requiredMessage": "This field is required",
+          "defaultValue": "datediff(fy,{today},{dOB}) ",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "ageIFStatement",
+          "type": "text",
+          "label": "Age IF statement",
+          "hidden": true,
+          "readOnly": true,
+          "visibleWhen": "text(dOB) != text('')",
+          "requiredMessage": "This field is required",
+          "defaultValue": "if(({ageCalc} <= 12),\"true\",\"false\")",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "emailAddressInfoCSC",
+          "type": "text",
+          "label": "email address info",
+          "hidden": true,
+          "readOnly": true,
+          "visibleWhen": "contains(product1, 'service', true)",
+          "requiredMessage": "This field is required",
+          "defaultValue": "Advise your customer that by selecting email as their preference, that it could speed up  correspondance so their application could be completed quicker",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "dayMonth",
+          "type": "text",
+          "label": "Between May and August - Next academic school year",
+          "hidden": true,
+          "readOnly": true,
+          "hint": "Changed to February due to change request from Jake - DBR307043349",
+          "visibleWhen": "text(1) == text(2)",
+          "requiredMessage": "This field is required",
+          "defaultValue": "if({month} >= '2' and {month} <= '8' and {day} >= '1' and {day} <= '31',true,false)",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "month",
+          "type": "text",
+          "label": "Returns month by number",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "dateFormat({today},'MM')",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "day",
+          "type": "text",
+          "label": "Return day of month",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "dateFormat({today},'dd')",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "dateOfBirthIntegr",
+          "type": "text",
+          "label": "Date of birth integration",
+          "hidden": true,
+          "readOnly": true,
+          "hint": "Pulls through UK formatted dob for e-mail.",
+          "requiredMessage": "This field is required",
+          "defaultValue": "dateFormat({dOB},'dd/MM/yy')",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "reportingType",
+          "type": "text",
+          "label": "Reporting Type",
+          "hidden": true,
+          "readOnly": true,
+          "hint": "Keep this it is essential for for reporting",
+          "requiredMessage": "This Field Is Required",
+          "defaultValue": "{typeOfApplication}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "controls2",
+          "type": "text",
+          "label": "Controls af:if",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "height",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "emailSubject",
+          "type": "text",
+          "label": "emailsubject",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "if({product1} icontains 'service','Submitted by CSC','Submitted online')",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "bOemail",
+          "type": "text",
+          "label": "Back office",
+          "hidden": true,
+          "readOnly": true,
+          "hint": "Used for DASH notification & Parental mileage integration",
+          "visibleWhen": "text(1) == text(2)",
+          "requiredMessage": "This field is required",
+          "defaultValue": "sentravel@nottscc.gov.uk",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "currentDate",
+          "type": "text",
+          "label": "Current date",
+          "hidden": true,
+          "readOnly": true,
+          "hint": "Used in the application processing stage within the printable integration",
+          "requiredMessage": "This field is required",
+          "defaultValue": "{current_date}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html31",
+          "type": "html",
+          "label": "html 31",
+          "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+        },
+        {
+          "key": "stageSummary",
+          "type": "text",
+          "label": "Stage summary",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "schoolFix",
+          "type": "text",
+          "label": "School fix",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{schoolCollege}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        }
+      ],
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_e63e703f_e037_4887_b8de_7405a8d6802b",
+      "title": "Customer details",
+      "fields": [
+        {
+          "key": "html28",
+          "type": "html",
+          "label": "html 28",
+          "content": "<span class=\"general-info\">\n<h3>Student's Details</h3>\n</span>"
+        },
+        {
+          "key": "First_Name1",
+          "type": "text",
+          "label": "First name",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'First name'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "Surname1",
+          "type": "text",
+          "label": "Surname",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Surname'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "combinedName1",
+          "type": "text",
+          "label": "combinedName",
+          "hidden": true,
+          "readOnly": true,
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'combinedName'",
+          "defaultValue": "{First_Name1} + ' ' + {Surname1}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "sAddressDetails",
+          "type": "group",
+          "label": "sAddressDetails",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "Postcode",
+              "type": "text",
+              "label": "Enter a postcode to search for an address",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Postcode'",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "postcodeSearch",
+              "type": "button",
+              "label": "Search postcode",
+              "visibleWhen": "postcodeLength > '4'",
+              "layout": {
+                "labelPosition": "hidden"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "button",
+                  "action": "var el = document.querySelector('[name=\"postcodeListSwitch1\"]');\nif (el) {\n  el.value = \"true\";\n  // Dispatch both events to cover different listeners\n  el.dispatchEvent(new Event('input', { bubbles: true }));\n  el.dispatchEvent(new Event('change', { bubbles: true }));\n}",
+                  "lookup": []
+                }
+              }
+            },
+            {
+              "key": "postcodeListSwitch1",
+              "type": "text",
+              "label": "postcodeListSwitch",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "html13_2",
+              "type": "html",
+              "label": "html 1",
+              "visibleWhen": "contains(postcodeListSwitch1, 'true', true)",
+              "content": "<span class='info-alert-box'>\n<h4>Searching for address...</h4>\n<p>\n<p>Please allow a few seconds while we search for the address.</p>\n<p>If the address does not appear in the list below you will be able to enter your address manually.</p>\n</span>"
+            },
+            {
+              "key": "SelectedAddress",
+              "type": "select",
+              "label": "Select address",
+              "visibleWhen": "contains(postcodeListSwitch1, 'true', true)",
+              "requiredWhen": "text(house1) == text('')",
+              "requiredMessage": "Error: Please complete the field for 'Select address'",
+              "defaultValue": [],
+              "layout": {
+                "labelPosition": "above"
+              },
+              "options": [],
+              "selectLabel": "Select...",
+              "extensions": {
+                "achieve": {
+                  "lookup": "6036caa530b4d",
+                  "listSource": "lookup"
+                }
+              }
+            },
+            {
+              "key": "postcodeLength",
+              "type": "text",
+              "label": "postcodeLength",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "length({Postcode})",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "flat1",
+              "type": "text",
+              "label": "Flat",
+              "visibleWhen": "contains(postcodeListSwitch1, 'true', true)",
+              "requiredMessage": "This field is required",
+              "defaultValue": "{SelectedAddress:flat}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "house1",
+              "type": "text",
+              "label": "House Name / Number",
+              "visibleWhen": "contains(postcodeListSwitch1, 'true', true)",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'House Name / Number'",
+              "defaultValue": "{SelectedAddress:house}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "street1",
+              "type": "text",
+              "label": "Street",
+              "visibleWhen": "contains(postcodeListSwitch1, 'true', true)",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Street'",
+              "defaultValue": "{SelectedAddress:street}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "locality1",
+              "type": "text",
+              "label": "Locality / Village",
+              "visibleWhen": "contains(postcodeListSwitch1, 'true', true)",
+              "requiredMessage": "This field is required",
+              "defaultValue": "{RR_Ward}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "town1",
+              "type": "text",
+              "label": "Town",
+              "visibleWhen": "contains(postcodeListSwitch1, 'true', true)",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Town'",
+              "defaultValue": "{SelectedAddress:town}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "RR_District",
+              "type": "text",
+              "label": "District",
+              "visibleWhen": "contains(postcodeListSwitch1, 'true', true)",
+              "requiredWhen": "contains(process_name, 'Early years - Contact your local family hub for support', true)",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "postcode1",
+              "type": "text",
+              "label": "Postcode",
+              "visibleWhen": "contains(postcodeListSwitch1, 'true', true)",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Postcode'",
+              "defaultValue": "{SelectedAddress:postcode} ",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "phPostcodeLength",
+              "type": "text",
+              "label": "phPostcodeLength",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "length({PH_postcode})",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "UPRN",
+              "type": "text",
+              "label": "UPRN",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{SelectedAddress:uprn}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "Customer_UCRN",
+              "type": "text",
+              "label": "Customer_UCRN",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "UCRN_2",
+              "type": "text",
+              "label": "UCRN",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "PH_postcode",
+              "type": "text",
+              "label": "Postcode helper",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "Error: Please complete the field for 'Postcode helper'",
+              "defaultValue": "{postcode1}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "RR_Ward",
+              "type": "text",
+              "label": "RR_Ward",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "flatNumber1",
+              "type": "text",
+              "label": "Flat Number Street",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({flat1}<>'',{flat1},'')+{house1})",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "combinedAddress",
+              "type": "text",
+              "label": "Combined address",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{flat1} + ' ' + {house1} + ' ' + {street1} + ' ' + {locality1} + ' ' + {town1} + ' ' + {postcode1}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "html21_2",
+              "type": "html",
+              "label": "html 2",
+              "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+            },
+            {
+              "key": "postcodeHelper1",
+              "type": "lookup",
+              "label": "autoLookup 1",
+              "visibleWhen": "phPostcodeLength > '5'",
+              "extensions": {
+                "achieve": {
+                  "type": "autoLookup",
+                  "lookup": "5a02f3961d937",
+                  "lookupCondition": "onInputChange"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "key": "statictext11",
+          "type": "html",
+          "label": "staticText 1",
+          "content": "<span class=\"general-info\">\n<h3>Parent/Carer Details</h3>\n</span>"
+        },
+        {
+          "key": "First_Name",
+          "type": "text",
+          "label": "First name",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'First name'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "Surname",
+          "type": "text",
+          "label": "Surname",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Surname'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "combinedName",
+          "type": "text",
+          "label": "Combined name",
+          "hidden": true,
+          "readOnly": true,
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Combined name'",
+          "defaultValue": "{First_Name} + ' ' + {Surname}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html116",
+          "type": "html",
+          "label": "html 116",
+          "content": "<span class=\"general-info\">\n<h3>Contact details </h3>\n</span>"
+        },
+        {
+          "key": "Mobile_Number",
+          "type": "text",
+          "label": "Mobile_Number",
+          "hidden": true,
+          "readOnly": true,
+          "hint": "This is a hidden field which will automatically pull through the customer's mobile number from their service record (If logged in)",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "Phone_Number",
+          "type": "text",
+          "label": "Phone_Number",
+          "hidden": true,
+          "readOnly": true,
+          "hint": "This will automatically pull through the customer's home phone number from their service record if logged in",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "contactNumber1",
+          "type": "text",
+          "label": "Contact number",
+          "requiredWhen": "not contains(product1, 'service', true) or contains(product1, 'service', true) and text(Email_Address) == text('')",
+          "required": true,
+          "requiredMessage": "Please complete the field for 'Contact number'",
+          "validation": {
+            "pattern": "^\\(?(?:(?:0(?:0|11)\\)?[\\s-]?\\(?|\\+)?44\\)?[\\s-]?\\(?(?:0\\)?[\\s-]?\\(?)?|0)(?:\\d{5}\\)?[\\s-]?\\d{4,5}|\\d{4}\\)?[\\s-]?(?:\\d{5}|\\d{3}[\\s-]?\\d{3})|\\d{3}\\)?[\\s-]?\\d{3}[\\s-]?\\d{3,4}|\\d{2}\\)?[\\s-]?\\d{4}[\\s-]?\\d{4}|8(?:00[\\s-]?11[\\s-]?11|45[\\s-]?46[\\s-]?4\\d))(?:(?:[\\s-]?(?:x|ext\\.?\\s?|\\#)\\d+)?)$",
+            "patternFlags": "im",
+            "patternMessage": "Please input text of the format: _validation_mask_"
+          },
+          "defaultValue": "if({Mobile_Number} isnt '',{Mobile_Number},if({Phone_Number} isnt '',{Phone_Number},''))",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "Email_Address",
+          "type": "text",
+          "label": "Email address",
+          "requiredWhen": "not contains(product1, 'service', true) or contains(product1, 'service', true) and text(contactNumber) == text('')",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Email address'",
+          "validation": {
+            "pattern": "^[-a-z0-9~!$%^&*#_=+}{\\'?]+(\\.[-a-z0-9~!$%^&*#_=+}{\\'?]+)*@[a-z0-9][-a-z0-9_]*(\\.[-a-z0-9_]+)(\\.[a-z0-9]+)*$",
+            "patternFlags": "im",
+            "patternMessage": "Please input text of the format: _validation_mask_"
+          },
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html133",
+          "type": "html",
+          "label": "html 133",
+          "visibleWhen": "text(Email_Address) != text('')",
+          "content": "<span class=\"info-alert-box\">\n<h3><strong>EmailMe</strong></h3>\n\n<p>{textForEmailMe}</p>\n\n\n\n\n\n\n</span></div>​"
+        },
+        {
+          "key": "html134",
+          "type": "html",
+          "label": "html 134",
+          "visibleWhen": "text(Email_Address) != text('')",
+          "content": "<a href=\"{urlForEmailMe}\" target=\"_blank\">\n<img alt=\"emailMe\" src=\"http://fs-filestore-eu.s3.amazonaws.com/nottscc/Form%20images/emailMe.png\"\nwidth=150\" height=\"70\" style=\"text-align: left\" align=\"left\">\n<a href=\"{urlForEmailMe}\" target=\"_blank\">"
+        },
+        {
+          "key": "areTheyLivingNew",
+          "type": "radio",
+          "label": "Are they living at the new address now?",
+          "visibleWhen": "contains(selectAppro, 'Change1', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Are they living at the new address now?'",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "approximateDateOf",
+          "type": "date",
+          "label": "Approximate date of move",
+          "visibleWhen": "contains(areTheyLivingNew, 'no', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Approximate date of move'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "line51",
+          "type": "divider",
+          "label": ""
+        },
+        {
+          "key": "sAddressDetails1",
+          "type": "group",
+          "label": "New address",
+          "visibleWhen": "contains(areTheyLivingNew, 'no', true)",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "Postcode_2",
+              "type": "text",
+              "label": "Postcode",
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "postcodeLength_2",
+              "type": "number",
+              "label": "postcodeLength",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "length({Postcode})",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "SelectedAddress_2",
+              "type": "select",
+              "label": "Select address",
+              "visibleWhen": "postcodeLength_2 > '4'",
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "above"
+              },
+              "options": [],
+              "selectLabel": "Select...",
+              "extensions": {
+                "achieve": {
+                  "lookup": "5f5a429c5c902",
+                  "listSource": "lookup"
+                }
+              }
+            },
+            {
+              "key": "statictext1",
+              "type": "html",
+              "label": "staticText 1",
+              "visibleWhen": "text(Postcode_2) != text('') and empty(SelectedAddress_2)",
+              "content": "<span class='info-alert-box'>\n<h4>Address not found</h4>\n<p>\n<p>Please enter the address manually.</p>\n</span>"
+            },
+            {
+              "key": "flat1_2",
+              "type": "text",
+              "label": "Flat",
+              "readOnlyWhen": "contains(SelectedAddress_2, 'select', true)",
+              "requiredMessage": "Flat is required",
+              "defaultValue": "{SelectedAddress:flat}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "house1_2",
+              "type": "text",
+              "label": "House Name / Number",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'House name / number'",
+              "defaultValue": "{SelectedAddress:house}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "street1_2",
+              "type": "text",
+              "label": "Street",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Street'",
+              "defaultValue": "{SelectedAddress:street}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "flatNumber1_2",
+              "type": "text",
+              "label": "Flat House Street",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({flat1}<>'',{flat1} + ' ' + {house1} + ' ' + {street1},{house1} + ' '+  {street1})",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "locality1_2",
+              "type": "text",
+              "label": "Locality / Village",
+              "hidden": true,
+              "readOnly": true,
+              "visibleWhen": "not contains(control, 'S_Hide_Locality', true)",
+              "requiredMessage": "Locality / village is required",
+              "defaultValue": "{RR_Ward}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "county1",
+              "type": "text",
+              "label": "County",
+              "requiredMessage": "This field is required",
+              "defaultValue": "{SelectedAddress:county}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "town1_2",
+              "type": "text",
+              "label": "Town",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Town'",
+              "defaultValue": "{SelectedAddress:town} ",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "RR_District_2",
+              "type": "text",
+              "label": "District",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "postcode1_2",
+              "type": "text",
+              "label": "Postcode",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Postcode'",
+              "defaultValue": "{SelectedAddress:postcode} ",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "customer_UCRN",
+              "type": "text",
+              "label": "ucrn",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "uprn",
+              "type": "text",
+              "label": "uprn",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "{SelectedAddress:uprn}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "PH_postcode_2",
+              "type": "text",
+              "label": "Postcode helper",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{postcode1}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "RR_Ward_2",
+              "type": "text",
+              "label": "RR_Ward",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "phPostcodeLength_2",
+              "type": "text",
+              "label": "phPostcodeLength",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "length({PH_postcode})",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "postcodeHelper1_2",
+              "type": "lookup",
+              "label": "autoLookup 1",
+              "visibleWhen": "phPostcodeLength_2 > '5'",
+              "extensions": {
+                "achieve": {
+                  "type": "autoLookup",
+                  "lookup": "5a02f3961d937",
+                  "lookupCondition": "onDisplayInputChange"
+                }
+              }
+            },
+            {
+              "key": "combinedAddress_2",
+              "type": "text",
+              "label": "combined Address",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{flat1} + ' ' + {house1} + ' ' + {street1} + ' ' + {locality1} + ' ' + {town1} + ' ' + {postcode1}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "html1_6",
+              "type": "html",
+              "label": "html 1",
+              "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+            }
+          ]
+        },
+        {
+          "key": "html24",
+          "type": "html",
+          "label": "html 24",
+          "visibleWhen": "text(Email_Address) == text('') and contains(selectAppro, 'Apply over the phone', true) or contains(product1, 'self', true)",
+          "content": "<span class=\"info-alert-box\">\n \n<p><b>Please ensure your email address has been provided in the appropriate field above or you will not be able to continue.</b></p>\n</span>"
+        },
+        {
+          "key": "html241",
+          "type": "html",
+          "label": "html 24",
+          "visibleWhen": "contains(emailAddressProvided, 'true', true)",
+          "content": "<span class=\"info-alert-box\">\n \n<p><b>Please ensure your email address has been provided in the appropriate field above or you will not be able to continue.</b></p>\n</span>"
+        },
+        {
+          "key": "html5",
+          "type": "html",
+          "label": "html 5",
+          "visibleWhen": "text(whatTypeOfTravel) != text('')",
+          "content": "<span class=\"info-alert-box\">\n \n<p><b>To reinstate transport, we require at least four weeks’ notice.</b></p>\n<p><b>For some children we may need a little longer to put them back on transport - this is dependent on their needs.</b></p>\n<p><b>We will contact you to advise you of the outcome during this period.</b></p>\n</span>"
+        },
+        {
+          "key": "emailAddressProvided",
+          "type": "text",
+          "label": "Email Address provided",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{product1} icontains 'self' and {Email_Address} is ''",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "bOemail1",
+          "type": "text",
+          "label": "bOemail1",
+          "hidden": true,
+          "readOnly": true,
+          "visibleWhen": "text(whatTypeOfTravel) != text('')",
+          "requiredMessage": "This field is required",
+          "defaultValue": "janie.goodman@nottscc.gov.uk, linda.blaney@nottscc.gov.uk",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html32",
+          "type": "html",
+          "label": "html 32",
+          "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+        },
+        {
+          "key": "emailForStage",
+          "type": "text",
+          "label": "emailForStage",
+          "hidden": true,
+          "readOnly": true,
+          "hint": "This is hidden and will be used to resolve the issue where the advisors email address is being populated into the customer address in stage 2 (see guidance below)",
+          "requiredMessage": "This field is required",
+          "defaultValue": "{Email_Address}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        }
+      ],
+      "visibleWhen": "text(lookedAfter) != text('') or contains(selectAppro, 'Change1', true) or contains(backOffice, 'yes', true) or contains(outcome, 'back office', true) or text(whatTypeOfTravel) != text('')",
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_4526688c_70ec_408d_ad65_dc2519dea60a",
+      "title": "Back office",
+      "fields": [
+        {
+          "key": "studentdob2",
+          "type": "date",
+          "label": "Student Date of Birth",
+          "visibleWhen": "contains(backOffice, 'yes', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Student Date of Birth'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "whichDistrictDoes",
+          "type": "select",
+          "label": "Select the relevant District",
+          "visibleWhen": "contains(selectAppro, 'Change1', true)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Select the relevant District'",
+          "defaultValue": [],
+          "layout": {
+            "labelPosition": "above"
+          },
+          "options": [
+            {
+              "value": "Ashfield and Mansfield",
+              "label": "Ashfield and Mansfield"
+            },
+            {
+              "value": "Broxtowe, Gedling and Rushcliffe",
+              "label": "Broxtowe, Gedling and Rushcliffe"
+            },
+            {
+              "value": "Newark, Sherwood and Bassetlaw",
+              "label": "Newark, Sherwood and Bassetlaw"
+            }
+          ],
+          "selectLabel": "Select..."
+        },
+        {
+          "key": "natureOfEnquiry",
+          "type": "textarea",
+          "label": "Nature of enquiry",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Nature of enquiry'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "sLa",
+          "type": "text",
+          "label": "Timescale",
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "3-5 working days",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "dOBInteg",
+          "type": "text",
+          "label": "DOB integration",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "dateFormat({studentdob2},'dd/MM/yyyy')",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "bOemail2",
+          "type": "text",
+          "label": "bOemail",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "if({whichDistrictDoes} icontains 'Ashfield and Mansfield','icdsehcMandAlocality@nottscc.gov.uk',\nif({whichDistrictDoes} icontains 'Broxtowe, Gedling and Rushcliffe','icdsehcBGRlocality@nottscc.gov.uk',\nif({whichDistrictDoes} icontains 'Newark, Sherwood and Bassetlaw','icdsehcBandNSlocality@nottscc.gov.uk')))\n",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "underOrPostSummary",
+          "type": "text",
+          "label": "Under or Post summary field",
+          "hidden": true,
+          "readOnly": true,
+          "hint": "Used for the back office stage summary fields",
+          "summary": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "if({isTheStudentIn} icontains 'U16','Under 16: ' + {combinedName} + ' ' + {dOBInteg} ,\nif({isTheStudentIn} icontains 'P16','Post 16: ' + {combinedName} + ' ' + {dOBInteg},''))",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "bOemail4",
+          "type": "text",
+          "label": "bOemail4",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "if({areYouChasing} icontains 'Chasing an application / letter', 'transport.solutions@nottscc.gov.uk', \nif({areYouChasing} icontains 'Anything else', 'sen.travel@nottscc.gov.uk', ''))",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html34",
+          "type": "html",
+          "label": "html 34",
+          "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+        }
+      ],
+      "visibleWhen": "contains(selectAppro, 'Change1', true) or contains(outcome, 'back office', true) or contains(backOffice, 'yes', true)",
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_cea0d6a1_ceb5_4b00_9352_e3aa968ddb34",
+      "title": "Transport details",
+      "fields": [
+        {
+          "key": "html29",
+          "type": "html",
+          "label": "html 29",
+          "content": "<span class=\"info-alert-box\">\n <p>The start date must have been agreed with the school.</p>  <p>Transport for transition visits is not provided by Nottinghamshire County Council.</p> \n</span>"
+        },
+        {
+          "key": "dateRequiredFrom",
+          "type": "date",
+          "label": "Travel assistance required from",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Travel assistance required from'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "requiredUntil",
+          "type": "date",
+          "label": "Travel assistance required until",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Travel assistance required until'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html15",
+          "type": "html",
+          "label": "html 15",
+          "visibleWhen": "contains(typeOfApplication, 'Post 16', true)",
+          "content": "<span class=\"info-alert-box\">\n <p>\nSelect the day, the arrival and departure times required and click 'Add request' to add to the list.</p>\n<p>Select all the days and times you require transport or check the box below if you have not yet received your timetable.</p>\n</span>"
+        },
+        {
+          "key": "html33",
+          "type": "html",
+          "label": "html 33",
+          "visibleWhen": "contains(typeOfApplication, 'Under 16', true)",
+          "content": "<span class=\"info-alert-box\">\n \n<p>Select the day, the arrival and departure times required and click 'Add request' to add to the list.</p>\n<p>Select all the days and times you require transport.</p><p>If the customer doesn't know the times, select 'Full time Mon - Friday' in the 'Day of Week' option below.</p>\n</span>"
+        },
+        {
+          "key": "collegeTimetableNo",
+          "type": "checkbox",
+          "label": "Do you know the college timetable?",
+          "visibleWhen": "contains(typeOfApplication, 'Post 16', true)",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "defaultValue": false,
+          "extensions": {
+            "achieve": {
+              "type": "checkbox",
+              "tickedValue": "College timetable not yet known"
+            }
+          }
+        },
+        {
+          "key": "dayOfWeek",
+          "type": "repeater",
+          "label": "Day of week",
+          "visibleWhen": "text(collegeTimetableNo) == text('')",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "addLabel": "Add Request",
+          "removeLabel": "Remove",
+          "minItems": 1,
+          "minItemsMessage": "Not enough entries",
+          "children": [
+            {
+              "key": "select1",
+              "type": "select",
+              "label": "Day of the week",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Day of the week'",
+              "defaultValue": [],
+              "layout": {
+                "labelPosition": "above"
+              },
+              "options": [
+                {
+                  "value": "Full time Monday to Friday",
+                  "label": "Full time Monday to Friday"
+                },
+                {
+                  "value": "Monday",
+                  "label": "Monday"
+                },
+                {
+                  "value": "Tuesday",
+                  "label": "Tuesday"
+                },
+                {
+                  "value": "Wednesday",
+                  "label": "Wednesday"
+                },
+                {
+                  "value": "Thursday",
+                  "label": "Thursday"
+                },
+                {
+                  "value": "Friday",
+                  "label": "Friday"
+                }
+              ],
+              "selectLabel": "Select..."
+            },
+            {
+              "key": "timeOfArrival",
+              "type": "time",
+              "label": "Time of arrival at school/college",
+              "hint": "This is in the 24 hour clock format",
+              "requiredWhen": "not contains(select1, 'Full time Monday to Friday', true)",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "timeOfDeparture",
+              "type": "time",
+              "label": "Time of departure from school/college",
+              "hint": "This is in the 24 hour clock format",
+              "requiredWhen": "not contains(select1, 'Full time Monday to Friday', true)",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "html1_7",
+              "type": "html",
+              "label": "html 1",
+              "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+            }
+          ]
+        },
+        {
+          "key": "html35",
+          "type": "html",
+          "label": "html 35",
+          "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+        }
+      ],
+      "visibleWhen": "text(typeOfApplication) != text('') and contains(product1, 'service', true) or contains(product1, 'self', true) and contains(emailAddressProvided, 'false', true) and not contains(areYou, 'Reinstating existing travel', true)",
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_df4cda52_94f3_457b_b2a4_95dfbd01090e",
+      "title": "Health conditions",
+      "fields": [
+        {
+          "key": "html11",
+          "type": "html",
+          "label": "html 11",
+          "content": "<span class=\"info-alert-box\">\n<h4>Medical intervention</h4>\n<p>\n<p>Medical intervention is not normally provided on home to school/college transport, however if you feel intervention may be required, you will need to provide an up to date copy of the student’s Health Care Plan and risk assessment.</p>\n<p>This must be dated within the last year and signed by a healthcare professional.</p>\n<p>This will be considered to ascertain whether additional support will be required on the student's journey to school/college.</p>\n    \n</span>"
+        },
+        {
+          "key": "healthConditions",
+          "type": "checkboxes",
+          "label": "Health conditions",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Health conditions'",
+          "defaultValue": [],
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "Hearing impairment",
+              "label": "Hearing impairment"
+            },
+            {
+              "value": "Learning difficulties",
+              "label": "Learning difficulties"
+            },
+            {
+              "value": "Mobility impairment",
+              "label": "Mobility impairment"
+            },
+            {
+              "value": "Physical or neurological impairment",
+              "label": "Physical or neurological impairment"
+            },
+            {
+              "value": "Social emotional & mental health",
+              "label": "Social emotional & mental health"
+            },
+            {
+              "value": "Speech & language difficulties",
+              "label": "Speech & language difficulties"
+            },
+            {
+              "value": "Visual impairment",
+              "label": "Visual impairment"
+            },
+            {
+              "value": "Other (please specify)",
+              "label": "Other (please specify)"
+            }
+          ]
+        },
+        {
+          "key": "pleaseProvide",
+          "type": "textarea",
+          "label": "Please provide detailed information for the health conditions you have ticked",
+          "visibleWhen": "text(healthConditions) != text('')",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Please provide detailed information for the health conditions you have ticked'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "mobility",
+          "type": "checkboxes",
+          "label": "Please indicate if any of these criteria apply to your child ",
+          "visibleWhen": "contains(healthConditions, 'Mobility impairment', true)",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "My child is unable to walk short distances (up to 400m)",
+              "label": "Unable to walk short distances (up to 400m)"
+            },
+            {
+              "value": "My Child is unable to travel/walk when accompanied by an adult",
+              "label": "Unable to travel/walk when accompanied by an adult"
+            },
+            {
+              "value": "My child is unable to use public transport when accompanied",
+              "label": "Unable to use public transport when accompanied"
+            },
+            {
+              "value": "My child needs to travel in a wheelchair",
+              "label": "Needs to travel in a wheelchair"
+            }
+          ]
+        },
+        {
+          "key": "otherDetails",
+          "type": "textarea",
+          "label": "Please provide detailed information for the mobility conditions you have ticked",
+          "visibleWhen": "text(mobility) != text('')",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Please provide detailed information for the mobility conditions you have ticked'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html18",
+          "type": "html",
+          "label": "html 18",
+          "content": "<span class=\"info-alert-box\">\n<p>Eligibility for travel assistance will be based on the information provided on this form. You may be asked to give details to support the statements you have selected above. Please attach any supporting evidence from a relevant professional below.</p> \n \n<p>If you are unable to upload the relevant documents you can email or post as below: \n \n<p><b>Please ensure that you include your child's full name, date of birth and school attended. </b></p>\n\n<p> Email: sen.travel@nottscc.gov.uk \n<p>Or post to:\n<p> Nottinghamshire County Council<br>Transport and Travel services<br>County Hall<br>West Bridgford<br>Nottingham<br>NG2 7QP</p><strong>\n<font color=\"red\">Please note that you do not have to send the Student's Education Health and Care Plan (EHCP).</font></strong></p>\n</span>"
+        },
+        {
+          "key": "html43",
+          "type": "html",
+          "label": "html 43",
+          "content": "<span class=\"info-alert-box\"><br><br>\n<p>If your child has a medical condition which requires intervention by the crew whilst travelling, an up to date care plan for transport will be required before transport can be procured.</p>\n<p>Most young people will travel on arranged home to school/college transport on a 999 protocol. This is a first aid and a call will be made to the emergency services by the transport crew, where appropriate.</p>\n</span>"
+        },
+        {
+          "key": "walkingDistance",
+          "type": "textarea",
+          "label": "Additional details to support your application",
+          "visibleWhen": "text(healthConditions) != text('')",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Additional details to support your application'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "suppDocs",
+          "type": "file",
+          "label": "Supporting documents",
+          "visibleWhen": "text(healthConditions) != text('')",
+          "requiredWhen": "text(unableToUpload) == text('')",
+          "requiredMessage": "This field is required",
+          "validation": {
+            "maxFiles": 4,
+            "maxFilesMessage": "You can upload a maximum of _max_files_ files.",
+            "maxFileSizeMb": 5,
+            "maxFileSizeMessage": "_file_name_ is _file_size_ and too large. Please upload files less than _max_size_."
+          },
+          "layout": {
+            "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "upload"
+            }
+          }
+        },
+        {
+          "key": "unableToUpload",
+          "type": "checkbox",
+          "label": "Are you able to upload documents?",
+          "visibleWhen": "text(healthConditions) != text('')",
+          "requiredMessage": "This field is required",
+          "defaultValue": [],
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "checkbox",
+              "tickedValue": "I am unable to upload documents but will send them in the post"
+            }
+          }
+        },
+        {
+          "key": "html12",
+          "type": "html",
+          "label": "html 12",
+          "visibleWhen": "contains(product1, 'service', true) and text(healthConditions) != text('')",
+          "content": "<span class=\"info-alert-box\">\n<h4>Note to Advisor</h4>\n<p>\n<p>Select the checkbox above if the customer wishes to post in supporting evidence (address above).</p>\n<p>This is not mandatory but will help when processing the application.</p>\n</span>"
+        },
+        {
+          "key": "html36",
+          "type": "html",
+          "label": "html 36",
+          "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+        }
+      ],
+      "visibleWhen": "text(typeOfApplication) != text('') and contains(product1, 'service', true) or contains(product1, 'self', true) and contains(emailAddressProvided, 'false', true) and not contains(areYou, 'Reinstating existing travel', true)",
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_02b984d4_8611_48c4_9cfa_3458876f55d0",
+      "title": "Wheelchair",
+      "fields": [
+        {
+          "key": "html2",
+          "type": "html",
+          "label": "html 2",
+          "content": "<span class=\"info-alert-box\">\n<p>In order to procure appropriate transport, you will need to provide details of your childs wheelchair.</p>\n<p>This information should be available from the wheelchair itself or through wheelchair services.</p>\n</span>"
+        },
+        {
+          "key": "manufacturer",
+          "type": "text",
+          "label": "Manufacturer",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Manufacturer'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "model",
+          "type": "text",
+          "label": "Model",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Model'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "unladenWeight",
+          "type": "text",
+          "label": "Unladen weight (kgs)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Unladen weight (kgs)'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "lengthcms",
+          "type": "text",
+          "label": "Length (cms)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Length (cms)'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "widthcms",
+          "type": "text",
+          "label": "Width (cms)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Width (cms)'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "heightcms",
+          "type": "text",
+          "label": "Height (cms)",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Height (cms)'",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "controls1",
+          "type": "text",
+          "label": "Control the af:if",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "model",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html37",
+          "type": "html",
+          "label": "html 37",
+          "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+        }
+      ],
+      "visibleWhen": "contains(mobility, 'My child needs to travel in a wheelchair', true) and contains(typesOfTravelAsst, 'Home to school/college transport from the Council (normally provided to and from a pick-up point)', true)",
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_8fd4cd6f_00ad_4631_88aa_f4c62ad98d1f",
+      "title": "Additional information",
+      "fields": [
+        {
+          "key": "html8",
+          "type": "html",
+          "label": "html 8",
+          "content": "<span class=\"info-alert-box\">\n<p>Our aim is to provide suitable travel arrangements that meet a student's needs.</p>\n<p>To enable us to do so please provide us with any information which may assist us, for example, taking a favourite toy or listening to music. Are there any behavioural issues or triggers that may affect transport for the young person, including any strategies to deal with issues whilst travelling?</p>\n</span>"
+        },
+        {
+          "key": "anyOtherInformatio",
+          "type": "textarea",
+          "label": "Any other information",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html42",
+          "type": "html",
+          "label": "html 42",
+          "content": "<span class=\"info-alert-box\"><br>\n<h4>Additional equipment</h4>\n<p>\n<p>Home to school transport accommodates the young person and their school bag.</p>\n<p>Any other equipment including medical equipment that the young person requires will need to be listed for us to consider if we are able to transport it.</p>\n<p>Please document any equipment below.</p>\n</span>"
+        },
+        {
+          "key": "additionalEquipment",
+          "type": "textarea",
+          "label": "Additional equipment",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html38",
+          "type": "html",
+          "label": "html 38",
+          "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+        }
+      ],
+      "visibleWhen": "contains(typesOfTravelAsst, 'Home to school/college transport from the Council (normally provided to and from a pick-up point)', true)",
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_5a5afbbe_331d_4848_ae8f_3ac02baf83a0",
+      "title": "Declaration",
+      "fields": [
+        {
+          "key": "html9",
+          "type": "html",
+          "label": "html 9",
+          "visibleWhen": "contains(product1, 'service', true)",
+          "content": "<span class=\"info-alert-box\">\n<p>Before submitting the request, read the T&Cs to the customer and ensure they accept them.</p>\n</span>"
+        },
+        {
+          "key": "html10",
+          "type": "html",
+          "label": "html 10",
+          "content": "<span class=\"info-alert-box\">\n<h4>Terms and Conditions</h4>\n<br>\n<ul>\n  <li>The information I have provided is correct to the best of my knowledge .</li>\n  <hr>\n  <li>My child lives in Nottinghamshire.</li>\n   <hr>\n  <li>I understand that my child’s information may be shared with operators for the purposes of loading lists.</li>\n   <hr>\n  <li>I understand that my application will be processed within the published timescales providing Transport and Services have all of the relevant information needed to procure appropriate travel.</li>\n   <hr>\n  <li>I understand that my application will be processed according to the relevant policy on the NCC website.</li>\n   <hr>\n  <li>I understand that I will be wholly responsible for all costs associated with my child’s travel to education provision whilst this application is being processed.</li>\n</ul>\n</span>"
+        },
+        {
+          "key": "checkbox3",
+          "type": "checkbox",
+          "label": "Do you understand and agree to the terms and conditions?",
+          "required": true,
+          "requiredMessage": "Error: Please complete the field for 'Do you understand and agree to the terms and conditions?'",
+          "defaultValue": [],
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "checkbox",
+              "tickedValue": "I confirm that I have read the above declaration and agree to the terms and conditions"
+            }
+          }
+        },
+        {
+          "key": "html22",
+          "type": "html",
+          "label": "html 22",
+          "visibleWhen": "contains(transportNeeded, 'September', true)",
+          "content": "<span class=\"info-alert-box\">\n<p>Applications for the start of the academic year in September are processed throughout July and August.</p>\n<p>As soon as your application has been processed you will receive an email with the outcome. Please do not contact us regarding the progress of your application. </p>\n<P>You will be responsible for all of the costs of travel during the processing time. </p>\n    <p>Please note that for the purposes of compiling boarding lists, Transport and Travel Services will share the names of pupils and their boarding/alighting points with transport operators and contractors. </p>\n \n</span>"
+        },
+        {
+          "key": "html23",
+          "type": "html",
+          "label": "html 23",
+          "visibleWhen": "contains(checkbox3, 'I confirm that I have read the above declaration and agree to the terms and conditions', true)",
+          "content": "<span class=\"info-alert-box\">\n<h4>Timescales for contact</h4>\n<p>\n <ul>\n<li>Applications for the next academic year will be processed throughout July and August. We will contact you by email with the outcome of your application and any subsequent travel arrangements. Please do not contact us for an update.</li> \n<li>Applications for the current academic year will be processed within 20 school days. We will contact you by email. Please do not contact us for an update.</li> \n         </ul>\n     \n</span>"
+        },
+        {
+          "key": "summaryField",
+          "type": "text",
+          "label": "Summary field",
+          "hidden": true,
+          "readOnly": true,
+          "summary": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{studentName} + ' | ' + {dob1} + ' | ' + {schoolCollege}  + ' | ' + {schoolYearSummary}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "dob1",
+          "type": "text",
+          "label": "dob1",
+          "hidden": true,
+          "readOnly": true,
+          "hint": "used to populate summary field with DOB",
+          "requiredMessage": "This field is required",
+          "defaultValue": "dateFormat({dOB}, 'dd/MM/yyyy') ",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "studentName",
+          "type": "text",
+          "label": "student name",
+          "hidden": true,
+          "readOnly": true,
+          "hint": "for summary field",
+          "requiredMessage": "This field is required",
+          "defaultValue": "{combinedName1}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "schoolYearSummary",
+          "type": "text",
+          "label": "School Year summary",
+          "hidden": true,
+          "readOnly": true,
+          "hint": "Used to populate Summary field",
+          "requiredMessage": "This field is required",
+          "defaultValue": "if({transportNeeded} icontains 'September', 'Next year', 'Current year','')",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "html39",
+          "type": "html",
+          "label": "html 39",
+          "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+        }
+      ],
+      "visibleWhen": "text(typeOfApplication) != text('') and contains(product1, 'service', true) or contains(product1, 'self', true) and contains(emailAddressProvided, 'false', true) and not contains(areYou, 'Reinstating existing travel', true)",
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_671a7bda_bfab_43fa_80cc_6db3bfa17fb3",
+      "title": "Classify",
+      "fields": [
+        {
+          "key": "ARNIE",
+          "type": "repeater",
+          "label": "ARNIE",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "popup"
+          },
+          "addLabel": "Send e-mail / save and continue",
+          "removeLabel": "Remove",
+          "minItems": 0,
+          "minItemsMessage": "Not enough entries",
+          "children": [
+            {
+              "key": "First_Name_2",
+              "type": "text",
+              "label": "First_Name",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "Surname_2",
+              "type": "text",
+              "label": "Surname",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "Email_Address_2",
+              "type": "text",
+              "label": "Email address",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "emailName",
+              "type": "text",
+              "label": "{switchName}",
+              "summary": true,
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for '{switchName}'",
+              "defaultValue": "if({arnieEmailTemplateListing:label} icontains 'Forward to department','',{First_Name} +' ' + {Surname})",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "switchName",
+              "type": "text",
+              "label": "Switch name",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({arnieEmailTemplateListing:label} icontains 'Forward to department','Name of the person you are forwarding this e-mail to','Recipients name') ",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "Phone_Number_2",
+              "type": "text",
+              "label": "Phone_Number",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "Mobile_Number_2",
+              "type": "text",
+              "label": "Mobile_Number",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "ARNIE_Email_Address",
+              "type": "text",
+              "label": "{switchEmail}",
+              "hint": "Separate multiple recipients with a comma",
+              "summary": true,
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for '{switchEmail}'",
+              "defaultValue": "if({arnieEmailTemplateListing:label} icontains 'Forward to department','',{Email_Address})",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "switchEmail",
+              "type": "text",
+              "label": "switch email",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({arnieEmailTemplateListing:label} icontains 'Forward to department','E-mail address of the person you are forwarding this e-mail to','Recipients e-mail address') ",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "ARNIECc",
+              "type": "text",
+              "label": "Cc",
+              "hint": "you can enter multiple email addresses separated with a comma",
+              "summary": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "arnieEmailTemplateListing",
+              "type": "select",
+              "label": "Choose template",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Choose template'",
+              "defaultValue": [
+                "6"
+              ],
+              "layout": {
+                "labelPosition": "above"
+              },
+              "options": [],
+              "selectLabel": "Select...",
+              "extensions": {
+                "achieve": {
+                  "lookup": "58ff1be3468db",
+                  "listSource": "lookup"
+                }
+              }
+            },
+            {
+              "key": "arnieTemplate",
+              "type": "text",
+              "label": "arnieTemplate",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{arnieEmailTemplateListing}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "upload",
+              "type": "file",
+              "label": "Add documents here",
+              "requiredMessage": "This Field Is Required",
+              "validation": {
+                "maxFiles": 1,
+                "maxFilesMessage": "You can upload a maximum of _max_files_ files.",
+                "maxFileSizeMb": 3,
+                "maxFileSizeMessage": "_file_name_ is _file_size_ and too large. Please upload files less than _max_size_."
+              },
+              "layout": {
+                "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "upload"
+                }
+              }
+            },
+            {
+              "key": "html4_3",
+              "type": "html",
+              "label": "html 4",
+              "visibleWhen": "contains(label(arnieEmailTemplateListing), 'forward to department', true)",
+              "content": "<span class=\"info-alert-box\">\n<ul>\n    <li>Click on the message tab to see your customers original email.\n    <li>Copy and paste your customers email.\n    <li>If there are any attachments save these to your desktop and re-attach to the form.\n    <li>Reply to your customer if not already done.\n</ul>\n</span>"
+            },
+            {
+              "key": "html5_3",
+              "type": "html",
+              "label": "html 5",
+              "visibleWhen": "contains(label(arnieEmailTemplateListing), 'BCB - BB1D', true)",
+              "content": "<span class=\"info-alert-box\">\n<h3>Remember to attach the BB1D application form</h3>\n<ul>\n    <li>Click on the 'Download BB1D application form' button.\n    <li>Locate the downloaded file in your 'Downloads' folder.\n    <li>Drag & drop the file over the 'Add documents here' <b>or</b> Click 'Upload' and locate the file.\n</ul>\n</span>​"
+            },
+            {
+              "key": "html7_2",
+              "type": "html",
+              "label": "html 7",
+              "visibleWhen": "text(arnieEmailTemplateListing) != text('')",
+              "content": "<span class=\"info-alert-box\">\n<p><b>To start a new paragraph</b></p>\n\n<p><b>press 'Enter'.</b></p>\n\n<p><b>followed by 'Space'.</b></p>\n\n<p><b>followed by 'Enter'.</b></p>\n\n<p><b>When forwarding customer emails to departments please use the Clear formatting option, you can do this by selecting the Format drop down option located above the box that is used to type out email responses, once you have selected the Format drop down you will see an option called Clear formatting.</b></p>\n\n<p><b>You will need to highlight the email content before selecting this option.</b></p>\n\n</span>"
+            },
+            {
+              "key": "html3_4",
+              "type": "html",
+              "label": "html 3",
+              "content": "<span class=\"info-alert-box\">\n<p>Use the Switchboard database to assist with forwarding e-mails to departments.</p>\n\n<p><b>Do not give out individual workers phone numbers or email addresses - please only provide the team contact information!</b></p>\n    \n<a href=\"http://intranetapps2.nottscc.gov.uk/switchboard/\" target=\"_blank\" class=\"btn btn-success green-b\">Switchboard databases</a> \n\n</span>"
+            },
+            {
+              "key": "selectTheDistrict",
+              "type": "select",
+              "label": "Select the district",
+              "visibleWhen": "contains(processName, 'Highways', true) and contains(arnieTemplate, '30', true)",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Select the district'",
+              "defaultValue": [],
+              "layout": {
+                "labelPosition": "above"
+              },
+              "options": [
+                {
+                  "value": "Ashfield",
+                  "label": "Ashfield"
+                },
+                {
+                  "value": "Bassetlaw",
+                  "label": "Bassetlaw"
+                },
+                {
+                  "value": "Broxtowe",
+                  "label": "Broxtowe"
+                },
+                {
+                  "value": "Gedling",
+                  "label": "Gedling"
+                },
+                {
+                  "value": "Mansfield",
+                  "label": "Mansfield"
+                },
+                {
+                  "value": "Newark and Sherwood",
+                  "label": "Newark and Sherwood"
+                },
+                {
+                  "value": "Rushcliffe",
+                  "label": "Rushcliffe"
+                }
+              ],
+              "selectLabel": "Select..."
+            },
+            {
+              "key": "html8_2",
+              "type": "html",
+              "label": "html 8",
+              "visibleWhen": "contains(processName, 'Highways', true) and contains(arnieTemplate, '30', true)",
+              "content": "<span class=\"info-alert-box\">\n<p>Use the Switchboard database to assist with forwarding e-mails to departments.</p>\n\n<br><br>\n\n<p><b>Ensure that you are including the date and time that we received the customer email. This helps VIA investigate the report as contact could have been made with the customer after the customer had sent the email.</b></p>\n    \n</span>\n"
+            },
+            {
+              "key": "html1_8",
+              "type": "html",
+              "label": "html 1",
+              "content": "<h3>E-mail preview</h3>\n<p>Dear {emailName},</p>\n <br>\n"
+            },
+            {
+              "key": "interractionReference",
+              "type": "text",
+              "label": "Interraction reference",
+              "hidden": true,
+              "readOnly": true,
+              "visibleWhen": "text(1) == text(2)",
+              "requiredMessage": "This field is required",
+              "defaultValue": "+'Your reference number for this enquiry is '+ {reference}",
+              "layout": {
+                "labelPosition": "hidden"
+              }
+            },
+            {
+              "key": "greetingLine",
+              "type": "textarea",
+              "label": "Greeting line",
+              "visibleWhen": "not contains(arnieTemplate, '13', true)",
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({workspace1}='Inbox','Thank you for your e-mail.',if({workspace1}='Phone Team','Thank you for your enquiry, please find the information you requested below.','Thank you for contacting the Customer Service Centre'))",
+              "layout": {
+                "labelPosition": "hidden"
+              }
+            },
+            {
+              "key": "highwaysNameForArnie",
+              "type": "text",
+              "label": "Highways name for arnie",
+              "readOnly": true,
+              "visibleWhen": "contains(arnieEmailTemplateListing, '16', true) or contains(arnieEmailTemplateListing, '17', true) or contains(arnieEmailTemplateListing, '39', true)",
+              "requiredMessage": "This field is required",
+              "defaultValue": "{formNameForArnie}",
+              "layout": {
+                "labelPosition": "hidden"
+              }
+            },
+            {
+              "key": "emailContent",
+              "type": "richText",
+              "label": "Main email body",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{arnieEmailTemplateListing:EmailContent}",
+              "layout": {
+                "labelPosition": "hidden"
+              }
+            },
+            {
+              "key": "html2_7",
+              "type": "html",
+              "label": "html 2",
+              "content": "<p>\nFor further information and advice on all County Council services please visit our website at http://www.nottinghamshire.gov.uk</p>\n \n<p>\nYours sincerely,</p>\n<br><p>{userFirstName}<br>\n \nCustomer Services<br>\nNottinghamshire County Council\n<br><br>\n{upload}</p>"
+            },
+            {
+              "key": "customerdetailsFWD",
+              "type": "textarea",
+              "label": "CustomerdetailsFWD",
+              "hidden": true,
+              "readOnly": true,
+              "visibleWhen": "contains(label(arnieEmailTemplateListing), 'Forward to department', true)",
+              "requiredMessage": "This field is required",
+              "defaultValue": "'Customers details'+'\\n'\n+'----'+'\\n'\n+'\\n'\n+'Customer name: '+{First_Name}+' '+{Surname}+'\\n'\n+'Tel: '+{Phone_Number}+' '+{Mobile_Number}+'\\n'\n+'Email Address: '+{Email_Address}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "sendTheEmail",
+              "type": "button",
+              "label": "Send email",
+              "visibleWhen": "if(ARNIE_Email_Address == null, false, ARNIE_Email_Address matches '.+\\\\@.+\\\\..+') and text(label(arnieEmailTemplateListing)) != text('') and not contains(label(arnieEmailTemplateListing), 'Forward to department', true) or if(ARNIE_Email_Address == null, false, ARNIE_Email_Address matches '.+\\\\@.+\\\\..+') and contains(label(arnieEmailTemplateListing), 'Forward to department', true) and text(originalEmail) != text('')",
+              "layout": {
+                "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "button",
+                  "action": "myFunction();\nfunction myFunction() {\n  document.getElementById(\"Name\").value = \"Send email has been clicked\";\n\n}",
+                  "lookup": [
+                    "59fc80facb72d"
+                  ]
+                }
+              }
+            },
+            {
+              "key": "Name",
+              "type": "text",
+              "label": "Name",
+              "hidden": true,
+              "readOnly": true,
+              "required": true,
+              "requiredMessage": "You must click on 'Send Email'",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "html6_2",
+              "type": "html",
+              "label": "html 6",
+              "visibleWhen": "text(ARNIE_Email_Address) == text('')",
+              "content": "<span class=\"warning-alert-box\">\n<p>You have not entered an email address yet</p>\n    </span>"
+            },
+            {
+              "key": "arnieEmailId",
+              "type": "number",
+              "label": "Id",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{arnieEmailTemplateListing:name}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "lookupEmailTemplateDetail",
+              "type": "lookup",
+              "label": "autoLookup 1",
+              "extensions": {
+                "achieve": {
+                  "type": "autoLookup",
+                  "lookup": "58ff46714806d",
+                  "lookupCondition": "onDisplayInputChange"
+                }
+              }
+            },
+            {
+              "key": "line1",
+              "type": "divider",
+              "label": ""
+            },
+            {
+              "key": "summarise",
+              "type": "textarea",
+              "label": "Summarise the enquiry",
+              "hint": "This is for reporting purposes",
+              "visibleWhen": "contains(workspace1, 'inbox', true)",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Summarise the enquiry'",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "actionTaken",
+              "type": "checkboxes",
+              "label": "Action taken?",
+              "visibleWhen": "contains(workspace1, 'inbox', true)",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Action taken?'",
+              "defaultValue": [],
+              "layout": {
+                "labelPosition": "above",
+                "displayStyle": "vertical"
+              },
+              "options": [
+                {
+                  "value": "Info\\Prov web",
+                  "label": "Info provided via web"
+                },
+                {
+                  "value": "infoProv firmstep",
+                  "label": "Info provided via Firmstep"
+                },
+                {
+                  "value": "BOH",
+                  "label": "Back office submitted"
+                },
+                {
+                  "value": "referral/update",
+                  "label": "Contact/update completed"
+                },
+                {
+                  "value": "literature request",
+                  "label": "Literature requested"
+                },
+                {
+                  "value": "reported",
+                  "label": "Highways issue reported"
+                },
+                {
+                  "value": "Unable",
+                  "label": "Unable to resolve - Further info required from customer"
+                },
+                {
+                  "value": "Signposted",
+                  "label": "Signposted - None NCC service"
+                }
+              ]
+            },
+            {
+              "key": "html9_3",
+              "type": "html",
+              "label": "html 9",
+              "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+            },
+            {
+              "key": "returnUserByID",
+              "type": "text",
+              "label": "Return user by ID",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{user_ID}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "userList",
+              "type": "lookup",
+              "label": "autoLookup 1",
+              "extensions": {
+                "achieve": {
+                  "type": "autoLookup",
+                  "lookup": "61b0b5815862f",
+                  "lookupCondition": "onDisplayInputChange"
+                }
+              }
+            },
+            {
+              "key": "userFirstName",
+              "type": "text",
+              "label": "User first name",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{userList:userFirstName}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            }
+          ]
+        },
+        {
+          "key": "emailCount",
+          "type": "text",
+          "label": "email count",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "count({ARNIE/arnieEmailTemplateListing}) ",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "classifyInterraction",
+          "type": "repeater",
+          "label": "Classify your interraction",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "addLabel": "Add classification",
+          "removeLabel": "Remove",
+          "minItems": 1,
+          "minItemsMessage": "Not enough entries",
+          "children": [
+            {
+              "key": "statictext1_2",
+              "type": "html",
+              "label": "staticText 1",
+              "content": "<span class=\"info-alert-box\">\n<h4>Classify your call</h4>\n    \n</span>"
+            },
+            {
+              "key": "classify",
+              "type": "radio",
+              "label": "Classify the interraction",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Classify the interraction'",
+              "layout": {
+                "labelPosition": "above",
+                "displayStyle": "vertical"
+              },
+              "options": [],
+              "extensions": {
+                "achieve": {
+                  "lookup": "57f244cf0193c",
+                  "listSource": "lookup"
+                }
+              }
+            },
+            {
+              "key": "topFormName",
+              "type": "text",
+              "label": "Top form name",
+              "hidden": true,
+              "readOnly": true,
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Classify the interraction'.",
+              "defaultValue": "{top_form_name}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "topFormID",
+              "type": "text",
+              "label": "Top form ID",
+              "hidden": true,
+              "readOnly": true,
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Top form ID',",
+              "defaultValue": "{top_form_id}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "parentFormName",
+              "type": "text",
+              "label": "Parent form name",
+              "hidden": true,
+              "readOnly": true,
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Parent form name'.",
+              "defaultValue": "{parent_form_name}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "parentFormID",
+              "type": "text",
+              "label": "Parent form ID",
+              "hidden": true,
+              "readOnly": true,
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Parent form ID'.",
+              "defaultValue": "{parent_form_id}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "reporting1",
+              "type": "text",
+              "label": "reporting1",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "Error: Please complete the field for 'reporting1'",
+              "defaultValue": "{reporting_1}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "reporting2",
+              "type": "text",
+              "label": "reporting2",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "Error: Please complete the field for 'reporting2'",
+              "defaultValue": "{reporting_2}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "reporting3",
+              "type": "text",
+              "label": "reporting3",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "Error: Please complete the field for 'reporting3'",
+              "defaultValue": "{reporting_3}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "reporting4",
+              "type": "text",
+              "label": "reporting4",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "Error: Please complete the field for 'reporting4'",
+              "defaultValue": "{reporting_4}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "reporting5",
+              "type": "textarea",
+              "label": "Reporting 5",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "Error: Please complete the field for 'reporting5'",
+              "defaultValue": "{reporting_5}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "html1_9",
+              "type": "html",
+              "label": "html 1",
+              "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+            }
+          ]
+        },
+        {
+          "key": "socialMediaQuestions",
+          "type": "group",
+          "label": "Social Media Questions",
+          "visibleWhen": "contains(Session_area, 'Online enquiries', true)",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "whatAreYouWorking",
+              "type": "radio",
+              "label": "What are you working on?",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'What are you working on?'",
+              "layout": {
+                "labelPosition": "above",
+                "displayStyle": "vertical"
+              },
+              "options": [
+                {
+                  "value": "Caseviewer",
+                  "label": "Caseviewer"
+                },
+                {
+                  "value": "Social media",
+                  "label": "Social media"
+                }
+              ]
+            },
+            {
+              "key": "whichPlatform",
+              "type": "radio",
+              "label": "Which platform?",
+              "visibleWhen": "contains(whatAreYouWorking, 'Social media', true)",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Which platform?'",
+              "layout": {
+                "labelPosition": "above",
+                "displayStyle": "vertical"
+              },
+              "options": [
+                {
+                  "value": "Facebook",
+                  "label": "Facebook"
+                },
+                {
+                  "value": "Twitter",
+                  "label": "X (Twitter)"
+                },
+                {
+                  "value": "LinkedIn",
+                  "label": "LinkedIn"
+                },
+                {
+                  "value": "Instagram",
+                  "label": "Instagram"
+                }
+              ]
+            },
+            {
+              "key": "TypeOfInteraction",
+              "type": "radio",
+              "label": "Type of interaction",
+              "visibleWhen": "contains(whatAreYouWorking, 'Social media', true)",
+              "required": true,
+              "requiredMessage": "Error: Please complete the field for 'Type of interaction'",
+              "layout": {
+                "labelPosition": "above",
+                "displayStyle": "vertical"
+              },
+              "options": [
+                {
+                  "value": "Question",
+                  "label": "Question"
+                },
+                {
+                  "value": "Comment",
+                  "label": "Comment"
+                },
+                {
+                  "value": "Request",
+                  "label": "Request"
+                },
+                {
+                  "value": "Problem",
+                  "label": "Problem"
+                },
+                {
+                  "value": "Misinformation",
+                  "label": "Misinformation"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "reporting_1",
+          "type": "text",
+          "label": "reporting1",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{ARNIE/summarise}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "reporting_2",
+          "type": "text",
+          "label": "reporting2",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{ARNIE/actionTaken}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "reporting_3",
+          "type": "text",
+          "label": "reporting3",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "reporting_4",
+          "type": "text",
+          "label": "reporting4",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "reporting_5",
+          "type": "text",
+          "label": "reporting5",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "getSurveyTeamAndStatus",
+          "type": "lookup",
+          "label": "autoLookup 1",
+          "extensions": {
+            "achieve": {
+              "type": "autoLookup",
+              "lookup": "653fc012182e8",
+              "lookupCondition": "onDisplayInputChange"
+            }
+          }
+        },
+        {
+          "key": "teamSurveyRes",
+          "type": "text",
+          "label": "team",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "customerService",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "statusOfSurvey",
+          "type": "text",
+          "label": "status",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "cscSurvey",
+          "type": "group",
+          "label": "CSC survey",
+          "hidden": true,
+          "visibleWhen": "contains(statusOfSurvey, 'Live', true)",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "Email_Address_3",
+              "type": "text",
+              "label": "Email address",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "Mobile_Number_3",
+              "type": "text",
+              "label": "Mobile number",
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^\\(?(?:(?:0(?:0|11)\\)?[\\s-]?\\(?|\\+)?44\\)?[\\s-]?\\(?(?:0\\)?[\\s-]?\\(?)?|0)7(?:[1-4]\\d\\d|5(?:0[0-8]|[13-9]\\d|2[0-35-9])|624|7(?:0[1-9]|[1-7]\\d|8[02-9]|9[0-689])|8(?:[014-9]\\d|[23][0-8])|9(?:[04-9]\\d|1[02-9]|2[0-35-9]|3[0-689]))\\d{6}$",
+                "patternFlags": "im",
+                "patternMessage": "Please input text of the format: _validation_mask_"
+              },
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "emailOverSMS",
+              "type": "text",
+              "label": "Email over SMS",
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({Email_Address} isnt '',{Email_Address},{mobile_number})",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "line1_2",
+              "type": "divider",
+              "label": ""
+            },
+            {
+              "key": "emailSurveyText",
+              "type": "text",
+              "label": "Message body if required",
+              "readOnly": true,
+              "hint": "used in email and sms integ",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "emailSurveyHeader",
+              "type": "text",
+              "label": "Subject for email",
+              "readOnly": true,
+              "hint": "used in email and sms integ",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "surveyLink",
+              "type": "text",
+              "label": "Original survey link for email",
+              "readOnly": true,
+              "hint": "used in email and sms integ",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "survey",
+              "type": "text",
+              "label": "Survey name",
+              "readOnly": true,
+              "hint": "used in email and sms integ and for reporting",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "getUserRole",
+              "type": "lookup",
+              "label": "autoLookup 1",
+              "extensions": {
+                "achieve": {
+                  "type": "autoLookup",
+                  "lookup": "653fc36c730e8",
+                  "lookupCondition": "onDisplayInputChange"
+                }
+              }
+            },
+            {
+              "key": "userName",
+              "type": "text",
+              "label": "userName",
+              "readOnly": true,
+              "hint": "used for reporting",
+              "requiredMessage": "This field is required",
+              "defaultValue": "{user_fullname}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "userTeam",
+              "type": "text",
+              "label": "userTeam",
+              "readOnly": true,
+              "hint": "used for reporting",
+              "requiredMessage": "This field is required",
+              "defaultValue": "{getUserRole:role}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "dateSent",
+              "type": "text",
+              "label": "dateSent",
+              "readOnly": true,
+              "hint": "used for reporting",
+              "requiredMessage": "This field is required",
+              "defaultValue": "{today}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "process",
+              "type": "text",
+              "label": "Process",
+              "readOnly": true,
+              "hint": "used for reporting",
+              "requiredMessage": "This field is required",
+              "defaultValue": "{process_name}",
+              "layout": {
+                "labelPosition": "above"
+              }
+            }
+          ]
+        },
+        {
+          "key": "html40",
+          "type": "html",
+          "label": "html 40",
+          "content": "<link rel=\"stylesheet\" href=\"https://fs-filestore-eu.s3.amazonaws.com/nottscc/css/DesignAndBuildgovServiceStyleSheet.css\" />"
+        }
+      ],
+      "visibleWhen": "contains(product1, 'service', true)",
+      "validation": "contains(workspace1, 'inbox', true) and emailCount > '0' or not contains(workspace1, 'inbox', true)",
+      "validationMessage": "This Section is Invalid"
+    }
+  ],
+  "submission": {
+    "message": "<p>Your reference number is {summary_ref}.</p><p>Thank you for submitting {form_name}</p><p>{visiblesummary}</p>",
+    "continueLabel": "Continue",
+    "redirectUrl": "https://www.nottinghamshire.gov.uk/education/travel-to-schools/special-transport-needs/special-educational-needs-transport-application/complete/?ref={summary_ref}",
+    "api": "/form/submit/"
+  },
+  "metadata": {
+    "source": {
+      "vendor": "achieveforms",
+      "formId": "AF-Form-5e2e84b4-f7f4-49a1-a944-412572639231",
+      "formName": "Enquire about special educational needs travel assistance"
+    },
+    "extensions": {
+      "achieve": {
+        "props": {
+          "id": "AF-Form-5e2e84b4-f7f4-49a1-a944-412572639231",
+          "category": "AF-Category-93f70a62-47a0-46d1-8917-9810dc5b3d3f",
+          "saveSubmissionData": true,
+          "usePHPIntregration": false,
+          "serverSideLookupValidation": false,
+          "tags": "CSC",
+          "navigateAwayWarning": "Are you sure you want to navigate away? All progress in this form will be lost.",
+          "navigateAwayWarn": true,
+          "validateOnInit": false,
+          "stopOnFailure": false,
+          "stickyError": false,
+          "showFormReference": false,
+          "mustBeValid": true,
+          "hideHeader": false,
+          "isSubform": false,
+          "integrations": [],
+          "notes": false,
+          "submission": {
+            "message": "<p>Your reference number is {summary_ref}.</p><p>Thank you for submitting {form_name}</p><p>{visiblesummary}</p>",
+            "api": "/form/submit/",
+            "download": "Download PDF",
+            "cancel_redirect": null,
+            "continue": "Continue",
+            "conditionInputs": [
+              {
+                "element": "select",
+                "value": "(",
+                "type": [
+                  "brackets_open"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "product1",
+                "type": [
+                  "fields"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "contains",
+                "type": [
+                  "_core"
+                ]
+              },
+              {
+                "element": "text",
+                "value": "self",
+                "type": [
+                  "literal"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "and",
+                "type": [
+                  "logicalOperators"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "dayMonth",
+                "type": [
+                  "fields"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "icontains",
+                "type": [
+                  "_core"
+                ]
+              },
+              {
+                "element": "text",
+                "value": "false",
+                "type": [
+                  "literal"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "and",
+                "type": [
+                  "logicalOperators"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "transportNeeded",
+                "type": [
+                  "fields"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "icontains",
+                "type": [
+                  "_select"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "September",
+                "type": [
+                  "list"
+                ]
+              },
+              {
+                "element": "select",
+                "value": ")",
+                "type": [
+                  "brackets_close"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "or",
+                "type": [
+                  "logicalOperators"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "(",
+                "type": [
+                  "brackets_open"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "product1",
+                "type": [
+                  "fields"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "icontains",
+                "type": [
+                  "_core"
+                ]
+              },
+              {
+                "element": "text",
+                "value": "self",
+                "type": [
+                  "literal"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "and",
+                "type": [
+                  "logicalOperators"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "emailAddressProvided",
+                "type": [
+                  "fields"
+                ]
+              },
+              {
+                "element": "select",
+                "value": "icontains",
+                "type": [
+                  "_core"
+                ]
+              },
+              {
+                "element": "text",
+                "value": "true",
+                "type": [
+                  "literal"
+                ]
+              },
+              {
+                "element": "select",
+                "value": ")",
+                "type": [
+                  "brackets_close"
+                ]
+              }
+            ],
+            "showDownload": false,
+            "showMessage": false,
+            "serverSubmit": false,
+            "redirect": "https://www.nottinghamshire.gov.uk/education/travel-to-schools/special-transport-needs/special-educational-needs-transport-application/complete/?ref={summary_ref}",
+            "condition": "( {product1} contains 'self' and {dayMonth} icontains 'false' and {transportNeeded} icontains 'September' ) or ( {product1} icontains 'self' and {emailAddressProvided} icontains 'true' )",
+            "printableIntegrationId": "",
+            "newPaymentMethod": false,
+            "prefix": "CSC"
+          },
+          "save": {
+            "lim": "6f063252-efbd-11e3-94a0-22000a268845",
+            "displayCondition": "",
+            "conditionInputs": "",
+            "redirect": null,
+            "allow": false,
+            "fromName": "",
+            "message": "",
+            "subject": "",
+            "mail": false,
+            "from": "",
+            "disableSaveNotify": false
+          },
+          "hideSaveUrl": false,
+          "usePHPIntegrations": true,
+          "requireRecaptcha": false,
+          "recaptchaSubmitNotice": "Please complete the reCAPTCHA verification before submitting.",
+          "recaptchaVerificationFailed": "reCAPTCHA verification failed. Please try again.",
+          "recaptchaNotEnabled": "reCAPTCHA is not enabled for this site.",
+          "recaptchaNotConfigured": "reCAPTCHA is enabled but not fully configured."
+        },
+        "subforms": [
+          {
+            "key": "importantUpdates",
+            "formId": "AF-Form-1c18e7d0-b149-4f43-b5b5-a11a53a4116e",
+            "formName": "SRT fields"
+          },
+          {
+            "key": "selfURL",
+            "formId": "AF-Form-69309183-73ef-45b9-8b69-d010f4584db0",
+            "formName": "D&B Return Self URL"
+          },
+          {
+            "key": "anonBlock",
+            "formId": "AF-Form-c5d63536-c1ee-4a56-a3af-4382bd43fc23",
+            "formName": "TSB - Anon blocker 26-02-2018 17:31:26"
+          },
+          {
+            "key": "productConfig",
+            "formId": "AF-Form-959f6e57-517a-4a13-90a1-abc7459175ec",
+            "formName": "Product config"
+          },
+          {
+            "key": "globalBootstraps",
+            "formId": "AF-Form-a504e744-7fe1-4cb2-9886-ec7fb49b0d43",
+            "formName": "Global bootstraps"
+          },
+          {
+            "key": "sAddressDetails",
+            "formId": "AF-Form-558c49c5-a799-4dbc-91e1-73c311ee806c",
+            "formName": "Postcode Helper 2026"
+          },
+          {
+            "key": "sAddressDetails1",
+            "formId": "AF-Form-3f2b5818-9f3a-4cf1-9eeb-5224b3e2f465",
+            "formName": "TSB - Someone else - Address details 16-10-2018 15:06:27"
+          },
+          {
+            "key": "dayOfWeek",
+            "formId": "AF-Form-81cc584c-9b5d-4640-b17b-c584cbd96c5e",
+            "formName": "SEN Arrival Departure 2019-03-26 11:02:23"
+          },
+          {
+            "key": "ARNIE",
+            "formId": "AF-Form-37440650-b074-4d55-95cc-2f20fe8c799e",
+            "formName": "TSB  - ARNIE v3 01-05-2018 08:50:50"
+          },
+          {
+            "key": "classifyInterraction",
+            "formId": "AF-Form-d06e3e0b-40c2-4318-9c29-1b2e110b160f",
+            "formName": "Form classification - classify interraction 26-02-2018 17:31:26"
+          },
+          {
+            "key": "socialMediaQuestions",
+            "formId": "AF-Form-8adb95a4-3b8d-45c5-a5f6-be6404bd626a",
+            "formName": "socialMediaQuestionsL3"
+          },
+          {
+            "key": "cscSurvey",
+            "formId": "AF-Form-5a4e8ca3-68b1-4311-a82e-2a28b31758c0",
+            "formName": "NR139 - CSC survey scope subform"
+          }
+        ]
+      }
+    },
+    "conversion": [
+      {
+        "severity": "warning",
+        "code": "achieve-dynamic-choices",
+        "message": "Choices for \"Select address\" come from an AchieveForms lookup (6036caa530b4d); options must be supplied by a neutral data source.",
+        "path": "AF_Section_e63e703f_e037_4887_b8de_7405a8d6802b.SelectedAddress"
+      },
+      {
+        "severity": "warning",
+        "code": "achieve-dynamic-choices",
+        "message": "Choices for \"Select address\" come from an AchieveForms lookup (5f5a429c5c902); options must be supplied by a neutral data source.",
+        "path": "AF_Section_e63e703f_e037_4887_b8de_7405a8d6802b.SelectedAddress_2"
+      },
+      {
+        "severity": "warning",
+        "code": "achieve-dynamic-choices",
+        "message": "Choices for \"Choose template\" come from an AchieveForms lookup (58ff1be3468db); options must be supplied by a neutral data source.",
+        "path": "AF_Section_671a7bda_bfab_43fa_80cc_6db3bfa17fb3.arnieEmailTemplateListing"
+      },
+      {
+        "severity": "warning",
+        "code": "achieve-dynamic-choices",
+        "message": "Choices for \"Classify the interraction\" come from an AchieveForms lookup (57f244cf0193c); options must be supplied by a neutral data source.",
+        "path": "AF_Section_671a7bda_bfab_43fa_80cc_6db3bfa17fb3.classify"
+      }
+    ]
+  }
+}

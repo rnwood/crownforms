@@ -19,6 +19,16 @@ Each `forms/<id>.tree.json` file has the shape:
 
 `manifest.json` records the source URL, retrieval time, SHA-256 of the checked-in file, byte size, section/field counts and field-type census for every form. `sources.json` is the editable input list used by `scripts/refresh-corpus.mjs`.
 
+## Neutral and vendor corpus
+
+The same directory also holds the multi-vendor corpus used by the neutral platform layer (see [`vendor/README.md`](vendor/README.md)):
+
+- **2 real GOSS iCM XML exports** from `west-berkshire-council/goss-icm-forms` (`master` and `icm_v10`), with public GOSS form structure, guidance, choices, validation and JavaScript show/hide handlers.
+- **1 generated Jadu XFP package** from `rf00132/JaduAutomatedFormBuilder` (no public real-world Jadu exports were found on GitHub), generated from a committed sample request.
+- **`neutral/`** contains the generated `crownforms/neutral v1` snapshots for all 20 forms (17 AchieveForms, 2 GOSS, 1 Jadu) and `neutral/manifest.json` with field/formula counts, issues and SHA-256 hashes. Regenerate with `pnpm neutral:build`; mapping details and limitations are in [`../docs/neutral.md`](../docs/neutral.md).
+
+Vendor fixtures are kept in their original formats; convert on load with `convertToNeutral` from `@crownforms/core`.
+
 ## Forms
 
 | Corpus ID | Form | Source host | Referenced subforms | Fields |

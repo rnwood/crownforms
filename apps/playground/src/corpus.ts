@@ -1,5 +1,6 @@
 import manifestJson from "../../../corpus/manifest.json";
-import type { FormTree } from "@crownforms/core";
+import neutralManifestJson from "../../../corpus/neutral/manifest.json";
+import type { FormTree, NeutralForm } from "@crownforms/core";
 
 export interface CorpusForm {
   slug: string;
@@ -33,6 +34,76 @@ export interface CorpusManifest {
 }
 
 export const manifest = manifestJson as unknown as CorpusManifest;
+
+export interface NeutralCorpusEntry {
+  id: string;
+  vendor: "achieveforms" | "goss" | "jadu";
+  kind: string;
+  name: string;
+  title: string;
+  raw: string;
+  neutral: string;
+  rawSha256: string;
+  neutralSha256: string;
+  sections: number;
+  fields: number;
+  inputFields: number;
+  fieldsByType: Record<string, number>;
+  formulas: number;
+  formulaErrors: string[];
+  issueCounts: Record<string, number>;
+  issues: Array<{ severity: string; code: string; message: string; path?: string }>;
+}
+
+export interface NeutralCorpusManifest {
+  schemaVersion: number;
+  format: string;
+  version: string;
+  generatedAt: string;
+  totals: {
+    forms: number;
+    byVendor: Record<string, number>;
+    sections: number;
+    fields: number;
+    inputFields: number;
+    formulas: number;
+    formulaErrors: number;
+    issues: number;
+  };
+  entries: NeutralCorpusEntry[];
+}
+
+export const neutralManifest = neutralManifestJson as unknown as NeutralCorpusManifest;
+
+/** URL slug for a neutral-format snapshot, e.g. `neutral:jadu-blue-badge`. */
+export function neutralSlug(id: string): string {
+  return `neutral:${id}`;
+}
+
+export function isNeutralSlug(slug: string): boolean {
+  return slug.startsWith("neutral:");
+}
+
+export function neutralIdFromSlug(slug: string): string {
+  return slug.slice("neutral:".length);
+}
+
+const neutralModules = import.meta.glob<NeutralForm>("../../../corpus/neutral/**/*.neutral.json", { import: "default" });
+
+export async function loadNeutralCorpusForm(id: string): Promise<NeutralForm> {
+  const entry = neutralManifest.entries.find((candidate) => candidate.id === id);
+  if (!entry) throw new Error(`No neutral form named "${id}".`);
+  const suffix = `/${entry.neutral}`;
+  const match = Object.entries(neutralModules).find(([key]) => key.replaceAll("\\", "/").endsWith(suffix));
+  if (!match) throw new Error(`Neutral snapshot "${entry.neutral}" is not bundled in this build.`);
+  return match[1]();
+}
+
+export const VENDOR_LABELS: Record<string, string> = {
+  achieveforms: "AchieveForms",
+  goss: "GOSS iCM",
+  jadu: "Jadu XFP",
+};
 
 const modules = import.meta.glob<FormTree>("../../../corpus/forms/*.tree.json", { import: "default" });
 

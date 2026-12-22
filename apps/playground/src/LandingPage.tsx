@@ -1,8 +1,8 @@
 import { useMemo, useState, type FormEvent, type MouseEvent } from "react";
 import { GovUkPage } from "@crownforms/renderer";
-import { hostLabel, loadRemoteForm, manifest, type CorpusForm, type RemoteFormResult } from "./corpus";
+import { VENDOR_LABELS, hostLabel, loadRemoteForm, manifest, neutralManifest, neutralSlug, type CorpusForm, type NeutralCorpusEntry, type RemoteFormResult } from "./corpus";
 
-const GITHUB_BASE = "https://github.com/rnwood/crownforms/blob/v2";
+const GITHUB_BASE = "https://github.com/rnwood/crownforms/blob/master";
 
 interface LandingPageProps {
   onOpenForm: (slug: string) => void;
@@ -100,6 +100,10 @@ export function LandingPage({ onOpenForm, onOpenDesigner, onOpenRemote }: Landin
   }, [filter]);
 
   const typeCount = Object.keys(manifest.totals.byFieldType).length;
+  const vendorEntries = useMemo<NeutralCorpusEntry[]>(
+    () => neutralManifest.entries.filter((entry) => entry.vendor !== "achieveforms"),
+    [],
+  );
 
   const handleRemoteSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -132,20 +136,22 @@ export function LandingPage({ onOpenForm, onOpenDesigner, onOpenRemote }: Landin
         { text: "Compatibility matrix", href: `${GITHUB_BASE}/docs/compatibility.md` },
         { text: "Corpus provenance", href: `${GITHUB_BASE}/corpus/README.md` },
       ]}
-      footerMetaText="CrownForms is a GDS-first rendering engine for public AchieveForms definitions."
+      footerMetaText="CrownForms is a GDS-first forms engine with a neutral model and AchieveForms, GOSS and Jadu adapters."
     >
       <div className="govuk-grid-row">
         <div className="govuk-grid-column-two-thirds">
-          <span className="govuk-caption-xl">AchieveForms compatibility, rebuilt for GOV.UK</span>
+          <span className="govuk-caption-xl">Neutral forms platform with GDS rendering</span>
           <h1 className="govuk-heading-xl">CrownForms playground</h1>
           <p className="govuk-body-l">
-            A forms runtime that reads real public Granicus AchieveForms definitions and renders them with the UK
-            Government Design System. GDS is the default; an opt-in compatibility layout honours source layout hints.
+            A forms runtime that converts real public AchieveForms, GOSS iCM and Jadu XFP definitions into a neutral
+            format and renders them with the UK Government Design System. GDS is the default; an opt-in compatibility
+            layout honours AchieveForms layout hints.
           </p>
           <p className="govuk-body">
-            Pick a real public form below to open the GDS preview, or choose <strong>Inspect</strong> to explore it in
-            the read-only designer. Nothing is submitted to the original service: answers stay in this browser and the
-            mock submit handler returns a local reference.
+            Pick a real public form below to open the GDS preview, or choose <strong>Inspect</strong> to explore an
+            AchieveForms definition in the designer. GOSS and Jadu fixtures open in the neutral renderer under{" "}
+            <a className="govuk-link" href="#neutral-imports">vendor imports</a>. Nothing is submitted to the original
+            service: answers stay in this browser and the mock submit handler returns a local reference.
           </p>
         </div>
         <div className="govuk-grid-column-one-third">
@@ -329,6 +335,108 @@ export function LandingPage({ onOpenForm, onOpenDesigner, onOpenRemote }: Landin
           </p>
         </div>
       </div>
+
+      <section id="neutral-imports" className="govuk-!-margin-top-8" aria-labelledby="neutral-imports-heading">
+        <div className="govuk-grid-row">
+          <div className="govuk-grid-column-full">
+            <span className="govuk-caption-l">Converted on load/import</span>
+            <h2 className="govuk-heading-l" id="neutral-imports-heading">
+              GOSS and Jadu imports through the neutral model
+            </h2>
+            <p className="govuk-body">
+              Vendor definitions stay in their source format in the corpus and are converted on load into{" "}
+              <code>crownforms/neutral v{neutralManifest.version}</code> with Crown Expression formulas. The same
+              adapters convert all {manifest.totals.rootForms} public AchieveForms trees; the neutral snapshots,
+              conversion warnings and formula checks are published in the{" "}
+              <a className="govuk-link" href={`${GITHUB_BASE}/corpus/neutral/manifest.json`}>
+                neutral corpus manifest
+              </a>
+              .
+            </p>
+            <div className="cf-table-scroll">
+              <table className="govuk-table cf-neutral-table">
+                <caption className="govuk-visually-hidden">
+                  GOSS and Jadu definitions converted to the neutral CrownForms model
+                </caption>
+                <thead className="govuk-table__head">
+                  <tr className="govuk-table__row">
+                    <th scope="col" className="govuk-table__header">
+                      Form fixture
+                    </th>
+                    <th scope="col" className="govuk-table__header">
+                      Vendor format
+                    </th>
+                    <th scope="col" className="govuk-table__header">
+                      Neutral conversion
+                    </th>
+                    <th scope="col" className="govuk-table__header">
+                      <span className="govuk-visually-hidden">Action</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="govuk-table__body">
+                  {vendorEntries.map((entry) => {
+                    const slug = neutralSlug(entry.id);
+                    const issues = entry.issues.length;
+                    return (
+                      <tr className="govuk-table__row" key={entry.id}>
+                        <th scope="row" className="govuk-table__header">
+                          <a
+                            className="govuk-link"
+                            href={`?form=${encodeURIComponent(slug)}`}
+                            onClick={(event) => openWithSpa(event, () => onOpenForm(slug))}
+                          >
+                            {entry.title}
+                          </a>
+                          <span className="cf-corpus-meta cf-corpus-meta--block">
+                            {entry.id} · {entry.raw}
+                          </span>
+                        </th>
+                        <td className="govuk-table__cell">
+                          <strong className="govuk-tag govuk-tag--blue cf-type-tag">{VENDOR_LABELS[entry.vendor] ?? entry.vendor}</strong>
+                          <span className="cf-corpus-meta cf-corpus-meta--block">
+                            {entry.kind === "vendor-fixture" ? "Public export" : "Generated package"}
+                          </span>
+                        </td>
+                        <td className="govuk-table__cell">
+                          <span className="cf-corpus-meta cf-corpus-meta--block">
+                            {entry.sections} sections · {entry.fields} fields · {entry.formulas} neutral formulas
+                          </span>
+                          <span className="cf-corpus-meta cf-corpus-meta--block">
+                            {issues === 0
+                              ? "No conversion warnings"
+                              : `${issues} conversion warning${issues === 1 ? "" : "s"} (${Object.entries(entry.issueCounts)
+                                  .map(([code, count]) => `${code} ×${count}`)
+                                  .join(", ")})`}
+                          </span>
+                        </td>
+                        <td className="govuk-table__cell cf-action-cell">
+                          <a
+                            className="govuk-link"
+                            href={`?form=${encodeURIComponent(slug)}`}
+                            onClick={(event) => openWithSpa(event, () => onOpenForm(slug))}
+                          >
+                            Open neutral preview<span className="govuk-visually-hidden"> {entry.title}</span>
+                          </a>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="govuk-body-s cf-corpus-meta">
+              Neutral corpus totals: {neutralManifest.totals.forms} converted forms ({neutralManifest.totals.byVendor.achieveforms} AchieveForms,{" "}
+              {neutralManifest.totals.byVendor.goss} GOSS, {neutralManifest.totals.byVendor.jadu} Jadu) · {formatNumber(neutralManifest.totals.fields)} fields ·{" "}
+              {formatNumber(neutralManifest.totals.formulas)} formulas · {neutralManifest.totals.formulaErrors} formula compilation errors. See{" "}
+              <a className="govuk-link" href={`${GITHUB_BASE}/docs/neutral.md`}>
+                the neutral format and adapters notes
+              </a>
+              .
+            </p>
+          </div>
+        </div>
+      </section>
     </GovUkPage>
   );
 }

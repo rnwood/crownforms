@@ -4,7 +4,8 @@ import type { RendererMode } from "@crownforms/core";
 import { GovUkPage } from "@crownforms/renderer";
 import { LandingPage } from "./LandingPage";
 import { FormPage, type RemoteState } from "./FormPage";
-import type { RemoteFormResult } from "./corpus";
+import { NeutralFormPage } from "./NeutralFormPage";
+import { isNeutralSlug, type RemoteFormResult } from "./corpus";
 
 const LIVE_STORAGE_KEY = "crownforms.playground.live";
 
@@ -176,6 +177,10 @@ export default function App() {
 
   if (route.slug === "live" && !route.remote) {
     return <RemoteMissing onExit={handleExit} />;
+  }
+
+  if (isNeutralSlug(route.slug)) {
+    return <NeutralFormPage slug={route.slug} onExit={handleExit} />;
   }
 
   // Keep the workspace mounted across form/draft switches. FormPage reloads its

@@ -1,5 +1,12 @@
 export { CrownForm, FormRenderer, FieldRenderer, sanitizeFormHtml } from "./FormRenderer";
 export type { CrownFormProps, FormRendererProps, RenderMapContext } from "./FormRenderer";
+export { NeutralFormRenderer } from "./NeutralFormRenderer";
+export type {
+  NeutralFormRendererProps,
+  NeutralFormRendererProps as NeutralFormProps,
+  NeutralSubmitContext,
+  NeutralSubmitResult,
+} from "./NeutralFormRenderer";
 export {
   GovUkPage,
   GovUkHeader,

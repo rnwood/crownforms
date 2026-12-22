@@ -419,6 +419,84 @@ test.describe("CrownForms playground", () => {
     expect(await seriousViolations(page)).toEqual([]);
   });
 
+  test("converts GOSS and Jadu definitions into the neutral model and completes a neutral wizard", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const imports = page.locator("#neutral-imports");
+    await expect(imports.getByRole("heading", { name: "GOSS and Jadu imports through the neutral model" })).toBeVisible();
+    await expect(imports.getByRole("link", { name: "Online Self Assessment", exact: true })).toBeVisible();
+    await expect(imports.getByRole("link", { name: "Order replacement bins, boxes, bags and caddies - Beta", exact: true })).toBeVisible();
+    await expect(imports.getByRole("link", { name: "Blue Badge Application", exact: true })).toBeVisible();
+    await expect(imports.getByText(/Neutral corpus totals: 20 converted forms/)).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+
+    await imports.getByRole("link", { name: "Blue Badge Application", exact: true }).click();
+    await expect(page).toHaveURL(/\/\?form=neutral%3Ajadu-blue-badge$/);
+    await expect(page).toHaveTitle(/Blue Badge Application - CrownForms neutral preview/);
+    await expect(page.getByRole("heading", { level: 1, name: "Your details" })).toBeVisible();
+    await expect(page.getByText("Jadu XFP converted on load to crownforms/neutral v1.0")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Restart neutral form" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Continue" }).click();
+    const summary = page.locator(".govuk-error-summary");
+    await expect(summary).toBeVisible();
+    await expect(summary).toBeFocused();
+    await expect(summary.getByRole("link", { name: "Enter Full Name" })).toBeVisible();
+    await expect(page.getByLabel("Full Name")).toHaveClass(/govuk-input--error/);
+
+    await page.getByLabel("Full Name").fill("Ada Lovelace");
+    await page.getByLabel("Email Address").fill("ada@example.gov.uk");
+    await page.getByLabel("Date of Birth").fill("1815-12-10");
+    await expect(summary).toHaveCount(0);
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await expect(page.getByRole("heading", { level: 1, name: "Your address" })).toBeVisible();
+    await page.getByLabel("Address Line 1").fill("1 High Street");
+    await page.getByLabel("Postcode").fill("RG1 1AA");
+    await page.getByLabel("Country").selectOption("Wales");
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await expect(page.getByRole("heading", { level: 1, name: "Your circumstances" })).toBeVisible();
+    await page.getByRole("radio", { name: "Yes" }).check();
+    await page.getByRole("checkbox", { name: "PIP" }).check();
+    await page.getByRole("checkbox", { name: "DLA" }).check();
+    await page.getByLabel("Additional information").fill("Needs a blue badge.");
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await expect(page.getByRole("heading", { level: 1, name: "Check your answers" })).toBeVisible();
+    await expect(page.getByText("Ada Lovelace")).toBeVisible();
+    await expect(page.getByText("Wales")).toBeVisible();
+    await expect(page.getByText("PIP, DLA")).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+
+    await page.getByRole("button", { name: "Submit" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Application complete" })).toBeVisible();
+    await expect(page.getByText(/^CF-\d{6}$/)).toBeVisible();
+    await expect(page.getByText("This neutral preview runs entirely in your browser.")).toBeVisible();
+    await page.getByText("Neutral submission payload").click();
+    await expect(page.locator("#neutral-submission pre")).toContainText('"full_name": "Ada Lovelace"');
+    await expect(page.locator("#neutral-submission pre")).toContainText('"which_benefits_do_you_receive"');
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test("renders converted GOSS iCM forms with handler-derived visibility", async ({ page }) => {
+    await page.goto(`/?form=${encodeURIComponent("neutral:goss-rwrbinorderv2")}`);
+    await expect(page.getByRole("heading", { level: 1, name: "CUSTOMERDETAILS" })).toBeVisible();
+    await expect(page.getByText(/GOSS iCM converted on load/)).toBeVisible();
+    await expect(page.getByLabel("Other Title")).toHaveCount(0);
+    await page.getByLabel("Title", { exact: true }).selectOption("Other");
+    await expect(page.getByLabel("Other Title")).toBeVisible();
+    await page.getByLabel("Title", { exact: true }).selectOption("Mr");
+    await expect(page.getByLabel("Other Title")).toHaveCount(0);
+    expect(await seriousViolations(page)).toEqual([]);
+
+    await page.goto(`/?form=${encodeURIComponent("neutral:goss-cchsonlineassesmentv2")}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Questions" })).toBeVisible();
+    await expect(page.getByText("Getting ready to go in")).toHaveCount(0);
+    await page.getByRole("checkbox", { name: "Planning for a stay in hospital" }).check();
+    await expect(page.getByText("Getting ready to go in")).toBeVisible();
+  });
+
   test("works on a narrow mobile viewport without horizontal overflow", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/?form=form-006");

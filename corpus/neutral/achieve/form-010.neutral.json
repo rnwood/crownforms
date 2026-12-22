@@ -1,0 +1,1595 @@
+{
+  "format": "crownforms/neutral",
+  "version": "1.0",
+  "id": "AF-Form-7c095a0a-9ef7-4e30-965f-15d0601af4d4",
+  "name": "Report fly tipping, litter, overgrown grass, dog fouling and abandoned vehicles",
+  "title": "Report fly tipping, litter, overgrown grass, dog fouling and abandoned vehicles",
+  "sections": [
+    {
+      "id": "AF_Section_33bb1b90_8771_4a0d_9528_f3c070d2477c",
+      "title": "Your data",
+      "fields": [
+        {
+          "key": "statictext22",
+          "type": "static",
+          "label": "staticText 2",
+          "content": "<div>\n<p><span style=\"font-size: 12pt;\">You will be asked to provide some personal information (such as name, address) in order to fulfil your request.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\">The information you provide will be held securely in accordance with the <span style=\"text-decoration: underline; color: #0000ff;\"><a href=\"https://ico.org.uk/for-organisations/guide-to-the-general-data-protection-regulation-gdpr\" target=\"_blank\" style=\"text-decoration: underline; color: #0000ff;\" rel=\"noopener\">General Data Protection Regulation</a></span></span></p>\n<p><span style=\"font-size: 12pt;\">The data we are collecting is necessary to provide this&nbsp;service.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\"><br /></span><span style=\"font-size: 12pt;\">Further information can be found in our <span style=\"color: #0000ff;\"><a href=\"https://www.cheshirewestandchester.gov.uk/system-pages/privacy-policy.aspx\" target=\"_blank\" rel=\"noopener\" style=\"color: #0000ff;\"><span style=\"text-decoration: underline;\">Privacy notice</span></a></span></span></p>\n</div>"
+        },
+        {
+          "key": "APIKey",
+          "type": "text",
+          "label": "APIKey",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "5ea60665fcce39c04033b1442a921fe1d720b15ace6b2eb98b318c71fe724d67cb31e8d0ca4dc6202356063d6fd4363113f772c66b212c11242b04e1cc73b0d6",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        }
+      ],
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_325a7d73_9426_455e_9e8e_33d738c05571",
+      "title": "Issue and location details",
+      "fields": [
+        {
+          "key": "channel",
+          "type": "text",
+          "label": "channel",
+          "hidden": true,
+          "hint": "{product}",
+          "requiredMessage": "This field is required",
+          "defaultValue": "{product}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "authenticationType",
+          "type": "text",
+          "label": "Authentication type",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{Authentication_type}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "updateRequested",
+          "type": "radio",
+          "label": "update requested",
+          "hidden": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "no",
+          "layout": {
+            "labelPosition": "inline",
+            "displayStyle": "horizontal"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "Issue",
+          "type": "select",
+          "label": "What is the issue being reported?",
+          "requiredMessage": "This field is required",
+          "defaultValue": [],
+          "layout": {
+            "width": "20",
+            "labelPosition": "inline"
+          },
+          "options": [],
+          "selectLabel": "Select...",
+          "extensions": {
+            "achieve": {
+              "lookup": "5a0ad4a044372",
+              "listSource": "lookup"
+            }
+          }
+        },
+        {
+          "key": "statictext5",
+          "type": "static",
+          "label": "staticText 5",
+          "visibleWhen": "contains(channel, 'Service') and contains(Issue, 'Grass hedges leaves and weeds', true)",
+          "content": "<p><span style=\"font-size: 12pt;\"><strong>Please note: </strong>If a customer calls to inquire about grass/hedge/weed maintenance in a cemetery, please refer to the FAQ section to determine if we are responsible for this or if they should contact another service provider.</span></p>"
+        },
+        {
+          "key": "statictext4",
+          "type": "static",
+          "label": "staticText 4",
+          "visibleWhen": "current_time >= '17:00:00' and text(Issue) == text('Sandbags')",
+          "content": "<div>\n<p><strong><span style=\"font-size: 12pt;\">Please also called this request through to 07747 476 233</span></strong></p>\n</div>"
+        },
+        {
+          "key": "statictext13",
+          "type": "static",
+          "label": "staticText 13",
+          "visibleWhen": "(current_time <= '08:00:00' or current_time >= '17:00:00' or contains(dayName(today), 'Saturday', true) or contains(dayName(today), 'Sunday', true)) and text(Issue) != text('')",
+          "content": "<p><span style=\"font-size: 12pt; font-family: arial;\"><strong>Out-of-hours emergencies can&nbsp;be reported to our team on&nbsp;0300 123 7035. </strong></span></p>\n<p><span style=\"font-size: 12pt; font-family: arial;\"><strong>Enquiries reported online&nbsp;are monitored during normal working hours, which are 7.30am to 4.30pm.</strong></span></p>"
+        },
+        {
+          "key": "statictext14",
+          "type": "static",
+          "label": "staticText 14",
+          "visibleWhen": "(current_time >= '08:00:00' or current_time <= '17:00:00') and text(dayName(today)) != text('Saturday') and text(dayName(today)) != text('Sunday') and contains(Issue, 'Glass drug or body fluids', true)",
+          "content": "<p><span style=\"color: #000000; font-size: 12pt; font-family: arial;\"><strong>Due to the nature of this problem, you will need to report it to us as an emergency.</strong></span><strong></strong></p>\n<p><span style=\"font-size: 12pt; font-family: arial;\"><strong>Please call us on 0300 123 7026.</strong></span></p>\n<p></p>\n<p></p>"
+        },
+        {
+          "key": "whatTypeOfLandOr",
+          "type": "select",
+          "label": "What type?",
+          "visibleWhen": "not contains(Issue, 'Abandoned vehicles')",
+          "requiredWhen": "not contains(Issue, 'Abandoned vehicles')",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "width": "20",
+            "labelPosition": "inline"
+          },
+          "options": [],
+          "selectLabel": "Select...",
+          "extensions": {
+            "achieve": {
+              "lookup": "5a0ad574917da",
+              "listSource": "lookup"
+            }
+          }
+        },
+        {
+          "key": "statictext3",
+          "type": "static",
+          "label": "staticText 3",
+          "visibleWhen": "contains(whatTypeOfLandOr, 'Weed Control', true) and contains(channel, 'Service', true)",
+          "content": "<p><span style=\"font-size: 12pt;\">If you are wanting to report weeds needing treatment please see our <span style=\"color: #000000;\">treatment schedule </span>on our <span style=\"text-decoration: underline; color: #0000ff;\"><a href=\"https://www.cheshirewestandchester.gov.uk/residents/streets-and-open-spaces/weed-control%20\" target=\"_blank\" rel=\"noopener\" style=\"color: #0000ff; text-decoration: underline;\">weed control page</a></span><span style=\"color: #0000ff;\"> </span><span style=\"color: #000000;\">before submitting a report.</span></span></p>"
+        },
+        {
+          "key": "statictext6",
+          "type": "static",
+          "label": "staticText 6",
+          "visibleWhen": "contains(Issue, 'Fly tipping', true)",
+          "content": "<p><span style=\"font-size: 12pt;\">If we know what has been left this helps us to get the right team out. Which means we can respond to reports more quickly.</span></p>"
+        },
+        {
+          "key": "statictext7",
+          "type": "static",
+          "label": "staticText 7",
+          "visibleWhen": "contains(whatTypeOfLandOr, 'Grass Cuttings', true)",
+          "content": "<p><span style=\"font-size: 12pt;\"><strong>Please note:</strong> due to prolonged wet weather, we are anticipating a delay to grass cutting which will commence once ground conditions start to improve.</span></p>"
+        },
+        {
+          "key": "flyType",
+          "type": "select",
+          "label": "What type of items are there?",
+          "visibleWhen": "contains(Issue, 'Fly tipping', true)",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "width": "20",
+            "labelPosition": "inline"
+          },
+          "options": [
+            {
+              "value": "WHIT",
+              "label": "White goods"
+            },
+            {
+              "value": "SOFA",
+              "label": "Household furniture"
+            },
+            {
+              "value": "GRN",
+              "label": "Green waste"
+            },
+            {
+              "value": "BUIL",
+              "label": "Rubble/building materials"
+            },
+            {
+              "value": "GEN",
+              "label": "Black bags"
+            }
+          ],
+          "selectLabel": "Select..."
+        },
+        {
+          "key": "QTY",
+          "type": "select",
+          "label": "How much is there?",
+          "visibleWhen": "contains(Issue, 'Fly tipping', true)",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "width": "20",
+            "labelPosition": "inline"
+          },
+          "options": [
+            {
+              "value": "FT01",
+              "label": "Enough to fill a carrier bag"
+            },
+            {
+              "value": "FT02",
+              "label": "Enough to fill a bin bag"
+            },
+            {
+              "value": "FT03",
+              "label": "Enough to fill a car boot"
+            },
+            {
+              "value": "FT04",
+              "label": "Enough to fill a skip"
+            },
+            {
+              "value": "FT05",
+              "label": "Enough to fill a wagon/van"
+            }
+          ],
+          "selectLabel": "Select..."
+        },
+        {
+          "key": "parkPlay",
+          "type": "radio",
+          "label": "Where is the issue?",
+          "visibleWhen": "text(Issue) != text('') and text(Issue) != text('Full litter or dog bins')",
+          "requiredWhen": "text(Issue) != text('')",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "Park",
+              "label": "Park"
+            },
+            {
+              "value": "Play area",
+              "label": "Play area"
+            },
+            {
+              "value": "Other",
+              "label": "Street or other location"
+            }
+          ]
+        },
+        {
+          "key": "streetSearch",
+          "type": "text",
+          "label": "Street or postcode search",
+          "visibleWhen": "contains(parkPlay, 'Other', true) and text(Issue) != text('') or text(Issue) == text('Full litter or dog bins')",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "width": "15",
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "streetAndTown",
+          "type": "select",
+          "label": "Select street",
+          "visibleWhen": "text(streetSearch) != text('')",
+          "requiredWhen": "text(streetSearch) != text('') and text(checkbox1) == text('')",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "width": "20",
+            "labelPosition": "inline"
+          },
+          "options": [],
+          "selectLabel": "Select...",
+          "extensions": {
+            "achieve": {
+              "lookup": "5c811c812b986",
+              "listSource": "lookup"
+            }
+          }
+        },
+        {
+          "key": "checkbox1",
+          "type": "checkbox",
+          "label": "Tick here to manually locate the street on a map",
+          "visibleWhen": "(contains(parkPlay, 'Other', true) and text(Issue) != text('') or text(Issue) == text('Full litter or dog bins')) and text(streetAndTown) == text('')",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "horizontal"
+          },
+          "defaultValue": false,
+          "extensions": {
+            "achieve": {
+              "type": "checkbox",
+              "tickedValue": "Tick here to manually locate the street on a map"
+            }
+          }
+        },
+        {
+          "key": "mapuprn",
+          "type": "text",
+          "label": "maplatitude1",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{streetAndTown:lat}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "maplongtde",
+          "type": "text",
+          "label": "maplongtde",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{streetAndTown:lon}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "statictext17",
+          "type": "static",
+          "label": "staticText 17",
+          "visibleWhen": "text(checkbox1) != text('')",
+          "content": "<p><span style=\"font-size: 12pt;\">Use the +/- symbols to zoom in and out, then click on the map to identify the exact location.</span></p>"
+        },
+        {
+          "key": "statictext18",
+          "type": "static",
+          "label": "staticText 18",
+          "visibleWhen": "(text(checkbox1) != text('') or text(streetAndTown) != text('')) and not contains(Issue, 'Abandoned vehicles') and text(Issue) != text('Full litter or dog bins')",
+          "content": "<div class=\"alert-info\">\n<p><span style=\"font-size: 12pt;\">Recently reported faults will appear as&nbsp;a <img src=\"https://apps-cheshire-east.s3.amazonaws.com/staging/confirm/2019-12-03/3255d4a1a8cf4/pin\" width=\"16\" height=\"16\" alt=\"\" /> marker on the map. Select a marker to view the details and when it was reported.</span></p>\n<p><span style=\"font-size: 12pt;\"><span>If an issue has already been reported within 5 working days, there is no need to submit another report.</span></span></p>\n</div>"
+        },
+        {
+          "key": "statictext1",
+          "type": "static",
+          "label": "staticText 1",
+          "visibleWhen": "text(parkPlay) == text('Play area')",
+          "content": "<p><span style=\"font-size: 12pt;\">Please select the play area from the points on the map</span></p>"
+        },
+        {
+          "key": "statictext2",
+          "type": "static",
+          "label": "staticText 2",
+          "visibleWhen": "text(parkPlay) == text('Park')",
+          "content": "<p><span style=\"font-size: 12pt;\">Please select the park from the points on the map</span></p>"
+        },
+        {
+          "key": "map",
+          "type": "map",
+          "label": "map",
+          "visibleWhen": "text(streetAndTown) != text('') or text(checkbox1) != text('') or text(parkPlay) == text('Play area') or text(parkPlay) == text('Park')",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden"
+          },
+          "multiple": true,
+          "extensions": {
+            "achieve": {
+              "type": "mapMultiple",
+              "initialViewCentre": "53.22,-2.73",
+              "initialZoom": "12",
+              "mapTileService": "google"
+            }
+          }
+        },
+        {
+          "key": "existingConfirmReference",
+          "type": "text",
+          "label": "existingConfirmReference",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{map:confirmReference}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "mapSitecode",
+          "type": "text",
+          "label": "mapSitecode",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{map:sitecode}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "mapLocation",
+          "type": "text",
+          "label": "Map location",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{map:name}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "mapLat",
+          "type": "text",
+          "label": "Lat",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{map:lat}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "mapLon",
+          "type": "text",
+          "label": "Lon",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{map:lon}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "street_search",
+          "type": "text",
+          "label": "Street",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{map:street}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "address1",
+          "type": "text",
+          "label": "Address",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{map:address}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "systemName",
+          "type": "text",
+          "label": "System Name",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "Confirm",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "originalReference",
+          "type": "text",
+          "label": "Original Reference",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{reference}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "binSelectedCheck",
+          "type": "text",
+          "label": "binSelectedCheck",
+          "hidden": true,
+          "readOnly": true,
+          "required": true,
+          "requiredMessage": "Please select a bin",
+          "defaultValue": "if({Issue} is 'Full litter or dog bins' and {map:assetID} is '' and {channel} is 'Self','','true')",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "assetID",
+          "type": "text",
+          "label": "assetID",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{map:assetID}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "vehicleRegistration",
+          "type": "text",
+          "label": "Vehicle registration",
+          "visibleWhen": "contains(Issue, 'Abandoned vehicles') and (text(mapuprn) != text('') or text(checkbox1) != text('') or contains(parkPlay, 'Park', true) or contains(parkPlay, 'Play area', true))",
+          "requiredWhen": "contains(Issue, 'Abandoned vehicles') and (text(mapuprn) != text('') or text(checkbox1) != text('') or contains(parkPlay, 'Park', true) or contains(parkPlay, 'Play area', true))",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "width": "15",
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "EnquiryLocation",
+          "type": "textarea",
+          "label": "Additional location information to help us find the issue",
+          "hint": "e.g Outside number XX Max 1000 characters",
+          "visibleWhen": "(text(mapuprn) != text('') or text(checkbox1) != text('') or contains(parkPlay, 'Park', true) or contains(parkPlay, 'Play area', true)) and text(existingConfirmReference) == text('') and text(Issue) != text('Full litter or dog bins')",
+          "requiredMessage": "This field is required",
+          "validation": {
+            "maxLength": 1000,
+            "maxLengthMessage": "Please input no more than _max_value_ characters"
+          },
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "EnquiryDescriptionLabel",
+          "type": "text",
+          "label": "EnquiryDescriptionLabel",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "if(({Issue} contains 'Full litter or dog bins' and ({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area')),\n'Provide any further information that will help us to deal with your enquiry e,g, type of bin, nearest house number or landmark.',\nif(({Issue} contains 'Dead animals' and ({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area')),\n'Provide as much information as possible about the animal type and its location.  If the dead animal is a domestic pet, please describe fully as its details may have already been logged with us.',\nif((({Issue} contains 'Graffiti' and {whatTypeOfLandOr} notcontains 'Fly Posting') and ({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area')),\n'Provide any further information on the location of the graffiti e.g. wall, garage, fence or door.',\nif(({Issue} contains 'Public toilets' and ({mapuprn} isnt '' or {checkbox1} isnt '')),\n'Provide any further information that will help us deal with your enquiry e.g. what has been damaged or where the cleaning is required.',\nif((({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area') and {Issue} contains 'Fly tipping'),\n'Provide any further information that will help us to deal with your enquiry including who fly tipped or vehicle description if known.',\nif(({whatTypeOfLandOr} contains 'Fly Posting' and ({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area')),\n'Provide any further information that will help us to deal with your enquiry e.g. is it political and which party?',\nif((({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area') and {Issue} contains 'Trees' or {Issue} contains 'Street cleaning' or {Issue} contains 'Public Toilets' or {Issue} contains 'Glass drug or body fluids' or {Issue} contains 'Grass hedges leaves and weeds' or {Issue} contains 'Damaged street furniture'),\n'Provide any further information that will help us to deal with your enquiry e,g, nearest house number or landmark.',\nif(({Issue} contains 'Abandoned vehicles' and ({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area')),\n'Provide any further information that will help us to deal with your enquiry e.g. how long has the vehicle been there, make, model and colour of the vehicle.',\nif((({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area') and {Issue} contains 'Dog fouling'),\n'Provide any further information that will help us to deal with your enquiry. If you witnessed the dog fouling please include the day and time, what you have seen and what they look like.','')))))))))",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "statictext8",
+          "type": "static",
+          "label": "staticText 8",
+          "visibleWhen": "text(mapuprn) != text('') or text(checkbox1) != text('') or contains(parkPlay, 'Park', true) or contains(parkPlay, 'Play area', true)",
+          "content": "<p><strong>Please make sure you provide a description in this field.</strong></p>"
+        },
+        {
+          "key": "EnquiryDescription",
+          "type": "textarea",
+          "label": "{EnquiryDescriptionLabel}",
+          "hint": "Max 1000 characters",
+          "visibleWhen": "text(mapuprn) != text('') or text(checkbox1) != text('') or contains(parkPlay, 'Park', true) or contains(parkPlay, 'Play area', true)",
+          "requiredMessage": "This field is required",
+          "validation": {
+            "maxLength": 1000,
+            "maxLengthMessage": "Please input no more than _max_value_ characters"
+          },
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "uploadPhoto",
+          "type": "radio",
+          "label": "Would you like to upload any photographs?",
+          "visibleWhen": "text(Issue) != text('') and (text(mapuprn) != text('') or text(checkbox1) != text('') or contains(parkPlay, 'Park', true) or contains(parkPlay, 'Play area', true))",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline",
+            "displayStyle": "horizontal"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "photos",
+          "type": "repeater",
+          "label": "photos",
+          "visibleWhen": "text(uploadPhoto) == text('yes')",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "addLabel": "Save upload",
+          "removeLabel": "Remove",
+          "minItems": 1,
+          "minItemsMessage": "Please select 'Save upload' to save your photograph.",
+          "maxItems": 3,
+          "maxItemsMessage": "You can add a maximum of 3 photos",
+          "children": [
+            {
+              "key": "photo",
+              "type": "file",
+              "label": "Upload Photograph",
+              "requiredWhen": "text(serviceType) != text('MembersPortal')",
+              "requiredMessage": "This field is required",
+              "validation": {
+                "accept": [
+                  ".avi",
+                  ".jpeg",
+                  ".jpg",
+                  ".jpe",
+                  ".mpeg",
+                  ".mpg"
+                ],
+                "fileTypeMessage": "Sorry, you can only upload files of type _file_type_. Please choose a different file.",
+                "maxFiles": 1,
+                "maxFilesMessage": "You can upload a maximum of _max_files_ files.",
+                "maxFileSizeMb": 10,
+                "maxFileSizeMessage": "_file_name_ is _file_size_ and too large. Please upload files less than _max_size_."
+              },
+              "layout": {
+                "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "upload"
+                }
+              }
+            },
+            {
+              "key": "photoNotes",
+              "type": "text",
+              "label": "Brief photo description",
+              "visibleWhen": "text(photo) != text('')",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "validation": {
+                "minLength": 5,
+                "minLengthMessage": "Please input at least _min_value_ characters"
+              },
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "photopath",
+              "type": "text",
+              "label": "photopath",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "concat('staging/confirm/',dateFormat({now},'yyyy-MM-dd'),'/',{randomstring})",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "photofilenames",
+              "type": "text",
+              "label": "photofilenames",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "concat({case_id},'_',{photo:value_label})",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "photoDestination",
+              "type": "text",
+              "label": "photodestination",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if(({photo} is ''),'',concat('https://apps-cheshire-west.s3.amazonaws.com/',{photopath},'/',{photofilenames}))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "statictext1_2",
+              "type": "static",
+              "label": "staticText 1",
+              "visibleWhen": "text(photo) != text('') and text(serviceType) != text('MembersPortal')",
+              "content": "<p><span style=\"font-size: 12pt;\">Please click '<strong>Save upload</strong>' to save your photograph. You can add a maximum of three photographs.</span></p>"
+            }
+          ]
+        },
+        {
+          "key": "html1",
+          "type": "html",
+          "label": "html 1",
+          "content": "<head>\n<script>\nvar currentOption = $('.lat').val();\nvar currentZoom = AF.LeafletEsriGlMaps.map.theMap.getZoom()\nvar markerList\n\n$(document).ready(function() {\n  $('[data-name=\"problem\"]').on('change', clearMap);\n  $('[data-name=\"fault\"]').on('change', clearMap);\n  setInterval(checkChange,500);\n})\n\n\nfunction checkChange() {\n  if (currentOption != $('.lat').val()) {\n    currentOption = $('.lat').val();\n    moveMap();\n    clearMap()\n  }\n}\n\nfunction moveMap() {\n  var lat = $('.lat').val();\n  var lon = $('.lon').val();\n  AF.LeafletEsriGlMaps.map.theMap.setView([lat,lon],18);\n}\n\nfunction clearMap() {\n  AF.LeafletEsriGlMaps.map.removeAllMarkers();\n}\n</script>\n<style>\n@media screen and (max-width: 768px) {\n  .enlarge .map-holder {\n        height: 30em !important;\n    }\n}\n\n@media screen and (min-width: 768px) {\n  .enlarge .map-holder {\n        height: 40em !important;\n    }\n}\n</style>\n</head>"
+        }
+      ],
+      "validation": "text(mapLat) != text('') or text(parkLocation) != text('') or text(playLocation) != text('')",
+      "validationMessage": "Please select a location on the map"
+    },
+    {
+      "id": "AF_Section_caa6e1c7_8e17_4248_a470_606f251b8f86",
+      "title": "Your details",
+      "fields": [
+        {
+          "key": "customerDetails",
+          "type": "group",
+          "label": "Customer details",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "First_Name",
+              "type": "text",
+              "label": "First Name",
+              "summary": true,
+              "requiredWhen": "text(showAddressSearch) == text('Hide')",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Surname",
+              "type": "text",
+              "label": "Last name",
+              "summary": true,
+              "requiredWhen": "text(showAddressSearch) == text('Hide')",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Email_Address_2",
+              "type": "text",
+              "label": "Email",
+              "summary": true,
+              "requiredWhen": "text(isContactEmailRequired) == text('True')",
+              "required": true,
+              "requiredMessage": "A contact email is required",
+              "validation": {
+                "pattern": "^[-a-z0-9~!$%^&*#_=+}{\\'?]+(\\.[-a-z0-9~!$%^&*#_=+}{\\'?]+)*@[a-z0-9][-a-z0-9_]*(\\.[-a-z0-9_]+)(\\.[a-z0-9]+)*$",
+                "patternFlags": "im",
+                "patternMessage": "Please input text of the format: _validation_mask_"
+              },
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Phone_Number",
+              "type": "text",
+              "label": "Phone number",
+              "summary": true,
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^\\(?(?:(?:0(?:0|11)\\)?[\\s-]?\\(?|\\+)?44\\)?[\\s-]?\\(?(?:0\\)?[\\s-]?\\(?)?|0)(?:\\d{5}\\)?[\\s-]?\\d{4,5}|\\d{4}\\)?[\\s-]?(?:\\d{5}|\\d{3}[\\s-]?\\d{3})|\\d{3}\\)?[\\s-]?\\d{3}[\\s-]?\\d{3,4}|\\d{2}\\)?[\\s-]?\\d{4}[\\s-]?\\d{4}|8(?:00[\\s-]?11[\\s-]?11|45[\\s-]?46[\\s-]?4\\d))(?:(?:[\\s-]?(?:x|ext\\.?\\s?|\\#)\\d+)?)$",
+                "patternFlags": "im",
+                "patternMessage": "Please input text of the format: _validation_mask_"
+              },
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "uprn",
+              "type": "text",
+              "label": "uprn",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "UPRN is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "usrn",
+              "type": "text",
+              "label": "usrn",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "USRN is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            }
+          ]
+        },
+        {
+          "key": "validEmail",
+          "type": "radio",
+          "label": "Is a valid email address provided?",
+          "visibleWhen": "text(product) != text('Self')",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "no",
+          "layout": {
+            "labelPosition": "inline",
+            "displayStyle": "horizontal"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "confirmNumberRaised",
+          "type": "text",
+          "label": "Confirm number raised",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "issue1",
+          "type": "text",
+          "label": "issue",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{Issue}+' - '+{whatTypeOfLandOr}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "confirmOrFirmstep",
+          "type": "text",
+          "label": "Confirm or Firmstep ref",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "if(({Issue} contains 'Abandoned vehicles'||{Issue} contains 'Fly tipping / posting'),{case_ref},'')",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "autolookup3",
+          "type": "lookup",
+          "label": "autoLookup 3",
+          "extensions": {
+            "achieve": {
+              "type": "autoLookup",
+              "lookup": "5c6aaf6915fb1",
+              "lookupCondition": "onDisplayInputChange"
+            }
+          }
+        },
+        {
+          "key": "condition",
+          "type": "number",
+          "label": "condition",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "dateToday",
+          "type": "date",
+          "label": "dateToday",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{today}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "dateTodayFormat",
+          "type": "text",
+          "label": "dateTodayFormat",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "dateFormat({today},'dd/MM/yyyy')",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "autolookup2",
+          "type": "lookup",
+          "label": "autoLookup 2",
+          "visibleWhen": "text(whatTypeOfLandOr) != text('')",
+          "extensions": {
+            "achieve": {
+              "type": "autoLookup",
+              "lookup": "5bfe9c9778389",
+              "lookupCondition": "onDisplayInputChange"
+            }
+          }
+        },
+        {
+          "key": "slaResponse",
+          "type": "text",
+          "label": "SLA response",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "serviceType",
+          "type": "text",
+          "label": "service type",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{product}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "serviceCode",
+          "type": "text",
+          "label": "serviceCode",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "subjectCode",
+          "type": "text",
+          "label": "subjectCode",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "enquiryStatusCode",
+          "type": "text",
+          "label": "EnquiryStatusCode",
+          "hidden": true,
+          "readOnly": true,
+          "hint": "01 - enquiry logged form the web, (agents would be 010)",
+          "requiredMessage": "This field is required",
+          "defaultValue": "0020",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "USRNsearch",
+          "type": "lookup",
+          "label": "autoLookup 2",
+          "extensions": {
+            "achieve": {
+              "type": "autoLookup",
+              "lookup": "5a72edddcc8ec",
+              "lookupCondition": "onDisplayInputChange"
+            }
+          }
+        },
+        {
+          "key": "mapUSRN",
+          "type": "text",
+          "label": "mapUSRN",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "autolookup1",
+          "type": "lookup",
+          "label": "autoLookup 1",
+          "extensions": {
+            "achieve": {
+              "type": "autoLookup",
+              "lookup": "5ce524ef8e10d",
+              "lookupCondition": "onDisplayInputChange"
+            }
+          }
+        },
+        {
+          "key": "northing",
+          "type": "text",
+          "label": "northing",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "easting",
+          "type": "text",
+          "label": "easting",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "siteCode",
+          "type": "text",
+          "label": "Site code",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "if({mapSitecode} is '',{mapUSRN},{mapSitecode})",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "confirmNumberToSend",
+          "type": "text",
+          "label": "confirmNumberToSend",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "if({condition} is '0',{case_ref},\n{existingConfirmReference})",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "Email_Address",
+          "type": "text",
+          "label": "email_address",
+          "hidden": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{customerDetails/Email_Address}",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "autolookup31",
+          "type": "lookup",
+          "label": "autoLookup 3",
+          "extensions": {
+            "achieve": {
+              "type": "autoLookup",
+              "lookup": "645ccb13e3d40",
+              "lookupCondition": "onDisplayInputChange"
+            }
+          }
+        },
+        {
+          "key": "IsCllr",
+          "type": "text",
+          "label": "Councillor",
+          "hidden": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden"
+          }
+        },
+        {
+          "key": "FaultReason",
+          "type": "text",
+          "label": "FaultReason",
+          "hidden": true,
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above"
+          }
+        }
+      ],
+      "visibleWhen": "text(Issue) != text('')",
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_1b434964_0213_4afb_ae48_6112c693f1ee",
+      "title": "Resolved in one",
+      "fields": [
+        {
+          "key": "InsertEnquiry",
+          "type": "lookup",
+          "label": "autoLookup 3",
+          "visibleWhen": "not contains(Issue, 'Abandoned vehicles')",
+          "extensions": {
+            "achieve": {
+              "type": "autoLookup",
+              "lookup": "5de51addcca87",
+              "lookupCondition": "once"
+            }
+          }
+        },
+        {
+          "key": "resolvedInOne",
+          "type": "group",
+          "label": "Resolved in one",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "statictext1_3",
+              "type": "static",
+              "label": "staticText 1",
+              "content": "<div><strong><span style=\"font-size: 12pt;\">Please select if the customer's query has been resolved in one using the options below.</span></strong></div>\n<div><span style=\"font-size: 12pt;\">&nbsp;</span></div>\n<div><strong><span style=\"font-size: 12pt;\">If you have any questions, please contact your Team Leader/Senior.</span></strong></div>"
+            },
+            {
+              "key": "serviceType_2",
+              "type": "text",
+              "label": "ServiceType",
+              "hidden": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{product}",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "reason",
+              "type": "text",
+              "label": "Reason",
+              "hidden": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{session_reason}",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "service",
+              "type": "text",
+              "label": "Service",
+              "hidden": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{session_service_parent_name}",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "type",
+              "type": "text",
+              "label": "Type",
+              "hidden": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{session_service_name}",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "enquiry",
+              "type": "text",
+              "label": "Enquiry",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "{service}+' - '+{reason}+' - '+{type}",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "callGeneralEnquiries",
+              "type": "radio",
+              "label": "Did the call come in via general enquiries? ",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline",
+                "displayStyle": "horizontal"
+              },
+              "options": [
+                {
+                  "value": "yes",
+                  "label": "Yes"
+                },
+                {
+                  "value": "no",
+                  "label": "No"
+                }
+              ]
+            },
+            {
+              "key": "wasIsResolvedInO",
+              "type": "radio",
+              "label": "Was it resolved in one?",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline",
+                "displayStyle": "horizontal"
+              },
+              "options": [
+                {
+                  "value": "yes",
+                  "label": "Yes"
+                },
+                {
+                  "value": "no",
+                  "label": "No"
+                }
+              ]
+            },
+            {
+              "key": "isTheInformationA",
+              "type": "radio",
+              "label": "Was it avoidable?",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline",
+                "displayStyle": "horizontal"
+              },
+              "options": [
+                {
+                  "value": "yes",
+                  "label": "Yes"
+                },
+                {
+                  "value": "no",
+                  "label": "No"
+                }
+              ]
+            },
+            {
+              "key": "wasTheInformation",
+              "type": "radio",
+              "label": "Why was it avoidable?",
+              "visibleWhen": "contains(isTheInformationA, 'yes', true)",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline",
+                "displayStyle": "vertical"
+              },
+              "options": [
+                {
+                  "value": "Council failure",
+                  "label": "Council failure"
+                },
+                {
+                  "value": "Council taking too long",
+                  "label": "Council taking too long"
+                },
+                {
+                  "value": "Website issue",
+                  "label": "Website issue"
+                },
+                {
+                  "value": "Letter or leaflet unclear",
+                  "label": "Letter or leaflet unclear"
+                },
+                {
+                  "value": "Non CWaC issue",
+                  "label": "Non CWaC issue"
+                }
+              ]
+            },
+            {
+              "key": "whatWasTheCallRe",
+              "type": "radio",
+              "label": "What was the call regarding?",
+              "visibleWhen": "contains(wasTheInformation, 'Non CWaC issue', true)",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline",
+                "displayStyle": "vertical"
+              },
+              "options": [
+                {
+                  "value": "Weaver Vale Housing",
+                  "label": "Weaver Vale Housing"
+                },
+                {
+                  "value": "Sanctuary Housing",
+                  "label": "Sanctuary Housing"
+                },
+                {
+                  "value": "ForHousing",
+                  "label": "ForHousing"
+                },
+                {
+                  "value": "Muir",
+                  "label": "Muir"
+                },
+                {
+                  "value": "Cheshire East",
+                  "label": "Cheshire East"
+                },
+                {
+                  "value": "Police",
+                  "label": "Police"
+                },
+                {
+                  "value": "Citizens Advice",
+                  "label": "Citizens Advice"
+                },
+                {
+                  "value": "HMRC/UC/ DWP",
+                  "label": "HMRC/UC/ DWP"
+                },
+                {
+                  "value": "Utility companies",
+                  "label": "Utility companies"
+                },
+                {
+                  "value": "Highways Agency",
+                  "label": "Highways Agency"
+                }
+              ],
+              "allowOther": true
+            },
+            {
+              "key": "whatInformationIs",
+              "type": "textarea",
+              "label": "What information is missing?",
+              "visibleWhen": "contains(wasTheInformation, 'Website issue', true)",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "furtherDetail",
+              "type": "textarea",
+              "label": "Please provide further information",
+              "visibleWhen": "contains(wasTheInformation, 'Council failure', true) or contains(wasTheInformation, 'Council taking too long', true) or contains(wasTheInformation, 'Letter or leaflet unclear', true)",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            }
+          ]
+        },
+        {
+          "key": "confirmNumberRaised2",
+          "type": "text",
+          "label": "Confirm reference number",
+          "readOnly": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "process",
+          "type": "text",
+          "label": "Process name",
+          "hidden": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{process_name}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "reason1",
+          "type": "text",
+          "label": "Reason",
+          "hidden": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{resolvedInOne/reason}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "caseref",
+          "type": "text",
+          "label": " Case ref",
+          "hidden": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{case_ref}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "type1",
+          "type": "text",
+          "label": "Type",
+          "hidden": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{resolvedInOne/type}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "service1",
+          "type": "text",
+          "label": "Service",
+          "hidden": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{resolvedInOne/service}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "user",
+          "type": "text",
+          "label": "Agent ID",
+          "hidden": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{user_id}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "channel1",
+          "type": "text",
+          "label": "Channel",
+          "hidden": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "{channel}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        }
+      ],
+      "visibleWhen": "text(product) != text('Self')",
+      "validationMessage": "This Section is Invalid"
+    }
+  ],
+  "submission": {
+    "message": "<p><span style=\"font-size: 12pt;\"><strong>@af:if ({Issue} is 'Abandoned vehicles')</strong></span></p>\n<p><span style=\"font-size: 12pt;\"><strong>Your reference number is: {case_ref}</strong></span></p>\n<p><span style=\"font-size: 12pt;\"><strong></strong></span>@endaf:if</p>\n<p>@af:if ({Issue} noticontains 'Abandoned vehicles')</p>\n<p><span style=\"font-size: 12pt;\"><strong>Your reference number is:</strong> {confirmNumberRaised}</span></p>\n<p><span style=\"font-size: 12pt;\"></span>@endaf:if</p>\n<p><span style=\"font-size: 12pt;\"><strong>Fault type:</strong> {issue1}</span></p>\n<p><span style=\"font-size: 12pt;\">Thank you for your enquiry and we will try to respond promptly.</span></p>\n<p><span style=\"font-size: 12pt;\">All enquiries are being reviewed and, to ensure the safety of our residents, actions will be taken on a priority basis.</span></p>\n<p><span style=\"text-decoration: underline; color: #0000ff;\"><span style=\"font-size: 12pt;\"><a href=\"https://my.cheshirewestandchester.gov.uk/en/AchieveForms/?form_uri=sandbox-publish://AF-Process-4c7be761-fb0c-49a2-ad28-2bb7d8350016/AF-Stage-0515b6db-ba4b-454d-8952-4f1df2e94a22/definition.json&amp;redirectlink=%2Fen&amp;cancelRedirectLink=%2Fen&amp;consentMessage=yes\" style=\"color: #0000ff; text-decoration: underline;\">You can also check the status of your report or log another fault using our status checker.</a></span></span></p>",
+    "continueLabel": "Continue",
+    "api": "/form/submit/"
+  },
+  "metadata": {
+    "source": {
+      "vendor": "achieveforms",
+      "formId": "AF-Form-7c095a0a-9ef7-4e30-965f-15d0601af4d4",
+      "formName": "Report fly tipping, litter, overgrown grass, dog fouling and abandoned vehicles"
+    },
+    "extensions": {
+      "achieve": {
+        "props": {
+          "id": "AF-Form-7c095a0a-9ef7-4e30-965f-15d0601af4d4",
+          "category": "AF-Category-8fe6103b-d7d3-4511-9b79-651920783920",
+          "saveSubmissionData": true,
+          "usePHPIntregration": false,
+          "serverSideLookupValidation": false,
+          "tags": "",
+          "navigateAwayWarning": "Are you sure you want to navigate away? All progress in this form will be lost.",
+          "navigateAwayWarn": false,
+          "validateOnInit": true,
+          "stopOnFailure": false,
+          "stickyError": false,
+          "showFormReference": false,
+          "mustBeValid": true,
+          "hideHeader": false,
+          "isSubform": false,
+          "integrations": [],
+          "notes": false,
+          "submission": {
+            "message": "<p><span style=\"font-size: 12pt;\"><strong>@af:if ({Issue} is 'Abandoned vehicles')</strong></span></p>\n<p><span style=\"font-size: 12pt;\"><strong>Your reference number is: {case_ref}</strong></span></p>\n<p><span style=\"font-size: 12pt;\"><strong></strong></span>@endaf:if</p>\n<p>@af:if ({Issue} noticontains 'Abandoned vehicles')</p>\n<p><span style=\"font-size: 12pt;\"><strong>Your reference number is:</strong> {confirmNumberRaised}</span></p>\n<p><span style=\"font-size: 12pt;\"></span>@endaf:if</p>\n<p><span style=\"font-size: 12pt;\"><strong>Fault type:</strong> {issue1}</span></p>\n<p><span style=\"font-size: 12pt;\">Thank you for your enquiry and we will try to respond promptly.</span></p>\n<p><span style=\"font-size: 12pt;\">All enquiries are being reviewed and, to ensure the safety of our residents, actions will be taken on a priority basis.</span></p>\n<p><span style=\"text-decoration: underline; color: #0000ff;\"><span style=\"font-size: 12pt;\"><a href=\"https://my.cheshirewestandchester.gov.uk/en/AchieveForms/?form_uri=sandbox-publish://AF-Process-4c7be761-fb0c-49a2-ad28-2bb7d8350016/AF-Stage-0515b6db-ba4b-454d-8952-4f1df2e94a22/definition.json&amp;redirectlink=%2Fen&amp;cancelRedirectLink=%2Fen&amp;consentMessage=yes\" style=\"color: #0000ff; text-decoration: underline;\">You can also check the status of your report or log another fault using our status checker.</a></span></span></p>",
+            "api": "/form/submit/",
+            "download": "Download PDF",
+            "cancel_redirect": null,
+            "continue": "Continue",
+            "conditionInputs": "",
+            "showDownload": false,
+            "showMessage": true,
+            "serverSubmit": false,
+            "redirect": null,
+            "condition": "({Issue} is '' and {additionalInfo} noticontains 'yes' and {channel} noticontains 'Service') or ({dateValidator} is 'False')",
+            "printableIntegrationId": "",
+            "newPaymentMethod": false,
+            "prefix": ""
+          },
+          "save": {
+            "lim": "3f07ecf4-0dfa-11e2-b0b9-12313b03ed59",
+            "displayCondition": "",
+            "conditionInputs": "",
+            "redirect": null,
+            "allow": false,
+            "fromName": "",
+            "message": "",
+            "subject": "",
+            "mail": false,
+            "from": "",
+            "disableSaveNotify": false
+          },
+          "hideSaveUrl": false,
+          "secureField": [],
+          "usePHPIntegrations": true,
+          "userGeoLocation": true,
+          "requireRecaptcha": false,
+          "recaptchaSubmitNotice": "Please complete the reCAPTCHA verification before submitting.",
+          "recaptchaVerificationFailed": "reCAPTCHA verification failed. Please try again.",
+          "recaptchaNotEnabled": "reCAPTCHA is not enabled for this site.",
+          "recaptchaNotConfigured": "reCAPTCHA is enabled but not fully configured."
+        },
+        "subforms": [
+          {
+            "key": "photos",
+            "formId": "AF-Form-c7bc12f3-a5d5-45de-92ad-f28962ab9bd2",
+            "formName": "confirm upload field 2022-01-12 14:08:35 2023-07-17 22:40:46"
+          },
+          {
+            "key": "customerDetails",
+            "formId": "AF-Form-caafaeea-b11d-4c1f-ad3d-31855718a225",
+            "formName": "SF Highways customer details"
+          },
+          {
+            "key": "resolvedInOne",
+            "formId": "AF-Form-7573c790-1f38-461c-95fa-7277ba780bad",
+            "formName": "Resolved in one and avoidable"
+          }
+        ]
+      }
+    },
+    "conversion": [
+      {
+        "severity": "warning",
+        "code": "achieve-dynamic-choices",
+        "message": "Choices for \"What is the issue being reported?\" come from an AchieveForms lookup (5a0ad4a044372); options must be supplied by a neutral data source.",
+        "path": "AF_Section_325a7d73_9426_455e_9e8e_33d738c05571.Issue"
+      },
+      {
+        "severity": "warning",
+        "code": "achieve-dynamic-choices",
+        "message": "Choices for \"What type?\" come from an AchieveForms lookup (5a0ad574917da); options must be supplied by a neutral data source.",
+        "path": "AF_Section_325a7d73_9426_455e_9e8e_33d738c05571.whatTypeOfLandOr"
+      },
+      {
+        "severity": "warning",
+        "code": "achieve-dynamic-choices",
+        "message": "Choices for \"Select street\" come from an AchieveForms lookup (5c811c812b986); options must be supplied by a neutral data source.",
+        "path": "AF_Section_325a7d73_9426_455e_9e8e_33d738c05571.streetAndTown"
+      }
+    ]
+  }
+}

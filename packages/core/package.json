@@ -2,7 +2,7 @@
   "name": "@crownforms/core",
   "version": "2.0.0-alpha.0",
   "private": true,
-  "description": "Framework-neutral AchieveForms-compatible form runtime and expression engine.",
+  "description": "Framework-neutral neutral form model, Crown Expression language, neutral runtime and AchieveForms/GOSS/Jadu adapters.",
   "license": "UNLICENSED",
   "type": "module",
   "main": "./dist/index.js",

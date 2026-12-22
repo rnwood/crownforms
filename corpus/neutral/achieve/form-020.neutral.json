@@ -1,0 +1,1097 @@
+{
+  "format": "crownforms/neutral",
+  "version": "1.0",
+  "id": "AF-Form-55f7b611-25ac-4d8c-95bb-e91437cf71ec",
+  "name": "Service request",
+  "title": "Service request",
+  "sections": [
+    {
+      "id": "AF_Section_14616f55_cc7b_4abf_b379_a066421f4f73",
+      "title": "Section 1",
+      "fields": [
+        {
+          "key": "subject",
+          "type": "text",
+          "label": "Subject",
+          "readOnlyWhen": "text(token('subject')) != text('')",
+          "required": true,
+          "requiredMessage": "This Field Is Required",
+          "defaultValue": "{querystring:subject}+' '+{querystring:ref}",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "emailsa",
+          "type": "text",
+          "label": "Email",
+          "hidden": true,
+          "readOnly": true,
+          "required": true,
+          "requiredMessage": "This Field Is Required",
+          "defaultValue": "if({querystring:sa} is '',\"customer.services@nuneatonandbedworth.gov.uk\",{querystring:sa}+\"@nuneatonandbedworth.gov.uk\")",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "statictext1",
+          "type": "static",
+          "label": "staticText 1",
+          "visibleWhen": "text(token('text')) == text(1) or text(token('text')) == text('')",
+          "content": "<div><strong><span style=\"font-size: 12pt;\">Provide&nbsp;as much detail as possible.</span></strong></div>"
+        },
+        {
+          "key": "statictext2",
+          "type": "static",
+          "label": "staticText 2",
+          "visibleWhen": "text(token('text')) == text(2)",
+          "content": "<div><strong><span style=\"font-size: 12pt;\">Enter the question that you wish to ask at the Council meeting.</span></strong></div>"
+        },
+        {
+          "key": "statictext3",
+          "type": "static",
+          "label": "staticText 3",
+          "visibleWhen": "text(token('text')) == text(3)",
+          "content": "<div><strong><span style=\"font-size: 12pt;\">Tell us what you think about the website and let us know what other information or online services you'd like to see.</span></strong></div>"
+        },
+        {
+          "key": "statictext4",
+          "type": "static",
+          "label": "staticText 4",
+          "visibleWhen": "text(token('text')) == text(4)",
+          "content": "<div><strong><span style=\"font-size: 12pt;\">To report a housing repair, provide details of the problem, what address it is for and a phone number for us to contact you on. Repairs that are considered to be an emergency should be telephoned for immediate attention on 024 7637 6344 (daytime) or 024 7637 6999 (out of office hours and weekends).</span></strong></div>"
+        },
+        {
+          "key": "statictext5",
+          "type": "static",
+          "label": "staticText 5",
+          "visibleWhen": "text(token('text')) == text(5)",
+          "content": "<p><b>Enter your comments for the planning application below.</b> If you have made comments on a planning application we will advise you of the decision. Applications which have less than five objections or a petition with less than five signatures may be determined by the Head of Planning.</p>\n<p>If an application receives more than five objections, it will be presented to Planning Applications Committee. You will not be notified of this or any other progress as a matter of course and you should contact the <a href=\"mailto:planning@nuneatonandbedworth.gov.uk\" target=\"_top\">development control team</a> to check on progress.</p>"
+        },
+        {
+          "key": "statictext6",
+          "type": "static",
+          "label": "staticText 6",
+          "visibleWhen": "text(token('text')) == text(6)",
+          "content": "<div><strong><span style=\"font-size: 12pt;\">Provide details of the location, a brief description of the condition of the building/structure and the owner's name/address (if known).&nbsp; The out of hours emergency number is 024 7638 2153 should the matter be urgent.</span></strong></div>"
+        },
+        {
+          "key": "statictext7",
+          "type": "static",
+          "label": "staticText 7",
+          "visibleWhen": "text(token('text')) == text(7)",
+          "content": "<div><span style=\"font-size: 14pt;\"><strong>Website feedback</strong></span></div>\n<div><span style=\"font-size: 12pt;\"><strong>Use this form to give us your feedback. If you are reporting an issue please provide the page title/link together with details.</strong></span></div>"
+        },
+        {
+          "key": "statictext10",
+          "type": "static",
+          "label": "staticText 10",
+          "visibleWhen": "text(token('text')) == text(x10)",
+          "content": "<div><strong><span style=\"font-size: 12pt;\">Specify whether you are requesting a communal general waste bin or communal recycling bin</span></strong></div>"
+        },
+        {
+          "key": "statictext11",
+          "type": "static",
+          "label": "staticText 11",
+          "visibleWhen": "text(token('text')) == text(11)",
+          "content": "<div><strong><span style=\"font-size: 12pt;\">Provide&nbsp;details of the location, including landmarks.</span></strong></div>"
+        },
+        {
+          "key": "statictext12",
+          "type": "static",
+          "label": "staticText 12",
+          "visibleWhen": "text(token('text')) == text(12)",
+          "content": "<div><span style=\"font-size: 12pt;\"><strong>Provide&nbsp;details of the date and times of the litter pick as well as how many volunteers will be attending. We&nbsp;will be in touch to confirm. This is a free service.</strong></span></div>"
+        },
+        {
+          "key": "statictext13",
+          "type": "static",
+          "label": "staticText 13",
+          "visibleWhen": "text(token('text')) == text(13)",
+          "content": "<div><span style=\"font-size: 12pt;\"><strong>Provide details of how, the collection frequency and container size</strong></span></div>"
+        },
+        {
+          "key": "statictext14",
+          "type": "static",
+          "label": "staticText 14",
+          "visibleWhen": "text(token('text')) == text(14)",
+          "content": "<div><span style=\"font-size: 12pt;\"><strong>Provide&nbsp;details of the date, location and type of event and we will be in touch to discuss the booking. This is a free service.</strong></span></div>"
+        },
+        {
+          "key": "statictext15",
+          "type": "static",
+          "label": "staticText 15",
+          "visibleWhen": "text(token('text')) == text(15)",
+          "content": "<div><strong><span style=\"font-size: 12pt;\">Provide details of the date, location and age group/group size and we&nbsp;will be in touch to discuss the booking. This is a free service.</span></strong></div>"
+        },
+        {
+          "key": "statictext16",
+          "type": "static",
+          "label": "staticText 16",
+          "visibleWhen": "text(token('text')) == text(16)",
+          "content": "<div><span style=\"font-size: 12pt;\"><strong>Provide&nbsp;details of the dates and location and someone will be in touch to discuss the booking.</strong></span></div>"
+        },
+        {
+          "key": "statictext17",
+          "type": "static",
+          "label": "staticText 17",
+          "visibleWhen": "text(token('text')) == text(17)",
+          "content": "<div><span style=\"font-size: 12pt;\"><strong>Provide house numbers and road names of those you are reporting.</strong></span></div>"
+        },
+        {
+          "key": "details",
+          "type": "textarea",
+          "label": "Details",
+          "required": true,
+          "requiredMessage": "This Field Is Required",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "pleaseProvidePhoto",
+          "type": "file",
+          "label": "Please provide photos showing the repair issue (maximum of 4 photos at 5MB each) ",
+          "visibleWhen": "text(token('text')) == text(4)",
+          "requiredMessage": "This field is required",
+          "validation": {
+            "fileTypeMessage": "Sorry, you can only upload files of type _file_type_. Please choose a different file.",
+            "maxFiles": 4,
+            "maxFilesMessage": "You can upload a maximum of _max_files_ files.",
+            "maxFileSizeMb": 5,
+            "maxFileSizeMessage": "_file_name_ is _file_size_ and too large. Please upload files less than _max_size_."
+          },
+          "layout": {
+            "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "upload"
+            }
+          }
+        },
+        {
+          "key": "Customer_Details",
+          "type": "group",
+          "label": "Customer details",
+          "required": true,
+          "requiredMessage": "This Field Is Required",
+          "layout": {
+            "labelPosition": "inline",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "Title",
+              "type": "select",
+              "label": "Title",
+              "readOnlyWhen": "text(fakeAddress) != text('')",
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline"
+              },
+              "options": [
+                {
+                  "value": "Mr",
+                  "label": "Mr"
+                },
+                {
+                  "value": "Ms",
+                  "label": "Ms"
+                },
+                {
+                  "value": "Miss",
+                  "label": "Miss"
+                },
+                {
+                  "value": "Mrs",
+                  "label": "Mrs"
+                },
+                {
+                  "value": "Dr",
+                  "label": "Dr"
+                }
+              ],
+              "selectLabel": "Select...",
+              "allowOther": true
+            },
+            {
+              "key": "First_Name",
+              "type": "text",
+              "label": "First name",
+              "readOnlyWhen": "text(fakeAddress) != text('')",
+              "required": true,
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Surname",
+              "type": "text",
+              "label": "Surname",
+              "readOnlyWhen": "text(fakeAddress) != text('')",
+              "required": true,
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "line2",
+              "type": "divider",
+              "label": ""
+            },
+            {
+              "key": "flat",
+              "type": "text",
+              "label": "Flat number (if applicable)",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "house",
+              "type": "text",
+              "label": "House/Building number",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "street",
+              "type": "text",
+              "label": "Street",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "locality",
+              "type": "text",
+              "label": "Locality",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "town",
+              "type": "text",
+              "label": "Town",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "post_town",
+              "type": "text",
+              "label": "Post town",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "county",
+              "type": "text",
+              "label": "County",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "postcode",
+              "type": "text",
+              "label": "Postcode",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "uprn",
+              "type": "text",
+              "label": "uprn",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "ward",
+              "type": "text",
+              "label": "Ward",
+              "hidden": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "lat",
+              "type": "text",
+              "label": "Lat",
+              "hidden": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "lng",
+              "type": "text",
+              "label": "Lng",
+              "hidden": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "rich_text_723447207",
+              "type": "static",
+              "label": "QjX3fFZXsPU",
+              "visibleWhen": "text(town) != text('')",
+              "content": "<p><strong>You are currently registered at&nbsp;{flat}&nbsp;{house}&nbsp;{street}, {locality}, {town}, {county}, {postcode}</strong></p>"
+            },
+            {
+              "key": "alternate_needed",
+              "type": "checkbox",
+              "label": "Are you requesting the service for your home address?",
+              "visibleWhen": "text(town) != text('') and text(noAddress) == text('')",
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline",
+                "displayStyle": "vertical"
+              },
+              "defaultValue": false,
+              "extensions": {
+                "achieve": {
+                  "type": "checkbox",
+                  "tickedValue": "yes"
+                }
+              }
+            },
+            {
+              "key": "Service_address",
+              "type": "group",
+              "label": "Service_address",
+              "visibleWhen": "(text(alternate_needed) != text('') or text(town) == text('')) and text(noAddress) == text('')",
+              "requiredWhen": "text(noAddress) == text('')",
+              "requiredMessage": "You must have an address",
+              "layout": {
+                "labelPosition": "hidden",
+                "displayStyle": "summary"
+              },
+              "children": [
+                {
+                  "key": "postcode_search",
+                  "type": "text",
+                  "label": "Postcode search",
+                  "hint": "example formats 'SW1A 1AA' or 'CV1 2GN'",
+                  "required": true,
+                  "requiredMessage": "This Field Is Required",
+                  "validation": {
+                    "pattern": "^(GIR 0AA)|(((A[BL]|B[ABDHLNRSTX]?|C[ABFHMORTVW]|D[ADEGHLNTY]|E[HNX]?|F[KY]|G[LUY]?|H[ADGPRSUX]|I[GMPV]|JE|K[ATWY]|L[ADELNSU]?|M[EKL]?|N[EGNPRW]?|O[LX]|P[AEHLOR]|R[GHM]|S[AEGKLMNOPRSTY]?|T[ADFNQRSW]|UB|W[ADFNRSV]|YO|ZE)[1-9]?[0-9]|((E|N|NW|SE|SW|W)1|EC[1-4]|WC[12])[A-HJKMNPR-Y]|(SW|W)([2-9]|[1-9][0-9])|EC[1-9][0-9])\\s?[0-9][ABD-HJLNP-UW-Z]{2})$",
+                    "patternFlags": "im",
+                    "patternMessage": "This Field Does Not Fit The Right Pattern",
+                    "maxLength": 8,
+                    "maxLengthMessage": "This Field Requires Less Text"
+                  },
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "searchPostcode",
+                  "type": "button",
+                  "label": "Find Address",
+                  "visibleWhen": "text(postcode_search) != text('')",
+                  "layout": {
+                    "labelPosition": "inline"
+                  },
+                  "extensions": {
+                    "achieve": {
+                      "type": "button",
+                      "action": "",
+                      "lookup": null
+                    }
+                  }
+                },
+                {
+                  "key": "Choose_Address",
+                  "type": "select",
+                  "label": "Choose Address",
+                  "visibleWhen": "text(postcode_search) != text('')",
+                  "requiredMessage": "This Field Is Required",
+                  "defaultValue": [],
+                  "layout": {
+                    "labelPosition": "inline"
+                  },
+                  "options": [],
+                  "selectLabel": "Select...",
+                  "extensions": {
+                    "achieve": {
+                      "lookup": "651d66536c5c5",
+                      "listSource": "lookup"
+                    }
+                  }
+                },
+                {
+                  "key": "Address_Found",
+                  "type": "checkbox",
+                  "label": "Was the address found?",
+                  "visibleWhen": "text(Choose_Address) == text('') and text(postcode_search) != text('')",
+                  "requiredWhen": "text(Choose_Address) == text('')",
+                  "requiredMessage": "You must choose an address or tick this box",
+                  "layout": {
+                    "labelPosition": "hidden",
+                    "displayStyle": "horizontal"
+                  },
+                  "defaultValue": false,
+                  "extensions": {
+                    "achieve": {
+                      "type": "checkbox",
+                      "tickedValue": "Address_NOT_found"
+                    }
+                  }
+                },
+                {
+                  "key": "concatAddress",
+                  "type": "text",
+                  "label": "Selected Address",
+                  "hidden": true,
+                  "readOnly": true,
+                  "requiredMessage": "This Field Is Required",
+                  "defaultValue": "{Cflat}+' '+{Chouse}+' '+{Cstreet}+', '+{Ctown}+', '+{Ccounty}+', '+{Cpostcode}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "Cflat",
+                  "type": "text",
+                  "label": "Flat number (if applicable)",
+                  "visibleWhen": "text(Choose_Address) != text('') or contains(Address_Found, 'Address_NOT_found', true)",
+                  "readOnlyWhen": "text(Choose_Address) != text('')",
+                  "requiredMessage": "This Field Is Required",
+                  "defaultValue": "{Choose_Address:flat}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "Chouse",
+                  "type": "text",
+                  "label": "House name/number",
+                  "visibleWhen": "text(Choose_Address) != text('') or contains(Address_Found, 'Address_NOT_found', true)",
+                  "readOnlyWhen": "text(Choose_Address) != text('')",
+                  "requiredMessage": "This Field Is Required",
+                  "defaultValue": "{Choose_Address:house}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "Cstreet",
+                  "type": "text",
+                  "label": "Street",
+                  "visibleWhen": "text(Choose_Address) != text('') or contains(Address_Found, 'Address_NOT_found', true)",
+                  "requiredWhen": "text(Address_Found) == text('Address_NOT_found')",
+                  "readOnlyWhen": "text(Choose_Address) != text('')",
+                  "requiredMessage": "This Field Is Required",
+                  "defaultValue": "{Choose_Address:street}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "Ctown",
+                  "type": "text",
+                  "label": "Town",
+                  "visibleWhen": "text(Choose_Address) != text('') or contains(Address_Found, 'Address_NOT_found', true)",
+                  "requiredWhen": "text(Address_Found) == text('Address_NOT_found')",
+                  "readOnlyWhen": "text(Choose_Address) != text('')",
+                  "requiredMessage": "This Field Is Required",
+                  "defaultValue": "{Choose_Address:town}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "Ccounty",
+                  "type": "text",
+                  "label": "County",
+                  "visibleWhen": "text(Choose_Address) != text('') or contains(Address_Found, 'Address_NOT_found', true)",
+                  "readOnlyWhen": "text(Choose_Address) != text('')",
+                  "requiredMessage": "This Field Is Required",
+                  "defaultValue": "{Choose_Address:county}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "Cpostcode",
+                  "type": "text",
+                  "label": "Postcode",
+                  "visibleWhen": "text(Choose_Address) != text('') or contains(Address_Found, 'Address_NOT_found', true)",
+                  "requiredWhen": "text(Address_Found) == text('Address_NOT_found')",
+                  "readOnlyWhen": "text(Choose_Address) != text('')",
+                  "requiredMessage": "This Field Is Required",
+                  "defaultValue": "{Choose_Address:postcode}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "Cuprn",
+                  "type": "text",
+                  "label": "uprn",
+                  "hidden": true,
+                  "readOnly": true,
+                  "requiredMessage": "This Field Is Required",
+                  "defaultValue": "{Choose_Address:uprn}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "Clat",
+                  "type": "text",
+                  "label": "lat",
+                  "hidden": true,
+                  "readOnly": true,
+                  "requiredMessage": "This Field Is Required",
+                  "defaultValue": "{Choose_Address:lat}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "Clng",
+                  "type": "text",
+                  "label": "lng",
+                  "hidden": true,
+                  "readOnly": true,
+                  "requiredMessage": "This Field Is Required",
+                  "defaultValue": "{Choose_Address:lng}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "Cward",
+                  "type": "text",
+                  "label": "ward",
+                  "hidden": true,
+                  "readOnly": true,
+                  "requiredMessage": "This Field Is Required",
+                  "defaultValue": "{Choose_Address:ward}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "custodian",
+                  "type": "text",
+                  "label": "Custodian",
+                  "hidden": true,
+                  "readOnly": true,
+                  "requiredMessage": "This field is required",
+                  "defaultValue": "{Choose_Address:custodian}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "easting",
+                  "type": "text",
+                  "label": "Easting",
+                  "hidden": true,
+                  "readOnly": true,
+                  "requiredMessage": "This field is required",
+                  "defaultValue": "{Choose_:easting}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                },
+                {
+                  "key": "northing",
+                  "type": "text",
+                  "label": "Northing",
+                  "hidden": true,
+                  "readOnly": true,
+                  "requiredMessage": "This field is required",
+                  "defaultValue": "{Choose_:northing}",
+                  "layout": {
+                    "labelPosition": "inline"
+                  }
+                }
+              ]
+            },
+            {
+              "key": "case_flat",
+              "type": "text",
+              "label": "case_flat",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/Cflat},if({Service_address/Address_Found}='Address_NOT_found',{Service_address/Cflat},{flat}))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "case_house",
+              "type": "text",
+              "label": "case_house",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/Chouse},if({Service_address/Address_Found}='Address_NOT_found',{Service_address/Chouse},{house}))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "case_street",
+              "type": "text",
+              "label": "case_street",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/Cstreet},if({Service_address/Address_Found}='Address_NOT_found',{Service_address/Cstreet},{street}))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "case_locality",
+              "type": "text",
+              "label": "case_locality",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/Clocality},if({Service_address/Address_Found}='Address_NOT_found',{Service_address/Clocality},{locality}))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "case_town",
+              "type": "text",
+              "label": "case_town",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/Ctown},if({Service_address/Address_Found}='Address_NOT_found',{Service_address/Ctown},{town}))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "case_post_town",
+              "type": "text",
+              "label": "case_post_town",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/Cpost_town},if({Service_address/Address_Found}='Address_NOT_found',{Service_address/Cpost_town},{post_town}))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "case_county",
+              "type": "text",
+              "label": "case_county",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/Ccounty},if({Service_address/Address_Found}='Address_NOT_found',{Service_address/Ccounty},{county}))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "case_postcode",
+              "type": "text",
+              "label": "case_postcode",
+              "hidden": true,
+              "requiredWhen": "text(noAddress) == text('')",
+              "requiredMessage": "An address must be entered",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/Cpostcode},if({Service_address/Address_Found}='Address_NOT_found',{Service_address/Cpostcode},{postcode}))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "case_uprn",
+              "type": "text",
+              "label": "case_uprn",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/Cuprn},if({Service_address/Address_Found}='Address_NOT_found',{Service_address/Cuprn},{uprn}))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "case_lat",
+              "type": "text",
+              "label": "case_lat",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/Clat},if({Service_address/Address_Found}='Address_NOT_found',{Service_address/Clat},{lat}))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "case_lng",
+              "type": "text",
+              "label": "case_lng",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/Clng},if({Service_address/Address_Found}='Address_NOT_found',{Service_address/Clng},{lng}))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "case_ward",
+              "type": "text",
+              "label": "case_ward",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/Cward},if({Service_address/Address_Found}='Address_NOT_found',{Service_address/Cward},{ward}))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "case_custodian",
+              "type": "text",
+              "label": "case_custodian",
+              "hidden": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/custodian},'')",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "case_fulladdress",
+              "type": "text",
+              "label": "Selected Address",
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "if({Service_address/Cuprn}<>'',{Service_address/concatAddress},if({Service_address/Address_Found}='Address_NOT_found',concat({Service_address/Cflat},' ',{Service_address/Chouse},' ',{Service_address/Cstreet},',\n ',{Service_address/Ctown},', ',{Service_address/Ccounty},',\n ',{Service_address/Cpostcode}),concat({flat},' ',{house},' ',{street},',\n ',{town},', ',{county},',\n ',{postcode})))",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "chosen_address",
+              "type": "text",
+              "label": "Chosen address",
+              "hidden": true,
+              "readOnly": true,
+              "requiredMessage": "This field is required",
+              "defaultValue": "concat({Service_address/Choose_Address:display},', ',{Service_address/Choose_Address:postcode})",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "noAddress",
+              "type": "checkbox",
+              "label": "No address provided (eg. FOI sent by email)",
+              "visibleWhen": "contains(is_in_CustServ, 'true', true) and (text(case_town) == text('') or contains(case_town, 'Address Not Supplied', true))",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline",
+                "displayStyle": "horizontal"
+              },
+              "defaultValue": false,
+              "extensions": {
+                "achieve": {
+                  "type": "checkbox",
+                  "tickedValue": "yes"
+                }
+              }
+            },
+            {
+              "key": "line1",
+              "type": "divider",
+              "label": ""
+            },
+            {
+              "key": "Email_Address",
+              "type": "text",
+              "label": "Email",
+              "required": true,
+              "requiredMessage": "This Field Is Required",
+              "validation": {
+                "pattern": "^[-a-z0-9~!$%^&*#_=+}{\\'?]+(\\.[-a-z0-9~!$%^&*#_=+}{\\'?]+)*@[a-z0-9][-a-z0-9_]*(\\.[-a-z0-9_]+)(\\.[a-z0-9]+)*$",
+                "patternFlags": "im",
+                "patternMessage": "Email entered is not valid"
+              },
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Email2",
+              "type": "text",
+              "label": "Confirm email",
+              "visibleWhen": "text(Email_Address) != text('') and text(is_authenticated) == text('')",
+              "requiredWhen": "text(Email_Address) != text('') and text(is_authenticated) == text('')",
+              "requiredMessage": "This Field Is Required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "statictext2_2",
+              "type": "static",
+              "label": "staticText 2",
+              "visibleWhen": "contains(emailCheck, 'false') and text(is_authenticated) == text('')",
+              "content": "<div><span style=\"color: #800000;\"><strong><span style=\"font-size: 12pt;\">*** Emails do not match ***</span></strong></span></div>"
+            },
+            {
+              "key": "Phone_Number",
+              "type": "text",
+              "label": "Telephone number",
+              "requiredMessage": "This Field Is Required",
+              "validation": {
+                "pattern": "^\\(?(?:(?:0(?:0|11)\\)?[\\s-]?\\(?|\\+)?44\\)?[\\s-]?\\(?(?:0\\)?[\\s-]?\\(?)?|0)(?:\\d{5}\\)?[\\s-]?\\d{4,5}|\\d{4}\\)?[\\s-]?(?:\\d{5}|\\d{3}[\\s-]?\\d{3})|\\d{3}\\)?[\\s-]?\\d{3}[\\s-]?\\d{3,4}|\\d{2}\\)?[\\s-]?\\d{4}[\\s-]?\\d{4}|8(?:00[\\s-]?11[\\s-]?11|45[\\s-]?46[\\s-]?4\\d))(?:(?:[\\s-]?(?:x|ext\\.?\\s?|\\#)\\d+)?)$",
+                "patternFlags": "im",
+                "patternMessage": "Telephone number entered is not valid"
+              },
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Mobile_Number",
+              "type": "text",
+              "label": "Mobile number",
+              "requiredMessage": "This Field Is Required",
+              "validation": {
+                "pattern": "^\\(?(?:(?:0(?:0|11)\\)?[\\s-]?\\(?|\\+)?44\\)?[\\s-]?\\(?(?:0\\)?[\\s-]?\\(?)?|0)7(?:[1-4]\\d\\d|5(?:0[0-8]|[13-9]\\d|2[0-35-9])|624|7(?:0[1-9]|[1-7]\\d|8[02-9]|9[0-689])|8(?:[014-9]\\d|[23][0-8])|9(?:[04-9]\\d|1[02-9]|2[0-35-9]|3[0-689]))\\d{6}$",
+                "patternFlags": "im",
+                "patternMessage": "Mobile number entered is not valid"
+              },
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "emailCheck",
+              "type": "text",
+              "label": "Email Check",
+              "hidden": true,
+              "required": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({is_authenticated} is '',if({Email_Address}={Email2},'true','false'),'true')",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "contactCheck",
+              "type": "text",
+              "label": "Contact Check",
+              "hidden": true,
+              "required": true,
+              "requiredMessage": "This Field Is Required",
+              "defaultValue": "if({noContactDetailsO}='',if({Email_Address} isnt '','true',if({Phone_Number} isnt '','true',if({Mobile_Number} isnt '','true','false'))),'true')",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "statictext1_2",
+              "type": "static",
+              "label": "staticText 1",
+              "visibleWhen": "contains(contactCheck, 'false')",
+              "content": "<div><strong><span style=\"color: #800000;\"><span style=\"font-size: 12pt;\">*** You must provide a contact method ***</span></span></strong></div>"
+            },
+            {
+              "key": "noContactDetailsO",
+              "type": "checkbox",
+              "label": "No contact details other than address",
+              "visibleWhen": "text(is_in_CustServ) == text('true')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline",
+                "displayStyle": "horizontal"
+              },
+              "defaultValue": false,
+              "extensions": {
+                "achieve": {
+                  "type": "checkbox",
+                  "tickedValue": "yes"
+                }
+              }
+            },
+            {
+              "key": "is_in_CustServ",
+              "type": "text",
+              "label": "is_in_CustServ",
+              "hidden": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "autolookup1",
+              "type": "lookup",
+              "label": "autoLookup 1",
+              "extensions": {
+                "achieve": {
+                  "type": "autoLookup",
+                  "lookup": "596dd6b2ec10a",
+                  "lookupCondition": "onDisplayInputChange"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "key": "objectCheck",
+          "type": "text",
+          "label": "object object check",
+          "hidden": true,
+          "required": true,
+          "requiredMessage": "This field is required",
+          "defaultValue": "if({is_authenticated}<>'',\"customer.services@nuneatonandbedworth.gov.uk\",{emailsa})",
+          "layout": {
+            "labelPosition": "inline"
+          }
+        }
+      ],
+      "validationMessage": "This Section is Invalid"
+    }
+  ],
+  "submission": {
+    "message": "<p>Thank you for submitting the form, your reference number is {reference}.</p>\n<p></p>",
+    "continueLabel": "Continue",
+    "api": "/form/submit/"
+  },
+  "metadata": {
+    "source": {
+      "vendor": "achieveforms",
+      "formId": "AF-Form-55f7b611-25ac-4d8c-95bb-e91437cf71ec",
+      "formName": "Service request"
+    },
+    "extensions": {
+      "achieve": {
+        "props": {
+          "id": "AF-Form-55f7b611-25ac-4d8c-95bb-e91437cf71ec",
+          "category": "AF-Category-8cc52c24-55da-4455-8398-877d0a169ea7",
+          "saveSubmissionData": true,
+          "tags": "nbbc",
+          "navigateAwayWarning": "Are you sure you want to navigate away? All progress in this form will be lost.",
+          "navigateAwayWarn": true,
+          "validateOnInit": true,
+          "stopOnFailure": false,
+          "stickyError": false,
+          "showFormReference": false,
+          "mustBeValid": true,
+          "hideHeader": false,
+          "isPublished": false,
+          "isSubform": false,
+          "integrations": [
+            {
+              "id": "563b320cdd6a8",
+              "condition": "",
+              "repeat_against": "",
+              "type_condition": "submission"
+            },
+            {
+              "id": "563cd7a1dc56d",
+              "condition": "{Customer_Details/Email_Address} isnt ''",
+              "repeat_against": "",
+              "type_condition": "submission",
+              "conditionInputs": [
+                {
+                  "element": "select",
+                  "value": "Customer_Details/Email_Address",
+                  "type": [
+                    "fields"
+                  ]
+                },
+                {
+                  "element": "select",
+                  "value": "isnt ''",
+                  "type": [
+                    "_core"
+                  ]
+                }
+              ]
+            }
+          ],
+          "notes": false,
+          "submission": {
+            "message": "<p>Thank you for submitting the form, your reference number is {reference}.</p>\n<p></p>",
+            "api": "/form/submit/",
+            "download": "Download PDF",
+            "cancel_redirect": null,
+            "continue": "Continue",
+            "conditionInputs": "",
+            "showDownload": true,
+            "showMessage": true,
+            "redirect": null,
+            "condition": "",
+            "newPaymentMethod": false,
+            "prefix": "NB",
+            "serverSubmit": true
+          },
+          "save": {
+            "lim": "3f07ecf4-0dfa-11e2-b0b9-12313b03ed59",
+            "displayCondition": "",
+            "conditionInputs": "",
+            "redirect": null,
+            "allow": false,
+            "fromName": "",
+            "message": "",
+            "subject": "",
+            "mail": false,
+            "from": "",
+            "disableSaveNotify": false
+          },
+          "hideSaveUrl": false,
+          "usePHPIntregration": false,
+          "usePHPIntegrations": true
+        },
+        "subforms": [
+          {
+            "key": "Customer_Details",
+            "formId": "AF-Form-4c6c6ae6-485b-4808-abb0-52f339c7e0cb",
+            "formName": "NLPG Customer Details Email Mandatory"
+          }
+        ]
+      }
+    },
+    "conversion": [
+      {
+        "severity": "warning",
+        "code": "achieve-dynamic-choices",
+        "message": "Choices for \"Choose Address\" come from an AchieveForms lookup (651d66536c5c5); options must be supplied by a neutral data source.",
+        "path": "AF_Section_14616f55_cc7b_4abf_b379_a066421f4f73.Choose_Address"
+      }
+    ]
+  }
+}

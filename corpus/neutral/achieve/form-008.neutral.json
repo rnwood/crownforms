@@ -1,0 +1,630 @@
+{
+  "format": "crownforms/neutral",
+  "version": "1.0",
+  "id": "AF-Form-ec2f9d52-7f40-49d9-a16a-0f8ab2f0bb8a",
+  "name": "CLAS application for letting agents",
+  "title": "CLAS application for letting agents",
+  "sections": [
+    {
+      "id": "AF_Section_b46b5a35_7f2e_4109_a95d_1676babe3366",
+      "title": "Your data",
+      "fields": [
+        {
+          "key": "statictext2",
+          "type": "static",
+          "label": "staticText 2",
+          "content": "<p><span style=\"font-size: 12pt;\">You will be asked to provide some personal information (such as name, address) in order to fulfil your request.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\">The information you provide will be held securely in accordance with the <span style=\"text-decoration: underline;\"><span style=\"color: #0000ff;\"><a href=\"https://ico.org.uk/for-organisations/guide-to-the-general-data-protection-regulation-gdpr\" target=\"_blank\" style=\"color: #0000ff; text-decoration: underline;\" rel=\"noopener\">General Data Protection Regulation</a></span></span>.&nbsp;</span><span style=\"font-size: 12pt;\">The data we are collecting is necessary to provide this&nbsp;service.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\"><br /></span><span style=\"font-size: 12pt;\">Further information can be found in our <a href=\"https://www.cheshirewestandchester.gov.uk/system-pages/privacy-policy.aspx\" target=\"_blank\" rel=\"noopener\"><span style=\"text-decoration: underline; color: #0000ff;\">Privacy notice</span><span style=\"color: #0000ff;\">. </span></a><span style=\"color: #0000ff;\">&nbsp;</span></span></p>"
+        }
+      ],
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_895937a1_44ab_4374_be23_eb2f0d9f8022",
+      "title": "Landlord details",
+      "fields": [
+        {
+          "key": "landlord",
+          "type": "group",
+          "label": "landlord",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "Title",
+              "type": "select",
+              "label": "Title",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "10",
+                "labelPosition": "inline"
+              },
+              "options": [],
+              "selectLabel": "Select...",
+              "extensions": {
+                "achieve": {
+                  "lookup": "586d0ddb3653f",
+                  "listSource": "lookup"
+                }
+              }
+            },
+            {
+              "key": "pleaseSpecify_2",
+              "type": "text",
+              "label": "Please specify",
+              "visibleWhen": "text(Title) == text('Other')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "10",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "First_Name",
+              "type": "text",
+              "label": "First name",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Surname",
+              "type": "text",
+              "label": "Last name",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "businessName",
+              "type": "text",
+              "label": "Business name",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "20",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Email_Address",
+              "type": "text",
+              "label": "Email address",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^[-a-z0-9~!$%^&*#_=+}{\\'?]+(\\.[-a-z0-9~!$%^&*#_=+}{\\'?]+)*@[a-z0-9][-a-z0-9_]*(\\.[-a-z0-9_]+)(\\.[a-z0-9]+)*$",
+                "patternFlags": "im",
+                "patternMessage": "Please input text of the format: _validation_mask_"
+              },
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Phone_Number",
+              "type": "text",
+              "label": "Phone number",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^\\(?(?:(?:0(?:0|11)\\)?[\\s-]?\\(?|\\+)?44\\)?[\\s-]?\\(?(?:0\\)?[\\s-]?\\(?)?|0)(?:\\d{5}\\)?[\\s-]?\\d{4,5}|\\d{4}\\)?[\\s-]?(?:\\d{5}|\\d{3}[\\s-]?\\d{3})|\\d{3}\\)?[\\s-]?\\d{3}[\\s-]?\\d{3,4}|\\d{2}\\)?[\\s-]?\\d{4}[\\s-]?\\d{4}|8(?:00[\\s-]?11[\\s-]?11|45[\\s-]?46[\\s-]?4\\d))(?:(?:[\\s-]?(?:x|ext\\.?\\s?|\\#)\\d+)?)$",
+                "patternFlags": "im",
+                "patternMessage": "Please input text of the format: _validation_mask_"
+              },
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "postcode_search",
+              "type": "text",
+              "label": "Please enter your postcode",
+              "visibleWhen": "text(postcode) == text('')",
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^(GIR 0AA)|(((A[BL]|B[ABDHLNRSTX]?|C[ABFHMORTVW]|D[ADEGHLNTY]|E[HNX]?|F[KY]|G[LUY]?|H[ADGPRSUX]|I[GMPV]|JE|K[ATWY]|L[ADELNSU]?|M[EKL]?|N[EGNPRW]?|O[LX]|P[AEHLOR]|R[GHM]|S[AEGKLMNOPRSTY]?|T[ADFNQRSW]|UB|W[ADFNRSV]|YO|ZE)[1-9]?[0-9]|((E|N|NW|SE|SW|W)1|EC[1-4]|WC[12])[A-HJKMNPR-Y]|(SW|W)([2-9]|[1-9][0-9])|EC[1-9][0-9])\\s?[0-9][ABD-HJLNP-UW-Z]{2})$",
+                "patternFlags": "im",
+                "patternMessage": "Please input text of the format: _validation_mask_"
+              },
+              "layout": {
+                "width": "10",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "Choose_Address",
+              "type": "select",
+              "label": "Select your address",
+              "visibleWhen": "text(postcode) == text('')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              },
+              "options": [],
+              "selectLabel": "Select...",
+              "extensions": {
+                "achieve": {
+                  "lookup": "580f214c7f5b5",
+                  "listSource": "lookup"
+                }
+              }
+            },
+            {
+              "key": "pleaseTickIfAddre",
+              "type": "checkbox",
+              "label": "Please tick if address not found",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "hidden",
+                "displayStyle": "horizontal"
+              },
+              "defaultValue": false,
+              "extensions": {
+                "achieve": {
+                  "type": "checkbox",
+                  "tickedValue": "not found"
+                }
+              }
+            },
+            {
+              "key": "addressIfNotFound",
+              "type": "textarea",
+              "label": "Address",
+              "visibleWhen": "contains(pleaseTickIfAddre, 'not found', true)",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above"
+              }
+            },
+            {
+              "key": "searchButton",
+              "type": "lookup",
+              "label": "Search button",
+              "extensions": {
+                "achieve": {
+                  "type": "autoLookup",
+                  "lookup": "580f22042a39a",
+                  "lookupCondition": "onDisplayInputChange"
+                }
+              }
+            },
+            {
+              "key": "flat",
+              "type": "text",
+              "label": "Flat number",
+              "readOnly": true,
+              "visibleWhen": "text(flat) == text(not '')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "house",
+              "type": "text",
+              "label": "House number",
+              "readOnly": true,
+              "visibleWhen": "text(house) == text(not '')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "street",
+              "type": "text",
+              "label": "Street",
+              "readOnly": true,
+              "visibleWhen": "text(street) == text(not '')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "town",
+              "type": "text",
+              "label": "Town",
+              "readOnly": true,
+              "visibleWhen": "text(town) == text(not '')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "county",
+              "type": "text",
+              "label": "County",
+              "readOnly": true,
+              "visibleWhen": "text(town) == text(not '')",
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "postcode",
+              "type": "text",
+              "label": "Postcode",
+              "readOnly": true,
+              "visibleWhen": "text(postcode) == text(not '')",
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^(GIR 0AA)|(((A[BL]|B[ABDHLNRSTX]?|C[ABFHMORTVW]|D[ADEGHLNTY]|E[HNX]?|F[KY]|G[LUY]?|H[ADGPRSUX]|I[GMPV]|JE|K[ATWY]|L[ADELNSU]?|M[EKL]?|N[EGNPRW]?|O[LX]|P[AEHLOR]|R[GHM]|S[AEGKLMNOPRSTY]?|T[ADFNQRSW]|UB|W[ADFNRSV]|YO|ZE)[1-9]?[0-9]|((E|N|NW|SE|SW|W)1|EC[1-4]|WC[12])[A-HJKMNPR-Y]|(SW|W)([2-9]|[1-9][0-9])|EC[1-9][0-9])\\s?[0-9][ABD-HJLNP-UW-Z]{2})$",
+                "patternFlags": "im",
+                "patternMessage": "Please input text of the format: _validation_mask_"
+              },
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "uprn",
+              "type": "text",
+              "label": "UPRN",
+              "hidden": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            }
+          ]
+        }
+      ],
+      "validationMessage": "This Section is Invalid"
+    },
+    {
+      "id": "AF_Section_f0c50958_dcd2_4f38_896c_3d9f931dd4d8",
+      "title": "Membership and contact details",
+      "fields": [
+        {
+          "key": "managingAgent",
+          "type": "group",
+          "label": "managing agent",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "hidden",
+            "displayStyle": "summary"
+          },
+          "children": [
+            {
+              "key": "companyName",
+              "type": "text",
+              "label": "Company name",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "25",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "specificContact",
+              "type": "text",
+              "label": "Contact name",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "emailAddress",
+              "type": "text",
+              "label": "Email address",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^[-a-z0-9~!$%^&*#_=+}{\\'?]+(\\.[-a-z0-9~!$%^&*#_=+}{\\'?]+)*@[a-z0-9][-a-z0-9_]*(\\.[-a-z0-9_]+)(\\.[a-z0-9]+)*$",
+                "patternFlags": "im",
+                "patternMessage": "Please input text of the format: _validation_mask_"
+              },
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "telephoneNumber",
+              "type": "text",
+              "label": "Telephone number",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "validation": {
+                "pattern": "^\\(?(?:(?:0(?:0|11)\\)?[\\s-]?\\(?|\\+)?44\\)?[\\s-]?\\(?(?:0\\)?[\\s-]?\\(?)?|0)(?:\\d{5}\\)?[\\s-]?\\d{4,5}|\\d{4}\\)?[\\s-]?(?:\\d{5}|\\d{3}[\\s-]?\\d{3})|\\d{3}\\)?[\\s-]?\\d{3}[\\s-]?\\d{3,4}|\\d{2}\\)?[\\s-]?\\d{4}[\\s-]?\\d{4}|8(?:00[\\s-]?11[\\s-]?11|45[\\s-]?46[\\s-]?4\\d))(?:(?:[\\s-]?(?:x|ext\\.?\\s?|\\#)\\d+)?)$",
+                "patternFlags": "im",
+                "patternMessage": "Please input text of the format: _validation_mask_"
+              },
+              "layout": {
+                "width": "15",
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "address",
+              "type": "textarea",
+              "label": "Address",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "inline"
+              }
+            },
+            {
+              "key": "rEDRESSSchemeMembe",
+              "type": "checkboxes",
+              "label": "REDRESS Scheme membership",
+              "required": true,
+              "requiredMessage": "This field is required",
+              "layout": {
+                "labelPosition": "above",
+                "displayStyle": "horizontal"
+              },
+              "options": [
+                {
+                  "value": "The Property Ombudsman Ltd",
+                  "label": "The Property Ombudsman Ltd"
+                },
+                {
+                  "value": "Ombudsman Services",
+                  "label": "Ombudsman Services"
+                },
+                {
+                  "value": "Property Redress Scheme",
+                  "label": "Property Redress Scheme"
+                },
+                {
+                  "value": "N/A",
+                  "label": "N/A"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "areYouAMemberOf",
+          "type": "radio",
+          "label": "Are you a member of a professional body?",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline",
+            "displayStyle": "horizontal"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "pleaseSpecify",
+          "type": "text",
+          "label": "Please specify",
+          "visibleWhen": "contains(areYouAMemberOf, 'yes', true)",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "width": "25",
+            "labelPosition": "inline"
+          }
+        },
+        {
+          "key": "statictext1",
+          "type": "static",
+          "label": "staticText 1",
+          "content": "<div><span style=\"font-size: 12pt;\">If we receive a complaint about one of the&nbsp;properties you manage, or if we need to gain access to inspect the property, we will&nbsp;contact&nbsp;you via the details you have provided.<br /></span></div>\n<div></div>"
+        },
+        {
+          "key": "contactDetails",
+          "type": "radio",
+          "label": "Are you the best contact for the above?",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "inline",
+            "displayStyle": "horizontal"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "key": "pleaseProvideDetai",
+          "type": "textarea",
+          "label": "Please provide details as to who we will need to contact",
+          "visibleWhen": "contains(contactDetails, 'no', true)",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above"
+          }
+        },
+        {
+          "key": "weSendAnyUpdates",
+          "type": "checkbox",
+          "label": "We send any updates via email, please indicate if you would prefer these by post",
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "horizontal"
+          },
+          "defaultValue": false,
+          "extensions": {
+            "achieve": {
+              "type": "checkbox",
+              "tickedValue": "By post"
+            }
+          }
+        },
+        {
+          "key": "howDidYouFindOut",
+          "type": "checkboxes",
+          "label": "How did you find out about this scheme?",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "labelPosition": "above",
+            "displayStyle": "vertical"
+          },
+          "options": [
+            {
+              "value": "Website",
+              "label": "Website"
+            },
+            {
+              "value": "At a meeting",
+              "label": "At a meeting"
+            },
+            {
+              "value": "Recommended to me",
+              "label": "Recommended to me"
+            },
+            {
+              "value": "Sent or given a leaflet",
+              "label": "Sent or given a leaflet"
+            },
+            {
+              "value": "Other",
+              "label": "Other"
+            }
+          ]
+        },
+        {
+          "key": "pleaseSpecify1",
+          "type": "text",
+          "label": "Please specify",
+          "visibleWhen": "contains(howDidYouFindOut, 'Other', true)",
+          "required": true,
+          "requiredMessage": "This field is required",
+          "layout": {
+            "width": "25",
+            "labelPosition": "above"
+          }
+        }
+      ],
+      "validationMessage": "This Section is Invalid"
+    }
+  ],
+  "submission": {
+    "message": "<p><span style=\"font-size: 12pt;\">Thankyou for your application, your case reference is <strong>{case_ref}.</strong></span></p>\n<p><span style=\"font-size: 12pt;\">As part of the accreditation process, a member of staff will contact you to arrange a date to visit your offices. During this visit we will review a randomly selected sample of properties you manage and will look at how you meet the housing management standards detailed in the Cheshire Landlord Accreditation Scheme Code of Standards. <br /><br />At the time of your visit please provide a list of properties managed for us to randomly select a sample to review.</span></p>\n<p><span style=\"font-size: 12pt;\"><strong></strong></span></p>\n<p><span style=\"font-size: 12pt;\"><strong></strong></span></p>",
+    "continueLabel": "Continue",
+    "api": "/form/submit/"
+  },
+  "metadata": {
+    "source": {
+      "vendor": "achieveforms",
+      "formId": "AF-Form-ec2f9d52-7f40-49d9-a16a-0f8ab2f0bb8a",
+      "formName": "CLAS application for letting agents"
+    },
+    "extensions": {
+      "achieve": {
+        "props": {
+          "id": "AF-Form-ec2f9d52-7f40-49d9-a16a-0f8ab2f0bb8a",
+          "category": "AF-Category-ce8b1968-015a-4193-8501-def00f61943d",
+          "saveSubmissionData": true,
+          "usePHPIntregration": false,
+          "serverSideLookupValidation": false,
+          "tags": "",
+          "navigateAwayWarning": "Are you sure you want to navigate away? All progress in this form will be lost.",
+          "navigateAwayWarn": true,
+          "validateOnInit": true,
+          "stopOnFailure": false,
+          "stickyError": false,
+          "showFormReference": false,
+          "mustBeValid": true,
+          "hideHeader": false,
+          "isPublished": false,
+          "isSubform": false,
+          "integrations": [],
+          "notes": false,
+          "submission": {
+            "message": "<p><span style=\"font-size: 12pt;\">Thankyou for your application, your case reference is <strong>{case_ref}.</strong></span></p>\n<p><span style=\"font-size: 12pt;\">As part of the accreditation process, a member of staff will contact you to arrange a date to visit your offices. During this visit we will review a randomly selected sample of properties you manage and will look at how you meet the housing management standards detailed in the Cheshire Landlord Accreditation Scheme Code of Standards. <br /><br />At the time of your visit please provide a list of properties managed for us to randomly select a sample to review.</span></p>\n<p><span style=\"font-size: 12pt;\"><strong></strong></span></p>\n<p><span style=\"font-size: 12pt;\"><strong></strong></span></p>",
+            "api": "/form/submit/",
+            "download": "Download PDF",
+            "cancel_redirect": null,
+            "continue": "Continue",
+            "conditionInputs": "",
+            "showDownload": false,
+            "showMessage": true,
+            "serverSubmit": false,
+            "redirect": null,
+            "condition": "",
+            "printableIntegrationId": "",
+            "newPaymentMethod": false,
+            "prefix": "CLAS"
+          },
+          "save": {
+            "lim": "3f07ecf4-0dfa-11e2-b0b9-12313b03ed59",
+            "displayCondition": "",
+            "conditionInputs": "",
+            "redirect": null,
+            "allow": false,
+            "fromName": "",
+            "message": "",
+            "subject": "",
+            "mail": false,
+            "from": "",
+            "disableSaveNotify": false
+          },
+          "hideSaveUrl": false,
+          "usePHPIntegrations": true
+        },
+        "subforms": [
+          {
+            "key": "landlord",
+            "formId": "AF-Form-308f50ae-b244-4eea-a41c-549df483508d",
+            "formName": "SF Landlord details (MASTER)"
+          },
+          {
+            "key": "managingAgent",
+            "formId": "AF-Form-e0c56b15-0e95-4497-bce3-fc2934f28a97",
+            "formName": "SF Managing agent (MASTER)"
+          }
+        ]
+      }
+    },
+    "conversion": [
+      {
+        "severity": "warning",
+        "code": "achieve-dynamic-choices",
+        "message": "Choices for \"Title\" come from an AchieveForms lookup (586d0ddb3653f); options must be supplied by a neutral data source.",
+        "path": "AF_Section_895937a1_44ab_4374_be23_eb2f0d9f8022.Title"
+      },
+      {
+        "severity": "warning",
+        "code": "achieve-dynamic-choices",
+        "message": "Choices for \"Select your address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a neutral data source.",
+        "path": "AF_Section_895937a1_44ab_4374_be23_eb2f0d9f8022.Choose_Address"
+      }
+    ]
+  }
+}

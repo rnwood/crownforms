@@ -392,3 +392,9 @@ body {
     transition: none !important;
   }
 }
+
+/* Neutral renderer */
+.cf-neutral-repeater__item { border-left: 4px solid #b1b4b6; margin-bottom: 20px; padding-left: 15px; }
+.cf-neutral-static p:last-child, .cf-neutral-html > :last-child { margin-bottom: 0; }
+.cf-neutral-message > :first-child { margin-top: 0; }
+

@@ -1,0 +1,5 @@
+{
+  "ServiceEmail": "blue.badge@example.gov.uk",
+  "Questions": "[1,Your details,Full Name,Yes,Text field,,Enter your full name as it appears on your ID],[1,Your details,Email Address,Yes,Text field,,We will reply to this address],[1,Your details,Date of Birth,Yes,Date field,,],[1,Your details,Proof of Identity,No,Upload field,,],[2,Your address,Address Line 1,Yes,Text field,,],[2,Your address,Postcode,Yes,Text field,,],[2,Your address,Country,Yes,Dropdown with list,England-Scotland-Wales-Northern Ireland,Choose your country],[3,Your circumstances,Do you receive any benefits?,Yes,Radio buttons,Yes-No,Select one],[3,Your circumstances,Which benefits do you receive?,No,Checkboxes,Universal Credit-PIP-DLA-Attendance Allowance,Select all that apply],[3,Your circumstances,Additional information,No,Text area,,Tell us anything else]",
+  "Title": "Blue Badge Application"
+}

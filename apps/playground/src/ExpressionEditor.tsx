@@ -22,19 +22,23 @@ import {
   MessageBar,
   MessageBarBody,
   MessageBarTitle,
-  Tab,
-  TabList,
   tokens,
   makeStyles,
   shorthands,
 } from "@fluentui/react-components";
 import {
+  compileCrownFormula,
   compileExpression,
+  evaluateCrownFormula,
   evaluateExpression,
+  parseCrownFormula,
   parseExpression,
+  type CrownFormulaNode,
   type ExpressionNode,
 } from "@crownforms/core";
 import { FluentSelect } from "./FluentSelect";
+
+export type ExpressionDialect = "achieve" | "crown";
 
 export interface FormulaToken {
   path: string;
@@ -48,6 +52,8 @@ export interface ExpressionEditorProps {
   onChange: (value: string) => void;
   tokens: FormulaToken[];
   helpText?: string;
+  /** Which expression language the editor reads and writes. Defaults to AchieveForms syntax. */
+  dialect?: ExpressionDialect;
   /** Resolve tokens against live form state and show the current result. */
   evaluateToken?: (path: string) => unknown;
 }
@@ -202,6 +208,159 @@ const BUILDER_OPERATORS: Array<{ value: string; label: string; syntax: string }>
   { value: "hasvaluelist", label: "has a value list (non-empty value)", syntax: "hasvaluelist" },
 ];
 
+const CROWN_KEYWORDS = new Set(["and", "or", "not", "in", "contains", "matches", "true", "false", "null"]);
+const CROWN_COMPARISON_WORDS = new Set(["contains", "matches", "in"]);
+const CROWN_WORDS_BEFORE_OPERAND = new Set(["and", "or", "not", "contains", "matches", "in"]);
+const CROWN_VALUE_ONLY_KEYWORDS = new Set(["true", "false", "null"]);
+
+const CROWN_FUNCTIONS: FormulaFunction[] = [
+  { name: "if", signature: "if(condition, whenTrue, whenFalse)", description: "Returns one of two values; the other branch is not evaluated." },
+  { name: "coalesce", signature: "coalesce(a, b, ...)", description: "Returns the first value that is not empty." },
+  { name: "empty", signature: "empty(value)", description: "True when the value is empty, blank or an empty list." },
+  { name: "notEmpty", signature: "notEmpty(value)", description: "True when the value has content." },
+  { name: "text", signature: "text(value)", description: "Converts a value to text." },
+  { name: "number", signature: "number(value)", description: "Converts a value to a number (0 when it cannot)." },
+  { name: "boolean", signature: "boolean(value)", description: "Converts a value to true or false." },
+  { name: "upper", signature: "upper(text)", description: "Converts text to upper case." },
+  { name: "lower", signature: "lower(text)", description: "Converts text to lower case." },
+  { name: "ucfirst", signature: "ucfirst(text)", description: "Upper-cases the first character." },
+  { name: "trim", signature: "trim(text)", description: "Removes leading and trailing whitespace." },
+  { name: "substr", signature: "substr(text, start, length?)", description: "Returns part of text by start position and optional length." },
+  { name: "substring", signature: "substring(text, start, end?)", description: "Returns the text between start and optional end positions." },
+  { name: "replace", signature: "replace(text, pattern, replacement)", description: "Replaces every match of a regular expression." },
+  { name: "replaceAll", signature: "replaceAll(text, find, replacement)", description: "Replaces every occurrence of literal find text." },
+  { name: "contains", signature: "contains(text, part, ignoreCase?)", description: "True when text contains part, optionally ignoring case." },
+  { name: "startsWith", signature: "startsWith(text, prefix)", description: "True when text starts with prefix." },
+  { name: "endsWith", signature: "endsWith(text, suffix)", description: "True when text ends with suffix." },
+  { name: "matches", signature: "matches(text, pattern)", description: "True when text matches a regular expression." },
+  { name: "length", signature: "length(value)", description: "Character length of text, or number of list items." },
+  { name: "count", signature: "count(value)", description: "Number of items in a list or repeater; 0 for empty values." },
+  { name: "add", signature: "add(a, b)", description: "Adds two numbers, or joins two values as text." },
+  { name: "sum", signature: "sum(a, b, ...)", description: "Adds numbers; accepts lists." },
+  { name: "avg", signature: "avg(a, b, ...)", description: "Average of numbers; accepts lists." },
+  { name: "min", signature: "min(a, b, ...)", description: "Smallest number." },
+  { name: "max", signature: "max(a, b, ...)", description: "Largest number." },
+  { name: "round", signature: "round(number, places?)", description: "Rounds to the given decimal places." },
+  { name: "floor", signature: "floor(number, places?)", description: "Rounds down." },
+  { name: "ceil", signature: "ceil(number, places?)", description: "Rounds up." },
+  { name: "abs", signature: "abs(number)", description: "Absolute value." },
+  { name: "concat", signature: "concat(a, b, ...)", description: "Joins values as text." },
+  { name: "join", signature: "join(list, separator?)", description: "Joins list items with a separator (default comma and space)." },
+  { name: "today", signature: "today()", description: "Current date as yyyy-MM-dd." },
+  { name: "now", signature: "now()", description: "Current date and time." },
+  { name: "formatDate", signature: "formatDate(date, format?)", description: "Formats a date, for example yyyy-MM-dd." },
+  { name: "dateFormat", signature: "dateFormat(date, format?)", description: "Alias of formatDate." },
+  { name: "dateDiff", signature: "dateDiff(from, to, unit?)", description: "Difference between two dates in days, weeks and similar units." },
+  { name: "dayName", signature: "dayName(date)", description: "English weekday name for a date." },
+  { name: "token", signature: "token(name)", description: "Reads a value supplied by the host, such as a query string parameter." },
+  { name: "display", signature: "display(field)", description: "Display text (choice label) for a field value." },
+  { name: "label", signature: "label(field)", description: "Label of a field." },
+  { name: "sumBy", signature: "sumBy(items, field)", description: "Totals a numeric property across repeater items." },
+  { name: "avgBy", signature: "avgBy(items, field)", description: "Averages a numeric property across repeater items." },
+  { name: "minBy", signature: "minBy(items, field)", description: "Smallest value of a property across repeater items." },
+  { name: "maxBy", signature: "maxBy(items, field)", description: "Largest value of a property across repeater items." },
+  { name: "countBy", signature: "countBy(items, field)", description: "Counts repeater items with a non-empty property." },
+  { name: "joinBy", signature: "joinBy(items, field, separator?)", description: "Joins a property across repeater items." },
+  { name: "valuesBy", signature: "valuesBy(items, field)", description: "List of a property's values across repeater items." },
+];
+
+const CROWN_FUNCTION_ARITY: Record<string, { min: number; max: number }> = {
+  if: { min: 3, max: 3 },
+  coalesce: { min: 1, max: 8 },
+  empty: { min: 1, max: 1 },
+  notEmpty: { min: 1, max: 1 },
+  text: { min: 1, max: 1 },
+  number: { min: 1, max: 1 },
+  boolean: { min: 1, max: 1 },
+  upper: { min: 1, max: 1 },
+  lower: { min: 1, max: 1 },
+  ucfirst: { min: 1, max: 1 },
+  trim: { min: 1, max: 1 },
+  substr: { min: 2, max: 3 },
+  substring: { min: 2, max: 3 },
+  replace: { min: 3, max: 3 },
+  replaceAll: { min: 3, max: 3 },
+  contains: { min: 2, max: 3 },
+  startsWith: { min: 2, max: 2 },
+  endsWith: { min: 2, max: 2 },
+  matches: { min: 2, max: 2 },
+  length: { min: 1, max: 1 },
+  count: { min: 1, max: 1 },
+  add: { min: 2, max: 2 },
+  sum: { min: 1, max: 8 },
+  avg: { min: 1, max: 8 },
+  min: { min: 1, max: 8 },
+  max: { min: 1, max: 8 },
+  round: { min: 1, max: 2 },
+  floor: { min: 1, max: 2 },
+  ceil: { min: 1, max: 2 },
+  abs: { min: 1, max: 1 },
+  concat: { min: 1, max: 8 },
+  join: { min: 1, max: 2 },
+  today: { min: 0, max: 0 },
+  now: { min: 0, max: 0 },
+  formatDate: { min: 1, max: 2 },
+  dateFormat: { min: 1, max: 2 },
+  dateDiff: { min: 2, max: 3 },
+  dayName: { min: 1, max: 1 },
+  token: { min: 1, max: 1 },
+  display: { min: 1, max: 1 },
+  label: { min: 1, max: 1 },
+  sumBy: { min: 2, max: 2 },
+  avgBy: { min: 2, max: 2 },
+  minBy: { min: 2, max: 2 },
+  maxBy: { min: 2, max: 2 },
+  countBy: { min: 2, max: 2 },
+  joinBy: { min: 2, max: 3 },
+  valuesBy: { min: 2, max: 2 },
+};
+
+const CROWN_OPERATORS: FormulaOperator[] = [
+  { symbol: "and", meaning: "Both conditions must be true.", kind: "logic" },
+  { symbol: "or", meaning: "Either condition may be true.", kind: "logic" },
+  { symbol: "==", meaning: "Equal (typed: 1 == 1, '1' == '1'; 1 == '1' is false).", kind: "comparison" },
+  { symbol: "!=", meaning: "Not equal.", kind: "comparison" },
+  { symbol: ">", meaning: "Greater than.", kind: "comparison" },
+  { symbol: ">=", meaning: "Greater than or equal to.", kind: "comparison" },
+  { symbol: "<", meaning: "Less than.", kind: "comparison" },
+  { symbol: "<=", meaning: "Less than or equal to.", kind: "comparison" },
+  { symbol: "contains", meaning: "Left text or list contains the right value.", kind: "comparison" },
+  { symbol: "matches", meaning: "Left text matches a regular expression.", kind: "comparison" },
+  { symbol: "in", meaning: "Left value is one of the values in a list or comma-separated text.", kind: "comparison" },
+  { symbol: "not in", meaning: "Left value is not one of the values in a list or comma-separated text.", kind: "comparison" },
+  { symbol: "+", meaning: "Add numbers.", kind: "math" },
+  { symbol: "-", meaning: "Subtract numbers.", kind: "math" },
+  { symbol: "*", meaning: "Multiply numbers.", kind: "math" },
+  { symbol: "/", meaning: "Divide numbers.", kind: "math" },
+  { symbol: "%", meaning: "Remainder (modulo).", kind: "math" },
+];
+
+const CROWN_EXAMPLES = [
+  "status == 'open' and amount > 100",
+  "postcode matches '^[A-Z]{1,2}[0-9]'",
+  "notEmpty(email) and contains(email, '@example.gov.uk', true)",
+  "if(option == 'other', otherText, option)",
+  "count(items) > 0",
+  "sumBy(items, 'amount') > 100",
+  "dueDate >= today()",
+  "status in ['open', 'pending']",
+];
+
+const CROWN_BUILDER_OPERATORS: Array<{ value: string; label: string; syntax: string }> = [
+  { value: "==", label: "equals", syntax: "==" },
+  { value: "!=", label: "does not equal", syntax: "!=" },
+  { value: ">", label: "is greater than", syntax: ">" },
+  { value: ">=", label: "is greater than or equal to", syntax: ">=" },
+  { value: "<", label: "is less than", syntax: "<" },
+  { value: "<=", label: "is less than or equal to", syntax: "<=" },
+  { value: "contains", label: "contains", syntax: "contains" },
+  { value: "matches", label: "matches pattern", syntax: "matches" },
+  { value: "in", label: "is one of (comma-separated values)", syntax: "in" },
+  { value: "not in", label: "is not one of (comma-separated values)", syntax: "not in" },
+  { value: "isTrue", label: "is true (condition on its own)", syntax: "(no value)" },
+  { value: "isFalse", label: "is false (negated)", syntax: "not (...)" },
+];
+
 const FUNCTION_ARITY: Record<string, { min: number; max: number }> = {
   if: { min: 3, max: 3 },
   count: { min: 1, max: 1 },
@@ -286,12 +445,33 @@ function blankOperand(): BuilderOperand {
   return { kind: "value", value: "" };
 }
 
-function defaultCondition(token?: string): BuilderCondition {
+function functionsFor(dialect: ExpressionDialect): FormulaFunction[] {
+  return dialect === "crown" ? CROWN_FUNCTIONS : FORMULA_FUNCTIONS;
+}
+
+function operatorsFor(dialect: ExpressionDialect): FormulaOperator[] {
+  return dialect === "crown" ? CROWN_OPERATORS : FORMULA_OPERATORS;
+}
+
+function builderOperatorsFor(dialect: ExpressionDialect) {
+  return dialect === "crown" ? CROWN_BUILDER_OPERATORS : BUILDER_OPERATORS;
+}
+
+function arityFor(name: string, dialect: ExpressionDialect): { min: number; max: number } {
+  const table = dialect === "crown" ? CROWN_FUNCTION_ARITY : FUNCTION_ARITY;
+  return table[name] ?? { min: 1, max: 4 };
+}
+
+function tokenSyntax(path: string, dialect: ExpressionDialect): string {
+  return dialect === "crown" ? path : `{${path}}`;
+}
+
+function defaultCondition(token?: string, dialect: ExpressionDialect = "achieve"): BuilderCondition {
   return {
     id: nextBuilderId(),
     kind: "condition",
     left: token ? { kind: "identifier", path: token } : blankOperand(),
-    operator: "is",
+    operator: dialect === "crown" ? "==" : "is",
     right: { kind: "value", value: "" },
   };
 }
@@ -410,83 +590,207 @@ function nodeToBuilder(node: ExpressionNode): BuilderNode | null {
   return conditionFromNode(node);
 }
 
-function parseForBuilder(source: string, defaultToken?: string): ParsedBuilder {
+const CROWN_BUILDER_COMPARISONS = new Set(["==", "!=", "<", "<=", ">", ">=", "contains", "matches", "in", "not in"]);
+
+function crownOperandFromNode(node: CrownFormulaNode): BuilderOperand | null {
+  switch (node.type) {
+    case "identifier":
+      return { kind: "identifier", path: node.path.join(".") };
+    case "literal":
+      if (typeof node.value === "boolean") return { kind: "boolean", value: node.value ? "true" : "false" };
+      if (node.value === null) return null;
+      return { kind: "value", value: String(node.value) };
+    case "unary": {
+      if (node.operator === "-" && node.argument.type === "literal" && typeof node.argument.value === "number") {
+        return { kind: "value", value: String(-node.argument.value) };
+      }
+      if (node.operator === "not") {
+        const inner = crownOperandFromNode(node.argument);
+        return inner ? { kind: "negated", operand: inner } : null;
+      }
+      return null;
+    }
+    case "binary": {
+      if (["+", "-", "*", "/", "%"].includes(node.operator)) {
+        const left = crownOperandFromNode(node.left);
+        const right = crownOperandFromNode(node.right);
+        if (!left || !right) return null;
+        return { kind: "operation", operator: node.operator as "+" | "-" | "*" | "/" | "%", left, right };
+      }
+      if (CROWN_BUILDER_COMPARISONS.has(node.operator)) return { kind: "condition", expression: crownConditionFromNode(node) };
+      return null;
+    }
+    case "call": {
+      const args: BuilderOperand[] = [];
+      for (const arg of node.arguments) {
+        const converted = crownOperandFromNode(arg);
+        if (!converted) return null;
+        args.push(converted);
+      }
+      return { kind: "function", name: node.callee, args };
+    }
+    case "logical":
+      return { kind: "condition", expression: crownGroupFromNode(node) };
+    default:
+      return null;
+  }
+}
+
+function crownConditionFromNode(node: CrownFormulaNode): BuilderCondition {
+  if (node.type === "binary" && CROWN_BUILDER_COMPARISONS.has(node.operator)) {
+    const left = crownOperandFromNode(node.left);
+    const right = crownOperandFromNode(node.right);
+    if (left && right) return { id: nextBuilderId(), kind: "condition", left, operator: node.operator, right };
+    throw new Error("Unsupported comparison");
+  }
+  if (node.type === "unary" && node.operator === "not") {
+    const inner = crownOperandFromNode(node.argument);
+    if (inner) return { id: nextBuilderId(), kind: "condition", left: inner, operator: "isFalse", right: null };
+    throw new Error("Unsupported negation");
+  }
+  const operand = crownOperandFromNode(node);
+  if (!operand) throw new Error("Unsupported condition");
+  return { id: nextBuilderId(), kind: "condition", left: operand, operator: "isTrue", right: null };
+}
+
+function crownGroupFromNode(node: Extract<CrownFormulaNode, { type: "logical" }>): BuilderGroup {
+  const mode: "all" | "any" = node.operator === "and" ? "all" : "any";
+  const leaves: CrownFormulaNode[] = [];
+  const collect = (current: CrownFormulaNode): void => {
+    if (current.type === "logical" && current.operator === node.operator) {
+      collect(current.left);
+      collect(current.right);
+    } else {
+      leaves.push(current);
+    }
+  };
+  collect(node);
+  const children: BuilderNode[] = leaves.map((leaf) =>
+    leaf.type === "logical" ? crownGroupFromNode(leaf) : crownConditionFromNode(leaf),
+  );
+  return blankGroup(mode, children);
+}
+
+function crownNodeToBuilder(node: CrownFormulaNode): BuilderNode | null {
+  try {
+    if (node.type === "logical") return crownGroupFromNode(node);
+    return crownConditionFromNode(node);
+  } catch {
+    return null;
+  }
+}
+
+function parseForBuilder(source: string, defaultToken?: string, dialect: ExpressionDialect = "achieve"): ParsedBuilder {
+  const fallback = (): ParsedBuilder => ({ root: blankGroup("all", [defaultCondition(defaultToken, dialect)]), supported: false });
   if (!source.trim()) {
-    return { root: blankGroup("all", [defaultCondition(defaultToken)]), supported: true };
+    return { root: blankGroup("all", [defaultCondition(defaultToken, dialect)]), supported: true };
+  }
+  if (dialect === "crown") {
+    let ast: CrownFormulaNode;
+    try {
+      ast = parseCrownFormula(source);
+    } catch {
+      return fallback();
+    }
+    const converted = crownNodeToBuilder(ast);
+    if (!converted) return fallback();
+    if (converted.kind === "group") return { root: converted, supported: true };
+    return { root: blankGroup("all", [converted]), supported: true };
   }
   let ast: ExpressionNode;
   try {
     ast = parseExpression(source);
   } catch {
-    return { root: blankGroup("all", [defaultCondition(defaultToken)]), supported: false };
+    return fallback();
   }
   const converted = nodeToBuilder(ast);
-  if (!converted) {
-    return { root: blankGroup("all", [defaultCondition(defaultToken)]), supported: false };
-  }
+  if (!converted) return fallback();
   if (converted.kind === "group") return { root: converted, supported: true };
   return { root: blankGroup("all", [converted]), supported: true };
 }
 
 /** Public wrapper used by the editor and by the formula-builder test suite. */
-export function parseFormulaForBuilder(source: string, defaultToken?: string): ParsedBuilder {
-  return parseForBuilder(source, defaultToken);
+export function parseFormulaForBuilder(
+  source: string,
+  defaultToken?: string,
+  dialect: ExpressionDialect = "achieve",
+): ParsedBuilder {
+  return parseForBuilder(source, defaultToken, dialect);
 }
 
 function quoteBuilderValue(value: string): string {
   return `'${value.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
 }
 
-function operandToExpression(operand: BuilderOperand): string {
+function isNumericLiteral(value: string): boolean {
+  return /^-?\d+(\.\d+)?$/.test(value.trim()) && value.trim() !== "";
+}
+
+function operandToExpression(operand: BuilderOperand, dialect: ExpressionDialect = "achieve"): string {
   if (operand.kind === "identifier") {
-    const path = operand.path.trim().replace(/^\{|\}$/g, "");
-    return path ? `{${path}}` : "";
+    const clean = operand.path.trim().replace(/^\{|\}$/g, "");
+    if (!clean) return "";
+    return dialect === "crown" ? clean : `{${clean}}`;
   }
-  if (operand.kind === "value") return quoteBuilderValue(operand.value);
+  if (operand.kind === "value") {
+    if (dialect === "crown" && isNumericLiteral(operand.value)) return operand.value.trim();
+    return quoteBuilderValue(operand.value);
+  }
   if (operand.kind === "operation") {
-    const left = operandToExpression(operand.left);
-    const right = operandToExpression(operand.right);
+    const left = operandToExpression(operand.left, dialect);
+    const right = operandToExpression(operand.right, dialect);
     return left && right ? `(${left} ${operand.operator} ${right})` : "";
   }
-  if (operand.kind === "condition") return nodeToExpression(operand.expression);
+  if (operand.kind === "condition") return nodeToExpression(operand.expression, dialect);
   if (operand.kind === "boolean") return operand.value;
   if (operand.kind === "negated") {
-    const inner = operandToExpression(operand.operand);
-    return inner ? `!(${inner})` : "";
+    const inner = operandToExpression(operand.operand, dialect);
+    if (!inner) return "";
+    return dialect === "crown" ? `not (${inner})` : `!(${inner})`;
   }
-  const args = operand.args.map(operandToExpression);
+  const args = operand.args.map((arg) => operandToExpression(arg, dialect));
   return `${operand.name}(${args.join(", ")})`;
 }
 
-function isCompleteOperand(operand: BuilderOperand): boolean {
+function isCompleteOperand(operand: BuilderOperand, dialect: ExpressionDialect = "achieve"): boolean {
   if (operand.kind === "identifier") return operand.path.trim() !== "";
   if (operand.kind === "value" || operand.kind === "boolean") return true;
-  if (operand.kind === "operation") return isCompleteOperand(operand.left) && isCompleteOperand(operand.right) && Boolean(operandToExpression(operand.left)) && Boolean(operandToExpression(operand.right));
-  if (operand.kind === "condition") return nodeToExpression(operand.expression) !== "";
-  if (operand.kind === "negated") return isCompleteOperand(operand.operand) && Boolean(operandToExpression(operand.operand));
-  return operand.args.length > 0 && operand.args.every(isCompleteOperand);
+  if (operand.kind === "operation") {
+    return (
+      isCompleteOperand(operand.left, dialect) &&
+      isCompleteOperand(operand.right, dialect) &&
+      Boolean(operandToExpression(operand.left, dialect)) &&
+      Boolean(operandToExpression(operand.right, dialect))
+    );
+  }
+  if (operand.kind === "condition") return nodeToExpression(operand.expression, dialect) !== "";
+  if (operand.kind === "negated") {
+    return isCompleteOperand(operand.operand, dialect) && Boolean(operandToExpression(operand.operand, dialect));
+  }
+  if (dialect === "crown" && operand.args.length === 0 && arityFor(operand.name, dialect).min === 0) return true;
+  return operand.args.length > 0 && operand.args.every((arg) => isCompleteOperand(arg, dialect));
 }
 
-function conditionToExpression(condition: BuilderCondition): string {
-  const left = operandToExpression(condition.left);
-  if (!left || !isCompleteOperand(condition.left)) return "";
+function conditionToExpression(condition: BuilderCondition, dialect: ExpressionDialect = "achieve"): string {
+  const left = operandToExpression(condition.left, dialect);
+  if (!left || !isCompleteOperand(condition.left, dialect)) return "";
   if (condition.operator === "isTrue") return left;
   if (condition.operator === "isFalse") return `not (${left})`;
   if (POSTFIX_OPERATORS.has(condition.operator)) return `${left} ${condition.operator}`;
-  if (!condition.right || !isCompleteOperand(condition.right)) return "";
-  const right = operandToExpression(condition.right);
+  if (!condition.right || !isCompleteOperand(condition.right, dialect)) return "";
+  const right = operandToExpression(condition.right, dialect);
   if (!right) return "";
   return `${left} ${condition.operator} ${right}`;
 }
 
-/** Render a group tree as plain AchieveForms syntax, preserving nested groups. */
-export function nodeToExpression(node: BuilderNode): string {
-  if (node.kind === "condition") return conditionToExpression(node);
+/** Render a group tree as a plain expression in the chosen dialect, preserving nested groups. */
+export function nodeToExpression(node: BuilderNode, dialect: ExpressionDialect = "achieve"): string {
+  if (node.kind === "condition") return conditionToExpression(node, dialect);
   if (node.mode === "not") {
-    const inner = node.children[0] ? nodeToExpression(node.children[0]) : "";
+    const inner = node.children[0] ? nodeToExpression(node.children[0], dialect) : "";
     return inner ? `not (${inner})` : "";
   }
-  const parts = node.children.map(nodeToExpression).filter(Boolean);
+  const parts = node.children.map((child) => nodeToExpression(child, dialect)).filter(Boolean);
   if (parts.length === 0) return "";
   if (parts.length === 1) return parts[0]!;
   return `(${parts.join(node.mode === "all" ? " and " : " or ")})`;
@@ -521,10 +825,11 @@ function removeBuilderNode(root: BuilderGroup, id: number): BuilderGroup {
 /* Syntax highlighting                                                        */
 /* -------------------------------------------------------------------------- */
 
-function highlightExpression(source: string): ReactNode[] {
+function highlightExpression(source: string, dialect: ExpressionDialect = "achieve", tokenPaths?: Set<string>): ReactNode[] {
   const nodes: ReactNode[] = [];
   let index = 0;
   let key = 0;
+  const keywords = dialect === "crown" ? CROWN_KEYWORDS : KEYWORDS;
   const push = (className: string | null, text: string) => {
     if (!text) return;
     if (className) nodes.push(<span key={key++} className={className}>{text}</span>);
@@ -532,7 +837,7 @@ function highlightExpression(source: string): ReactNode[] {
   };
   while (index < source.length) {
     const char = source[index]!;
-    if (char === "{") {
+    if (char === "{" && dialect === "achieve") {
       const close = source.indexOf("}", index + 1);
       const end = close >= 0 ? close + 1 : source.length;
       push("expr-token", source.slice(index, end));
@@ -569,7 +874,8 @@ function highlightExpression(source: string): ReactNode[] {
       const word = source.slice(index, end);
       const nextChar = source[end];
       if (nextChar === "(") push("expr-function", word);
-      else if (KEYWORDS.has(word.toLowerCase())) push("expr-keyword", word);
+      else if (keywords.has(word.toLowerCase())) push("expr-keyword", word);
+      else if (dialect === "crown" && tokenPaths?.has(word)) push("expr-token", word);
       else push(null, word);
       index = end;
       continue;
@@ -588,7 +894,7 @@ function highlightExpression(source: string): ReactNode[] {
       }
       continue;
     }
-    if ("(),?:".includes(char)) {
+    if ("(),?:".includes(char) || (dialect === "crown" && "[]".includes(char))) {
       push("expr-punctuation", char);
       index += 1;
       continue;
@@ -601,14 +907,16 @@ function highlightExpression(source: string): ReactNode[] {
   return nodes;
 }
 
-function detectTrigger(text: string, cursor: number): Trigger | null {
+function detectTrigger(text: string, cursor: number, dialect: ExpressionDialect = "achieve"): Trigger | null {
   const before = text.slice(0, Math.max(0, Math.min(cursor, text.length)));
-  const open = before.lastIndexOf("{");
-  const close = before.lastIndexOf("}");
-  if (open > close) {
-    const query = before.slice(open + 1);
-    if (!query.includes("\n") && !query.includes("}")) {
-      return { kind: "token", start: open, end: cursor, query, operandContext: true };
+  if (dialect === "achieve") {
+    const open = before.lastIndexOf("{");
+    const close = before.lastIndexOf("}");
+    if (open > close) {
+      const query = before.slice(open + 1);
+      if (!query.includes("\n") && !query.includes("}")) {
+        return { kind: "token", start: open, end: cursor, query, operandContext: true };
+      }
     }
   }
   const wordMatch = /([A-Za-z_][A-Za-z0-9_]*)$/.exec(before);
@@ -616,22 +924,37 @@ function detectTrigger(text: string, cursor: number): Trigger | null {
   const word = wordMatch[1]!;
   const start = cursor - word.length;
   const prefix = before.slice(0, start).trimEnd();
+  const keywords = dialect === "crown" ? CROWN_KEYWORDS : KEYWORDS;
+  const comparisons = dialect === "crown" ? CROWN_COMPARISON_WORDS : COMPARISON_WORDS;
+  const beforeOperand = dialect === "crown" ? CROWN_WORDS_BEFORE_OPERAND : WORDS_BEFORE_OPERAND;
   let operandContext = true;
-  if (prefix.endsWith("}") || prefix.endsWith("'") || prefix.endsWith('"') || prefix.endsWith(")") || /\d$/.test(prefix)) {
+  if (
+    prefix.endsWith("}") ||
+    prefix.endsWith("'") ||
+    prefix.endsWith('"') ||
+    prefix.endsWith(")") ||
+    prefix.endsWith("]") ||
+    /\d$/.test(prefix)
+  ) {
     operandContext = false;
-  } else if (prefix.endsWith("(") || prefix.endsWith(",") || prefix.endsWith("?")) {
+  } else if (prefix.endsWith("(") || prefix.endsWith(",") || prefix.endsWith("?") || prefix.endsWith("[")) {
     operandContext = true;
   } else {
     const lastWord = /([A-Za-z_][A-Za-z0-9_]*)$/.exec(prefix)?.[1]?.toLowerCase();
-    if (lastWord && COMPARISON_WORDS.has(lastWord)) operandContext = true;
-    else if (lastWord && WORDS_BEFORE_OPERAND.has(lastWord)) operandContext = true;
-    else if (lastWord && (KEYWORDS.has(lastWord) || FORMULA_FUNCTIONS.some((fn) => fn.name.toLowerCase() === lastWord))) {
+    if (lastWord && comparisons.has(lastWord)) operandContext = true;
+    else if (lastWord && beforeOperand.has(lastWord)) operandContext = true;
+    else if (lastWord && (keywords.has(lastWord) || functionsFor(dialect).some((fn) => fn.name.toLowerCase() === lastWord))) {
       operandContext = true;
+    } else if (dialect === "crown" && lastWord) {
+      // A completed field name or value: suggest operators next.
+      operandContext = false;
     }
   }
-  const lastWordBefore = /([A-Za-z_][A-Za-z0-9_]*)$/.exec(prefix)?.[1]?.toLowerCase();
-  if (lastWordBefore && (COMPARISON_WORDS.has(lastWordBefore) || ["and", "or", "not"].includes(lastWordBefore))) {
-    operandContext = true;
+  if (dialect !== "crown") {
+    const lastWordBefore = /([A-Za-z_][A-Za-z0-9_]*)$/.exec(prefix)?.[1]?.toLowerCase();
+    if (lastWordBefore && (COMPARISON_WORDS.has(lastWordBefore) || ["and", "or", "not"].includes(lastWordBefore))) {
+      operandContext = true;
+    }
   }
   return { kind: "word", start, end: cursor, query: word, operandContext };
 }
@@ -799,6 +1122,29 @@ const useStyles = makeStyles({
     fontSize: tokens.fontSizeBase200,
     fontWeight: tokens.fontWeightSemibold,
   },
+  helpTabs: {
+    display: "flex",
+    flexWrap: "wrap",
+    columnGap: "4px",
+    rowGap: "4px",
+    borderBottom: `1px solid ${tokens.colorNeutralStroke2}`,
+    marginBottom: "4px",
+  },
+  helpTab: {
+    border: "none",
+    borderBottom: "2px solid transparent",
+    backgroundColor: "transparent",
+    padding: "4px 8px",
+    fontFamily: tokens.fontFamilyBase,
+    fontSize: tokens.fontSizeBase200,
+    color: tokens.colorNeutralForeground2,
+    cursor: "pointer",
+  },
+  helpTabSelected: {
+    color: tokens.colorNeutralForeground1,
+    fontWeight: tokens.fontWeightSemibold,
+    borderBottomColor: tokens.colorBrandForeground1,
+  },
   helpList: {
     display: "flex",
     flexDirection: "column",
@@ -954,10 +1300,14 @@ const useStyles = makeStyles({
 function buildSuggestions(
   tokens: FormulaToken[],
   trigger: Trigger | null,
+  dialect: ExpressionDialect = "achieve",
 ): Suggestion[] {
   if (!trigger) return [];
   const query = trigger.query.trim().toLowerCase();
   const results: Suggestion[] = [];
+  const functions = functionsFor(dialect);
+  const operators = operatorsFor(dialect);
+  const tokenLabel = (path: string) => (dialect === "crown" ? path : `{${path}}`);
   const rankToken = (token: FormulaToken): number => {
     if (!query) return 0;
     const path = token.path.toLowerCase();
@@ -979,8 +1329,8 @@ function buildSuggestions(
     for (const token of matchingTokens()) {
       results.push({
         id: `token:${token.path}`,
-        label: `{${token.path}}`,
-        insert: `{${token.path}}`,
+        label: tokenLabel(token.path),
+        insert: tokenLabel(token.path),
         detail: token.label,
         kind: "token",
       });
@@ -991,7 +1341,7 @@ function buildSuggestions(
     return results.slice(0, 14);
   }
   if (!trigger.operandContext) {
-    for (const operator of FORMULA_OPERATORS) {
+    for (const operator of operators) {
       if (query && !operator.symbol.toLowerCase().startsWith(query)) continue;
       results.push({
         id: `op:${operator.symbol}`,
@@ -1002,41 +1352,48 @@ function buildSuggestions(
       });
     }
     if (!query) {
-      results.push({ id: "op:not", label: "not ", insert: "not ", detail: "Negates the condition that follows.", kind: "operator" });
+      results.push({
+        id: "op:not",
+        label: "not ",
+        insert: dialect === "crown" ? "not (" : "not ",
+        detail: "Negates the condition that follows.",
+        kind: "operator",
+      });
     }
-    return results.slice(0, 10);
+    return results.slice(0, 12);
   }
   // Operand context: functions, tokens and literal keywords.
-  for (const fn of FORMULA_FUNCTIONS) {
+  for (const fn of functions) {
     if (query && !fn.name.toLowerCase().startsWith(query)) continue;
     results.push({
       id: `fn:${fn.name}`,
       label: `${fn.name}(`,
       insert: `${fn.name}(`,
-      detail: `${fn.signature} — ${fn.description}`,
+      detail: `${fn.signature} - ${fn.description}`,
       kind: "function",
     });
   }
   for (const token of matchingTokens()) {
     results.push({
       id: `token:${token.path}`,
-      label: `{${token.path}}`,
-      insert: `{${token.path}}`,
+      label: tokenLabel(token.path),
+      insert: tokenLabel(token.path),
       detail: token.label,
       kind: "token",
     });
   }
-  for (const literal of ["true", "false", "not"]) {
+  const literals = dialect === "crown" ? ["true", "false", "null", "not"] : ["true", "false", "not"];
+  for (const literal of literals) {
     if (query && !literal.startsWith(query)) continue;
     results.push({
       id: `lit:${literal}`,
       label: literal === "not" ? "not " : literal,
       insert: literal === "not" ? "not " : literal,
-      detail: literal === "not" ? "Boolean negation" : `Boolean literal ${literal}`,
+      detail: literal === "not" ? "Boolean negation" : `Literal ${literal}`,
       kind: "literal",
     });
   }
-  return results.slice(0, 12);
+  return results.slice(0, 14);
 }
 
 function OperandEditor({
@@ -1046,6 +1403,7 @@ function OperandEditor({
   styles,
   label,
   depth = 0,
+  dialect = "achieve",
 }: {
   operand: BuilderOperand;
   onChange: (next: BuilderOperand) => void;
@@ -1053,6 +1411,7 @@ function OperandEditor({
   styles: ReturnType<typeof useStyles>;
   label: string;
   depth?: number;
+  dialect?: ExpressionDialect;
 }) {
   const kindOptions: Array<{ value: BuilderOperand["kind"]; text: string }> = [
     { value: "identifier", text: "Identifier (field or token)" },
@@ -1067,11 +1426,11 @@ function OperandEditor({
         ]
       : []),
   ];
-  const tokenOptions = tokens.map((token) => ({ value: token.path, text: `${token.label} — {${token.path}}` }));
+  const tokenOptions = tokens.map((token) => ({ value: token.path, text: `${token.label} — ${tokenSyntax(token.path, dialect)}` }));
   if (operand.kind === "identifier" && operand.path && !tokenOptions.some((option) => option.value === operand.path)) {
-    tokenOptions.unshift({ value: operand.path, text: `{${operand.path}} (current)` });
+    tokenOptions.unshift({ value: operand.path, text: `${tokenSyntax(operand.path, dialect)} (current)` });
   }
-  const functionOptions = FORMULA_FUNCTIONS.map((fn) => ({
+  const functionOptions = functionsFor(dialect).map((fn) => ({
     value: fn.name,
     text: `${fn.name} — ${fn.signature}`,
     description: fn.description,
@@ -1085,7 +1444,7 @@ function OperandEditor({
       onChange({ kind: "value", value: "" });
     } else if (kind === "function") {
       const name = "count";
-      const arity = FUNCTION_ARITY[name] ?? { min: 1, max: 4 };
+      const arity = arityFor(name, dialect);
       onChange({ kind: "function", name, args: Array.from({ length: arity.min }, () => blankOperand()) });
     } else if (kind === "operation") {
       onChange({
@@ -1095,7 +1454,7 @@ function OperandEditor({
         right: blankOperand(),
       });
     } else if (kind === "condition") {
-      onChange({ kind: "condition", expression: defaultCondition(tokens[0]?.path) });
+      onChange({ kind: "condition", expression: defaultCondition(tokens[0]?.path, dialect) });
     } else if (kind === "boolean") {
       onChange({ kind: "boolean", value: "true" });
     } else if (kind === "negated") {
@@ -1159,6 +1518,7 @@ function OperandEditor({
             operand={operand.operand}
             onChange={(inner) => onChange({ kind: "negated", operand: inner })}
             tokens={tokens}
+              dialect={dialect}
             styles={styles}
             label={`${label} negated value`}
             depth={depth + 1}
@@ -1169,7 +1529,7 @@ function OperandEditor({
   }
 
   if (operand.kind === "condition") {
-    const resetCondition = () => onChange({ kind: "condition", expression: defaultCondition(tokens[0]?.path) });
+    const resetCondition = () => onChange({ kind: "condition", expression: defaultCondition(tokens[0]?.path, dialect) });
     return (
       <div className={styles.operandBox}>
         <FluentSelect ariaLabel={`${label} type`} value={operand.kind} options={kindOptions} onChange={(kind) => switchKind(kind as BuilderOperand["kind"])} />
@@ -1180,6 +1540,7 @@ function OperandEditor({
               depth={depth + 1}
               root={false}
               tokens={tokens}
+              dialect={dialect}
               styles={styles}
               onChange={(expression) => onChange({ kind: "condition", expression })}
               onRemove={resetCondition}
@@ -1188,6 +1549,7 @@ function OperandEditor({
             <ConditionEditor
               condition={operand.expression}
               tokens={tokens}
+              dialect={dialect}
               styles={styles}
               onChange={(expression) => onChange({ kind: "condition", expression })}
               onRemove={resetCondition}
@@ -1223,6 +1585,7 @@ function OperandEditor({
               operand={operand.left}
               onChange={(left) => onChange({ ...operand, left })}
               tokens={tokens}
+              dialect={dialect}
               styles={styles}
               label={`${label} left value`}
               depth={depth + 1}
@@ -1234,6 +1597,7 @@ function OperandEditor({
               operand={operand.right}
               onChange={(right) => onChange({ ...operand, right })}
               tokens={tokens}
+              dialect={dialect}
               styles={styles}
               label={`${label} right value`}
               depth={depth + 1}
@@ -1244,7 +1608,7 @@ function OperandEditor({
     );
   }
 
-  const arity = FUNCTION_ARITY[operand.name] ?? { min: 1, max: 4 };
+  const arity = arityFor(operand.name, dialect);
   return (
     <div className={styles.operandBox}>
       <FluentSelect ariaLabel={`${label} type`} value={operand.kind} options={kindOptions} onChange={(kind) => switchKind(kind as BuilderOperand["kind"])} />
@@ -1253,7 +1617,7 @@ function OperandEditor({
         value={operand.name}
         options={functionOptions}
         onChange={(name) => {
-          const nextArity = FUNCTION_ARITY[name] ?? { min: 1, max: 4 };
+          const nextArity = arityFor(name, dialect);
           const count = Math.max(nextArity.min, Math.min(nextArity.max, operand.args.length || nextArity.min));
           onChange({
             kind: "function",
@@ -1293,6 +1657,7 @@ function OperandEditor({
                 })
               }
               tokens={tokens}
+              dialect={dialect}
               styles={styles}
               label={`${label} argument ${index + 1}`}
               depth={depth + 1}
@@ -1322,28 +1687,31 @@ function ConditionEditor({
   onRemove,
   tokens,
   styles,
+  dialect = "achieve",
 }: {
   condition: BuilderCondition;
   onChange: (next: BuilderCondition) => void;
   onRemove: () => void;
   tokens: FormulaToken[];
   styles: ReturnType<typeof useStyles>;
+  dialect?: ExpressionDialect;
 }) {
   const booleanResult = BOOLEAN_OPERATORS.has(condition.operator);
-  const postfixResult = POSTFIX_OPERATORS.has(condition.operator);
+  const postfixResult = dialect === "achieve" && POSTFIX_OPERATORS.has(condition.operator);
   return (
     <div className={styles.conditionBox} data-testid="builder-condition">
       <OperandEditor
         label="Left operand"
         operand={condition.left}
         tokens={tokens}
+              dialect={dialect}
         styles={styles}
         onChange={(left) => onChange({ ...condition, left })}
       />
       <FluentSelect
         ariaLabel="Condition operator"
         value={condition.operator}
-        options={BUILDER_OPERATORS.map((operator) => ({
+        options={builderOperatorsFor(dialect).map((operator) => ({
           value: operator.value,
           text: `${operator.label} (${operator.syntax})`,
         }))}
@@ -1351,7 +1719,10 @@ function ConditionEditor({
           onChange({
             ...condition,
             operator,
-            right: BOOLEAN_OPERATORS.has(operator) || POSTFIX_OPERATORS.has(operator) ? null : (condition.right ?? blankOperand()),
+            right:
+              BOOLEAN_OPERATORS.has(operator) || (dialect === "achieve" && POSTFIX_OPERATORS.has(operator))
+                ? null
+                : (condition.right ?? blankOperand()),
           })
         }
       />
@@ -1366,6 +1737,7 @@ function ConditionEditor({
           label="Right operand"
           operand={condition.right ?? blankOperand()}
           tokens={tokens}
+              dialect={dialect}
           styles={styles}
           onChange={(right) => onChange({ ...condition, right })}
         />
@@ -1383,6 +1755,7 @@ function GroupEditor({
   onRemove,
   tokens,
   styles,
+  dialect = "achieve",
 }: {
   group: BuilderGroup;
   depth: number;
@@ -1391,6 +1764,7 @@ function GroupEditor({
   onRemove?: () => void;
   tokens: FormulaToken[];
   styles: ReturnType<typeof useStyles>;
+  dialect?: ExpressionDialect;
 }) {
   const firstToken = tokens[0]?.path;
   const conditionChildren = group.mode === "not" ? group.children.slice(0, 1) : group.children;
@@ -1417,7 +1791,7 @@ function GroupEditor({
                 onChange({
                   ...group,
                   mode: "not",
-                  children: group.children.length > 0 ? [group.children[0]!] : [defaultCondition(firstToken)],
+                  children: group.children.length > 0 ? [group.children[0]!] : [defaultCondition(firstToken, dialect)],
                 });
               } else {
                 onChange({ ...group, mode: nextMode });
@@ -1431,7 +1805,7 @@ function GroupEditor({
               size="small"
               appearance="outline"
               icon={<AddRegular />}
-              onClick={() => onChange({ ...group, children: [...group.children, defaultCondition(firstToken)] })}
+              onClick={() => onChange({ ...group, children: [...group.children, defaultCondition(firstToken, dialect)] })}
             >
               Add condition
             </Button>
@@ -1444,7 +1818,7 @@ function GroupEditor({
                   ...group,
                   children: [
                     ...group.children,
-                    blankGroup("all", [defaultCondition(firstToken)]),
+                    blankGroup("all", [defaultCondition(firstToken, dialect)]),
                   ],
                 })
               }
@@ -1473,6 +1847,7 @@ function GroupEditor({
                 depth={depth + 1}
                 root={false}
                 tokens={tokens}
+              dialect={dialect}
                 styles={styles}
                 onChange={(next) =>
                   onChange({ ...group, children: group.children.map((candidate) => (candidate.id === child.id ? next : candidate)) })
@@ -1484,6 +1859,7 @@ function GroupEditor({
                 key={child.id}
                 condition={child}
                 tokens={tokens}
+              dialect={dialect}
                 styles={styles}
                 onChange={(next) =>
                   onChange({ ...group, children: group.children.map((candidate) => (candidate.id === child.id ? next : candidate)) })
@@ -1505,6 +1881,7 @@ export function ExpressionEditor({
   tokens: tokenList,
   helpText,
   evaluateToken,
+  dialect = "achieve",
 }: ExpressionEditorProps) {
   const styles = useStyles();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -1522,16 +1899,41 @@ export function ExpressionEditor({
   const [builderRoot, setBuilderRoot] = useState<BuilderGroup>(() => blankGroup());
   const [builderUnsupported, setBuilderUnsupported] = useState(false);
 
-  const suggestions = useMemo(() => buildSuggestions(tokenList, trigger), [tokenList, trigger]);
-  const compiled = useMemo(() => compileExpression(value), [value]);
+  const suggestions = useMemo(() => buildSuggestions(tokenList, trigger, dialect), [tokenList, trigger, dialect]);
+  const compiled = useMemo(() => {
+    if (dialect === "crown") {
+      const crown = compileCrownFormula(value);
+      return {
+        ast: crown.ast as unknown,
+        tokens: crown.identifiers,
+        functions: crown.functions,
+        error: crown.error ? { message: crown.error.message } : undefined,
+      };
+    }
+    const achieve = compileExpression(value);
+    return {
+      ast: achieve.ast as unknown,
+      tokens: achieve.tokens,
+      functions: achieve.functions,
+      error: achieve.error ? { message: achieve.error.message } : undefined,
+    };
+  }, [value, dialect]);
   const evaluated = useMemo(() => {
     if (!compiled.ast || !evaluateToken) return null;
     try {
-      return { ok: true as const, value: evaluateExpression(compiled.ast, { resolveToken: evaluateToken }) };
+      const result =
+        dialect === "crown"
+          ? evaluateCrownFormula(value, { resolve: (path) => evaluateToken(path) })
+          : evaluateExpression(compiled.ast as ExpressionNode, { resolveToken: evaluateToken });
+      return { ok: true as const, value: result };
     } catch (error) {
       return { ok: false as const, message: error instanceof Error ? error.message : String(error) };
     }
-  }, [compiled, evaluateToken]);
+  }, [compiled, evaluateToken, dialect, value]);
+  const functions = functionsFor(dialect);
+  const operators = operatorsFor(dialect);
+  const examples = dialect === "crown" ? CROWN_EXAMPLES : HELP_EXAMPLES;
+  const tokenPaths = useMemo(() => new Set(tokenList.map((token) => token.path)), [tokenList]);
 
   useEffect(() => {
     if (pendingCaret.current !== null) {
@@ -1558,6 +1960,14 @@ export function ExpressionEditor({
     [],
   );
 
+  // Fluent's modal focus trap leaves hidden <i data-tabster-dummy> sentinels in
+  // the body after the visual-builder dialog closes; remove them once closed so
+  // they are not left as focusable aria-hidden elements.
+  useEffect(() => {
+    if (builderOpen) return;
+    document.querySelectorAll("i[data-tabster-dummy]").forEach((node) => node.remove());
+  }, [builderOpen]);
+
   const syncScroll = () => {
     const textarea = textareaRef.current;
     const mirror = mirrorRef.current;
@@ -1569,7 +1979,7 @@ export function ExpressionEditor({
   const updateAutocomplete = (nextValue: string, cursor: number) => {
     const textarea = textareaRef.current;
     if (textarea && document.activeElement === textarea) {
-      setTrigger(detectTrigger(nextValue, cursor));
+      setTrigger(detectTrigger(nextValue, cursor, dialect));
     }
   };
 
@@ -1609,7 +2019,7 @@ export function ExpressionEditor({
     if (!textarea) return;
     const cursor = textarea.selectionStart;
     selectionRef.current = { start: textarea.selectionStart, end: textarea.selectionEnd };
-    if (document.activeElement === textarea) setTrigger(detectTrigger(textarea.value, cursor));
+    if (document.activeElement === textarea) setTrigger(detectTrigger(textarea.value, cursor, dialect));
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -1643,14 +2053,14 @@ export function ExpressionEditor({
   };
 
   const openBuilder = () => {
-    const parsed = parseForBuilder(value, tokenList[0]?.path);
+    const parsed = parseForBuilder(value, tokenList[0]?.path, dialect);
     setBuilderRoot(parsed.root);
     setBuilderUnsupported(!parsed.supported);
     setBuilderOpen(true);
   };
 
   const applyBuilder = () => {
-    const next = nodeToExpression(builderRoot);
+    const next = nodeToExpression(builderRoot, dialect);
     pendingCaret.current = next.length;
     setBuilderOpen(false);
     setTrigger(null);
@@ -1675,14 +2085,14 @@ export function ExpressionEditor({
       <div className={styles.editorWrap}>
         <div className={styles.editorSurface}>
           <pre ref={mirrorRef} className={styles.mirror} aria-hidden="true">
-            {highlightExpression(value)}
+            {highlightExpression(value, dialect, tokenPaths)}
           </pre>
           <textarea
             ref={textareaRef}
             className={styles.textarea}
             aria-label={`${label} formula`}
             value={value}
-            placeholder="{field} is 'value'"
+            placeholder={dialect === "crown" ? "status == 'open' and amount > 100" : "{field} is 'value'"}
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
@@ -1773,17 +2183,20 @@ export function ExpressionEditor({
             </>
           ) : null}
         </div>
-        <TabList
-          size="small"
-          selectedValue={helpTab}
-          onTabSelect={(_event, data) => setHelpTab(data.value as typeof helpTab)}
-          aria-label={`${label} formula help`}
-        >
-          <Tab value="fields">Fields &amp; tokens</Tab>
-          <Tab value="functions">Functions</Tab>
-          <Tab value="operators">Operators</Tab>
-          <Tab value="examples">Examples</Tab>
-        </TabList>
+        <div role="tablist" aria-label={`${label} formula help`} className={styles.helpTabs}>
+          {([["fields", "Fields & tokens"], ["functions", "Functions"], ["operators", "Operators"], ["examples", "Examples"]] as const).map(([value, text]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={helpTab === value}
+              className={`${styles.helpTab}${helpTab === value ? ` ${styles.helpTabSelected}` : ""}`}
+              onClick={() => setHelpTab(value)}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
 
         {helpTab === "fields" ? (
           <div className={styles.helpTokenRow}>
@@ -1797,9 +2210,9 @@ export function ExpressionEditor({
                   appearance="subtle"
                   className={styles.helpItemButton}
                   title={token.label}
-                  onClick={() => insertAtCaret(`{${token.path}}`)}
+                  onClick={() => insertAtCaret(tokenSyntax(token.path, dialect))}
                 >
-                  {`{${token.path}}`}
+                  {tokenSyntax(token.path, dialect)}
                 </Button>
               ))
             )}
@@ -1808,7 +2221,7 @@ export function ExpressionEditor({
 
         {helpTab === "functions" ? (
           <div className={styles.helpList}>
-            {FORMULA_FUNCTIONS.map((fn) => (
+            {functions.map((fn) => (
               <button
                 key={fn.name}
                 type="button"
@@ -1825,7 +2238,7 @@ export function ExpressionEditor({
 
         {helpTab === "operators" ? (
           <div className={styles.helpList}>
-            {FORMULA_OPERATORS.map((operator) => (
+            {operators.map((operator) => (
               <button
                 key={operator.symbol}
                 type="button"
@@ -1842,7 +2255,7 @@ export function ExpressionEditor({
 
         {helpTab === "examples" ? (
           <div className={styles.helpList}>
-            {HELP_EXAMPLES.map((example) => (
+            {examples.map((example) => (
               <button
                 key={example}
                 type="button"
@@ -1857,58 +2270,69 @@ export function ExpressionEditor({
         ) : null}
       </div>
 
-      <Dialog open={builderOpen} onOpenChange={(_event, data) => setBuilderOpen(data.open)}>
-        <DialogSurface className={styles.builderSurface}>
-          <DialogBody>
-            <DialogTitle>Visual expression builder — {label}</DialogTitle>
-            <DialogContent className={styles.builderBody}>
-              {builderUnsupported ? (
-                <MessageBar intent="warning">
-                  <MessageBarBody>
-                    <MessageBarTitle>This expression uses syntax outside the visual builder</MessageBarTitle>
-                    The visual builder edits comparisons, nested and/or groups and function calls with identifiers and
-                    values. The existing expression could not be represented fully. Applying the builder will replace
-                    it; cancel to keep the original.
-                  </MessageBarBody>
-                </MessageBar>
-              ) : null}
-
-              <div className={styles.builderToolbar}>
+      {builderOpen ? (
+        <Dialog open onOpenChange={(_event, data) => setBuilderOpen(data.open)}>
+          <DialogSurface className={styles.builderSurface}>
+            <DialogBody>
+              <DialogTitle>Visual expression builder — {label}</DialogTitle>
+              <DialogContent className={styles.builderBody}>
+                {builderUnsupported ? (
+                  <MessageBar intent="warning">
+                    <MessageBarBody>
+                      <MessageBarTitle>This expression uses syntax outside the visual builder</MessageBarTitle>
+                      The visual builder edits comparisons, nested and/or groups and function calls with identifiers and
+                      values. The existing expression could not be represented fully. Applying the builder will replace
+                      it; cancel to keep the original.
+                    </MessageBarBody>
+                  </MessageBar>
+                ) : null}
+  
+                <div className={styles.builderToolbar}>
+                  <Caption1 className={styles.builderHint}>
+                    Build nested groups with and/or. Each operand can be an identifier, a value or a function call.
+                  </Caption1>
+                </div>
+  
+                <div className={styles.builderScroll} data-testid="builder-scroll">
+                  <GroupEditor
+                    group={builderRoot}
+                    depth={0}
+                    root
+                    tokens={tokenList}
+                    dialect={dialect}
+                    styles={styles}
+                    onChange={setBuilderRoot}
+                  />
+                </div>
+  
+                <Field
+                  label="Generated expression"
+                  hint={
+                    dialect === "crown"
+                      ? "Outer brackets are added automatically. Numbers are written as numbers; text is quoted."
+                      : "Text values are wrapped in quotes automatically."
+                  }
+                >
+                  <Input readOnly aria-label="Generated expression" value={nodeToExpression(builderRoot, dialect)} />
+                </Field>
                 <Caption1 className={styles.builderHint}>
-                  Build nested groups with and/or. Each operand can be an identifier, a value or a function call.
+                  {dialect === "crown"
+                    ? "The builder writes Crown Expression, including nested groups and function calls. You can refine it further in the code editor after applying."
+                    : "The builder writes plain AchieveForms syntax, including nested groups and function calls. You can refine it further in the code editor after applying."}
                 </Caption1>
-              </div>
-
-              <div className={styles.builderScroll} data-testid="builder-scroll">
-                <GroupEditor
-                  group={builderRoot}
-                  depth={0}
-                  root
-                  tokens={tokenList}
-                  styles={styles}
-                  onChange={setBuilderRoot}
-                />
-              </div>
-
-              <Field label="Generated expression" hint="Text values are wrapped in quotes automatically.">
-                <Input readOnly aria-label="Generated expression" value={nodeToExpression(builderRoot)} />
-              </Field>
-              <Caption1 className={styles.builderHint}>
-                The builder writes plain AchieveForms syntax, including nested groups and function calls. You can
-                refine it further in the code editor after applying.
-              </Caption1>
-            </DialogContent>
-            <DialogActions>
-              <Button appearance="secondary" onClick={() => setBuilderOpen(false)}>
-                Cancel
-              </Button>
-              <Button appearance="primary" onClick={applyBuilder}>
-                Apply expression
-              </Button>
-            </DialogActions>
-          </DialogBody>
-        </DialogSurface>
-      </Dialog>
+              </DialogContent>
+              <DialogActions>
+                <Button appearance="secondary" onClick={() => setBuilderOpen(false)}>
+                  Cancel
+                </Button>
+                <Button appearance="primary" onClick={applyBuilder}>
+                  Apply expression
+                </Button>
+              </DialogActions>
+            </DialogBody>
+          </DialogSurface>
+        </Dialog>
+      ) : null}
     </div>
   );
 }

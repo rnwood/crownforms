@@ -13,7 +13,13 @@
           "key": "statictext16",
           "type": "static",
           "label": "staticText 16",
-          "content": "<p><span style=\"font-size: 12pt;\">You will be asked to provide some personal information (such as name, address) in order to fulfil your request.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\">The information you provide will be held securely in accordance with the <span style=\"text-decoration: underline;\"><span style=\"color: #0000ff;\"><a href=\"https://ico.org.uk/for-organisations/guide-to-the-general-data-protection-regulation-gdpr/\" target=\"_blank\" style=\"color: #0000ff; text-decoration: underline;\" rel=\"noopener\">General Data Protection Regulation</a></span></span>.&nbsp;</span><span style=\"font-size: 12pt;\">The data we are collecting is necessary to provide this&nbsp;service.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\"><br /></span><span style=\"font-size: 12pt;\">Further information can be found in our <a href=\"https://www.cheshirewestandchester.gov.uk/system-pages/privacy-policy.aspx\" target=\"_blank\" rel=\"noopener\"><span style=\"text-decoration: underline; color: #0000ff;\">Privacy notice</span><span style=\"color: #0000ff;\">. </span></a><span style=\"color: #0000ff;\">&nbsp;</span></span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\">You will be asked to provide some personal information (such as name, address) in order to fulfil your request.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\">The information you provide will be held securely in accordance with the <span style=\"text-decoration: underline;\"><span style=\"color: #0000ff;\"><a href=\"https://ico.org.uk/for-organisations/guide-to-the-general-data-protection-regulation-gdpr/\" target=\"_blank\" style=\"color: #0000ff; text-decoration: underline;\" rel=\"noopener\">General Data Protection Regulation</a></span></span>.&nbsp;</span><span style=\"font-size: 12pt;\">The data we are collecting is necessary to provide this&nbsp;service.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\"><br /></span><span style=\"font-size: 12pt;\">Further information can be found in our <a href=\"https://www.cheshirewestandchester.gov.uk/system-pages/privacy-policy.aspx\" target=\"_blank\" rel=\"noopener\"><span style=\"text-decoration: underline; color: #0000ff;\">Privacy notice</span><span style=\"color: #0000ff;\">. </span></a><span style=\"color: #0000ff;\">&nbsp;</span></span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext16"
+            }
+          }
         }
       ],
       "validationMessage": "This Section is Invalid"
@@ -41,7 +47,13 @@
               "value": "Joint",
               "label": "Joint"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "typeOfMembershipA"
+            }
+          }
         },
         {
           "key": "landlordDetails",
@@ -70,7 +82,16 @@
               "extensions": {
                 "achieve": {
                   "lookup": "586d0ddb3653f",
-                  "listSource": "lookup"
+                  "listSource": "lookup",
+                  "type": "select",
+                  "sourceName": "Title"
+                }
+              },
+              "lookup": {
+                "source": "586d0ddb3653f",
+                "parameters": {
+                  "listSource": "lookup",
+                  "lookupCondition": "onDisplay"
                 }
               }
             },
@@ -83,6 +104,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "pleaseSpecify"
+                }
               }
             },
             {
@@ -94,6 +121,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "First_Name"
+                }
               }
             },
             {
@@ -105,6 +138,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Surname"
+                }
               }
             },
             {
@@ -115,6 +154,12 @@
               "layout": {
                 "width": "20",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "businessName"
+                }
               }
             },
             {
@@ -131,6 +176,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Email_Address"
+                }
               }
             },
             {
@@ -147,6 +198,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Phone_Number"
+                }
               }
             },
             {
@@ -163,6 +220,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "postcode_search"
+                }
               }
             },
             {
@@ -180,7 +243,16 @@
               "extensions": {
                 "achieve": {
                   "lookup": "580f214c7f5b5",
-                  "listSource": "lookup"
+                  "listSource": "lookup",
+                  "type": "select",
+                  "sourceName": "Choose_Address"
+                }
+              },
+              "lookup": {
+                "source": "580f214c7f5b5",
+                "parameters": {
+                  "listSource": "lookup",
+                  "lookupCondition": "onDisplayInputChange"
                 }
               }
             },
@@ -197,7 +269,8 @@
               "extensions": {
                 "achieve": {
                   "type": "checkbox",
-                  "tickedValue": "not found"
+                  "tickedValue": "not found",
+                  "sourceName": "pleaseTickIfAddre"
                 }
               }
             },
@@ -209,6 +282,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "textarea",
+                  "sourceName": "addressIfNotFound"
+                }
               }
             },
             {
@@ -219,6 +298,13 @@
                 "achieve": {
                   "type": "autoLookup",
                   "lookup": "580f22042a39a",
+                  "lookupCondition": "onDisplayInputChange",
+                  "sourceName": "searchButton"
+                }
+              },
+              "lookup": {
+                "source": "580f22042a39a",
+                "parameters": {
                   "lookupCondition": "onDisplayInputChange"
                 }
               }
@@ -232,6 +318,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "flat"
+                }
               }
             },
             {
@@ -243,6 +335,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "house"
+                }
               }
             },
             {
@@ -254,6 +352,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "street"
+                }
               }
             },
             {
@@ -265,6 +369,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "town"
+                }
               }
             },
             {
@@ -276,6 +386,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "county"
+                }
               }
             },
             {
@@ -292,6 +408,12 @@
               },
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "postcode"
+                }
               }
             },
             {
@@ -302,9 +424,21 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "uprn"
+                }
               }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "landlordDetails"
+            }
+          }
         },
         {
           "key": "primaryLandlordDet",
@@ -333,7 +467,16 @@
               "extensions": {
                 "achieve": {
                   "lookup": "586d0ddb3653f",
-                  "listSource": "lookup"
+                  "listSource": "lookup",
+                  "type": "select",
+                  "sourceName": "Title"
+                }
+              },
+              "lookup": {
+                "source": "586d0ddb3653f",
+                "parameters": {
+                  "listSource": "lookup",
+                  "lookupCondition": "onDisplay"
                 }
               }
             },
@@ -346,6 +489,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "pleaseSpecify"
+                }
               }
             },
             {
@@ -357,6 +506,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "First_Name"
+                }
               }
             },
             {
@@ -368,6 +523,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Surname"
+                }
               }
             },
             {
@@ -378,6 +539,12 @@
               "layout": {
                 "width": "20",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "businessName"
+                }
               }
             },
             {
@@ -394,6 +561,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Email_Address"
+                }
               }
             },
             {
@@ -410,6 +583,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Phone_Number"
+                }
               }
             },
             {
@@ -426,6 +605,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "postcode_search"
+                }
               }
             },
             {
@@ -443,7 +628,16 @@
               "extensions": {
                 "achieve": {
                   "lookup": "580f214c7f5b5",
-                  "listSource": "lookup"
+                  "listSource": "lookup",
+                  "type": "select",
+                  "sourceName": "Choose_Address"
+                }
+              },
+              "lookup": {
+                "source": "580f214c7f5b5",
+                "parameters": {
+                  "listSource": "lookup",
+                  "lookupCondition": "onDisplayInputChange"
                 }
               }
             },
@@ -460,7 +654,8 @@
               "extensions": {
                 "achieve": {
                   "type": "checkbox",
-                  "tickedValue": "not found"
+                  "tickedValue": "not found",
+                  "sourceName": "pleaseTickIfAddre"
                 }
               }
             },
@@ -472,6 +667,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "textarea",
+                  "sourceName": "addressIfNotFound"
+                }
               }
             },
             {
@@ -482,6 +683,13 @@
                 "achieve": {
                   "type": "autoLookup",
                   "lookup": "580f22042a39a",
+                  "lookupCondition": "onDisplayInputChange",
+                  "sourceName": "searchButton"
+                }
+              },
+              "lookup": {
+                "source": "580f22042a39a",
+                "parameters": {
                   "lookupCondition": "onDisplayInputChange"
                 }
               }
@@ -495,6 +703,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "flat"
+                }
               }
             },
             {
@@ -506,6 +720,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "house"
+                }
               }
             },
             {
@@ -517,6 +737,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "street"
+                }
               }
             },
             {
@@ -528,6 +754,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "town"
+                }
               }
             },
             {
@@ -539,6 +771,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "county"
+                }
               }
             },
             {
@@ -555,6 +793,12 @@
               },
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "postcode"
+                }
               }
             },
             {
@@ -565,9 +809,21 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "uprn"
+                }
               }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "primaryLandlordDet"
+            }
+          }
         },
         {
           "key": "howManyOtherOwner",
@@ -594,7 +850,13 @@
               "label": "3"
             }
           ],
-          "selectLabel": "Select..."
+          "selectLabel": "Select...",
+          "extensions": {
+            "achieve": {
+              "type": "select",
+              "sourceName": "howManyOtherOwner"
+            }
+          }
         },
         {
           "key": "jointOwner1",
@@ -623,7 +885,16 @@
               "extensions": {
                 "achieve": {
                   "lookup": "586d0ddb3653f",
-                  "listSource": "lookup"
+                  "listSource": "lookup",
+                  "type": "select",
+                  "sourceName": "Title"
+                }
+              },
+              "lookup": {
+                "source": "586d0ddb3653f",
+                "parameters": {
+                  "listSource": "lookup",
+                  "lookupCondition": "onDisplay"
                 }
               }
             },
@@ -637,6 +908,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "pleaseSpecify"
+                }
               }
             },
             {
@@ -648,6 +925,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "First_Name"
+                }
               }
             },
             {
@@ -659,6 +942,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Surname"
+                }
               }
             },
             {
@@ -669,9 +958,21 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "textarea",
+                  "sourceName": "address"
+                }
               }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "jointOwner1"
+            }
+          }
         },
         {
           "key": "JointOwner2",
@@ -700,7 +1001,16 @@
               "extensions": {
                 "achieve": {
                   "lookup": "586d0ddb3653f",
-                  "listSource": "lookup"
+                  "listSource": "lookup",
+                  "type": "select",
+                  "sourceName": "Title"
+                }
+              },
+              "lookup": {
+                "source": "586d0ddb3653f",
+                "parameters": {
+                  "listSource": "lookup",
+                  "lookupCondition": "onDisplay"
                 }
               }
             },
@@ -714,6 +1024,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "pleaseSpecify"
+                }
               }
             },
             {
@@ -725,6 +1041,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "First_Name"
+                }
               }
             },
             {
@@ -736,6 +1058,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Surname"
+                }
               }
             },
             {
@@ -746,9 +1074,21 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "textarea",
+                  "sourceName": "address"
+                }
               }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "JointOwner2"
+            }
+          }
         },
         {
           "key": "JointOwner3",
@@ -777,7 +1117,16 @@
               "extensions": {
                 "achieve": {
                   "lookup": "586d0ddb3653f",
-                  "listSource": "lookup"
+                  "listSource": "lookup",
+                  "type": "select",
+                  "sourceName": "Title"
+                }
+              },
+              "lookup": {
+                "source": "586d0ddb3653f",
+                "parameters": {
+                  "listSource": "lookup",
+                  "lookupCondition": "onDisplay"
                 }
               }
             },
@@ -791,6 +1140,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "pleaseSpecify"
+                }
               }
             },
             {
@@ -802,6 +1157,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "First_Name"
+                }
               }
             },
             {
@@ -813,6 +1174,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Surname"
+                }
               }
             },
             {
@@ -823,9 +1190,21 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "textarea",
+                  "sourceName": "address"
+                }
               }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "JointOwner3"
+            }
+          }
         }
       ],
       "validationMessage": "This Section is Invalid"
@@ -853,7 +1232,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "doYouHaveAManagi"
+            }
+          }
         },
         {
           "key": "subform1",
@@ -876,6 +1261,12 @@
               "layout": {
                 "width": "25",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "companyName"
+                }
               }
             },
             {
@@ -887,6 +1278,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "specificContact"
+                }
               }
             },
             {
@@ -903,6 +1300,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "emailAddress"
+                }
               }
             },
             {
@@ -919,6 +1322,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "telephoneNumber"
+                }
               }
             },
             {
@@ -929,6 +1338,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "textarea",
+                  "sourceName": "address"
+                }
               }
             },
             {
@@ -958,9 +1373,21 @@
                   "value": "N/A",
                   "label": "N/A"
                 }
-              ]
+              ],
+              "extensions": {
+                "achieve": {
+                  "type": "checkbox",
+                  "sourceName": "rEDRESSSchemeMembe"
+                }
+              }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "subform1"
+            }
+          }
         },
         {
           "key": "areYouAMemberOf",
@@ -981,7 +1408,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "areYouAMemberOf"
+            }
+          }
         },
         {
           "key": "pleaseProvideDetai",
@@ -993,13 +1426,25 @@
           "layout": {
             "width": "20",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "pleaseProvideDetai"
+            }
           }
         },
         {
           "key": "statictext1",
           "type": "static",
           "label": "staticText 1",
-          "content": "<div>\n<p><span style=\"font-size: 12pt;\">If we receive a complaint about one of your properties, or if we need to gain access to inspect the property, who is the most suitable person to contact?</span></p>\n</div>"
+          "content": "<div>\n<p><span style=\"font-size: 12pt;\">If we receive a complaint about one of your properties, or if we need to gain access to inspect the property, who is the most suitable person to contact?</span></p>\n</div>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext1"
+            }
+          }
         },
         {
           "key": "complaintAccess",
@@ -1024,13 +1469,25 @@
               "value": "Managing agent",
               "label": "Managing agent"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "checkbox",
+              "sourceName": "complaintAccess"
+            }
+          }
         },
         {
           "key": "statictext2",
           "type": "static",
           "label": "staticText 2",
-          "content": "<div>\n<p><span style=\"font-size: 12pt;\">The Scheme Operators will from time to time, send updates to its members. These may include information on changes to legislation, any training events that are being provided, details of new services and initiatives e.g. grant availability. Who would you like this information sent to?</span></p>\n</div>"
+          "content": "<div>\n<p><span style=\"font-size: 12pt;\">The Scheme Operators will from time to time, send updates to its members. These may include information on changes to legislation, any training events that are being provided, details of new services and initiatives e.g. grant availability. Who would you like this information sent to?</span></p>\n</div>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext2"
+            }
+          }
         },
         {
           "key": "updates",
@@ -1055,7 +1512,13 @@
               "value": "Managing agent",
               "label": "Managing agent"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "checkbox",
+              "sourceName": "updates"
+            }
+          }
         },
         {
           "key": "postUpdates",
@@ -1070,7 +1533,8 @@
           "extensions": {
             "achieve": {
               "type": "checkbox",
-              "tickedValue": "By post"
+              "tickedValue": "By post",
+              "sourceName": "postUpdates"
             }
           }
         }
@@ -1085,7 +1549,13 @@
           "key": "statictext3",
           "type": "static",
           "label": "staticText 3",
-          "content": "<p><span style=\"font-size: 12pt;\">Please provide details about all properties you let that are located in Cheshire West and Chester.</span></p>\n<p><span style=\"font-size: 12pt;\">We have provided some guidance notes on the definition of a House in Multiple Occupation and of&nbsp;Licensing requirements on our <span style=\"text-decoration: underline; color: #0000ff;\"><a href=\"https://www.cheshirewestandchester.gov.uk/residents/housing/private-rented-sector/private-landlords/houses-of-multiple-occupation-and-licensing.aspx\" target=\"_blank\" style=\"color: #0000ff; text-decoration: underline;\">website</a></span>.</span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\">Please provide details about all properties you let that are located in Cheshire West and Chester.</span></p>\n<p><span style=\"font-size: 12pt;\">We have provided some guidance notes on the definition of a House in Multiple Occupation and of&nbsp;Licensing requirements on our <span style=\"text-decoration: underline; color: #0000ff;\"><a href=\"https://www.cheshirewestandchester.gov.uk/residents/housing/private-rented-sector/private-landlords/houses-of-multiple-occupation-and-licensing.aspx\" target=\"_blank\" style=\"color: #0000ff; text-decoration: underline;\">website</a></span>.</span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext3"
+            }
+          }
         },
         {
           "key": "propertyDetails",
@@ -1111,6 +1581,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "textarea",
+                  "sourceName": "address"
+                }
               }
             },
             {
@@ -1145,7 +1621,13 @@
                   "value": "Licensable student HMO",
                   "label": "Licensable student HMO"
                 }
-              ]
+              ],
+              "extensions": {
+                "achieve": {
+                  "type": "checkbox",
+                  "sourceName": "typeOfAccomodation"
+                }
+              }
             },
             {
               "key": "propertyType",
@@ -1179,7 +1661,13 @@
                   "value": "Flat",
                   "label": "Flat"
                 }
-              ]
+              ],
+              "extensions": {
+                "achieve": {
+                  "type": "radio",
+                  "sourceName": "propertyType"
+                }
+              }
             },
             {
               "key": "numberOfFloors",
@@ -1195,6 +1683,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "number",
+                  "sourceName": "numberOfFloors"
+                }
               }
             },
             {
@@ -1217,7 +1711,13 @@
                   "value": "no",
                   "label": "No"
                 }
-              ]
+              ],
+              "extensions": {
+                "achieve": {
+                  "type": "radio",
+                  "sourceName": "isThePropertyFurn"
+                }
+              }
             },
             {
               "key": "gasInstallation",
@@ -1239,7 +1739,13 @@
                   "value": "no",
                   "label": "No"
                 }
-              ]
+              ],
+              "extensions": {
+                "achieve": {
+                  "type": "radio",
+                  "sourceName": "gasInstallation"
+                }
+              }
             },
             {
               "key": "numberOfLettingsA",
@@ -1255,15 +1761,33 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "number",
+                  "sourceName": "numberOfLettingsA"
+                }
               }
             },
             {
               "key": "statictext1_2",
               "type": "static",
               "label": "staticText 1",
-              "content": "<div>\n<p><span style=\"font-size: 12pt;\">To add another property select '<strong>Add property</strong>', this record will be added and you can add further properties by repeating this process.</span></p>\n</div>"
+              "content": "<div>\n<p><span style=\"font-size: 12pt;\">To add another property select '<strong>Add property</strong>', this record will be added and you can add further properties by repeating this process.</span></p>\n</div>",
+              "extensions": {
+                "achieve": {
+                  "type": "staticText",
+                  "sourceName": "statictext1"
+                }
+              }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "propertyDetails"
+            }
+          }
         }
       ],
       "validationMessage": "This Section is Invalid"
@@ -1276,7 +1800,13 @@
           "key": "statictext6",
           "type": "static",
           "label": "staticText 6",
-          "content": "<div><span style=\"font-size: 12pt;\">Please provide the following documents for all properties.</span></div>"
+          "content": "<div><span style=\"font-size: 12pt;\">Please provide the following documents for all properties.</span></div>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext6"
+            }
+          }
         },
         {
           "key": "currentGasSafetyC",
@@ -1295,7 +1825,8 @@
           },
           "extensions": {
             "achieve": {
-              "type": "upload"
+              "type": "upload",
+              "sourceName": "currentGasSafetyC"
             }
           }
         },
@@ -1316,7 +1847,8 @@
           },
           "extensions": {
             "achieve": {
-              "type": "upload"
+              "type": "upload",
+              "sourceName": "electricalInstallat"
             }
           }
         },
@@ -1324,7 +1856,13 @@
           "key": "statictext15",
           "type": "static",
           "label": "staticText 15",
-          "content": "<div>\n<p><span style=\"font-size: 12pt;\">As a requirement of the CLAS, I agree to undertake landlord development training, arranged by the Scheme Operators within 12 months of membership<br /><br />I understand the importance of continued professional development and will endeavour to attended events and training provided by the Scheme Operators and keep up to date with changes in legislation and best practice.</span></p>\n</div>"
+          "content": "<div>\n<p><span style=\"font-size: 12pt;\">As a requirement of the CLAS, I agree to undertake landlord development training, arranged by the Scheme Operators within 12 months of membership<br /><br />I understand the importance of continued professional development and will endeavour to attended events and training provided by the Scheme Operators and keep up to date with changes in legislation and best practice.</span></p>\n</div>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext15"
+            }
+          }
         },
         {
           "key": "DeclarationLandlord",
@@ -1340,7 +1878,8 @@
           "extensions": {
             "achieve": {
               "type": "checkbox",
-              "tickedValue": "I agree"
+              "tickedValue": "I agree",
+              "sourceName": "DeclarationLandlord"
             }
           }
         },
@@ -1375,7 +1914,13 @@
               "value": "Other",
               "label": "Other"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "checkbox",
+              "sourceName": "howDidYouFindOut"
+            }
+          }
         },
         {
           "key": "Other",
@@ -1386,6 +1931,12 @@
           "layout": {
             "width": "25",
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "Other"
+            }
           }
         }
       ],
@@ -1399,7 +1950,13 @@
           "key": "statictext10",
           "type": "static",
           "label": "staticText 10",
-          "content": "<div>\n<p><span style=\"font-size: 12pt;\">Please complete a self-assessment form, taking into account how you manage each of your properties in your portfolio.</span><br /><br /><span style=\"font-size: 12pt;\">If you do not feel that you meet all of the requirements, you can still apply for membership &nbsp;and we will agree an improvement plan with you.&nbsp;</span></p>\n</div>"
+          "content": "<div>\n<p><span style=\"font-size: 12pt;\">Please complete a self-assessment form, taking into account how you manage each of your properties in your portfolio.</span><br /><br /><span style=\"font-size: 12pt;\">If you do not feel that you meet all of the requirements, you can still apply for membership &nbsp;and we will agree an improvement plan with you.&nbsp;</span></p>\n</div>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext10"
+            }
+          }
         },
         {
           "key": "thereAreWrittenTe",
@@ -1420,13 +1977,25 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "thereAreWrittenTe"
+            }
+          }
         },
         {
           "key": "statictext11",
           "type": "static",
           "label": "staticText 11",
-          "content": "<div><strong><span style=\"font-size: 12pt;\">The tenancy agreement includes:</span></strong></div>"
+          "content": "<div><strong><span style=\"font-size: 12pt;\">The tenancy agreement includes:</span></strong></div>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext11"
+            }
+          }
         },
         {
           "key": "theAmountOfRent",
@@ -1447,7 +2016,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "theAmountOfRent"
+            }
+          }
         },
         {
           "key": "detailsOfAnyServi",
@@ -1468,7 +2043,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "detailsOfAnyServi"
+            }
+          }
         },
         {
           "key": "eachPartiesRespon",
@@ -1489,7 +2070,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "eachPartiesRespon"
+            }
+          }
         },
         {
           "key": "eachPartiesRespon1",
@@ -1510,7 +2097,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "eachPartiesRespon1"
+            }
+          }
         },
         {
           "key": "theNameAddressAn",
@@ -1531,7 +2124,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "theNameAddressAn"
+            }
+          }
         },
         {
           "key": "aClauseMakingClea",
@@ -1552,7 +2151,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "aClauseMakingClea"
+            }
+          }
         },
         {
           "key": "theAmountOfNotice",
@@ -1573,7 +2178,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "theAmountOfNotice"
+            }
+          }
         },
         {
           "key": "theTenantsRightT",
@@ -1594,18 +2205,36 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "theTenantsRightT"
+            }
+          }
         },
         {
           "key": "line1",
           "type": "divider",
-          "label": ""
+          "label": "",
+          "extensions": {
+            "achieve": {
+              "type": "line",
+              "sourceName": "line1"
+            }
+          }
         },
         {
           "key": "statictext12",
           "type": "static",
           "label": "staticText 12",
-          "content": "<div><span style=\"font-size: 12pt;\"><strong>Rents and deposits</strong></span></div>"
+          "content": "<div><span style=\"font-size: 12pt;\"><strong>Rents and deposits</strong></span></div>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext12"
+            }
+          }
         },
         {
           "key": "whereTheTenantPay",
@@ -1626,7 +2255,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "whereTheTenantPay"
+            }
+          }
         },
         {
           "key": "whereADepositIsT",
@@ -1647,7 +2282,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "whereADepositIsT"
+            }
+          }
         },
         {
           "key": "detailsOfAnyServi2",
@@ -1668,7 +2309,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "detailsOfAnyServi2"
+            }
+          }
         },
         {
           "key": "whereTheDepositIs",
@@ -1689,7 +2336,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "whereTheDepositIs"
+            }
+          }
         },
         {
           "key": "whereTheDepositIs2",
@@ -1710,18 +2363,36 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "whereTheDepositIs2"
+            }
+          }
         },
         {
           "key": "line3",
           "type": "divider",
-          "label": ""
+          "label": "",
+          "extensions": {
+            "achieve": {
+              "type": "line",
+              "sourceName": "line3"
+            }
+          }
         },
         {
           "key": "statictext13",
           "type": "static",
           "label": "staticText 13",
-          "content": "<div><span style=\"font-size: 12pt;\"><strong>Inventory and health and safety</strong></span></div>"
+          "content": "<div><span style=\"font-size: 12pt;\"><strong>Inventory and health and safety</strong></span></div>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext13"
+            }
+          }
         },
         {
           "key": "anInventoryOfThe",
@@ -1742,7 +2413,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "anInventoryOfThe"
+            }
+          }
         },
         {
           "key": "aWrittenFireSafe",
@@ -1763,7 +2440,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "aWrittenFireSafe"
+            }
+          }
         },
         {
           "key": "theTenantIsProvid",
@@ -1784,7 +2467,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "theTenantIsProvid"
+            }
+          }
         },
         {
           "key": "theTenantIsProvid2",
@@ -1805,7 +2494,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "theTenantIsProvid2"
+            }
+          }
         },
         {
           "key": "whereTheTenancySt",
@@ -1826,18 +2521,36 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "whereTheTenancySt"
+            }
+          }
         },
         {
           "key": "line2",
           "type": "divider",
-          "label": ""
+          "label": "",
+          "extensions": {
+            "achieve": {
+              "type": "line",
+              "sourceName": "line2"
+            }
+          }
         },
         {
           "key": "statictext14",
           "type": "static",
           "label": "staticText 14",
-          "content": "<div><span style=\"font-size: 12pt;\"><strong>Appliances, utilities and waste.</strong></span></div>"
+          "content": "<div><span style=\"font-size: 12pt;\"><strong>Appliances, utilities and waste.</strong></span></div>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext14"
+            }
+          }
         },
         {
           "key": "tenantsReceiveInfo",
@@ -1858,7 +2571,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "tenantsReceiveInfo"
+            }
+          }
         },
         {
           "key": "tenantsReceiveInfo2",
@@ -1879,7 +2598,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "tenantsReceiveInfo2"
+            }
+          }
         },
         {
           "key": "tenantsAreAdvised",
@@ -1900,7 +2625,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "tenantsAreAdvised"
+            }
+          }
         },
         {
           "key": "anyAdditionalInfor",
@@ -1909,6 +2640,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "textarea",
+              "sourceName": "anyAdditionalInfor"
+            }
           }
         }
       ],
@@ -1922,7 +2659,13 @@
           "key": "statictext4",
           "type": "static",
           "label": "staticText 4",
-          "content": "<p><span style=\"font-size: 12pt;\">As owner(s) of private rented properties let within the boundaries of Cheshire West and Chester, I hereby declare to the best of my knowledge that the following statements are true:</span></p>\n<p><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<ul>\n<li><span style=\"font-size: 12pt;\">I have not had a conviction for illegal eviction or harassment of tenants and/or violence towards any persons in the last seven years.<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I have not had a conviction for mortgage, Housing Benefit or Council Tax fraud or breach of grant conditions within the last three years.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I have not intentionally failed to comply with any statutory notice either for an individual dwelling or House in Multiple Occupation in the last three years, and works in default relating to such notices have only been completed through prior agreement with the relevant Council.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I have not knowingly failed to comply with the requirements of the Furniture and Furnishings (Fire) (Safety) Regulations 1988 in the last three years.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I have not had a conviction for non-compliance with a Planning Enforcement Notice relating to residential property within the last three years.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I do not have any other convictions that may make me unsuitable as an applicant to the Scheme.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I am not aware that any of the managing agent detailed on the application has failed to comply with the above criteria. (Applicable/Not applicable).&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I understand that if a false statement is made about any of the above, membership of the Cheshire Landlord Accreditation Scheme may be refused or withdrawn by the Scheme Operators.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I agree to undertake landlord development training, arranged by the Scheme Operators within 12 months of membership.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I comply with the property and management standards required by the Scheme or agree to reach such standards within a timeframe specified by the Scheme Operators.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I recognise the authority of the Scheme Operators (Cheshire West and Chester Council, Cheshire East Council and Warrington Borough Council) through the Landlord Accreditation Scheme Steering Group and give per mission for appropriate records to be checked to confirm the statements made above.<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I acknowledge the Scheme Operators&rsquo; rights over the use of Accreditation Logo and for my part authorise the public disclosure of my membership of the scheme as an individual, but reserve the right to provide written authorisation for the release of any other information I may supply to the Scheme Operators. Note. All members of the Scheme will be included on a published list, which will include the landlords name and membership number, no contact details will be listed.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I authorise the Scheme Operators to share information for the purposes of processing my application and carrying out administration of the scheme.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I declare that to the best of my knowledge the information provided on this form is full and correct.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I declare that I have read and understood the documentation provided in the application pack, and agree to abide by the Terms and Conditions of the Cheshire Landlord Accreditation Scheme. If I should contravene any of the conditions of membership, I understand that I can be suspended or removed from the Cheshire Landlord Accreditation Scheme.</span></li>\n</ul>"
+          "content": "<p><span style=\"font-size: 12pt;\">As owner(s) of private rented properties let within the boundaries of Cheshire West and Chester, I hereby declare to the best of my knowledge that the following statements are true:</span></p>\n<p><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<ul>\n<li><span style=\"font-size: 12pt;\">I have not had a conviction for illegal eviction or harassment of tenants and/or violence towards any persons in the last seven years.<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I have not had a conviction for mortgage, Housing Benefit or Council Tax fraud or breach of grant conditions within the last three years.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I have not intentionally failed to comply with any statutory notice either for an individual dwelling or House in Multiple Occupation in the last three years, and works in default relating to such notices have only been completed through prior agreement with the relevant Council.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I have not knowingly failed to comply with the requirements of the Furniture and Furnishings (Fire) (Safety) Regulations 1988 in the last three years.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I have not had a conviction for non-compliance with a Planning Enforcement Notice relating to residential property within the last three years.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I do not have any other convictions that may make me unsuitable as an applicant to the Scheme.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I am not aware that any of the managing agent detailed on the application has failed to comply with the above criteria. (Applicable/Not applicable).&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I understand that if a false statement is made about any of the above, membership of the Cheshire Landlord Accreditation Scheme may be refused or withdrawn by the Scheme Operators.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I agree to undertake landlord development training, arranged by the Scheme Operators within 12 months of membership.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I comply with the property and management standards required by the Scheme or agree to reach such standards within a timeframe specified by the Scheme Operators.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I recognise the authority of the Scheme Operators (Cheshire West and Chester Council, Cheshire East Council and Warrington Borough Council) through the Landlord Accreditation Scheme Steering Group and give per mission for appropriate records to be checked to confirm the statements made above.<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I acknowledge the Scheme Operators&rsquo; rights over the use of Accreditation Logo and for my part authorise the public disclosure of my membership of the scheme as an individual, but reserve the right to provide written authorisation for the release of any other information I may supply to the Scheme Operators. Note. All members of the Scheme will be included on a published list, which will include the landlords name and membership number, no contact details will be listed.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I authorise the Scheme Operators to share information for the purposes of processing my application and carrying out administration of the scheme.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I declare that to the best of my knowledge the information provided on this form is full and correct.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I declare that I have read and understood the documentation provided in the application pack, and agree to abide by the Terms and Conditions of the Cheshire Landlord Accreditation Scheme. If I should contravene any of the conditions of membership, I understand that I can be suspended or removed from the Cheshire Landlord Accreditation Scheme.</span></li>\n</ul>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext4"
+            }
+          }
         },
         {
           "key": "declaration",
@@ -1938,7 +2681,8 @@
           "extensions": {
             "achieve": {
               "type": "checkbox",
-              "tickedValue": "I agree"
+              "tickedValue": "I agree",
+              "sourceName": "declaration"
             }
           }
         }
@@ -2046,7 +2790,76 @@
             "formId": "AF-Form-a186d24d-74b4-4dd6-95b9-ca78a27d1852",
             "formName": "SF Property details (Master)"
           }
-        ]
+        ],
+        "fieldAliases": {
+          "landlordDetails_Title": "Title",
+          "landlordDetails_pleaseSpecify": "pleaseSpecify",
+          "landlordDetails_First_Name": "First_Name",
+          "landlordDetails_Surname": "Surname",
+          "landlordDetails_businessName": "businessName",
+          "landlordDetails_Email_Address": "Email_Address",
+          "landlordDetails_Phone_Number": "Phone_Number",
+          "landlordDetails_postcode_search": "postcode_search",
+          "landlordDetails_Choose_Address": "Choose_Address",
+          "landlordDetails_pleaseTickIfAddre": "pleaseTickIfAddre",
+          "landlordDetails_addressIfNotFound": "addressIfNotFound",
+          "landlordDetails_searchButton": "searchButton",
+          "landlordDetails_flat": "flat",
+          "landlordDetails_house": "house",
+          "landlordDetails_street": "street",
+          "landlordDetails_town": "town",
+          "landlordDetails_county": "county",
+          "landlordDetails_postcode": "postcode",
+          "landlordDetails_uprn": "uprn",
+          "primaryLandlordDet_Title": "Title_2",
+          "primaryLandlordDet_pleaseSpecify": "pleaseSpecify_2",
+          "primaryLandlordDet_First_Name": "First_Name_2",
+          "primaryLandlordDet_Surname": "Surname_2",
+          "primaryLandlordDet_businessName": "businessName_2",
+          "primaryLandlordDet_Email_Address": "Email_Address_2",
+          "primaryLandlordDet_Phone_Number": "Phone_Number_2",
+          "primaryLandlordDet_postcode_search": "postcode_search_2",
+          "primaryLandlordDet_Choose_Address": "Choose_Address_2",
+          "primaryLandlordDet_pleaseTickIfAddre": "pleaseTickIfAddre_2",
+          "primaryLandlordDet_addressIfNotFound": "addressIfNotFound_2",
+          "primaryLandlordDet_searchButton": "searchButton_2",
+          "primaryLandlordDet_flat": "flat_2",
+          "primaryLandlordDet_house": "house_2",
+          "primaryLandlordDet_street": "street_2",
+          "primaryLandlordDet_town": "town_2",
+          "primaryLandlordDet_county": "county_2",
+          "primaryLandlordDet_postcode": "postcode_2",
+          "primaryLandlordDet_uprn": "uprn_2",
+          "jointOwner1_Title": "Title_3",
+          "jointOwner1_pleaseSpecify": "pleaseSpecify_3",
+          "jointOwner1_First_Name": "First_Name_3",
+          "jointOwner1_Surname": "Surname_3",
+          "jointOwner1_address": "address",
+          "JointOwner2_Title": "Title_4",
+          "JointOwner2_pleaseSpecify": "pleaseSpecify_4",
+          "JointOwner2_First_Name": "First_Name_4",
+          "JointOwner2_Surname": "Surname_4",
+          "JointOwner2_address": "address_2",
+          "JointOwner3_Title": "Title_5",
+          "JointOwner3_pleaseSpecify": "pleaseSpecify_5",
+          "JointOwner3_First_Name": "First_Name_5",
+          "JointOwner3_Surname": "Surname_5",
+          "JointOwner3_address": "address_3",
+          "subform1_companyName": "companyName",
+          "subform1_specificContact": "specificContact",
+          "subform1_emailAddress": "emailAddress",
+          "subform1_telephoneNumber": "telephoneNumber",
+          "subform1_address": "address_4",
+          "subform1_rEDRESSSchemeMembe": "rEDRESSSchemeMembe",
+          "propertyDetails_address": "address_5",
+          "propertyDetails_typeOfAccomodation": "typeOfAccomodation",
+          "propertyDetails_propertyType": "propertyType",
+          "propertyDetails_numberOfFloors": "numberOfFloors",
+          "propertyDetails_isThePropertyFurn": "isThePropertyFurn",
+          "propertyDetails_gasInstallation": "gasInstallation",
+          "propertyDetails_numberOfLettingsA": "numberOfLettingsA",
+          "propertyDetails_statictext1": "statictext1_2"
+        }
       }
     },
     "conversion": [
@@ -2093,5 +2906,166 @@
         "path": "AF_Section_8ea53656_a0f0_4d00_bcdb_11b464c23c48.Title_5"
       }
     ]
+  },
+  "flow": {
+    "id": "AF-Form-885b503a-703a-4f3a-a210-84544f5b839a-flow",
+    "name": "CLAS Application form flow",
+    "start": "stage-AF_Section_e5c88c50_5117_4c7d_bb83_04b52b6cb45c",
+    "stages": [
+      {
+        "id": "stage-AF_Section_e5c88c50_5117_4c7d_bb83_04b52b6cb45c",
+        "title": "Your data",
+        "type": "form",
+        "sectionId": "AF_Section_e5c88c50_5117_4c7d_bb83_04b52b6cb45c",
+        "next": "stage-AF_Section_8ea53656_a0f0_4d00_bcdb_11b464c23c48",
+        "layout": {
+          "x": 80,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_e5c88c50_5117_4c7d_bb83_04b52b6cb45c"
+        }
+      },
+      {
+        "id": "stage-AF_Section_8ea53656_a0f0_4d00_bcdb_11b464c23c48",
+        "title": "Your details",
+        "type": "form",
+        "sectionId": "AF_Section_8ea53656_a0f0_4d00_bcdb_11b464c23c48",
+        "next": "stage-AF_Section_5f5ed362_8be7_4795_b8b1_4408e630fe09",
+        "layout": {
+          "x": 360,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_8ea53656_a0f0_4d00_bcdb_11b464c23c48"
+        }
+      },
+      {
+        "id": "stage-AF_Section_5f5ed362_8be7_4795_b8b1_4408e630fe09",
+        "title": "Contact details",
+        "type": "form",
+        "sectionId": "AF_Section_5f5ed362_8be7_4795_b8b1_4408e630fe09",
+        "next": "stage-AF_Section_0aa7b6cc_2fdb_4bbc_8ed1_b1af88b1bdc7",
+        "layout": {
+          "x": 640,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_5f5ed362_8be7_4795_b8b1_4408e630fe09"
+        }
+      },
+      {
+        "id": "stage-AF_Section_0aa7b6cc_2fdb_4bbc_8ed1_b1af88b1bdc7",
+        "title": "Property details",
+        "type": "form",
+        "sectionId": "AF_Section_0aa7b6cc_2fdb_4bbc_8ed1_b1af88b1bdc7",
+        "next": "stage-AF_Section_a4aa723f_c701_41a5_9c9b_0e3462985c9a",
+        "layout": {
+          "x": 920,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_0aa7b6cc_2fdb_4bbc_8ed1_b1af88b1bdc7"
+        }
+      },
+      {
+        "id": "stage-AF_Section_a4aa723f_c701_41a5_9c9b_0e3462985c9a",
+        "title": "Documents and requirements",
+        "type": "form",
+        "sectionId": "AF_Section_a4aa723f_c701_41a5_9c9b_0e3462985c9a",
+        "next": "stage-AF_Section_51788ffd_d95e_4da1_8efb_67bbca53585b",
+        "layout": {
+          "x": 1200,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_a4aa723f_c701_41a5_9c9b_0e3462985c9a"
+        }
+      },
+      {
+        "id": "stage-AF_Section_51788ffd_d95e_4da1_8efb_67bbca53585b",
+        "title": "Self assessment checklist",
+        "type": "form",
+        "sectionId": "AF_Section_51788ffd_d95e_4da1_8efb_67bbca53585b",
+        "next": "stage-AF_Section_be549d25_289e_48cd_89c7_70838f909de0",
+        "layout": {
+          "x": 1480,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_51788ffd_d95e_4da1_8efb_67bbca53585b"
+        }
+      },
+      {
+        "id": "stage-AF_Section_be549d25_289e_48cd_89c7_70838f909de0",
+        "title": "Declaration",
+        "type": "form",
+        "sectionId": "AF_Section_be549d25_289e_48cd_89c7_70838f909de0",
+        "next": "confirmation",
+        "layout": {
+          "x": 1760,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_be549d25_289e_48cd_89c7_70838f909de0"
+        }
+      },
+      {
+        "id": "confirmation",
+        "title": "Confirmation",
+        "type": "confirmation",
+        "next": null,
+        "actions": [
+          {
+            "id": "achieve-message",
+            "type": "message",
+            "title": "Show confirmation message",
+            "config": {
+              "message": "<p><span style=\"font-size: 12pt;\">Thankyou for your application, your case reference is <strong>{case_ref}.</strong><br /><br /><strong>What happens next?</strong><br />Your application will be sent to the team and they will then contact you.</span></p>"
+            }
+          },
+          {
+            "id": "achieve-api",
+            "type": "integration",
+            "title": "Submit via API",
+            "config": {
+              "api": "/form/submit/"
+            }
+          },
+          {
+            "id": "achieve-save",
+            "type": "save",
+            "title": "Save draft / submission data",
+            "config": {
+              "lim": "3f07ecf4-0dfa-11e2-b0b9-12313b03ed59",
+              "displayCondition": "",
+              "conditionInputs": "",
+              "redirect": null,
+              "allow": false,
+              "fromName": "",
+              "message": "",
+              "subject": "",
+              "mail": false,
+              "from": "",
+              "disableSaveNotify": false
+            }
+          }
+        ],
+        "layout": {
+          "x": 2040,
+          "y": 120
+        }
+      }
+    ],
+    "metadata": {
+      "sourceVendor": "achieveforms"
+    }
   }
 }

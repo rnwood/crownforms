@@ -111,9 +111,23 @@ export interface NeutralField {
   removeLabel?: string;
   validation?: NeutralValidation;
   /** Presentation hints; neutral renderers may ignore them. */
-  layout?: { width?: string; labelPosition?: "above" | "inline" | "hidden"; displayStyle?: string; rows?: number; columns?: number };
+  layout?: { width?: string; labelPosition?: "above" | "inline" | "hidden" | "top" | "left" | "right" | "bottom"; displayStyle?: string; rows?: number; columns?: number };
+  /** Dynamic choices are loaded by a host adapter using this lookup request. */
+  lookup?: NeutralLookup;
   /** Vendor-specific extras preserved for traceability and future adapters. */
   extensions?: Record<string, unknown>;
+}
+
+export interface NeutralLookup {
+  /** Lookup/data-source identifier or name understood by the host adapter. */
+  source: string;
+  /** Optional field used for labels; defaults to the adapter's convention. */
+  displayField?: string;
+  /** Optional field used as the submitted value. */
+  valueField?: string;
+  /** Optional filters/parameters passed through to the adapter. */
+  parameters?: Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 export interface NeutralSection {
@@ -139,6 +153,69 @@ export interface NeutralSubmissionConfig {
   replyTo?: string;
 }
 
+export type NeutralStageType = "form" | "condition" | "redirect" | "action" | "confirmation";
+
+export interface NeutralRoute {
+  id?: string;
+  /** Crown Expression; when omitted the route is the default branch. */
+  when?: string;
+  /** Target stage id. */
+  next: string;
+  label?: string;
+  extensions?: Record<string, unknown>;
+}
+
+export type NeutralActionType =
+  | "email"
+  | "message"
+  | "redirect"
+  | "webhook"
+  | "database"
+  | "save"
+  | "integration"
+  | "setValue"
+  | "custom"
+  | (string & {});
+
+export interface NeutralAction {
+  id?: string;
+  type: NeutralActionType;
+  title?: string;
+  /** Optional Crown Expression guard for this action. */
+  when?: string;
+  config?: Record<string, unknown>;
+}
+
+/**
+ * A general multi-stage service/flow. Form stages reference `sections[id]`
+ * via `sectionId`. Condition, redirect and action stages are evaluated by the
+ * neutral runtime without rendering a page.
+ */
+export interface NeutralStage {
+  id: string;
+  title: string;
+  type: NeutralStageType;
+  sectionId?: string;
+  /** For condition stages (also mirrored into routes for uniform evaluation). */
+  condition?: string;
+  /** Evaluated in order; the first matching route wins; a route without `when` is the default. */
+  routes?: NeutralRoute[];
+  /** Default next stage when no route matches. Null/absent is terminal. */
+  next?: string | null;
+  actions?: NeutralAction[];
+  config?: Record<string, unknown>;
+  extensions?: Record<string, unknown>;
+  layout?: { x: number; y: number };
+}
+
+export interface NeutralFlow {
+  id?: string;
+  name?: string;
+  start: string;
+  stages: NeutralStage[];
+  metadata?: Record<string, unknown>;
+}
+
 export interface NeutralForm {
   format: typeof NEUTRAL_FORMAT;
   version: typeof NEUTRAL_VERSION;
@@ -150,9 +227,11 @@ export interface NeutralForm {
   sections: NeutralSection[];
   /** Optional first-class submit configuration for neutral-native forms. */
   submission?: NeutralSubmissionConfig;
+  /** Multi-stage service/flow (forms, conditions, redirects, actions). */
+  flow?: NeutralFlow;
   metadata?: {
     source?: {
-      vendor: "crownforms" | "achieveforms" | "jadu" | "goss" | "unknown";
+      vendor: "crownforms" | "achieveforms" | "jadu" | "goss" | "powerpages" | "unknown";
       formId?: string;
       formName?: string;
       version?: string;
@@ -167,7 +246,7 @@ export interface NeutralForm {
   };
 }
 
-export type ImportFormat = "neutral" | "achieveforms" | "jadu" | "goss" | "unknown";
+export type ImportFormat = "neutral" | "achieveforms" | "jadu" | "goss" | "powerpages" | "unknown";
 
 export interface ConversionIssue {
   severity: "warning" | "error";

@@ -1482,7 +1482,6 @@
                       "type": "CHECKBOX",
                       "id": "FIELD143",
                       "sourceName": "FIELD143",
-                      "handlerUnsupported": "function (helper, fieldName, value, valid, event) {helper.updateFieldValue(\"EMAILCCTO\", \"\");var emailval = helper.queryFieldValue(\"EMAIL\");if (value == \"Yes\") { helper.updateFieldValue(\"EMAILCCTO\", emailval);}}",
                       "tickedValue": "Yes",
                       "searchable": false
                     }
@@ -1518,9 +1517,12 @@
                   "type": "TEXT",
                   "id": "FIELD144",
                   "sourceName": "EMAILCCTO",
-                  "maxLength": 255
+                  "maxLength": 255,
+                  "computedByHandler": true
                 }
-              }
+              },
+              "formula": "FIELD143 == true ? text(EMAIL) : text('')",
+              "readOnly": true
             }
           ],
           "extensions": {
@@ -1980,12 +1982,6 @@
       },
       {
         "severity": "warning",
-        "code": "goss-handler-unsupported",
-        "message": "GOSS handler on CONFIRMATION/FIELD143.HANDLERS was not translated: Unsupported handler statement: helper.updateFieldValue(...)",
-        "path": "CONFIRMATION/FIELD143.HANDLERS"
-      },
-      {
-        "severity": "warning",
         "code": "goss-script-button",
         "message": "GOSS script button \"Find\" is not converted; its script is preserved in metadata.",
         "path": "CUSTOMERDETAILS.ADDRESSFIND"
@@ -1997,5 +1993,109 @@
         "path": "FORM.FORMINITHANDLER"
       }
     ]
+  },
+  "flow": {
+    "id": "669-flow",
+    "name": "Order replacement bins, boxes, bags and caddies - Beta flow",
+    "start": "page-PAGE1",
+    "stages": [
+      {
+        "id": "page-PAGE1",
+        "title": "CUSTOMERDETAILS",
+        "type": "form",
+        "sectionId": "PAGE1",
+        "next": "page-PAGE2",
+        "layout": {
+          "x": 80,
+          "y": 120
+        },
+        "extensions": {
+          "goss": {
+            "pageId": "PAGE1",
+            "pageName": "CUSTOMERDETAILS"
+          }
+        }
+      },
+      {
+        "id": "page-PAGE2",
+        "title": "REQUEST",
+        "type": "form",
+        "sectionId": "PAGE2",
+        "next": "page-PAGE3",
+        "layout": {
+          "x": 360,
+          "y": 120
+        },
+        "extensions": {
+          "goss": {
+            "pageId": "PAGE2",
+            "pageName": "REQUEST"
+          }
+        }
+      },
+      {
+        "id": "page-PAGE3",
+        "title": "CONFIRMATION",
+        "type": "form",
+        "sectionId": "PAGE3",
+        "next": "confirmation",
+        "layout": {
+          "x": 640,
+          "y": 120
+        },
+        "extensions": {
+          "goss": {
+            "pageId": "PAGE3",
+            "pageName": "CONFIRMATION"
+          }
+        }
+      },
+      {
+        "id": "confirmation",
+        "title": "Confirmation",
+        "type": "confirmation",
+        "next": null,
+        "actions": [
+          {
+            "id": "goss-message-1",
+            "type": "message",
+            "title": "Show confirmation message",
+            "config": {
+              "message": "<p class='thanks'>Thanks for your request</p><br /><br /><p class='processtime'>Your request has been received and will be processed in due course.</p><p>You used the Beta version of this digital service and <a href=\"./index.aspx?articleid=29609\">we'd love to get your views on it here</a>."
+            }
+          },
+          {
+            "id": "goss-email-1",
+            "type": "email",
+            "title": "Send email to digital@westberks.gov.uk",
+            "config": {
+              "to": "digital@westberks.gov.uk",
+              "from": "customerservices@westberks.gov.uk",
+              "cc": "#EMAILCCTO#",
+              "bcc": "",
+              "subject": "Form Submitted - Request for Bin / recycling container - #HIDDENUNQFORMREFNO# ",
+              "body": ""
+            }
+          },
+          {
+            "id": "goss-database-1",
+            "type": "database",
+            "title": "ACTIONDATABASE",
+            "config": {
+              "name": "FIELD96",
+              "properties": "form, com.gossinteractive.community.form.actions.DatabaseSaveAction",
+              "rawType": "ACTIONDATABASE"
+            }
+          }
+        ],
+        "layout": {
+          "x": 920,
+          "y": 120
+        }
+      }
+    ],
+    "metadata": {
+      "sourceVendor": "goss"
+    }
   }
 }

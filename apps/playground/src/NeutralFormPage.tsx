@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { NeutralForm, NeutralSubmitPayload } from "@crownforms/core";
+import { countNeutralFields, type NeutralForm, type NeutralSubmitPayload } from "@crownforms/core";
 import { GovUkPage, NeutralFormRenderer, type NeutralSubmitResult } from "@crownforms/renderer";
 import {
   VENDOR_LABELS,
@@ -8,6 +8,7 @@ import {
   neutralManifest,
   type NeutralCorpusEntry,
 } from "./corpus";
+import { getFlowDraft } from "./flow-store";
 
 interface NeutralFormPageProps {
   slug: string;
@@ -20,8 +21,35 @@ interface NeutralSubmissionRecord {
   payload: NeutralSubmitPayload;
 }
 
+function localDraftEntry(form: NeutralForm, id: string): NeutralCorpusEntry {
+  const counts = countNeutralFields(form);
+  const issues = (form.metadata?.conversion ?? []).map((issue) => ({ ...issue }));
+  const issueCounts: Record<string, number> = {};
+  for (const issue of issues) issueCounts[issue.code] = (issueCounts[issue.code] ?? 0) + 1;
+  return {
+    id,
+    vendor: "crownforms",
+    kind: "local-flow-draft",
+    name: form.name,
+    title: form.title ?? form.name,
+    raw: "localStorage",
+    neutral: "localStorage",
+    rawSha256: "",
+    neutralSha256: "",
+    sections: form.sections.length,
+    fields: counts.fields,
+    inputFields: counts.inputFields,
+    fieldsByType: counts.fieldsByType,
+    formulas: 0,
+    formulaErrors: [],
+    issueCounts,
+    issues,
+  };
+}
+
 export function NeutralFormPage({ slug, onExit }: NeutralFormPageProps) {
   const id = neutralIdFromSlug(slug);
+  const localDraftId = id.startsWith("local:") ? id.slice("local:".length) : null;
   const entry: NeutralCorpusEntry | undefined = neutralManifest.entries.find((candidate) => candidate.id === id);
   const [form, setForm] = useState<NeutralForm | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -33,11 +61,16 @@ export function NeutralFormPage({ slug, onExit }: NeutralFormPageProps) {
     setForm(null);
     setLoadError(null);
     setLastSubmission(null);
-    if (!entry) {
-      setLoadError(`No neutral form named "${id}" is in the converted corpus.`);
-      return;
-    }
-    loadNeutralCorpusForm(entry.id)
+    const load = async (): Promise<NeutralForm> => {
+      if (localDraftId !== null) {
+        const draft = getFlowDraft(localDraftId);
+        if (!draft) throw new Error(`This saved flow draft (${localDraftId}) no longer exists in this browser.`);
+        return draft;
+      }
+      if (!entry) throw new Error(`No form named "${id}" was found in the sample library.`);
+      return loadNeutralCorpusForm(entry.id);
+    };
+    load()
       .then((loaded) => {
         if (!cancelled) setForm(loaded);
       })
@@ -47,10 +80,10 @@ export function NeutralFormPage({ slug, onExit }: NeutralFormPageProps) {
     return () => {
       cancelled = true;
     };
-  }, [entry, id]);
+  }, [entry, id, localDraftId]);
 
   useEffect(() => {
-    if (form) document.title = `${form.title ?? form.name} - CrownForms neutral preview`;
+    if (form) document.title = `${form.title ?? form.name} - CrownForms preview`;
   }, [form]);
 
   const restart = useCallback(() => {
@@ -64,7 +97,7 @@ export function NeutralFormPage({ slug, onExit }: NeutralFormPageProps) {
     return {
       reference: `CF-${Date.now().toString().slice(-6)}`,
       message:
-        "This neutral preview runs entirely in your browser. Your answers were validated by the neutral runtime; nothing was sent to the original council or government service.",
+        "This preview runs entirely in your browser. Your answers were validated by the CrownForms runtime; nothing was sent to the original council or government service.",
     };
   }, []);
 
@@ -89,7 +122,7 @@ export function NeutralFormPage({ slug, onExit }: NeutralFormPageProps) {
       >
         <div className="govuk-error-summary" role="alert" aria-labelledby="neutral-load-error-title">
           <h1 className="govuk-error-summary__title" id="neutral-load-error-title">
-            This neutral form could not be loaded
+            This form could not be loaded
           </h1>
           <div className="govuk-error-summary__body">
             <p className="govuk-body">{loadError}</p>
@@ -111,35 +144,41 @@ export function NeutralFormPage({ slug, onExit }: NeutralFormPageProps) {
     );
   }
 
-  if (!form || !entry) {
+  if (!form) {
     return (
       <GovUkPage
         serviceName="CrownForms playground"
         phase="alpha"
         phaseText="This is a new service - your feedback will help us to improve it."
       >
-        <h1 className="govuk-heading-xl">Loading neutral form.</h1>
+        <h1 className="govuk-heading-xl">Loading form.</h1>
         <p className="govuk-body" role="status">
-          Loading the converted crownforms/neutral definition.
+          Loading the converted form definition.
         </p>
       </GovUkPage>
     );
   }
 
-  const vendorLabel = VENDOR_LABELS[entry.vendor] ?? entry.vendor;
+  const displayEntry: NeutralCorpusEntry = entry ?? localDraftEntry(form, id);
+  const vendorLabel =
+    displayEntry.vendor === "crownforms"
+      ? form.metadata?.source?.vendor
+        ? `Saved draft · ${VENDOR_LABELS[form.metadata.source.vendor] ?? form.metadata.source.vendor}`
+        : "Saved draft"
+      : VENDOR_LABELS[displayEntry.vendor] ?? displayEntry.vendor;
   const playgroundBar = (
     <div className="cf-playground-bar">
       <div className="govuk-grid-row">
         <div className="govuk-grid-column-two-thirds">
-          <h2 className="govuk-heading-s govuk-!-margin-bottom-2">Neutral preview controls</h2>
+          <h2 className="govuk-heading-s govuk-!-margin-bottom-2">Preview controls</h2>
           <p className="govuk-body-s govuk-!-margin-bottom-2">
             <strong>{vendorLabel}</strong> converted on load to <code>crownforms/neutral v{neutralManifest.version}</code> ·{" "}
-            {entry.sections} sections · {entry.fields} fields · {entry.formulas} neutral formulas
-            {entry.formulas === 0 ? " (no formulas in this source)" : ""}
+            {displayEntry.sections} sections · {displayEntry.fields} fields · {displayEntry.formulas} Crown Expression formulas
+            {displayEntry.formulas === 0 ? " (no formulas in this source)" : ""}
           </p>
           <div className="govuk-button-group govuk-!-margin-bottom-0">
             <button type="button" className="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" onClick={restart}>
-              Restart neutral form
+              Restart form
             </button>
             <a
               className="govuk-link"
@@ -153,18 +192,18 @@ export function NeutralFormPage({ slug, onExit }: NeutralFormPageProps) {
               All forms
             </a>
             <a className="govuk-link" href="#neutral-submission">
-              Jump to submission payload
+              Skip to submitted data
             </a>
           </div>
         </div>
         <div className="govuk-grid-column-one-third">
           <p className="govuk-body-s govuk-!-margin-bottom-1">
-            <strong>Neutral format.</strong> The source definition is kept untouched; conversion happens in the browser
-            using the adapter for the vendor format.
+            <strong>Common format.</strong> The source definition is kept untouched; conversion happens in the browser
+            using the adapter for the source platform.
           </p>
           <p className="govuk-body-s govuk-!-margin-bottom-0">
-            {entry.issues.length > 0
-              ? `${entry.issues.length} conversion warning${entry.issues.length === 1 ? "" : "s"} preserved in the neutral metadata.`
+            {displayEntry.issues.length > 0
+              ? `${displayEntry.issues.length} conversion warning${displayEntry.issues.length === 1 ? "" : "s"} preserved in the conversion metadata.`
               : "No conversion warnings for this source."}
           </p>
         </div>
@@ -175,7 +214,7 @@ export function NeutralFormPage({ slug, onExit }: NeutralFormPageProps) {
   const submissionPanel = (
     <details id="neutral-submission" className="govuk-details govuk-!-margin-top-6">
       <summary className="govuk-details__summary">
-        <span className="govuk-details__summary-text">Neutral submission payload</span>
+        <span className="govuk-details__summary-text">Submission payload</span>
       </summary>
       <div className="govuk-details__text">
         {lastSubmission ? (
@@ -184,13 +223,13 @@ export function NeutralFormPage({ slug, onExit }: NeutralFormPageProps) {
               <strong>Reference:</strong> {lastSubmission.reference ?? "not supplied"} · <strong>Valid:</strong>{" "}
               {String(lastSubmission.payload.valid)} · <strong>Submitted:</strong> {lastSubmission.payload.submittedAt}
             </p>
-            <pre className="cf-json" style={{ whiteSpace: "pre-wrap", overflowX: "auto" }}>
+            <pre className="cf-json" tabIndex={0} style={{ whiteSpace: "pre-wrap", overflowX: "auto" }}>
               {JSON.stringify(lastSubmission.payload, null, 2)}
             </pre>
           </>
         ) : (
           <p className="govuk-body-s">
-            Complete the neutral form and submit it to inspect the neutral payload. Nothing leaves your browser.
+            Complete the form and submit it to inspect the submission payload. Nothing leaves your browser.
           </p>
         )}
       </div>
@@ -217,7 +256,7 @@ export function NeutralFormPage({ slug, onExit }: NeutralFormPageProps) {
         beforeContent: playgroundBar,
         footerMetaLinks: [
           { text: "All forms", href: "/" },
-          { text: "Neutral format notes", href: "https://github.com/rnwood/crownforms/blob/master/docs/neutral.md" },
+          { text: "Format notes", href: "https://github.com/rnwood/crownforms/blob/master/docs/form-format.md" },
           { text: "Architecture", href: "https://github.com/rnwood/crownforms/blob/master/docs/architecture.md" },
         ],
       }}

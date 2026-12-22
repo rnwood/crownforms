@@ -1,10 +1,13 @@
 import type {
   ConversionIssue,
   ConversionResult,
+  NeutralAction,
   NeutralChoice,
   NeutralField,
+  NeutralFlow,
   NeutralForm,
   NeutralSection,
+  NeutralStage,
   NeutralValidation,
 } from "./types";
 import {
@@ -264,8 +267,9 @@ export function gossDocumentToNeutral(
   }
   const resolveField = (rawName: string): string => rawToKey.get(rawName) ?? toNeutralIdentifier(rawName);
 
-  // Pass 2: translate handlers symbolically into visibility expressions.
+  // Pass 2: translate handlers symbolically into visibility/value expressions.
   const visibility = new Map<string, string>();
+  const valueAssignments = new Map<string, string>();
   const fieldHandlersUnsupported = new WeakMap<GossField, string>();
   const pageHandlersTranslated = new WeakMap<GossPage, boolean>();
   const applyRules = (rules: Array<{ field: string; expression: string }>, label: string, pageOrFieldPath: string): void => {
@@ -284,6 +288,28 @@ export function gossDocumentToNeutral(
       visibility.set(rule.field, existing ? `(${existing}) or (${rule.expression})` : rule.expression);
     }
   };
+  const applyAssignments = (rules: Array<{ field: string; expression: string }>, label: string, pageOrFieldPath: string): void => {
+    for (const rule of rules) {
+      if (!fieldByKey.has(rule.field)) {
+        issues.push({
+          severity: "warning",
+          code: "goss-assignment-target-missing",
+          message: `Handler on ${label} sets "${rule.field}", which is not a field in the converted form.`,
+          path: pageOrFieldPath,
+        });
+        continue;
+      }
+      if (valueAssignments.has(rule.field)) {
+        issues.push({
+          severity: "warning",
+          code: "goss-assignment-conflict",
+          message: `Multiple handlers set "${rule.field}"; the later assignment (${label}) was kept.`,
+          path: pageOrFieldPath,
+        });
+      }
+      valueAssignments.set(rule.field, rule.expression);
+    }
+  };
 
   for (const page of pages) {
     const pageName = stringValue(page.NAME) ?? stringValue(page.ID) ?? "page";
@@ -293,7 +319,10 @@ export function gossDocumentToNeutral(
       issues.push(...result.issues);
       const failed = result.issues.some((entry) => entry.code === "goss-handler-unsupported");
       pageHandlersTranslated.set(page, !failed);
-      if (!failed) applyRules(result.visibility, `${pageName}.PAGEINITHANDLER`, `${pageName}.PAGEINITHANDLER`);
+      if (!failed) {
+        applyRules(result.visibility, `${pageName}.PAGEINITHANDLER`, `${pageName}.PAGEINITHANDLER`);
+        applyAssignments(result.assignments, `${pageName}.PAGEINITHANDLER`, `${pageName}.PAGEINITHANDLER`);
+      }
     }
     walkFields(page.FIELDS, (field) => {
       const handler = stringValue(propValue(field.PROPERTIES, "HANDLERS"));
@@ -311,6 +340,7 @@ export function gossDocumentToNeutral(
         fieldHandlersUnsupported.set(field, handler);
       } else {
         applyRules(result.visibility, `${pageName}/${fieldName}.HANDLERS`, `${pageName}.${fieldName}.HANDLERS`);
+        applyAssignments(result.assignments, `${pageName}/${fieldName}.HANDLERS`, `${pageName}.${fieldName}.HANDLERS`);
       }
     });
   }
@@ -515,6 +545,7 @@ export function gossDocumentToNeutral(
 
   const usedSections = new Set<string>();
   const sections: NeutralSection[] = [];
+  const pageSectionIds = new Map<GossPage, string>();
   let continueLabel: string | undefined;
   for (const page of pages) {
     const pageName = stringValue(page.NAME) ?? stringValue(page.ID) ?? `page_${sections.length + 1}`;
@@ -546,6 +577,7 @@ export function gossDocumentToNeutral(
       suffix += 1;
     }
     usedSections.add(id);
+    pageSectionIds.set(page, id);
     sections.push({
       id,
       title,
@@ -562,6 +594,23 @@ export function gossDocumentToNeutral(
       },
     });
   }
+
+  // Handler assignments (for example updateFieldValue) become computed fields.
+  const applyAssignmentsToFields = (fields: NeutralField[]): void => {
+    for (const field of fields) {
+      const expression = valueAssignments.get(field.key);
+      if (expression) {
+        field.formula = expression;
+        field.readOnly = true;
+        field.extensions = {
+          ...(field.extensions ?? {}),
+          goss: { ...((field.extensions?.goss as Record<string, unknown> | undefined) ?? {}), computedByHandler: true },
+        };
+      }
+      if (field.children?.length) applyAssignmentsToFields(field.children);
+    }
+  };
+  for (const section of sections) applyAssignmentsToFields(section.fields);
 
   const pageProps: Record<string, unknown> = {};
   for (const [name, property] of Object.entries(formRaw.PROPERTIES ?? {})) {
@@ -631,7 +680,73 @@ export function gossDocumentToNeutral(
     },
     ...(issues.length ? { conversion: issues } : {}),
   };
+  form.flow = buildGossFlow(pages, pageSectionIds, actions, form);
   return { form, sourceFormat: "goss", issues };
+}
+
+function buildGossFlow(
+  pages: GossPage[],
+  pageSectionIds: Map<GossPage, string>,
+  actions: GossActions,
+  form: NeutralForm,
+): NeutralFlow {
+  const flowActions: NeutralAction[] = [];
+  actions.messages.forEach((message, index) => {
+    flowActions.push({ id: `goss-message-${index + 1}`, type: "message", title: "Show confirmation message", config: { message } });
+  });
+  actions.emails.forEach((email, index) => {
+    flowActions.push({
+      id: `goss-email-${index + 1}`,
+      type: "email",
+      title: `Send email${typeof email.to === "string" && email.to ? ` to ${email.to}` : ""}`,
+      config: email,
+    });
+  });
+  actions.skipped
+    .filter((entry) => (entry.type ?? "").startsWith("ACTION") && entry.type !== "ACTIONMESSAGE" && entry.type !== "ACTIONEMAIL")
+    .forEach((entry, index) => {
+      const type = entry.type === "ACTIONDATABASE" ? "database" : "custom";
+      flowActions.push({
+        id: `goss-${type}-${index + 1}`,
+        type,
+        title: entry.type,
+        config: { name: entry.name, properties: entry.raw.PROPERTIES?.["CLASS"]?.VALUE, rawType: entry.type },
+      });
+    });
+  const stages: NeutralStage[] = [];
+  const pageStages: Array<{ page: GossPage; stageId: string; sectionId: string }> = [];
+  for (const page of pages) {
+    const sectionId = pageSectionIds.get(page);
+    if (!sectionId) continue;
+    const title = stringValue(propValue(page.PROPERTIES, "TITLE")) ?? stringValue(page.NAME) ?? sectionId;
+    pageStages.push({ page, stageId: `page-${sectionId}`, sectionId });
+  }
+  pageStages.forEach((entry, index) => {
+    stages.push({
+      id: entry.stageId,
+      title: stringValue(propValue(entry.page.PROPERTIES, "TITLE")) ?? entry.page.NAME ?? entry.sectionId,
+      type: "form",
+      sectionId: entry.sectionId,
+      next: index < pageStages.length - 1 ? pageStages[index + 1]!.stageId : "confirmation",
+      layout: { x: 80 + index * 280, y: 120 },
+      extensions: { goss: { pageId: entry.page.ID, pageName: entry.page.NAME } },
+    });
+  });
+  stages.push({
+    id: "confirmation",
+    title: "Confirmation",
+    type: "confirmation",
+    next: null,
+    actions: flowActions,
+    layout: { x: 80 + pageStages.length * 280, y: 120 },
+  });
+  return {
+    id: `${form.id}-flow`,
+    name: `${form.title ?? form.name} flow`,
+    start: pageStages[0]?.stageId ?? "confirmation",
+    stages,
+    metadata: { sourceVendor: "goss" },
+  };
 }
 
 /** Parse a GOSS XML export and convert it to a neutral form. */

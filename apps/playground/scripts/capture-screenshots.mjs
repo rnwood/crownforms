@@ -43,11 +43,16 @@ await desktop.waitForTimeout(250);
 await shot(desktop, "01-landing.png", { fullPage: true });
 await shot(desktop, "01-landing-viewport.png", { fullPage: false });
 
-const neutralImports = desktop.locator("#neutral-imports");
+const neutralImports = desktop.locator("#platform-imports");
 await neutralImports.scrollIntoViewIfNeeded();
 await desktop.waitForTimeout(250);
 await neutralImports.screenshot({ path: path.join(OUT_DIR, "17-neutral-vendor-imports.png") });
 console.log("captured docs\\screenshots\\17-neutral-vendor-imports.png");
+await desktop.goto(`${BASE_URL}/#platform-imports`, { waitUntil: "networkidle" });
+await desktop.waitForTimeout(250);
+await desktop.screenshot({ path: path.join(OUT_DIR, "26-landing-imports.png"), fullPage: true });
+console.log("captured docs\\screenshots\\26-landing-imports.png");
+await desktop.goto(`${BASE_URL}/`, { waitUntil: "networkidle" });
 
 // 2. Real public form: GDS wizard
 await desktop.goto(`${BASE_URL}/?form=form-006`, { waitUntil: "networkidle" });
@@ -200,7 +205,7 @@ await desktop.getByRole("button", { name: "Continue" }).click();
 await desktop.getByRole("heading", { level: 1, name: "Check your answers" }).waitFor();
 await desktop.getByRole("button", { name: "Submit" }).click();
 await desktop.getByRole("heading", { level: 1, name: "Application complete" }).waitFor();
-await desktop.getByText("Neutral submission payload").click();
+await desktop.getByText("Submission payload").click();
 await desktop.waitForTimeout(300);
 await shot(desktop, "20-neutral-confirmation.png", { fullPage: true });
 
@@ -211,6 +216,39 @@ await desktop.getByLabel("Other Title").waitFor();
 await desktop.getByLabel("Other Title").scrollIntoViewIfNeeded();
 await desktop.waitForTimeout(250);
 await shot(desktop, "19-neutral-goss-visibility.png", { fullPage: false });
+
+// 4.6 Power Pages neutral flow and React Flow visual flow designer
+await desktop.goto(`${BASE_URL}/?form=neutral%3Apowerpages-service-application`, { waitUntil: "networkidle" });
+await desktop.getByRole("heading", { level: 1, name: "1 - Applicant Details" }).waitFor();
+await desktop.waitForTimeout(250);
+await shot(desktop, "22-neutral-powerpages-flow.png", { fullPage: false });
+await desktop.getByLabel("Applicant name").fill("Ada Lovelace");
+await desktop.getByLabel("Email address").fill("ada@example.gov.uk");
+await desktop.getByLabel("Service applied for").selectOption("blue_badge");
+await desktop.getByLabel("People in household").fill("3");
+await desktop.getByLabel("I am eligible to apply").check();
+await desktop.getByLabel("Supporting details").fill("Blue Badge eligibility criteria met");
+await desktop.getByRole("button", { name: "Continue" }).click();
+await desktop.getByRole("heading", { level: 1, name: "3 - Eligible Details" }).waitFor();
+await desktop.getByLabel("Reason for eligibility").fill("Receives qualifying benefit");
+await desktop.waitForTimeout(250);
+await shot(desktop, "23-neutral-powerpages-eligible-step.png", { fullPage: false });
+
+await desktop.goto(`${BASE_URL}/?form=neutral%3Apowerpages-service-application&view=flow`, { waitUntil: "networkidle" });
+await desktop.locator(".react-flow__node").filter({ hasText: "2 - Eligible?" }).waitFor();
+await desktop.locator(".react-flow__node").filter({ hasText: "2 - Eligible?" }).click();
+await desktop.getByLabel("Stage condition formula", { exact: true }).waitFor();
+await desktop.waitForTimeout(450);
+await shot(desktop, "21-flow-designer-powerpages.png", { fullPage: false });
+await desktop.waitForTimeout(250);
+await shot(desktop, "25-flow-designer-expression.png", { fullPage: false });
+
+await desktop.goto(`${BASE_URL}/?form=neutral%3Anew&view=flow`, { waitUntil: "networkidle" });
+await desktop.locator(".react-flow__node").filter({ hasText: "Your details" }).waitFor();
+await desktop.locator(".react-flow__node").filter({ hasText: "Your details" }).click();
+await desktop.getByLabel("Stage title").waitFor();
+await desktop.waitForTimeout(450);
+await shot(desktop, "24-flow-designer-new-service.png", { fullPage: false });
 
 // 4. Mobile
 const mobile = await newPage({ width: 390, height: 844 });

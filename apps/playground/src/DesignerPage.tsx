@@ -1351,7 +1351,7 @@ export function DesignerPage({
               {statusBadge}
               <Caption1 className={styles.path}>
                 {workingTree.root.formName}
-                {remote ? " · live retrieval" : isDraft ? " · local draft" : ` · corpus ${slug}`}
+                {remote ? " · live retrieval" : isDraft ? " · local draft" : ` · sample ${slug}`}
               </Caption1>
             </div>
             <div className={styles.headerActions}>

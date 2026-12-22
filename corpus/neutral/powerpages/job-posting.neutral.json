@@ -1,0 +1,101 @@
+{
+  "format": "crownforms/neutral",
+  "version": "1.0",
+  "id": "fdddebe8-14da-eb11-bacb-000d3a8ba1e9",
+  "name": "Job posting",
+  "title": "Job posting",
+  "sections": [
+    {
+      "id": "form",
+      "title": "Job posting",
+      "fields": [],
+      "extensions": {
+        "powerPages": {
+          "kind": "basicform",
+          "entityFormId": "fdddebe8-14da-eb11-bacb-000d3a8ba1e9",
+          "targetEntity": "ce_job",
+          "formName": "Information",
+          "metadata": []
+        }
+      }
+    }
+  ],
+  "submission": {
+    "continueLabel": "Submit",
+    "message": "Thank you for submitting Job posting."
+  },
+  "flow": {
+    "id": "fdddebe8-14da-eb11-bacb-000d3a8ba1e9-flow",
+    "name": "Job posting flow",
+    "start": "form",
+    "stages": [
+      {
+        "id": "form",
+        "title": "Job posting",
+        "type": "form",
+        "sectionId": "form",
+        "next": "confirmation",
+        "layout": {
+          "x": 80,
+          "y": 120
+        },
+        "extensions": {
+          "powerPages": {
+            "entityFormId": "fdddebe8-14da-eb11-bacb-000d3a8ba1e9",
+            "targetEntity": "ce_job",
+            "formName": "Information",
+            "mode": 100000002,
+            "captchaRequired": true,
+            "showOwnerFields": false,
+            "showUnsupportedFields": false
+          }
+        }
+      },
+      {
+        "id": "confirmation",
+        "title": "Confirmation",
+        "type": "confirmation",
+        "next": null,
+        "actions": [],
+        "layout": {
+          "x": 360,
+          "y": 120
+        }
+      }
+    ],
+    "metadata": {
+      "sourceVendor": "powerpages",
+      "kind": "basicform"
+    }
+  },
+  "metadata": {
+    "source": {
+      "vendor": "powerpages",
+      "formId": "fdddebe8-14da-eb11-bacb-000d3a8ba1e9",
+      "formName": "Job posting",
+      "sourceUrl": "https://github.com/sundayaz400/az400additionalfiles/tree/49ea68a5c4da1ba8c500b80201d2026bceb9c181/portal/starter-portal",
+      "retrievedAt": "2026-12-22"
+    },
+    "extensions": {
+      "powerPages": {
+        "sourcePath": "basic-forms/job-posting/Job-posting.basicform.yml",
+        "targetEntity": "ce_job",
+        "formName": "Information",
+        "packageFiles": [
+          "advanced-forms/application/Application.advancedform.yml",
+          "advanced-forms/application/advanced-form-steps/01---personal-information/01---Personal-Information.advancedformstep.yml",
+          "advanced-forms/application/advanced-form-steps/02---condition/02---Condition.advancedformstep.yml",
+          "advanced-forms/application/advanced-form-steps/03---employment-information/03---Employment-Information.advancedformstep.yml",
+          "basic-forms/job-posting/Job-posting.basicform.yml",
+          "basic-forms/new-ticket/New-ticket.basicform.yml"
+        ],
+        "kind": "basicform",
+        "entityFormId": "fdddebe8-14da-eb11-bacb-000d3a8ba1e9",
+        "mode": 100000002,
+        "captchaRequired": true,
+        "sectionMetadata": [],
+        "nonFieldMetadata": []
+      }
+    }
+  }
+}

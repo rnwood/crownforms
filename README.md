@@ -1,12 +1,13 @@
 # CrownForms
 
-A GDS-first e-forms platform with a **neutral form model**, a **neutral formula language (Crown Expression)** and adapters for public **AchieveForms**, **GOSS iCM** and **Jadu XFP** definitions.
+A GDS-first e-forms platform built on one **common form format**, one **expression language (Crown Expression)**, and converters for **AchieveForms**, **GOSS iCM**, **Jadu XFP** and **Power Pages** definitions.
 
-- **Neutral core:** `crownforms/neutral v1` is the canonical model, with Crown Expression formulas and a framework-neutral `NeutralFormEngine`. Vendor definitions are converted on load/import; the source-specific quirks stay in adapters.
-- **Vendor adapters:** AchieveForms JSON trees, GOSS iCM XML exports (including symbolic translation of JavaScript show/hide handlers) and unpacked Jadu XFP packages convert into neutral forms and are exercised against real checked-in fixtures.
-- **Default rendering:** GOV.UK Design System / GOV.UK Frontend 6.6.0 - one-thing-per-page flow, GDS error summary, check-your-answers, confirmation panel and canonical components. `NeutralFormRenderer` renders neutral forms; the existing AchieveForms renderer keeps GDS and an opt-in **compatibility layout**.
-- **Designer:** Fluent UI React Components v9 workspace to inspect, edit and create AchieveForms forms/services, including drafts, import/export, a syntax-highlighted formula editor with context-aware autocomplete, integrated formula help and a visual builder for nested conditions and function calls.
-- **Evidence:** a versioned corpus of real public forms, vendor fixtures and generated neutral snapshots is verified by core, corpus, renderer, accessibility and Playwright end-to-end tests.
+- **Common form format:** `crownforms/neutral v1` is the canonical model, with typed fields, repeaters, lookups, validation, submission settings, Crown Expression formulas and general multi-stage flows (form steps, conditions, redirects, actions and confirmation). Source definitions are converted when loaded or imported; platform quirks stay in the converters.
+- **Converters:** AchieveForms JSON trees; GOSS iCM XML exports (including symbolic translation of JavaScript handlers and `updateFieldValue` assignments); Jadu XFP packages from both the real Jadu Library exports and the builder format, including ZIP archives; Power Pages ALM YAML for the classic/standard data model and the modern/enhanced-data-model layouts (simple and multistep forms, metadata, optional entity schema).
+- **Reverse export:** common-format forms can be exported as AchieveForms trees or as Power Pages packages in classic or modern layout (ZIP or files).
+- **Default rendering:** GOV.UK Design System / GOV.UK Frontend 6.6.0 — one-thing-per-page flow, GDS error summary, check-your-answers, confirmation panel and canonical components. `NeutralFormRenderer` renders converted forms and flows, including lookup-backed choices; the AchieveForms renderer keeps GDS and an opt-in **compatibility layout**.
+- **Designers:** a Fluent UI v9 workspace to inspect and edit AchieveForms definitions, and a **React Flow flow designer** for common-format services: tidy layered layout, separate handles for default and conditional routes, the syntax-highlighted Crown Expression editor for conditions/routes/field logic, field editing, local drafts, import/export and live preview.
+- **Evidence:** a sample library of real public AchieveForms forms, GOSS iCM exports, Jadu Library exports and Power Pages ALM forms, verified by core, sample-library, renderer, accessibility and Playwright tests.
 
 > This repository is a re-imagining and extension of the original CrownForms proof of concept. Legacy code remains in git history (master through October 2022). **No open-source licence applies to this repository**; see [Licence](#licence).
 
@@ -16,104 +17,111 @@ A GDS-first e-forms platform with a **neutral form model**, a **neutral formula 
 | --- | --- |
 | ![Housing disrepair enquiry — GDS preview](docs/screenshots/03-gds-wizard-step-2.png) | ![Check your answers](docs/screenshots/06-gds-check-answers.png) |
 
-| Designer with Fluent UI 9 | Formula editor and help |
+| Designer with Fluent UI 9 | Expression editor and formula help |
 | --- | --- |
 | ![Designer overview](docs/screenshots/10-designer-overview.png) | ![Expression editor](docs/screenshots/12-designer-logic.png) |
 
-| Visual expression builder | New form/service in the designer |
+| Visual expression builder | New form in the designer |
 | --- | --- |
 | ![Visual expression builder](docs/screenshots/14-designer-visual-builder.png) | ![New form live preview](docs/screenshots/16-designer-new-form.png) |
 
-| GOSS and Jadu vendor imports | Neutral renderer (converted Jadu package) |
+| Imports from other platforms | Converted Jadu Library form in the common renderer |
 | --- | --- |
-| ![Vendor imports in the neutral corpus](docs/screenshots/17-neutral-vendor-imports.png) | ![Neutral GDS preview of the Jadu fixture](docs/screenshots/18-neutral-jadu-preview.png) |
+| ![Imports from other platforms](docs/screenshots/17-neutral-vendor-imports.png) | ![Converted Jadu form preview](docs/screenshots/18-neutral-jadu-preview.png) |
 
-| Handler-derived GOSS conditional fields | Neutral confirmation |
+| GOSS conditional fields derived from handlers | Confirmation |
 | --- | --- |
-| ![GOSS neutral preview](docs/screenshots/19-neutral-goss-visibility.png) | ![Neutral check answers and confirmation](docs/screenshots/20-neutral-confirmation.png) |
+| ![GOSS converted preview](docs/screenshots/19-neutral-goss-visibility.png) | ![Check answers and confirmation](docs/screenshots/20-neutral-confirmation.png) |
+
+| Converted Power Pages multistep flow in React Flow | Converted Power Pages form in the common renderer |
+| --- | --- |
+| ![React Flow flow designer for a converted Power Pages multistep form](docs/screenshots/21-flow-designer-powerpages.png) | ![Converted Power Pages multistep form preview](docs/screenshots/22-neutral-powerpages-flow.png) |
+
+| Power Pages condition branch (eligible step) | New service in the React Flow designer |
+| --- | --- |
+| ![Converted form after taking the Power Pages condition branch](docs/screenshots/23-neutral-powerpages-eligible-step.png) | ![React Flow designer for a new service](docs/screenshots/24-flow-designer-new-service.png) |
+
+| Flow designer condition with the expression editor | Modern Power Pages export option |
+| --- | --- |
+| ![Flow designer layout and Crown Expression editor](docs/screenshots/25-flow-designer-expression.png) | ![Landing page converted totals and imports](docs/screenshots/26-landing-imports.png) |
 
 More captures (validation, confirmation, compatibility layout, mobile) are in [`docs/screenshots`](docs/screenshots).
 
-## Public compatibility corpus
+## Compatibility and documentation
 
-The AchieveForms corpus in [`corpus/`](corpus) contains **17 public root forms**, **64 referenced subforms**, **148 sections**, **2,385 fields**, **19 field types** and **1,033 conditional expressions** retrieved by public GET requests on 22 December 2026.
+- **[docs/compatibility.md](docs/compatibility.md)** — feature-by-feature compatibility for each platform, with links to its own documentation: every AchieveForms field type, operator and function; the GOSS field and helper-function library; Jadu XFP components, logic, branching, rules, actions and prefills; and Power Pages classic and enhanced data model properties, step types and condition operators.
+- **[docs/form-format.md](docs/form-format.md)** — the common form format, flow model, Crown Expression, converter/exporter behaviour, flow designer and remaining boundaries.
+- **[docs/architecture.md](docs/architecture.md)** — repository design, runtime rendering rules, security notes and verification.
+- **[docs/designer.md](docs/designer.md)** — using the AchieveForms designer.
 
-- All 1,033 conditional expressions compile with the CrownForms expression engine.
-- Every referenced subform resolves from the definition tree.
-- Every form is instantiated, validated with empty and representative values, and server-rendered in GDS and compatibility modes.
-- The full support and known-gaps declaration is generated as [`docs/compatibility.md`](docs/compatibility.md).
+## Sample library
 
-### Neutral and vendor corpus
+The checked-in sample library in [`corpus/`](corpus) has two parts.
 
-[`corpus/vendor/`](corpus/vendor) holds additional GitHub-sourced fixtures:
+### Public AchieveForms forms
 
-- **2 real GOSS iCM XML exports** from `west-berkshire-council/goss-icm-forms` (`master` and `icm_v10`), containing pages, guidance, checkboxes, selects, regex validation, actions and JavaScript show/hide handlers.
-- **1 generated Jadu XFP package** from `rf00132/JaduAutomatedFormBuilder` (no real Jadu exports were found publicly on GitHub), with pages, typed questions, choices, validation codes and submit/email actions.
+**17 public root forms**, **64 referenced subforms**, **148 sections**, **2,385 fields**, **19 field types** and **1,033 conditional expressions**, saved from public page requests on 22 December 2026. All conditional expressions compile, every subform resolves, and every form is instantiated, validated and rendered in both GDS and compatibility modes.
 
-`pnpm neutral:build` converts every fixture into `corpus/neutral/` and writes a manifest. Current totals: **20 neutral forms** (17 AchieveForms, 2 GOSS, 1 Jadu), **92 sections**, **3,055 fields**, **1,137 Crown Expression formulas** and **0 formula compilation errors**. Details, mappings, provenance and limitations are in [`docs/neutral.md`](docs/neutral.md) and [`corpus/vendor/README.md`](corpus/vendor/README.md).
+### Other platform imports
+
+[`corpus/vendor/`](corpus/vendor) holds public definitions from other platforms:
+
+- **2 real GOSS iCM XML exports** from `west-berkshire-council/goss-icm-forms` (`master` and `icm_v10`), including pages, guidance, checkboxes, selects, validation, actions and JavaScript handlers.
+- **4 Jadu packages**: **3 real exports from the Jadu Library** ([jadu/Library](https://github.com/jadu/Library), CC BY-SA 4.0) — Basic Complaints Form, Antisocial Behaviour Nuisance Report and Coronavirus business grant — covering hashed component ids, nested and conditional sections, a repeatable section, maths logic, rule conditions, placeholders and action templates; plus **1 generated package** from `rf00132/JaduAutomatedFormBuilder` covering the builder export shape.
+- **5 Power Pages forms**: **3 real forms from the ALM starter-portal sample** in `sundayaz400/az400additionalfiles` (MIT) — two basic forms (`Job posting`, `New ticket`) and one multistep `Application` form with a conditional branch — plus **2 authored examples** (`Contact Us`, `Service Application`) that add metadata, entity schema, typed fields, conditions, redirects and success messages. The starter portal references Dataverse forms by name and contains no field metadata, so those three forms convert with flow but zero fields.
+
+`pnpm neutral:build` converts everything into `corpus/neutral/` and writes a manifest. Current totals: **28 forms** (17 AchieveForms, 2 GOSS, 4 Jadu, 5 Power Pages), **109 sections**, **3,146 fields** (2,431 input fields), **1,156 Crown Expression formulas**, **140 flow stages**, **72 actions**, **77 conversion warnings** and **0 formula compilation errors**. See [`docs/form-format.md`](docs/form-format.md) and [`corpus/vendor/README.md`](corpus/vendor/README.md).
 
 ## Quick start
 
-Requirements: Node.js 22+ and pnpm 10.18.3.
+Requires Node.js 22+ and pnpm 10.18.3.
 
 ```sh
 pnpm install
-pnpm dev          # playground at http://localhost:5173
+pnpm dev               # playground at http://localhost:5173
 ```
 
 ```sh
-pnpm build        # build core, renderer and playground
-pnpm preview      # serve production playground at http://localhost:4173
-pnpm test         # core, corpus/formula-builder, renderer tests
-pnpm test:corpus  # public AchieveForms corpus suite
-pnpm test:e2e     # Playwright flows + axe scans (run pnpm build first)
-pnpm neutral:build   # convert all fixtures into corpus/neutral/ + manifest
-pnpm matrix       # regenerate docs/compatibility.md from code + corpus
-pnpm corpus:refresh  # re-fetch public AchieveForms definitions (network)
+pnpm build             # build core, renderer and playground
+pnpm preview           # serve production playground at http://localhost:4173
+pnpm test              # core, formula-builder and renderer tests
+pnpm test:corpus       # public AchieveForms sample suite
+pnpm test:e2e          # Playwright journeys + axe scans (run pnpm build first)
+pnpm neutral:build     # convert all source definitions into corpus/neutral/ + manifest
+pnpm matrix            # regenerate docs/compatibility.md and docs/compatibility.json
+pnpm corpus:refresh    # re-fetch public AchieveForms definitions (network)
 ```
 
 ## Playground
 
 `http://localhost:5173` offers:
 
-- **Landing** - corpus statistics, filterable AchieveForms list, GOSS/Jadu neutral-import table, live public URL loader.
-- **Preview** - full GOV.UK chrome, GDS wizard or compatibility layout, mock submission, collapsible live-state inspector. Nothing is submitted to the original service.
-- **Neutral preview** - converted GOSS/Jadu (and all neutral snapshots) render through `NeutralFormRenderer` at `/?form=neutral:<id>`, with a neutral submission payload inspector.
-- **Designer** - `Inspect` from the landing table, `Open designer` from preview, or `/?form=form-006&view=designer`.
+- **Landing** — sample library statistics, filterable AchieveForms list, a table of GOSS/Jadu/Power Pages imports with conversion totals and warnings, live public URL loader, and a **New service flow (React Flow)** button.
+- **Preview** — full GOV.UK page chrome, GDS wizard or compatibility layout, mock submission and a collapsible live-state inspector. Nothing is sent to the original service.
+- **Converted preview** — GOSS, Jadu and Power Pages forms (plus all converted examples and local drafts) render through `NeutralFormRenderer` at `/?form=neutral:<id>`, with flow steps, lookup choices and a submission-payload inspector.
+- **Flow designer** — `/?form=neutral:<id>&view=flow` (or `/?form=neutral:new&view=flow`) opens the React Flow designer: drag stages, connect default and conditional routes, edit conditions and field logic with the expression editor, edit fields and actions, save drafts, import/export JSON, export AchieveForms JSON or a Power Pages ZIP (classic or modern), and preview the live flow.
+- **AchieveForms designer** — `Inspect` from the landing table, `Open designer` from preview, or `/?form=form-006&view=designer`.
 
-### Designer capabilities
+### AchieveForms designer capabilities
 
 - Inspect sections, fields and loaded subform children in a filterable structure tree.
-- Edit section names, root form/service name and description, labels, data names, field types, help text, defaults, mandatory/read-only/hidden/summary flags, choices, lookup settings and subform references/repeat settings.
-- Add and delete fields/sections, move fields, add/delete choices.
-- Edit existing formulas in a syntax-highlighted editor with context-aware identifier/function/operator completion, live syntax and result validation and tabbed formula help. Every one of the 1,033 conditional expressions in the corpus can be parsed into the recursive visual builder (shown here with a nested ANY group and function calls). The builder supports nested ALL/ANY/NOT groups, function calls as operands, condition operands, arithmetic calculations, boolean/negated operands and `is true`/`is false`/postfix operators, then regenerates valid AchieveForms syntax. See the [formula builder tests](apps/playground/test/formula-builder.test.ts).
-- Create a new form/service from a generated AchieveForms definition, save drafts in browser storage, reload them, export JSON and import trees or single definitions.
-- Live no-chrome preview updates from the working copy; previewing a dirty definition auto-saves a draft.
+- Edit section names, form name and description, labels, data names, field types, help text, defaults, mandatory/read-only/hidden/summary flags, choices, lookup settings and subform references/repeat settings.
+- Add/delete fields and sections, move fields, add/delete choices.
+- Edit conditions in the expression editor with syntax highlighting, context-aware completion, live validation/result preview, formula help and a visual builder for nested ALL/ANY/NOT groups, function calls, calculations and operands — covering all 1,033 AchieveForms conditional expressions in the sample library.
+- Create a new form definition, keep local drafts, export JSON and import a form tree or single definition.
 
-See [`docs/designer.md`](docs/designer.md) for details and current limits.
-
-### Neutral platform (this milestone)
-
-- **Neutral form model:** `crownforms/neutral v1` in `@crownforms/core`, with sections, groups/repeaters, choices, validation, submission config and vendor extensions.
-- **Neutral formula language:** Crown Expression is typed and conventional (`and` binds tighter than `or`, `==` does not coerce), with a parser, formatter, evaluator, lazy `if`, dates, lists, casts, regex/string/collection built-ins and host functions/tokens. AchieveForms conditions are translated semantically, including its unusual equal `and`/`or` precedence.
-- **Vendor converters on load/import:** `convertToNeutral()` accepts a neutral JSON document, an AchieveForms tree, GOSS iCM XML text or an unpacked Jadu XFP package path→content map. GOSS JavaScript handlers in a documented subset are symbolically translated into visibility formulas; unsupported JavaScript is preserved with warnings.
-- **Neutral runtime and renderer:** `NeutralFormEngine` (validation, visibility, calculations, repeaters, summaries, payloads) and `NeutralFormRenderer` (GOV.UK wizard, error summary, check answers, confirmation).
-- **Evidence:** 2 real GOSS exports and 1 Jadu package alongside the 17 AchieveForms trees; 20 neutral snapshots, 1,137 formulas all compiling, unit/SSR/E2E tests and axe scans. See [`docs/neutral.md`](docs/neutral.md).
-
-The Fluent designer and AchieveForms compatibility preview still operate on the AchieveForms adapter; neutral-native designer authoring and vendor export are next steps.
+See [`docs/designer.md`](docs/designer.md) for the AchieveForms designer and [`docs/form-format.md`](docs/form-format.md) for the React Flow flow designer.
 
 ## Repository layout
 
+```text
+packages/core       @crownforms/core      - AchieveForms runtime, common format, Crown Expression, converters, runtime engine, resolver, support registry
+packages/renderer   @crownforms/renderer  - GOV.UK components, page chrome, AchieveForms renderer and NeutralFormRenderer
+apps/playground     @crownforms/playground - landing, previews, state inspector, Fluent UI designer, React Flow flow designer
+corpus/             public AchieveForms definitions, platform examples (GOSS/Jadu/Power Pages), converted examples + manifests
+scripts/            refresh sample sources, convert the sample library, generate compatibility matrix, capture screenshots
+docs/               architecture, format/adapters, designer guide, generated compatibility notes, screenshots
 ```
-packages/core       @crownforms/core      - Achieve runtime, neutral model, Crown Expression, converters, neutral runtime, public resolver, support registry
-packages/renderer   @crownforms/renderer  - GOV.UK components, page chrome, Achieve renderer and NeutralFormRenderer
-apps/playground     @crownforms/playground - landing, GDS/neutral previews, state inspector, Fluent UI designer
-corpus/             public AchieveForms definitions, vendor fixtures and generated neutral snapshots + manifests
-scripts/            refresh corpus, build neutral corpus, generate compatibility matrix, capture screenshots
-docs/               architecture, neutral format/adapters, designer guide, generated compatibility matrix, screenshots
-```
-
-Read [`docs/neutral.md`](docs/neutral.md) for the neutral model, Crown Expression, converter mappings, corpus evidence and limitations, and [`docs/architecture.md`](docs/architecture.md) for the overall design, expression semantics, rendering rules, security notes and verification approach.
 
 ## Use as a library
 
@@ -136,37 +144,41 @@ const tree: FormTree = await fetch("/my-form.tree.json").then((response) => resp
 
 `CrownForm` renders the full GOV.UK page. Use `FormRenderer` with `chrome={false}` to embed the form without page chrome. `FormEngine` and the expression helpers can be used without React. No data leaves the browser unless you provide `onSubmit` (and a lookup adapter for lookup-backed fields).
 
-Neutral forms (neutral JSON, AchieveForms trees, GOSS XML or an unpacked Jadu package) use `convertToNeutral` and `NeutralFormRenderer`:
+Common-format forms (from JSON, an AchieveForms tree, GOSS XML, a Jadu package or Power Pages files) use `convertToNeutral` / `convertAllToNeutral` and `NeutralFormRenderer`:
 
 ```tsx
-import { convertToNeutral } from "@crownforms/core";
+import { convertAllToNeutral, convertToNeutral, exportNeutralToPowerPagesZip } from "@crownforms/core";
 import { NeutralFormRenderer } from "@crownforms/renderer";
 
-const { form, issues } = convertToNeutral(achieveTreeOrGossXmlOrJaduFiles);
+// Accepts common-format JSON, an AchieveForms tree, GOSS XML text, an unpacked
+// or zipped Jadu package, or an unpacked Power Pages source map.
+const { form, issues } = convertToNeutral(achieveTreeOrGossXmlOrJaduFilesOrPowerPagesFiles);
 console.warn(`${issues.length} conversion warning(s)`);
 
 <NeutralFormRenderer
   form={form}
+  engineOptions={{ lookupAdapter: async ({ lookup }) => loadChoices(lookup.source) }}
   onSubmit={async ({ payload }) => {
-    // payload.values is keyed by neutral field identifiers.
+    // payload.values is keyed by field identifiers; payload.actions lists the
+    // flow actions on the active path for the host to perform.
     return { reference: "ABC-123", message: "Thanks - your request was received." };
   }}
   page={{ serviceName: form.title ?? form.name, phase: "beta" }}
 />
 ```
 
-See [`docs/neutral.md`](docs/neutral.md) for Crown Expression, the neutral model and converter details.
+Power Pages packages can contain several forms: use `convertAllToNeutral(files)`. `exportNeutralToAchieveTree(form)` and `exportNeutralToPowerPages(form, { schema: "classic" | "modern" })` / `exportNeutralToPowerPagesZip(...)` convert back to platform formats. See [`docs/form-format.md`](docs/form-format.md) for Crown Expression, flows, converters and export details.
 
 ## Verification
 
 ```sh
-pnpm test             # core unit, neutral formula/converter, builder and renderer tests
-pnpm test:corpus      # all public AchieveForms forms: expressions, subforms, instantiation, validation, values
-pnpm build && pnpm test:e2e  # browser flows, neutral imports, visual builder, drafts, axe WCAG 2.2 AA scans
+pnpm test                    # core, formula-builder and renderer tests
+pnpm test:corpus             # all public AchieveForms forms: expressions, subforms, instantiation, validation, values
+pnpm build && pnpm test:e2e  # browser journeys, converted imports, flow designer, visual builder, drafts, axe WCAG 2.2 AA scans
 ```
 
-Evidence is automated; it does not replace a manual accessibility and content audit before live use. See [`docs/compatibility.md`](docs/compatibility.md) for supported features and deliberate gaps (multi-stage processes, auth, payments, reCAPTCHA, file persistence, provider-specific integrations).
+Automated evidence does not replace a manual accessibility and content audit before live use. [`docs/compatibility.md`](docs/compatibility.md) lists supported features and deliberate gaps for each source platform.
 
 ## Licence
 
-This repository has **no open-source licence**. All rights are reserved by the repository owner. The original MIT licence was removed in v2 and no licence is granted for the new codebase. Third-party dependencies (including GOV.UK Frontend and Fluent UI) remain under their own licences. Public form definitions and vendor fixtures in `corpus/` remain subject to their source organisations' rights; see [`corpus/README.md`](corpus/README.md) and [`corpus/vendor/README.md`](corpus/vendor/README.md). The GOSS fixtures are published by West Berkshire Council under the Open Government Licence v2.0; the Jadu package is synthetic output generated for tests.
+This repository has **no open-source licence**. All rights are reserved by the repository owner. The original MIT licence was removed in v2 and no licence is granted for the new codebase. Third-party dependencies (including GOV.UK Frontend, Fluent UI and React Flow) remain under their own licences. Public form definitions and platform examples in `corpus/` remain subject to their source organisations' rights; see [`corpus/README.md`](corpus/README.md) and [`corpus/vendor/README.md`](corpus/vendor/README.md). The GOSS examples are published by West Berkshire Council under the Open Government Licence v2.0; the Power Pages starter-portal files are from the MIT-licensed `sundayaz400/az400additionalfiles` repository; the Jadu Library examples are under CC BY-SA 4.0 ([attribution](corpus/vendor/jadu/library/README.md)); the Power Pages `synthetic-metadata` files and the generated Jadu package are synthetic test data.

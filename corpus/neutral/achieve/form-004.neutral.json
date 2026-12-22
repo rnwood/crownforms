@@ -13,7 +13,13 @@
           "key": "html11",
           "type": "static",
           "label": "html 1",
-          "content": "<style>details {\n    border: 1px solid #aaa;\n    border-radius: 4px;\n    padding: .75em .75em 0;\n}\n\nsummary {\n    margin: -.75em -.75em 0;\n    padding: .75em;\n    background-color: #6c4cc4;\n    color: white;\n    font-size: 17px;\n}\ndetails[open] {\n    padding: .75em;\n}\ndetails[open] summary {\n    border-bottom: 1px solid #aaa;\n    margin-bottom: .75em;\n    }\n</style>\n<details>\n<summary>How we handle your data</summary>\n<div>\n<p><span style=\"font-size: 12pt;\">You will be asked to provide some personal information (such as name, address) in order to fulfil your request.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\">The information you provide will be held securely in accordance with the <span style=\"text-decoration: underline;\"><span style=\"color: #0000ff;\"><a href=\"https://ico.org.uk/for-organisations/guide-to-the-general-data-protection-regulation-gdpr/\" target=\"_blank\" style=\"color: #0000ff; text-decoration: underline;\" rel=\"noopener\">General Data Protection Regulation</a></span></span>.</span></p>\n<p><span style=\"font-size: 12pt;\">The data we are collecting is necessary to provide this&nbsp;service.</span><span style=\"font-size: 12pt;\">&nbsp;</span><span style=\"font-size: 12pt;\"><br /></span><span style=\"font-size: 12pt;\">Further information can be found in our <a href=\"https://www.cheshirewestandchester.gov.uk/system-pages/privacy-policy.aspx\" target=\"_blank\" rel=\"noopener\"><span style=\"text-decoration: underline; color: #0000ff;\">Privacy notice</span><span style=\"color: #0000ff;\">.</span></a></span></p>\n</div>\n</details>"
+          "content": "<style>details {\n    border: 1px solid #aaa;\n    border-radius: 4px;\n    padding: .75em .75em 0;\n}\n\nsummary {\n    margin: -.75em -.75em 0;\n    padding: .75em;\n    background-color: #6c4cc4;\n    color: white;\n    font-size: 17px;\n}\ndetails[open] {\n    padding: .75em;\n}\ndetails[open] summary {\n    border-bottom: 1px solid #aaa;\n    margin-bottom: .75em;\n    }\n</style>\n<details>\n<summary>How we handle your data</summary>\n<div>\n<p><span style=\"font-size: 12pt;\">You will be asked to provide some personal information (such as name, address) in order to fulfil your request.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\">The information you provide will be held securely in accordance with the <span style=\"text-decoration: underline;\"><span style=\"color: #0000ff;\"><a href=\"https://ico.org.uk/for-organisations/guide-to-the-general-data-protection-regulation-gdpr/\" target=\"_blank\" style=\"color: #0000ff; text-decoration: underline;\" rel=\"noopener\">General Data Protection Regulation</a></span></span>.</span></p>\n<p><span style=\"font-size: 12pt;\">The data we are collecting is necessary to provide this&nbsp;service.</span><span style=\"font-size: 12pt;\">&nbsp;</span><span style=\"font-size: 12pt;\"><br /></span><span style=\"font-size: 12pt;\">Further information can be found in our <a href=\"https://www.cheshirewestandchester.gov.uk/system-pages/privacy-policy.aspx\" target=\"_blank\" rel=\"noopener\"><span style=\"text-decoration: underline; color: #0000ff;\">Privacy notice</span><span style=\"color: #0000ff;\">.</span></a></span></p>\n</div>\n</details>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "html11"
+            }
+          }
         },
         {
           "key": "channel",
@@ -25,6 +31,12 @@
           "defaultValue": "Self",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "channel"
+            }
           }
         },
         {
@@ -41,6 +53,12 @@
           "layout": {
             "width": "10",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "postcode_search"
+            }
           }
         },
         {
@@ -58,7 +76,16 @@
           "extensions": {
             "achieve": {
               "lookup": "580f214c7f5b5",
-              "listSource": "lookup"
+              "listSource": "lookup",
+              "type": "select",
+              "sourceName": "Choose_Address"
+            }
+          },
+          "lookup": {
+            "source": "580f214c7f5b5",
+            "parameters": {
+              "listSource": "lookup",
+              "lookupCondition": "onDisplayInputChange"
             }
           }
         },
@@ -72,6 +99,12 @@
           "defaultValue": "concat({Choose_Address:display},' ',{Choose_Address:postcode})",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "address"
+            }
           }
         },
         {
@@ -84,13 +117,25 @@
           "defaultValue": "{Choose_Address:uprn}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "UPRN"
+            }
           }
         },
         {
           "key": "line1",
           "type": "divider",
           "label": "",
-          "visibleWhen": "text(UPRN) != text('')"
+          "visibleWhen": "text(UPRN) != text('')",
+          "extensions": {
+            "achieve": {
+              "type": "line",
+              "sourceName": "line1"
+            }
+          }
         },
         {
           "key": "reference",
@@ -102,6 +147,12 @@
           "defaultValue": "{case_ref}",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "reference"
+            }
           }
         },
         {
@@ -120,7 +171,13 @@
               "key": "html1_2",
               "type": "html",
               "label": "html 1",
-              "content": "<style>\n        #bin-table-content, #bin-table-images {\n            font-size: 12pt;\n        }\n        #bin-table-content table {\n            display: table;\n            width:100%;\n        }\n        \n        #bin-table-content table th {\n            width:10%;\n            padding: 0px 0px 5px;\n            border-bottom: 1px solid black;\n        }\n        \n        #bin-table-content table td {\n            padding: 5px 0px;\n            border-bottom: 1px solid grey;\n        }\n        \n        #bin-table-images {\n            text-align: right;\n        }\n        \n        .bin-image {\n            display: block;\n            max-width: 80% !important;\n            margin: 50px auto;\n        }\n</style>\n<div id=\"bin-table-content\"></div> \n<script>\n\n//Saves the ran integration in a list\nvar bin_cacheIntRun = (integration) => {\n\tbin_intRunCache.push(integration)\n}\n\n//Takes the log of integrations that have run and adds them to the db\nvar bin_logIntRun = () => {\n\tconst payload = {\n\t\t\"caseReference\": {\n\t\t\t\"name\": \"caseReference\",\n\t\t\t\"value\": getTokenValue('caseReference')\n\t\t},\n\t\t\"integrationName\": {\n\t\t\t\"name\": \"integrationName\",\n\t\t\t\"value\": bin_intRunCache.join(',')\n\t\t},\n\t\t\"processName\": {\n\t\t\t\"name\": \"processName\",\n\t\t\t\"value\": getTokenValue('processName')\n\t\t},\n\t\t\"formName\": {\n\t\t\t\"name\": \"formName\",\n\t\t\t\"value\": $('._formName').contents().first().text()\n\t\t}\n\t}\n\n\tbin_runLookup('611e0a754e66e', payload)\n\n\tbin_intRunCache = []\n}\n\n//If a token exists on the form, it retrieve it's value, otherwise, it return ''\nvar getTokenValue = (name) => {\n\tlet value = ''\n\ttry {\n\t\tvalue = $(`input[name=\"${name}\"]`)[0].value\n\t} catch (error) {\n\t\tvalue = ''\n\t}\n\treturn value\n}\n\n//Takes the lookup ID and data, runs the integration and returns the data\nvar bin_runLookup = (lookupId, data = {}) => {\n    \n\treturn new Promise((resolve, reject) => {\n\t\t//var vurl = '/apibroker/?api=RunLookup&id=' + lookupId + '&repeat_against=&noRetry=false&getOnlyTokens=undefined&app_name=AF-Renderer::Self&_=' + randoms + '&sid=' + sessions;\n\t\tvar vurl = '/apibroker/runLookup?id=' + lookupId + '&repeat_against=&noRetry=false&getOnlyTokens=undefined&log_id=&app_name=AchieveForms&_=' + bin_randoms + '&sid=' + bin_sessions;\n\t\tvar vdata = {\n\t\t\t\"formValues\": {\n\t\t\t\t\"Section 1\": data\n\t\t\t},\n\t\t\t\"usePHPIntegrations\": true,\n\t\t\t\"formName\": $('._formName').contents().first().text(),\n\t\t\t\"processId\": getTokenValue('processID'),\n\t\t\t\"tokens\": {\n\t\t\t\t\"port\": \"\"\n\t\t\t},\n\t\t\t\"env_tokens\": {},\n\t\t\t\"processName\": getTokenValue('processName'),\n\t\t\t\"created\": \"\",\n\t\t\t\"reference\": \"AJAX\",\n\t\t\t\"formUri\": \"\"\n\t\t};\n\t\t$.ajax({\n\t\t\turl: vurl,\n\t\t\tdataType: 'json',\n\t\t\tmethod: 'POST',\n\t\t\tdata: JSON.stringify(vdata),\n\t\t\tcontentType: 'text/json',\n\t\t\tprocessData: false,\n\t\t\terror: function(e) {\n\t\t\t    let result = {\n\t\t\t        hasRan: true,\n\t\t\t        success: false,\n\t\t\t        data: e\n\t\t\t    }\n\t\t\t    \n\t\t\t\tconsole.log(e)\n\t\t\t\tresolve(result)\n\t\t\t},\n\t\t\tsuccess: function(doc) {\n\t\t\t    let result = {\n\t\t\t        hasRan: true,\n\t\t\t        success: false,\n\t\t\t        data: doc\n\t\t\t    }\n\t\t\t    \n        \t\ttry {\n            \t\tresult.data = doc.integration.transformed.rows_data\n            \t\tresult.success = true\n            \t\tresolve(result)\n                } catch (error) {\n                    resolve(result)\n                }\n\t\t\t}\n\t\t})\n\t})\n}\n\nvar randomString = (e) => {\n\tvar t = \"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx\".replace(/[xy]/g, function(e) {\n\t\tvar t, n;\n\t\treturn t = 16 * Math.random() | 0,\n\t\t\tn = \"x\" === e ? t : 3 & t | 8,\n\t\t\tn.toString(16)\n\t});\n\treturn e ? t.replace(/\\-/g, \"\").substring(0, e) : t\n}\n\nvar bin_retrieveSessionId = new Promise((resolve, reject) => {\n    \n\tlet url = '/authapi/isauthenticated?uri=' + location.href + '&hostname=' + location.hostname + '&withCredentials=true'\n\t$.ajax({\n\t\turl: url,\n\t\tdataType: 'json',\n\t\tmethod: 'GET',\n\t\tcontentType: 'text/json',\n\t\tprocessData: false,\n\t\terror: function(e) {\n\t\t\tconsole.log(e);\n\t\t\talert('there was an error while fetching');\n\t\t\treject(e)\n\t\t},\n\t\tsuccess: function(doc) {\n\t\t\tresolve(doc['auth-session'])\n\t\t}\n\t});\n})\n\n//Display the error message if data isn't returned properly\nvar bin_displayError = () => {\n    bin_logIntRun()\n    \n\tconst channel = $('input[name=\"channel\"]')[0].value\n\n    if (channel === 'Service' || channel === 'Forms') {\n\t\t$('#bin-table-content').empty().append('<p>Bin schedule is not available at the moment. Please try again later.</p>')\n\t}\n}\n\n//Display the error message if data isn't returned properly\nvar bin_alertError = () => {\n    bin_logIntRun()\n    \n\tconst channel = $('input[name=\"channel\"]')[0].value\n\n    if (channel === 'Service' || channel === 'Forms') {\n\t\t$('#bin-table-content').empty().append('<p>Bin schedule is not available at the moment. Please try again later.</p>')\n\t}\n}\n\nvar bin_hideDocument = () => {\n    $('#bin-table-images').hide()\n    $('#bin-table-content').show()\n}\n\nvar bin_displayDocument = (documentIDs, data) => {\n    let html = '<div id=\"bin-table-images\" ><a onclick=\"bin_hideDocument()\">Close image</a>'\n    \n    for (const i in documentIDs) {\n        const id = documentIDs[i]\n        \n        html += '<img class=\"bin-image\" src=\"data:image/png;base64,' + data[id].response.data[0].Document + '\" alt=\"' + data[id].response.data[0].name + '\" />'\n    }\n    \n    html += '</div>'\n    \n    $('#bin-table-content').after(html)\n    $('#bin-table-content').hide()\n}\n\nvar bin_checkDocumentData = (documentIDs, data) => {\n    let allDone = true\n    \n    for (const i in documentIDs) {\n        const id = documentIDs[i]\n\n        if (!data[id].response.hasRan) {\n            allDone = false\n            return\n        }\n        \n        if (!data[id].response.success) {\n            allDone = false\n            \n            alert(\"Cannot download the image at the moment. Please try again later.\");\n            \n            return\n        } else {\n        }\n    }\n    \n    if (allDone) {\n        bin_displayDocument(documentIDs, data)\n    }\n}\n\nvar bin_getImages = (documentIDs) => {\n    documentIDs = documentIDs.toString().split(',');\n    \n    payload_template = {\n        \"AuthenticateResponse\": {\n\t\t\t\"name\": \"AuthenticateResponse\",\n\t\t\t\"value\": bin_AuthenticateResponse\n\t\t},\n\t\t\"DocumentID\": {\n\t\t\t\"name\": \"DocumentID\",\n\t\t\t\"value\": ''\n\t\t}\n    }\n    \n    data = {}\n    \n    for (const i in documentIDs) {\n        const id = documentIDs[i]\n        \n        data[id] = {\n            payload: {\n                \"AuthenticateResponse\": {\n        \t\t\t\"name\": \"AuthenticateResponse\",\n        \t\t\t\"value\": bin_AuthenticateResponse\n        \t\t},\n        \t\t\"DocumentID\": {\n        \t\t\t\"name\": \"DocumentID\",\n        \t\t\t\"value\": id\n        \t\t}\n            },\n            response: {\n        \t    hasRan: false,\n        \t    success: false,\n        \t    data: ''\n        \t}\n        }\n    }\n    \n    for (const i in documentIDs) {\n        const id = documentIDs[i]\n\n        bin_runLookup('6698f65d9079b', data[id].payload).then((response) => {\n    \t    bin_cacheIntRun('Bartec - binsubform - Premises_Events_Documents_Get')\n    \t    data[id].response = response\n    \t\tbin_checkDocumentData(documentIDs, data)\n    \t})\n    }\n}\n\nvar bin_displayResults = (sortedResults, round, assisted, exceptions, collection_location, attributes) => {\n    \n\tvar formatDate = (date) => {\n\t\tvar d = new Date(date),\n\t\t\tmonth = '' + (d.getMonth() + 1),\n\t\t\tday = '' + d.getDate(),\n\t\t\tyear = d.getFullYear();\n\n\t\tif (month.length < 2)\n\t\t\tmonth = '0' + month;\n\t\tif (day.length < 2)\n\t\t\tday = '0' + day;\n\n\t\treturn [year, month, day].join('-');\n\t}\n\n\tvar channel = $('input[name=\"channel\"]')[0].value\n\n\tvar options = {\n\t\tweekday: 'long',\n\t\tyear: 'numeric',\n\t\tmonth: 'long',\n\t\tday: 'numeric'\n\t}\n\t\n\tvar tableHTML = \"<table>\"\n\ttableHTML += \"<tr><th>Service</th><th>Round</th><th>Calendar</th><th>Last collection</th><th>Next collection</th><th>Assisted</th><th>Street complete</th><th>Resolution Code</th></tr>\"\n\n\tfor (let service in sortedResults) {\n\t\tlet lastCollection = ''\n\t\tlet nextCollection = ''\n\t\tlet nextCollectionRound = ''\n\t\tlet roundLabel = round.day + '-' + round.letter\n\t\tlet resolution = ''\n\t\tlet streetCompleted = ''\n\t\tlet serviceName = ''\n\t\tlet resolution_display = ''\n\t\t\n\t\tif (service.trim() == 'Domestic') {\n\t\t    serviceName = 'domestic'\n    \t\ttry {\n        \t\t$('input[name=\"domesticRound\"]')[0].value = roundLabel\n        \t\t$('input[name=\"domesticRound\"]').trigger('input')\n            } catch (error) {\n                console.error(error)\n            }\n\t\t} else if (service.trim() == 'Recycling') {\n\t\t    serviceName = 'recycle'\n    \t\ttry {\n        \t\t$('input[name=\"recyclingRound\"]')[0].value = roundLabel\n        \t\t$('input[name=\"recyclingRound\"]').trigger('input')\n            } catch (error) {\n                console.error(error)\n            }\n\t\t} else if (service.trim() == 'Garden') {\n\t\t    serviceName = 'garden'\n    \t\ttry {\n        \t\t$('input[name=\"gardenRound\"]')[0].value = roundLabel\n        \t\t$('input[name=\"gardenRound\"]').trigger('input')\n            } catch (error) {\n                console.error(error)\n            }\n\t\t    roundLabel = round.dayGarden + '-' + round.letterGarden\n\t\t} else if (service.trim() == 'Food') {\n\t\t    serviceName = 'food'\n\t\t}\n\t\t\n\t\tif (sortedResults[service].hasOwnProperty('lastCollection')) {\n\t\t\tlastCollection = new Date(sortedResults[service].lastCollection.date).toLocaleDateString(undefined, options)\n\t\t\tstreetCompleted = sortedResults[service].lastCollection.streetCompleted\n\n\t\t\tif (sortedResults[service].lastCollection.hasOwnProperty('resolution')) {\n\t\t\t\tresolution = sortedResults[service].lastCollection.resolution\n\t\t\t\t\n\t\t\t\tresolution_display = sortedResults[service].lastCollection.resolution\n\t\t\t\t\n\t\t\t\tif (sortedResults[service].lastCollection.documentIDs.length > 0) {\n\t\t\t\t    resolution_display = '<a href=\"#\" onclick=\"bin_getImages(' + sortedResults[service].lastCollection.documentIDs.join(',') + '); return false;\">' + resolution + '</a>'\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t\n\t\tif (sortedResults[service].hasOwnProperty('nextCollection')) {\n\t\t\tnextCollection = new Date(sortedResults[service].nextCollection.date).toLocaleDateString(undefined, options)\n\t\t\tnextCollectionRound = sortedResults[service].nextCollection.round\n\t\t}\n\t\t\n\t\tif (service.trim() == 'Garden' && nextCollection < new Date(2024, 1, 25)) {\n\t\t    nextCollection = ''\n\t\t}\n\t\t\n        if (serviceName == 'domestic') {\n    \t\ttry {\n        \t\t$('input[name=\"domesticRound\"]')[1].value = roundLabel\n        \t\t$('input[name=\"domesticRound\"]').trigger('input')\n            } catch (error) {\n                console.error(error)\n            }\n        } else if (serviceName == 'recycle') {\n    \t\ttry {\n        \t\t$('input[name=\"recyclingRound\"]')[0].value = roundLabel\n        \t\t$('input[name=\"recyclingRound\"]').trigger('input')\n            } catch (error) {\n                console.error(error)\n            }\n\t\t} else if (serviceName == 'garden') {\n    \t\ttry {\n        \t\t$('input[name=\"gardenRound\"]')[1].value = roundLabel\n        \t\t$('input[name=\"gardenRound\"]').trigger('input')\n            } catch (error) {\n                console.error(error)\n            }\n\t\t}\n\t\t\n\t\tcollection_location_text = 'No'\n\n\t\ttableHTML += '<tr><td>' + service + '</td><td>' + nextCollectionRound + ' - ' + roundLabel + '</td><td>' + sortedResults[service].calendar + '</td><td>' + lastCollection + '</td><td>' + nextCollection + '</td><td>' + assisted + '</td><td>' + streetCompleted + '</td><td>' + resolution_display + '</td></tr>'\n\t\t\n\t\ttry {\n    \t\t$('input[name=\"' + serviceName + 'StreetCompleteJS\"]')[0].value = streetCompleted\n    \t\t$('input[name=\"' + serviceName + 'StreetCompleteJS\"]').trigger('input')\n        } catch (error) {\n            console.error(error)\n        }\n\t\ttry {\n    \t\t$('input[name=\"' + serviceName + 'StateNameJS\"]')[0].value = resolution\n    \t\t$('input[name=\"' + serviceName + 'StateNameJS\"]').trigger('input')\n        } catch (error) {\n            console.error(error)\n        }\n\t\ttry {\n    \t\t$('input[name=\"' + serviceName + 'NextCollection\"]')[0].value = formatDate(sortedResults[service].nextCollection.date)\n    \t\t$('input[name=\"' + serviceName + 'NextCollection\"]').trigger('input')\n        } catch (error) {\n            console.error(error)\n        }\n\t\ttry {\n    \t\t$('input[name=\"' + serviceName + 'Round\"]')[0].value = nextCollectionRound\n    \t\t$('input[name=\"' + serviceName + 'Round\"]').trigger('input')\n        } catch (error) {\n            console.error(error)\n        }\n\t\ttry {\n    \t\t$('input[name=\"' + serviceName + 'LastCollection\"]')[0].value = formatDate(sortedResults[service].lastCollection.date)\n    \t\t$('input[name=\"' + serviceName + 'LastCollection\"]').trigger('input')\n        } catch (error) {\n            console.error(error)\n        }\n\t\ttry {\n    \t\t$('input[name=\"' + serviceName + 'RoundName\"]')[0].value = roundLabel\n    \t\t$('input[name=\"' + serviceName + 'RoundName\"]').trigger('input')\n        } catch (error) {\n            console.error(error)\n        }\n\t}\n\n\ttableHTML += '</table>'\n\t\n\t\n\t\n\tif (collection_location === true) {\n\t    tableHTML += '<p style=\"padding-top: 15px; font-size: large;\"><strong>This property has an agreed collection point arranged by CWR</strong></p>'\n\t}\n\t\n\t\n\t\n\ttry {\n        $('input[name=\"exception\"]')[0].value = exceptions.join()\n        $('input[name=\"exception\"]').trigger('input')\n    } catch (error) {\n        console.error(error)\n    }\n\n\ttry {\n\t\t$('input[name=\"assisted\"]')[0].value = assisted\n\t\t$('input[name=\"assisted\"]').trigger('input')\n    } catch (error) {\n        console.error(error)\n    }\n    \n\ttry {\n\t\t$('input[name=\"roundName\"]')[0].value = round.day + ' ' + round.letter\n\t\t$('input[name=\"roundName\"]').trigger('input')\n    } catch (error) {\n        console.error(error)\n    }\n    \n\ttry {\n\t\t$('input[name=\"attributes\"]')[0].value = attributes.join()\n\t\t$('input[name=\"attributes\"]').trigger('input')\n    } catch (error) {\n        console.error(error)\n    }\n    \n    //for domestic permiserv permits\n\ttry {\n\t\t$('input[name=\"permiservCollectionDay\"]')[0].value = round.day.toUpperCase()\n\t\t$('input[name=\"permiservCollectionDay\"]').trigger('input')\n    } catch (error) {\n        console.error(error)\n    }\n\n    if (channel === 'Service' || channel === 'Forms') {\n\t\t$('#bin-table-content').empty().append(tableHTML)\n\t}\n}\n\n//goes through the data returned from each integration and finds the relevant data\nvar bin_sortResults = (featuresScheduleGetResponse, jobsGetResponse, premisesAttributeGetResponse, premisesEventsGetResponse, premisesEventsGetDocumentResponse) => {\n\t//converts the date into yyyy-mm-dd format\n\tvar formatDate = (date) => {\n\t\tvar d = new Date(date),\n\t\t\tmonth = '' + (d.getMonth() + 1),\n\t\t\tday = '' + d.getDate(),\n\t\t\tyear = d.getFullYear();\n\n\t\tif (month.length < 2)\n\t\t\tmonth = '0' + month;\n\t\tif (day.length < 2)\n\t\t\tday = '0' + day;\n\n\t\treturn [year, month, day].join('-');\n\t}\n\n\t//gets the most common value in an array\n\tvar mode = (arr) => {\n\t\treturn arr.sort((a, b) =>\n\t\t\tarr.filter(v => v === a).length -\n\t\t\tarr.filter(v => v === b).length\n\t\t).pop();\n\t}\n\n\n\tlet results = {}\n\tlet exceptionRounds = ['EastTwin08','WestTwin12']\n\tlet compareTasks = false\n\n\t//add each waste container service into the results object\n\tfor (let item in featuresScheduleGetResponse) {\n\t\tif (featuresScheduleGetResponse[item].type === 'WASTE CONTAINER') {\n\n\t\t\tvar currentService = featuresScheduleGetResponse[item]\n            \n            if (exceptionRounds.includes(currentService.Round)) {\n                compareTasks = true\n            }\n\n\t\t\t//Add service if not exists\n\t\t\tif (!results.hasOwnProperty(currentService.service)) {\n\t\t\t\tresults[currentService.service] = {\n\t\t\t\t\tservices: [],\n\t\t\t\t\tcalendar: featuresScheduleGetResponse[item].calendar\n\t\t\t\t}\n\t\t\t}\n\n\t\t\t//Add round type if not exists or add the round to existing round type\n\t\t\tif (!results[currentService.service].services.some(e => e.name === currentService.serviceType)) {\n\t\t\t\tresults[currentService.service].services.push({\n\t\t\t\t\tname: currentService.serviceType,\n\t\t\t\t\trounds: [currentService.Round]\n\t\t\t\t})\n\t\t\t} else if (results[currentService.service].services.some(e => e.name === currentService.serviceType)) {\n\t\t\t\tfor (let i in results[currentService.service].services) {\n\t\t\t\t\tif (results[currentService.service].services[i].name === currentService.serviceType) {\n\t\t\t\t\t\tresults[currentService.service].services[i].rounds.push(currentService.Round)\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\n\t\t}\n\t}\n\n\t//holds the weekdays of each collection\n    var collectionDays = {}\n    collectionDays['garden'] = []\n    collectionDays['standard'] = []\n\n\tlet today = new Date()\n\ttoday.setHours(0, 0, 0, 0)\n\n\n\t//add each jobs into the appropriate section in the result object\n\tfor (let i in results) {\n\n\t\tfor (a in results[i].services) {\n\t\t\tvar type = results[i].services[a].name\n\n\t\t\tfor (b in results[i].services[a].rounds) {\n\t\t\t\tvar round = results[i].services[a].rounds[b]\n\t\t\t\t\n\t\t\t\tfor (c in jobsGetResponse) {\n\n\t\t\t\t\t//checks if the current job matches the current round or current task name\n\t\t\t\t\tif ((jobsGetResponse[c].round.includes(round) && !compareTasks) || (jobsGetResponse[c].taskName ===type  && compareTasks)) {\n\t\t\t\t\t\tvar currentJobDate = new Date(formatDate(jobsGetResponse[c].collectionDateTime))\n\t\t\t\t\t\t\n\t\t\t\t\t\t//christmas special\n                        if (currentJobDate.getFullYear() === 2024 && currentJobDate.getMonth() === 11) {\n                            if (currentJobDate.getDate() === 25) {\n                                currentJobDate.setDate(21);\n                            } else if (currentJobDate.getDate() === 26) {\n                                currentJobDate.setDate(28);\n                            }\n                        }\n                        if (currentJobDate.getFullYear() === 2025 && currentJobDate.getMonth() === 0) {\n                            if (currentJobDate.getDate() === 1) {\n                                currentJobDate.setDate(4);\n                            }\n                        }\n\t\t\t\t\t\t//sets the next collection date\n\t\t\t\t\t\tif (currentJobDate > today) {\n\t\t\t\t\t\t\tif (!results[i].hasOwnProperty('nextCollection') || results[i].nextCollection.date > currentJobDate) {\n\t\t\t\t\t\t\t\tresults[i].nextCollection = {}\n\t\t\t\t\t\t\t\tresults[i].nextCollection.date = currentJobDate\n\t\t\t\t\t\t\t\tresults[i].nextCollection.round = round\n\t\t\t\t\t\t\t\tresults[i].nextCollection.id = jobsGetResponse[c].ID\n\t\t\t\t\t\t\t}\n\n                        \n                            if(i != 'Garden') {\n                                collectionDays['standard'].push(currentJobDate.getDay())\n                            } else {\n                                collectionDays['garden'].push(currentJobDate.getDay())\n                            }\n\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tif (!results[i].hasOwnProperty('lastCollection') || results[i].lastCollection.date < currentJobDate) {\n\t\t\t\t\t\t\t\tresults[i].lastCollection = {}\n\t\t\t\t\t\t\t\tresults[i].lastCollection.date = currentJobDate\n\t\t\t\t\t\t\t\tresults[i].lastCollection.fullRound = jobsGetResponse[c].round\n\t\t\t\t\t\t\t\tresults[i].lastCollection.streetCompleted = jobsGetResponse[c].streetCompleted\n\t\t\t\t\t\t\t\tresults[i].lastCollection.id = jobsGetResponse[c].ID\n\t\t\t\t\t\t\t\tresults[i].lastCollection.documentIDs = []\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\n\t\t\t\t\t}\n\t\t\t\t}\n\n\t\t\t}\n\t\t}\n\t}\n\n    //Get the resolution for the last collection for each service\n    if (premisesEventsGetResponse != '') {\n    \tfor (let i in results) {\n    \t\tif (results[i].hasOwnProperty('lastCollection')) {\n    \t\t\tfor (a in premisesEventsGetResponse) {\n    \t\t\t\tif (premisesEventsGetResponse[a].WorkPackName === results[i].lastCollection.fullRound) {\n    \t\t\t\t\tresults[i].lastCollection.resolution = premisesEventsGetResponse[a].EventTypeResolution\n    \t\t\t\t\tif (premisesEventsGetResponse[a].EventSubTypeResolution != '') {\n    \t\t\t\t\t    results[i].lastCollection.resolution += ', ' + premisesEventsGetResponse[a].EventSubTypeResolution\n    \t\t\t\t\t}\n    \t\t\t\t\t\n    \t\t\t\t\tif (premisesEventsGetResponse[a].DocumentIDs != '') {\n                            for (b in premisesEventsGetDocumentResponse) {\n                                if (premisesEventsGetResponse[a].DocumentIDs.includes(premisesEventsGetDocumentResponse[b].DocumentID)) {\n                                    results[i].lastCollection.documentIDs.push(premisesEventsGetDocumentResponse[b].DocumentID)\n                                }\n                            }\n    \t\t\t\t\t}\n    \t\t\t\t\t\n    \t\t\t\t\tbreak\n    \t\t\t\t}\n    \t\t\t}\n    \t\t}\n    \t}\n    }\n\n\n\tlet assisted = 'No'\n\tlet roundLetter = ''\n\tlet roundLetterGarden = ''\n\tlet roundLetterGardenFound = false\n\tlet exceptions = []\n\tlet collection_location = false\n\tlet attributes = []\n\t\n\n\t//go through the attributes\n\tfor (let i in premisesAttributeGetResponse) {\n\t\tif (premisesAttributeGetResponse[i].Name === 'ASSISTED COLLECTION') {\n\t\t\tassisted = 'Yes'\n\t\t} else if (premisesAttributeGetResponse[i].Name.includes('WEEK')) {\n\t\t\troundLetter = premisesAttributeGetResponse[i].Name.replace('WEEK ', '')\n\t\t} else if (premisesAttributeGetResponse[i].Name.includes('GARDEN')) {\n\t\t\troundLetterGarden = premisesAttributeGetResponse[i].Name.replace('GARDEN ', '')\n\t\t\troundLetterGardenFound = true\n\t\t} else if (premisesAttributeGetResponse[i].Name === 'Box Service') {\n\t\t    exceptions.push(\"Box Service\")\n\t\t} else if (premisesAttributeGetResponse[i].Name === 'Black Bag Service') {\n\t\t    exceptions.push(\"Black Bag Service\")\n\t\t} else if (premisesAttributeGetResponse[i].Name === 'Collection Location') {\n\t\t    collection_location = true\n\t\t}\n\t\tattributes.push(premisesAttributeGetResponse[i].Name)\n\t}\n\t\n\tif (!roundLetterGardenFound) {\n\t    roundLetterGarden = roundLetter\n\t}\n\t\n\tif (!exceptions.includes(\"Box Service\")) {\n\t    exceptions.push(\"Recycling Bin\")\n\t}\n\tif (!exceptions.includes(\"Black Bag Service\")) {\n\t    exceptions.push(\"Domestic Bin\")\n\t}\n\n\tconst weekdayList = [\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\"]\n\n    var roundObj = {\n        day: weekdayList[mode(collectionDays['standard'])],\n        dayGarden: weekdayList[mode(collectionDays['garden'])],\n        letter: roundLetter,\n        letterGarden: roundLetterGarden\n    }\n    \n    /*\n\t//now get the actual collection date because the collectionDateTime is sometimes inaccurate... honestly\n    async function processResults(results) {\n        return new Promise(async (resolve) => {\n            for (let service in results) {\n                if (results[service].hasOwnProperty('lastCollection')) {\n                    results[service].lastCollection = await getExpectedDate(results[service].lastCollection);\n                }\n                if (results[service].hasOwnProperty('nextCollection')) {\n                    results[service].nextCollection = await getExpectedDate(results[service].nextCollection);\n                }\n            }\n    \n            resolve(results);\n        });\n    }\n    \n    \n    async function getExpectedDate(collectionDateObj) {\n        const bin_payload = {\n            \"JobID\": {\n                \"name\": \"JobID\",\n                \"value\": collectionDateObj.id\n            },\n            \"AuthenticateResponse\": {\n                \"name\": \"AuthenticateResponse\",\n                \"value\": bin_AuthenticateResponse\n            }\n        };\n    \n        try {\n            const response = await bin_runLookup('658194703e7f8', bin_payload);\n            bin_cacheIntRun('Bartec - binsubform - Jobs_Detail_Get');\n    \n            if (response.success) {\n                collectionDateObj.expectedDate = new Date(formatDate(response.data[0].ExpectedStart));\n            } else {\n                collectionDateObj.expectedDate = collectionDateObj.date;\n            }\n    \n            return collectionDateObj;\n        } catch (error) {\n            console.error(\"Error in getExpectedDate:\", error);\n            return collectionDateObj;\n        }\n    }\n    \n    processResults(results).then(updatedResults => {\n            bin_logIntRun()\n            \n            bin_displayResults(results, roundObj, assisted, exceptions)\n    })\n    */\n    debugger\n    bin_logIntRun()\n    bin_displayResults(results, roundObj, assisted, exceptions, collection_location, attributes)\n}\n\n//checks if data has returned from all integration before working on them\nvar bin_checkData = (response1, response2, response3, response4, response5) => {\n\tif (response1.hasRan && response2.hasRan && response3.hasRan && response4.hasRan && response5.hasRan) {\n\t    if (response1.success && response2.success && response3.success) {\n\t        bin_sortResults(response1.data, response2.data, response3.data, response4.data, response5.data)\n\t    } else {\n\t        bin_displayError()\n\t    }\n\t}\n}\n\n//runs all the relevant integration to retreive the data\nvar bin_getCollectionInfo = () => {\n\tbin_payload = {\n\t\t\"UPRN\": {\n\t\t\t\"name\": \"UPRN\",\n\t\t\t\"value\": bin_UPRN\n\t\t},\n\t\t\"AuthenticateResponse\": {\n\t\t\t\"name\": \"AuthenticateResponse\",\n\t\t\t\"value\": bin_AuthenticateResponse\n\t\t},\n\t\t\"postcode\": {\n\t\t\t\"name\": \"postcode\",\n\t\t\t\"value\": bin_postcode\n\t\t}\n\t}\n\t\n\tconst template = {\n\t    hasRan: false,\n\t    success: false,\n\t    data: ''\n\t}\n\t\n    let response1 = Object.create(template)\n    let response2 = Object.create(template)\n    let response3 = Object.create(template)\n    let response4 = Object.create(template)\n    let response5 = Object.create(template)\n\n\t//run each integration and check if all the data is returned\n\tbin_runLookup('6101d1a29ba09', bin_payload).then((response) => {\n\t    bin_cacheIntRun('Bartec - binsubform - Features_Schedules_Get')\n\t    response1 = response\n\t\tbin_checkData(response1, response2, response3, response4, response5)\n\t})\n\tbin_runLookup('6101d23110243', bin_payload).then((response) => {\n\t    bin_cacheIntRun('Bartec - binsubform - Jobs_Get')\n\t    response2 = response\n\t\tbin_checkData(response1, response2, response3, response4, response5)\n\t})\n\tbin_runLookup('6101d1ec57644', bin_payload).then((response) => {\n\t    bin_cacheIntRun('Bartec - binsubform - Premises_Attributes_Get')\n\t    response3 = response\n\t\tbin_checkData(response1, response2, response3, response4, response5)\n\t})\n\tbin_runLookup('614c7ae933be1', bin_payload).then((response) => {\n\t    bin_cacheIntRun('Bartec - binsubform - Premises_Events_Get')\n\t    response4 = response\n\t\tbin_checkData(response1, response2, response3, response4, response5)\n\t})\n\tbin_runLookup('6698f74f0b57a', bin_payload).then((response) => {\n\t    bin_cacheIntRun('Bartec - binsubform - Premises_Events_Get - documents')\n\t    response5 = response\n\t\tbin_checkData(response1, response2, response3, response4, response5)\n\t})\n}\n\nvar bin_getPostcode = () => {\n\tbin_payload = {\n\t\t\"Choose_Address\": {\n\t\t\t\"name\": \"Choose_Address\",\n\t\t\t\"value\": bin_UPRN\n\t\t}\n\t}\n\t\n\tbin_runLookup('580f22042a39a', bin_payload).then((response) => {\n        if (response.success) {\n            bin_postcode = response.data[0].postcode\n\t\t    bin_getCollectionInfo()\n        } else {\n            bin_displayError()\n        }\n\t})\n}\n\n//checks and gets the authentication token\nvar bin_getAuthenticateResponse = () => {\n\tif (bin_AuthenticateResponse == '') {\n\t\tbin_runLookup('609b918c7dd6d').then((response) => {\n\t\t\tbin_cacheIntRun('Bartec - get authenticate token')\n\t\t\t\n            if (response.success) {\n                bin_AuthenticateResponse = response.data[0].AuthenticateResponse\n\t\t\t    bin_getPostcode()\n            } else {\n                bin_displayError()\n            }\n\t\t})\n\t} else {\n\t\tbin_getPostcode()\n\t}\n}\n\n//runs when the binUPRN token changes\n$('input[name=\"binUPRN\"]').change(() => {\n    \n\tif ($('input[name=\"binUPRN\"]')[0].value !== '' && $('input[name=\"binUPRN\"]')[0].value !== bin_UPRN) {\n\t    \n\t\tbin_UPRN = $('input[name=\"binUPRN\"]')[0].value\n\t\tconst channel = $('input[name=\"channel\"]')[0].value\n\n\t\tif (channel === 'Service' || channel === 'Forms') {\n\t\t\t$('#bin-table-content').empty().append('<p>Retrieving information...</p>')\n\t\t}\n\n\t\tif (bin_sessions == '') {\n\t\t\tbin_retrieveSessionId.then((value) => {\n\t\t\t\tbin_sessions = value\n\t\t\t\tbin_getAuthenticateResponse()\n\t\t\t})\n\t\t} else {\n\t\t\tbin_getAuthenticateResponse()\n\t\t}\n\t}\n})\n\nvar bin_randoms = randomString(13);\nvar bin_sessions = ''\nvar bin_intRunCache = []\n\nbin_retrieveSessionId.then((value) => {\n\tbin_sessions = value\n})\n\nvar bin_payload = {}\nvar bin_AuthenticateResponse = ''\nvar bin_lookupStatus = true\n\nvar bin_UPRN = ''\nvar bin_postcode = ''\n</script>"
+              "content": "<style>\n        #bin-table-content, #bin-table-images {\n            font-size: 12pt;\n        }\n        #bin-table-content table {\n            display: table;\n            width:100%;\n        }\n        \n        #bin-table-content table th {\n            width:10%;\n            padding: 0px 0px 5px;\n            border-bottom: 1px solid black;\n        }\n        \n        #bin-table-content table td {\n            padding: 5px 0px;\n            border-bottom: 1px solid grey;\n        }\n        \n        #bin-table-images {\n            text-align: right;\n        }\n        \n        .bin-image {\n            display: block;\n            max-width: 80% !important;\n            margin: 50px auto;\n        }\n</style>\n<div id=\"bin-table-content\"></div> \n<script>\n\n//Saves the ran integration in a list\nvar bin_cacheIntRun = (integration) => {\n\tbin_intRunCache.push(integration)\n}\n\n//Takes the log of integrations that have run and adds them to the db\nvar bin_logIntRun = () => {\n\tconst payload = {\n\t\t\"caseReference\": {\n\t\t\t\"name\": \"caseReference\",\n\t\t\t\"value\": getTokenValue('caseReference')\n\t\t},\n\t\t\"integrationName\": {\n\t\t\t\"name\": \"integrationName\",\n\t\t\t\"value\": bin_intRunCache.join(',')\n\t\t},\n\t\t\"processName\": {\n\t\t\t\"name\": \"processName\",\n\t\t\t\"value\": getTokenValue('processName')\n\t\t},\n\t\t\"formName\": {\n\t\t\t\"name\": \"formName\",\n\t\t\t\"value\": $('._formName').contents().first().text()\n\t\t}\n\t}\n\n\tbin_runLookup('611e0a754e66e', payload)\n\n\tbin_intRunCache = []\n}\n\n//If a token exists on the form, it retrieve it's value, otherwise, it return ''\nvar getTokenValue = (name) => {\n\tlet value = ''\n\ttry {\n\t\tvalue = $(`input[name=\"${name}\"]`)[0].value\n\t} catch (error) {\n\t\tvalue = ''\n\t}\n\treturn value\n}\n\n//Takes the lookup ID and data, runs the integration and returns the data\nvar bin_runLookup = (lookupId, data = {}) => {\n    \n\treturn new Promise((resolve, reject) => {\n\t\t//var vurl = '/apibroker/?api=RunLookup&id=' + lookupId + '&repeat_against=&noRetry=false&getOnlyTokens=undefined&app_name=AF-Renderer::Self&_=' + randoms + '&sid=' + sessions;\n\t\tvar vurl = '/apibroker/runLookup?id=' + lookupId + '&repeat_against=&noRetry=false&getOnlyTokens=undefined&log_id=&app_name=AchieveForms&_=' + bin_randoms + '&sid=' + bin_sessions;\n\t\tvar vdata = {\n\t\t\t\"formValues\": {\n\t\t\t\t\"Section 1\": data\n\t\t\t},\n\t\t\t\"usePHPIntegrations\": true,\n\t\t\t\"formName\": $('._formName').contents().first().text(),\n\t\t\t\"processId\": getTokenValue('processID'),\n\t\t\t\"tokens\": {\n\t\t\t\t\"port\": \"\"\n\t\t\t},\n\t\t\t\"env_tokens\": {},\n\t\t\t\"processName\": getTokenValue('processName'),\n\t\t\t\"created\": \"\",\n\t\t\t\"reference\": \"AJAX\",\n\t\t\t\"formUri\": \"\"\n\t\t};\n\t\t$.ajax({\n\t\t\turl: vurl,\n\t\t\tdataType: 'json',\n\t\t\tmethod: 'POST',\n\t\t\tdata: JSON.stringify(vdata),\n\t\t\tcontentType: 'text/json',\n\t\t\tprocessData: false,\n\t\t\terror: function(e) {\n\t\t\t    let result = {\n\t\t\t        hasRan: true,\n\t\t\t        success: false,\n\t\t\t        data: e\n\t\t\t    }\n\t\t\t    \n\t\t\t\tconsole.log(e)\n\t\t\t\tresolve(result)\n\t\t\t},\n\t\t\tsuccess: function(doc) {\n\t\t\t    let result = {\n\t\t\t        hasRan: true,\n\t\t\t        success: false,\n\t\t\t        data: doc\n\t\t\t    }\n\t\t\t    \n        \t\ttry {\n            \t\tresult.data = doc.integration.transformed.rows_data\n            \t\tresult.success = true\n            \t\tresolve(result)\n                } catch (error) {\n                    resolve(result)\n                }\n\t\t\t}\n\t\t})\n\t})\n}\n\nvar randomString = (e) => {\n\tvar t = \"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx\".replace(/[xy]/g, function(e) {\n\t\tvar t, n;\n\t\treturn t = 16 * Math.random() | 0,\n\t\t\tn = \"x\" === e ? t : 3 & t | 8,\n\t\t\tn.toString(16)\n\t});\n\treturn e ? t.replace(/\\-/g, \"\").substring(0, e) : t\n}\n\nvar bin_retrieveSessionId = new Promise((resolve, reject) => {\n    \n\tlet url = '/authapi/isauthenticated?uri=' + location.href + '&hostname=' + location.hostname + '&withCredentials=true'\n\t$.ajax({\n\t\turl: url,\n\t\tdataType: 'json',\n\t\tmethod: 'GET',\n\t\tcontentType: 'text/json',\n\t\tprocessData: false,\n\t\terror: function(e) {\n\t\t\tconsole.log(e);\n\t\t\talert('there was an error while fetching');\n\t\t\treject(e)\n\t\t},\n\t\tsuccess: function(doc) {\n\t\t\tresolve(doc['auth-session'])\n\t\t}\n\t});\n})\n\n//Display the error message if data isn't returned properly\nvar bin_displayError = () => {\n    bin_logIntRun()\n    \n\tconst channel = $('input[name=\"channel\"]')[0].value\n\n    if (channel === 'Service' || channel === 'Forms') {\n\t\t$('#bin-table-content').empty().append('<p>Bin schedule is not available at the moment. Please try again later.</p>')\n\t}\n}\n\n//Display the error message if data isn't returned properly\nvar bin_alertError = () => {\n    bin_logIntRun()\n    \n\tconst channel = $('input[name=\"channel\"]')[0].value\n\n    if (channel === 'Service' || channel === 'Forms') {\n\t\t$('#bin-table-content').empty().append('<p>Bin schedule is not available at the moment. Please try again later.</p>')\n\t}\n}\n\nvar bin_hideDocument = () => {\n    $('#bin-table-images').hide()\n    $('#bin-table-content').show()\n}\n\nvar bin_displayDocument = (documentIDs, data) => {\n    let html = '<div id=\"bin-table-images\" ><a onclick=\"bin_hideDocument()\">Close image</a>'\n    \n    for (const i in documentIDs) {\n        const id = documentIDs[i]\n        \n        html += '<img class=\"bin-image\" src=\"data:image/png;base64,' + data[id].response.data[0].Document + '\" alt=\"' + data[id].response.data[0].name + '\" />'\n    }\n    \n    html += '</div>'\n    \n    $('#bin-table-content').after(html)\n    $('#bin-table-content').hide()\n}\n\nvar bin_checkDocumentData = (documentIDs, data) => {\n    let allDone = true\n    \n    for (const i in documentIDs) {\n        const id = documentIDs[i]\n\n        if (!data[id].response.hasRan) {\n            allDone = false\n            return\n        }\n        \n        if (!data[id].response.success) {\n            allDone = false\n            \n            alert(\"Cannot download the image at the moment. Please try again later.\");\n            \n            return\n        } else {\n        }\n    }\n    \n    if (allDone) {\n        bin_displayDocument(documentIDs, data)\n    }\n}\n\nvar bin_getImages = (documentIDs) => {\n    documentIDs = documentIDs.toString().split(',');\n    \n    payload_template = {\n        \"AuthenticateResponse\": {\n\t\t\t\"name\": \"AuthenticateResponse\",\n\t\t\t\"value\": bin_AuthenticateResponse\n\t\t},\n\t\t\"DocumentID\": {\n\t\t\t\"name\": \"DocumentID\",\n\t\t\t\"value\": ''\n\t\t}\n    }\n    \n    data = {}\n    \n    for (const i in documentIDs) {\n        const id = documentIDs[i]\n        \n        data[id] = {\n            payload: {\n                \"AuthenticateResponse\": {\n        \t\t\t\"name\": \"AuthenticateResponse\",\n        \t\t\t\"value\": bin_AuthenticateResponse\n        \t\t},\n        \t\t\"DocumentID\": {\n        \t\t\t\"name\": \"DocumentID\",\n        \t\t\t\"value\": id\n        \t\t}\n            },\n            response: {\n        \t    hasRan: false,\n        \t    success: false,\n        \t    data: ''\n        \t}\n        }\n    }\n    \n    for (const i in documentIDs) {\n        const id = documentIDs[i]\n\n        bin_runLookup('6698f65d9079b', data[id].payload).then((response) => {\n    \t    bin_cacheIntRun('Bartec - binsubform - Premises_Events_Documents_Get')\n    \t    data[id].response = response\n    \t\tbin_checkDocumentData(documentIDs, data)\n    \t})\n    }\n}\n\nvar bin_displayResults = (sortedResults, round, assisted, exceptions, collection_location, attributes) => {\n    \n\tvar formatDate = (date) => {\n\t\tvar d = new Date(date),\n\t\t\tmonth = '' + (d.getMonth() + 1),\n\t\t\tday = '' + d.getDate(),\n\t\t\tyear = d.getFullYear();\n\n\t\tif (month.length < 2)\n\t\t\tmonth = '0' + month;\n\t\tif (day.length < 2)\n\t\t\tday = '0' + day;\n\n\t\treturn [year, month, day].join('-');\n\t}\n\n\tvar channel = $('input[name=\"channel\"]')[0].value\n\n\tvar options = {\n\t\tweekday: 'long',\n\t\tyear: 'numeric',\n\t\tmonth: 'long',\n\t\tday: 'numeric'\n\t}\n\t\n\tvar tableHTML = \"<table>\"\n\ttableHTML += \"<tr><th>Service</th><th>Round</th><th>Calendar</th><th>Last collection</th><th>Next collection</th><th>Assisted</th><th>Street complete</th><th>Resolution Code</th></tr>\"\n\n\tfor (let service in sortedResults) {\n\t\tlet lastCollection = ''\n\t\tlet nextCollection = ''\n\t\tlet nextCollectionRound = ''\n\t\tlet roundLabel = round.day + '-' + round.letter\n\t\tlet resolution = ''\n\t\tlet streetCompleted = ''\n\t\tlet serviceName = ''\n\t\tlet resolution_display = ''\n\t\t\n\t\tif (service.trim() == 'Domestic') {\n\t\t    serviceName = 'domestic'\n    \t\ttry {\n        \t\t$('input[name=\"domesticRound\"]')[0].value = roundLabel\n        \t\t$('input[name=\"domesticRound\"]').trigger('input')\n            } catch (error) {\n                console.error(error)\n            }\n\t\t} else if (service.trim() == 'Recycling') {\n\t\t    serviceName = 'recycle'\n    \t\ttry {\n        \t\t$('input[name=\"recyclingRound\"]')[0].value = roundLabel\n        \t\t$('input[name=\"recyclingRound\"]').trigger('input')\n            } catch (error) {\n                console.error(error)\n            }\n\t\t} else if (service.trim() == 'Garden') {\n\t\t    serviceName = 'garden'\n    \t\ttry {\n        \t\t$('input[name=\"gardenRound\"]')[0].value = roundLabel\n        \t\t$('input[name=\"gardenRound\"]').trigger('input')\n            } catch (error) {\n                console.error(error)\n            }\n\t\t    roundLabel = round.dayGarden + '-' + round.letterGarden\n\t\t} else if (service.trim() == 'Food') {\n\t\t    serviceName = 'food'\n\t\t}\n\t\t\n\t\tif (sortedResults[service].hasOwnProperty('lastCollection')) {\n\t\t\tlastCollection = new Date(sortedResults[service].lastCollection.date).toLocaleDateString(undefined, options)\n\t\t\tstreetCompleted = sortedResults[service].lastCollection.streetCompleted\n\n\t\t\tif (sortedResults[service].lastCollection.hasOwnProperty('resolution')) {\n\t\t\t\tresolution = sortedResults[service].lastCollection.resolution\n\t\t\t\t\n\t\t\t\tresolution_display = sortedResults[service].lastCollection.resolution\n\t\t\t\t\n\t\t\t\tif (sortedResults[service].lastCollection.documentIDs.length > 0) {\n\t\t\t\t    resolution_display = '<a href=\"#\" onclick=\"bin_getImages(' + sortedResults[service].lastCollection.documentIDs.join(',') + '); return false;\">' + resolution + '</a>'\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\t\n\t\tif (sortedResults[service].hasOwnProperty('nextCollection')) {\n\t\t\tnextCollection = new Date(sortedResults[service].nextCollection.date).toLocaleDateString(undefined, options)\n\t\t\tnextCollectionRound = sortedResults[service].nextCollection.round\n\t\t}\n\t\t\n\t\tif (service.trim() == 'Garden' && nextCollection < new Date(2024, 1, 25)) {\n\t\t    nextCollection = ''\n\t\t}\n\t\t\n        if (serviceName == 'domestic') {\n    \t\ttry {\n        \t\t$('input[name=\"domesticRound\"]')[1].value = roundLabel\n        \t\t$('input[name=\"domesticRound\"]').trigger('input')\n            } catch (error) {\n                console.error(error)\n            }\n        } else if (serviceName == 'recycle') {\n    \t\ttry {\n        \t\t$('input[name=\"recyclingRound\"]')[0].value = roundLabel\n        \t\t$('input[name=\"recyclingRound\"]').trigger('input')\n            } catch (error) {\n                console.error(error)\n            }\n\t\t} else if (serviceName == 'garden') {\n    \t\ttry {\n        \t\t$('input[name=\"gardenRound\"]')[1].value = roundLabel\n        \t\t$('input[name=\"gardenRound\"]').trigger('input')\n            } catch (error) {\n                console.error(error)\n            }\n\t\t}\n\t\t\n\t\tcollection_location_text = 'No'\n\n\t\ttableHTML += '<tr><td>' + service + '</td><td>' + nextCollectionRound + ' - ' + roundLabel + '</td><td>' + sortedResults[service].calendar + '</td><td>' + lastCollection + '</td><td>' + nextCollection + '</td><td>' + assisted + '</td><td>' + streetCompleted + '</td><td>' + resolution_display + '</td></tr>'\n\t\t\n\t\ttry {\n    \t\t$('input[name=\"' + serviceName + 'StreetCompleteJS\"]')[0].value = streetCompleted\n    \t\t$('input[name=\"' + serviceName + 'StreetCompleteJS\"]').trigger('input')\n        } catch (error) {\n            console.error(error)\n        }\n\t\ttry {\n    \t\t$('input[name=\"' + serviceName + 'StateNameJS\"]')[0].value = resolution\n    \t\t$('input[name=\"' + serviceName + 'StateNameJS\"]').trigger('input')\n        } catch (error) {\n            console.error(error)\n        }\n\t\ttry {\n    \t\t$('input[name=\"' + serviceName + 'NextCollection\"]')[0].value = formatDate(sortedResults[service].nextCollection.date)\n    \t\t$('input[name=\"' + serviceName + 'NextCollection\"]').trigger('input')\n        } catch (error) {\n            console.error(error)\n        }\n\t\ttry {\n    \t\t$('input[name=\"' + serviceName + 'Round\"]')[0].value = nextCollectionRound\n    \t\t$('input[name=\"' + serviceName + 'Round\"]').trigger('input')\n        } catch (error) {\n            console.error(error)\n        }\n\t\ttry {\n    \t\t$('input[name=\"' + serviceName + 'LastCollection\"]')[0].value = formatDate(sortedResults[service].lastCollection.date)\n    \t\t$('input[name=\"' + serviceName + 'LastCollection\"]').trigger('input')\n        } catch (error) {\n            console.error(error)\n        }\n\t\ttry {\n    \t\t$('input[name=\"' + serviceName + 'RoundName\"]')[0].value = roundLabel\n    \t\t$('input[name=\"' + serviceName + 'RoundName\"]').trigger('input')\n        } catch (error) {\n            console.error(error)\n        }\n\t}\n\n\ttableHTML += '</table>'\n\t\n\t\n\t\n\tif (collection_location === true) {\n\t    tableHTML += '<p style=\"padding-top: 15px; font-size: large;\"><strong>This property has an agreed collection point arranged by CWR</strong></p>'\n\t}\n\t\n\t\n\t\n\ttry {\n        $('input[name=\"exception\"]')[0].value = exceptions.join()\n        $('input[name=\"exception\"]').trigger('input')\n    } catch (error) {\n        console.error(error)\n    }\n\n\ttry {\n\t\t$('input[name=\"assisted\"]')[0].value = assisted\n\t\t$('input[name=\"assisted\"]').trigger('input')\n    } catch (error) {\n        console.error(error)\n    }\n    \n\ttry {\n\t\t$('input[name=\"roundName\"]')[0].value = round.day + ' ' + round.letter\n\t\t$('input[name=\"roundName\"]').trigger('input')\n    } catch (error) {\n        console.error(error)\n    }\n    \n\ttry {\n\t\t$('input[name=\"attributes\"]')[0].value = attributes.join()\n\t\t$('input[name=\"attributes\"]').trigger('input')\n    } catch (error) {\n        console.error(error)\n    }\n    \n    //for domestic permiserv permits\n\ttry {\n\t\t$('input[name=\"permiservCollectionDay\"]')[0].value = round.day.toUpperCase()\n\t\t$('input[name=\"permiservCollectionDay\"]').trigger('input')\n    } catch (error) {\n        console.error(error)\n    }\n\n    if (channel === 'Service' || channel === 'Forms') {\n\t\t$('#bin-table-content').empty().append(tableHTML)\n\t}\n}\n\n//goes through the data returned from each integration and finds the relevant data\nvar bin_sortResults = (featuresScheduleGetResponse, jobsGetResponse, premisesAttributeGetResponse, premisesEventsGetResponse, premisesEventsGetDocumentResponse) => {\n\t//converts the date into yyyy-mm-dd format\n\tvar formatDate = (date) => {\n\t\tvar d = new Date(date),\n\t\t\tmonth = '' + (d.getMonth() + 1),\n\t\t\tday = '' + d.getDate(),\n\t\t\tyear = d.getFullYear();\n\n\t\tif (month.length < 2)\n\t\t\tmonth = '0' + month;\n\t\tif (day.length < 2)\n\t\t\tday = '0' + day;\n\n\t\treturn [year, month, day].join('-');\n\t}\n\n\t//gets the most common value in an array\n\tvar mode = (arr) => {\n\t\treturn arr.sort((a, b) =>\n\t\t\tarr.filter(v => v === a).length -\n\t\t\tarr.filter(v => v === b).length\n\t\t).pop();\n\t}\n\n\n\tlet results = {}\n\tlet exceptionRounds = ['EastTwin08','WestTwin12']\n\tlet compareTasks = false\n\n\t//add each waste container service into the results object\n\tfor (let item in featuresScheduleGetResponse) {\n\t\tif (featuresScheduleGetResponse[item].type === 'WASTE CONTAINER') {\n\n\t\t\tvar currentService = featuresScheduleGetResponse[item]\n            \n            if (exceptionRounds.includes(currentService.Round)) {\n                compareTasks = true\n            }\n\n\t\t\t//Add service if not exists\n\t\t\tif (!results.hasOwnProperty(currentService.service)) {\n\t\t\t\tresults[currentService.service] = {\n\t\t\t\t\tservices: [],\n\t\t\t\t\tcalendar: featuresScheduleGetResponse[item].calendar\n\t\t\t\t}\n\t\t\t}\n\n\t\t\t//Add round type if not exists or add the round to existing round type\n\t\t\tif (!results[currentService.service].services.some(e => e.name === currentService.serviceType)) {\n\t\t\t\tresults[currentService.service].services.push({\n\t\t\t\t\tname: currentService.serviceType,\n\t\t\t\t\trounds: [currentService.Round]\n\t\t\t\t})\n\t\t\t} else if (results[currentService.service].services.some(e => e.name === currentService.serviceType)) {\n\t\t\t\tfor (let i in results[currentService.service].services) {\n\t\t\t\t\tif (results[currentService.service].services[i].name === currentService.serviceType) {\n\t\t\t\t\t\tresults[currentService.service].services[i].rounds.push(currentService.Round)\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\n\t\t}\n\t}\n\n\t//holds the weekdays of each collection\n    var collectionDays = {}\n    collectionDays['garden'] = []\n    collectionDays['standard'] = []\n\n\tlet today = new Date()\n\ttoday.setHours(0, 0, 0, 0)\n\n\n\t//add each jobs into the appropriate section in the result object\n\tfor (let i in results) {\n\n\t\tfor (a in results[i].services) {\n\t\t\tvar type = results[i].services[a].name\n\n\t\t\tfor (b in results[i].services[a].rounds) {\n\t\t\t\tvar round = results[i].services[a].rounds[b]\n\t\t\t\t\n\t\t\t\tfor (c in jobsGetResponse) {\n\n\t\t\t\t\t//checks if the current job matches the current round or current task name\n\t\t\t\t\tif ((jobsGetResponse[c].round.includes(round) && !compareTasks) || (jobsGetResponse[c].taskName ===type  && compareTasks)) {\n\t\t\t\t\t\tvar currentJobDate = new Date(formatDate(jobsGetResponse[c].collectionDateTime))\n\t\t\t\t\t\t\n\t\t\t\t\t\t//christmas special\n                        if (currentJobDate.getFullYear() === 2024 && currentJobDate.getMonth() === 11) {\n                            if (currentJobDate.getDate() === 25) {\n                                currentJobDate.setDate(21);\n                            } else if (currentJobDate.getDate() === 26) {\n                                currentJobDate.setDate(28);\n                            }\n                        }\n                        if (currentJobDate.getFullYear() === 2025 && currentJobDate.getMonth() === 0) {\n                            if (currentJobDate.getDate() === 1) {\n                                currentJobDate.setDate(4);\n                            }\n                        }\n\t\t\t\t\t\t//sets the next collection date\n\t\t\t\t\t\tif (currentJobDate > today) {\n\t\t\t\t\t\t\tif (!results[i].hasOwnProperty('nextCollection') || results[i].nextCollection.date > currentJobDate) {\n\t\t\t\t\t\t\t\tresults[i].nextCollection = {}\n\t\t\t\t\t\t\t\tresults[i].nextCollection.date = currentJobDate\n\t\t\t\t\t\t\t\tresults[i].nextCollection.round = round\n\t\t\t\t\t\t\t\tresults[i].nextCollection.id = jobsGetResponse[c].ID\n\t\t\t\t\t\t\t}\n\n                        \n                            if(i != 'Garden') {\n                                collectionDays['standard'].push(currentJobDate.getDay())\n                            } else {\n                                collectionDays['garden'].push(currentJobDate.getDay())\n                            }\n\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tif (!results[i].hasOwnProperty('lastCollection') || results[i].lastCollection.date < currentJobDate) {\n\t\t\t\t\t\t\t\tresults[i].lastCollection = {}\n\t\t\t\t\t\t\t\tresults[i].lastCollection.date = currentJobDate\n\t\t\t\t\t\t\t\tresults[i].lastCollection.fullRound = jobsGetResponse[c].round\n\t\t\t\t\t\t\t\tresults[i].lastCollection.streetCompleted = jobsGetResponse[c].streetCompleted\n\t\t\t\t\t\t\t\tresults[i].lastCollection.id = jobsGetResponse[c].ID\n\t\t\t\t\t\t\t\tresults[i].lastCollection.documentIDs = []\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\n\t\t\t\t\t}\n\t\t\t\t}\n\n\t\t\t}\n\t\t}\n\t}\n\n    //Get the resolution for the last collection for each service\n    if (premisesEventsGetResponse != '') {\n    \tfor (let i in results) {\n    \t\tif (results[i].hasOwnProperty('lastCollection')) {\n    \t\t\tfor (a in premisesEventsGetResponse) {\n    \t\t\t\tif (premisesEventsGetResponse[a].WorkPackName === results[i].lastCollection.fullRound) {\n    \t\t\t\t\tresults[i].lastCollection.resolution = premisesEventsGetResponse[a].EventTypeResolution\n    \t\t\t\t\tif (premisesEventsGetResponse[a].EventSubTypeResolution != '') {\n    \t\t\t\t\t    results[i].lastCollection.resolution += ', ' + premisesEventsGetResponse[a].EventSubTypeResolution\n    \t\t\t\t\t}\n    \t\t\t\t\t\n    \t\t\t\t\tif (premisesEventsGetResponse[a].DocumentIDs != '') {\n                            for (b in premisesEventsGetDocumentResponse) {\n                                if (premisesEventsGetResponse[a].DocumentIDs.includes(premisesEventsGetDocumentResponse[b].DocumentID)) {\n                                    results[i].lastCollection.documentIDs.push(premisesEventsGetDocumentResponse[b].DocumentID)\n                                }\n                            }\n    \t\t\t\t\t}\n    \t\t\t\t\t\n    \t\t\t\t\tbreak\n    \t\t\t\t}\n    \t\t\t}\n    \t\t}\n    \t}\n    }\n\n\n\tlet assisted = 'No'\n\tlet roundLetter = ''\n\tlet roundLetterGarden = ''\n\tlet roundLetterGardenFound = false\n\tlet exceptions = []\n\tlet collection_location = false\n\tlet attributes = []\n\t\n\n\t//go through the attributes\n\tfor (let i in premisesAttributeGetResponse) {\n\t\tif (premisesAttributeGetResponse[i].Name === 'ASSISTED COLLECTION') {\n\t\t\tassisted = 'Yes'\n\t\t} else if (premisesAttributeGetResponse[i].Name.includes('WEEK')) {\n\t\t\troundLetter = premisesAttributeGetResponse[i].Name.replace('WEEK ', '')\n\t\t} else if (premisesAttributeGetResponse[i].Name.includes('GARDEN')) {\n\t\t\troundLetterGarden = premisesAttributeGetResponse[i].Name.replace('GARDEN ', '')\n\t\t\troundLetterGardenFound = true\n\t\t} else if (premisesAttributeGetResponse[i].Name === 'Box Service') {\n\t\t    exceptions.push(\"Box Service\")\n\t\t} else if (premisesAttributeGetResponse[i].Name === 'Black Bag Service') {\n\t\t    exceptions.push(\"Black Bag Service\")\n\t\t} else if (premisesAttributeGetResponse[i].Name === 'Collection Location') {\n\t\t    collection_location = true\n\t\t}\n\t\tattributes.push(premisesAttributeGetResponse[i].Name)\n\t}\n\t\n\tif (!roundLetterGardenFound) {\n\t    roundLetterGarden = roundLetter\n\t}\n\t\n\tif (!exceptions.includes(\"Box Service\")) {\n\t    exceptions.push(\"Recycling Bin\")\n\t}\n\tif (!exceptions.includes(\"Black Bag Service\")) {\n\t    exceptions.push(\"Domestic Bin\")\n\t}\n\n\tconst weekdayList = [\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\"]\n\n    var roundObj = {\n        day: weekdayList[mode(collectionDays['standard'])],\n        dayGarden: weekdayList[mode(collectionDays['garden'])],\n        letter: roundLetter,\n        letterGarden: roundLetterGarden\n    }\n    \n    /*\n\t//now get the actual collection date because the collectionDateTime is sometimes inaccurate... honestly\n    async function processResults(results) {\n        return new Promise(async (resolve) => {\n            for (let service in results) {\n                if (results[service].hasOwnProperty('lastCollection')) {\n                    results[service].lastCollection = await getExpectedDate(results[service].lastCollection);\n                }\n                if (results[service].hasOwnProperty('nextCollection')) {\n                    results[service].nextCollection = await getExpectedDate(results[service].nextCollection);\n                }\n            }\n    \n            resolve(results);\n        });\n    }\n    \n    \n    async function getExpectedDate(collectionDateObj) {\n        const bin_payload = {\n            \"JobID\": {\n                \"name\": \"JobID\",\n                \"value\": collectionDateObj.id\n            },\n            \"AuthenticateResponse\": {\n                \"name\": \"AuthenticateResponse\",\n                \"value\": bin_AuthenticateResponse\n            }\n        };\n    \n        try {\n            const response = await bin_runLookup('658194703e7f8', bin_payload);\n            bin_cacheIntRun('Bartec - binsubform - Jobs_Detail_Get');\n    \n            if (response.success) {\n                collectionDateObj.expectedDate = new Date(formatDate(response.data[0].ExpectedStart));\n            } else {\n                collectionDateObj.expectedDate = collectionDateObj.date;\n            }\n    \n            return collectionDateObj;\n        } catch (error) {\n            console.error(\"Error in getExpectedDate:\", error);\n            return collectionDateObj;\n        }\n    }\n    \n    processResults(results).then(updatedResults => {\n            bin_logIntRun()\n            \n            bin_displayResults(results, roundObj, assisted, exceptions)\n    })\n    */\n    debugger\n    bin_logIntRun()\n    bin_displayResults(results, roundObj, assisted, exceptions, collection_location, attributes)\n}\n\n//checks if data has returned from all integration before working on them\nvar bin_checkData = (response1, response2, response3, response4, response5) => {\n\tif (response1.hasRan && response2.hasRan && response3.hasRan && response4.hasRan && response5.hasRan) {\n\t    if (response1.success && response2.success && response3.success) {\n\t        bin_sortResults(response1.data, response2.data, response3.data, response4.data, response5.data)\n\t    } else {\n\t        bin_displayError()\n\t    }\n\t}\n}\n\n//runs all the relevant integration to retreive the data\nvar bin_getCollectionInfo = () => {\n\tbin_payload = {\n\t\t\"UPRN\": {\n\t\t\t\"name\": \"UPRN\",\n\t\t\t\"value\": bin_UPRN\n\t\t},\n\t\t\"AuthenticateResponse\": {\n\t\t\t\"name\": \"AuthenticateResponse\",\n\t\t\t\"value\": bin_AuthenticateResponse\n\t\t},\n\t\t\"postcode\": {\n\t\t\t\"name\": \"postcode\",\n\t\t\t\"value\": bin_postcode\n\t\t}\n\t}\n\t\n\tconst template = {\n\t    hasRan: false,\n\t    success: false,\n\t    data: ''\n\t}\n\t\n    let response1 = Object.create(template)\n    let response2 = Object.create(template)\n    let response3 = Object.create(template)\n    let response4 = Object.create(template)\n    let response5 = Object.create(template)\n\n\t//run each integration and check if all the data is returned\n\tbin_runLookup('6101d1a29ba09', bin_payload).then((response) => {\n\t    bin_cacheIntRun('Bartec - binsubform - Features_Schedules_Get')\n\t    response1 = response\n\t\tbin_checkData(response1, response2, response3, response4, response5)\n\t})\n\tbin_runLookup('6101d23110243', bin_payload).then((response) => {\n\t    bin_cacheIntRun('Bartec - binsubform - Jobs_Get')\n\t    response2 = response\n\t\tbin_checkData(response1, response2, response3, response4, response5)\n\t})\n\tbin_runLookup('6101d1ec57644', bin_payload).then((response) => {\n\t    bin_cacheIntRun('Bartec - binsubform - Premises_Attributes_Get')\n\t    response3 = response\n\t\tbin_checkData(response1, response2, response3, response4, response5)\n\t})\n\tbin_runLookup('614c7ae933be1', bin_payload).then((response) => {\n\t    bin_cacheIntRun('Bartec - binsubform - Premises_Events_Get')\n\t    response4 = response\n\t\tbin_checkData(response1, response2, response3, response4, response5)\n\t})\n\tbin_runLookup('6698f74f0b57a', bin_payload).then((response) => {\n\t    bin_cacheIntRun('Bartec - binsubform - Premises_Events_Get - documents')\n\t    response5 = response\n\t\tbin_checkData(response1, response2, response3, response4, response5)\n\t})\n}\n\nvar bin_getPostcode = () => {\n\tbin_payload = {\n\t\t\"Choose_Address\": {\n\t\t\t\"name\": \"Choose_Address\",\n\t\t\t\"value\": bin_UPRN\n\t\t}\n\t}\n\t\n\tbin_runLookup('580f22042a39a', bin_payload).then((response) => {\n        if (response.success) {\n            bin_postcode = response.data[0].postcode\n\t\t    bin_getCollectionInfo()\n        } else {\n            bin_displayError()\n        }\n\t})\n}\n\n//checks and gets the authentication token\nvar bin_getAuthenticateResponse = () => {\n\tif (bin_AuthenticateResponse == '') {\n\t\tbin_runLookup('609b918c7dd6d').then((response) => {\n\t\t\tbin_cacheIntRun('Bartec - get authenticate token')\n\t\t\t\n            if (response.success) {\n                bin_AuthenticateResponse = response.data[0].AuthenticateResponse\n\t\t\t    bin_getPostcode()\n            } else {\n                bin_displayError()\n            }\n\t\t})\n\t} else {\n\t\tbin_getPostcode()\n\t}\n}\n\n//runs when the binUPRN token changes\n$('input[name=\"binUPRN\"]').change(() => {\n    \n\tif ($('input[name=\"binUPRN\"]')[0].value !== '' && $('input[name=\"binUPRN\"]')[0].value !== bin_UPRN) {\n\t    \n\t\tbin_UPRN = $('input[name=\"binUPRN\"]')[0].value\n\t\tconst channel = $('input[name=\"channel\"]')[0].value\n\n\t\tif (channel === 'Service' || channel === 'Forms') {\n\t\t\t$('#bin-table-content').empty().append('<p>Retrieving information...</p>')\n\t\t}\n\n\t\tif (bin_sessions == '') {\n\t\t\tbin_retrieveSessionId.then((value) => {\n\t\t\t\tbin_sessions = value\n\t\t\t\tbin_getAuthenticateResponse()\n\t\t\t})\n\t\t} else {\n\t\t\tbin_getAuthenticateResponse()\n\t\t}\n\t}\n})\n\nvar bin_randoms = randomString(13);\nvar bin_sessions = ''\nvar bin_intRunCache = []\n\nbin_retrieveSessionId.then((value) => {\n\tbin_sessions = value\n})\n\nvar bin_payload = {}\nvar bin_AuthenticateResponse = ''\nvar bin_lookupStatus = true\n\nvar bin_UPRN = ''\nvar bin_postcode = ''\n</script>",
+              "extensions": {
+                "achieve": {
+                  "type": "html",
+                  "sourceName": "html1"
+                }
+              }
             },
             {
               "key": "channel_2",
@@ -132,6 +189,12 @@
               "defaultValue": "{product}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "channel"
+                }
               }
             },
             {
@@ -144,6 +207,12 @@
               "defaultValue": "{parent_form_name}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "formName"
+                }
               }
             },
             {
@@ -156,6 +225,12 @@
               "defaultValue": "{process_name}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "processName"
+                }
               }
             },
             {
@@ -168,6 +243,12 @@
               "defaultValue": "{process_id}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "processID"
+                }
               }
             },
             {
@@ -180,6 +261,12 @@
               "defaultValue": "{reference}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "caseReference"
+                }
               }
             },
             {
@@ -192,6 +279,12 @@
               "defaultValue": "{UPRN}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "binUPRN"
+                }
               }
             },
             {
@@ -203,6 +296,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "domesticLastCollection"
+                }
               }
             },
             {
@@ -215,6 +314,12 @@
               "defaultValue": "{domesticLastCollection}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "datetime",
+                  "sourceName": "domesticLastCollectionUpdated"
+                }
               }
             },
             {
@@ -226,6 +331,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "gardenLastCollection"
+                }
               }
             },
             {
@@ -238,6 +349,12 @@
               "defaultValue": "{gardenLastCollection}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "datetime",
+                  "sourceName": "gardenLastCollectionUpdated"
+                }
               }
             },
             {
@@ -249,6 +366,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "recycleLastCollection"
+                }
               }
             },
             {
@@ -261,6 +384,12 @@
               "defaultValue": "{recycleLastCollection}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "datetime",
+                  "sourceName": "recycleLastCollectionUpdated"
+                }
               }
             },
             {
@@ -272,6 +401,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "domesticNextCollection"
+                }
               }
             },
             {
@@ -284,6 +419,12 @@
               "defaultValue": "{domesticNextCollection}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "datetime",
+                  "sourceName": "domesticNextCollectionUpdated"
+                }
               }
             },
             {
@@ -295,6 +436,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "recycleStateNameJS"
+                }
               }
             },
             {
@@ -307,6 +454,12 @@
               "defaultValue": "{recycleStateNameJS}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "recycleStateName"
+                }
               }
             },
             {
@@ -318,6 +471,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "gardenNextCollection"
+                }
               }
             },
             {
@@ -330,6 +489,12 @@
               "defaultValue": "{gardenNextCollection}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "datetime",
+                  "sourceName": "gardenNextCollectionUpdated"
+                }
               }
             },
             {
@@ -341,6 +506,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "recycleNextCollection"
+                }
               }
             },
             {
@@ -353,6 +524,12 @@
               "defaultValue": "{recycleNextCollection}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "datetime",
+                  "sourceName": "recycleNextCollectionUpdated"
+                }
               }
             },
             {
@@ -364,6 +541,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "domesticStateNameJS"
+                }
               }
             },
             {
@@ -376,6 +559,12 @@
               "defaultValue": "{domesticStateNameJS}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "domesticStateName"
+                }
               }
             },
             {
@@ -387,6 +576,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "gardenStateNameJS"
+                }
               }
             },
             {
@@ -399,6 +594,12 @@
               "defaultValue": "{gardenStateNameJS}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "gardenStateName"
+                }
               }
             },
             {
@@ -410,6 +611,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "taskResolution"
+                }
               }
             },
             {
@@ -421,6 +628,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "roundName"
+                }
               }
             },
             {
@@ -432,6 +645,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "domesticRound"
+                }
               }
             },
             {
@@ -443,6 +662,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "domesticRoundName"
+                }
               }
             },
             {
@@ -454,6 +679,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "gardenRound"
+                }
               }
             },
             {
@@ -465,6 +696,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "gardenRoundName"
+                }
               }
             },
             {
@@ -476,6 +713,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "recycleRound"
+                }
               }
             },
             {
@@ -487,6 +730,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "recycleRoundName"
+                }
               }
             },
             {
@@ -498,6 +747,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "domesticStreetCompleteJS"
+                }
               }
             },
             {
@@ -510,6 +765,12 @@
               "defaultValue": "{domesticStreetCompleteJS}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "domesticStreetComplete"
+                }
               }
             },
             {
@@ -521,6 +782,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "gardenStreetCompleteJS"
+                }
               }
             },
             {
@@ -533,6 +800,12 @@
               "defaultValue": "{gardenStreetCompleteJS}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "gardenStreetComplete"
+                }
               }
             },
             {
@@ -544,6 +817,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "recycleStreetCompleteJS"
+                }
               }
             },
             {
@@ -556,6 +835,12 @@
               "defaultValue": "{recycleStreetCompleteJS}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "recycleStreetComplete"
+                }
               }
             },
             {
@@ -568,6 +853,12 @@
               "defaultValue": "{domesticRound}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "domRound1"
+                }
               }
             },
             {
@@ -579,6 +870,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "foodLastCollection"
+                }
               }
             },
             {
@@ -591,6 +888,12 @@
               "defaultValue": "{foodLastCollection}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "datetime",
+                  "sourceName": "foodLastCollectionUpdated"
+                }
               }
             },
             {
@@ -602,6 +905,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "foodNextCollection"
+                }
               }
             },
             {
@@ -614,6 +923,12 @@
               "defaultValue": "{foodNextCollection}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "datetime",
+                  "sourceName": "foodNextCollectionUpdated"
+                }
               }
             },
             {
@@ -625,6 +940,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "foodStateNameJS"
+                }
               }
             },
             {
@@ -637,6 +958,12 @@
               "defaultValue": "{foodStateNameJS}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "foodStateName"
+                }
               }
             },
             {
@@ -648,6 +975,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "foodRound"
+                }
               }
             },
             {
@@ -660,6 +993,12 @@
               "defaultValue": "{roundName}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "foodRoundName"
+                }
               }
             },
             {
@@ -671,6 +1010,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "foodStreetCompleteJS"
+                }
               }
             },
             {
@@ -683,6 +1028,12 @@
               "defaultValue": "{foodStreetCompleteJS}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "foodStreetComplete"
+                }
               }
             },
             {
@@ -694,6 +1045,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "assisted"
+                }
               }
             },
             {
@@ -706,9 +1063,21 @@
               "defaultValue": "{assisted}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "assisted2"
+                }
               }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "binInfo"
+            }
+          }
         },
         {
           "key": "BinRepair",
@@ -730,14 +1099,26 @@
               "value": "No",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "BinRepair"
+            }
+          }
         },
         {
           "key": "statictext311",
           "type": "static",
           "label": "staticText 3",
           "visibleWhen": "contains(BinRepair, 'Yes', true)",
-          "content": "<div>\n<table border=\"6\" cellpadding=\"25px\" style=\"border-collapse: collapse; width: 100%; background-color: #f1f3fa; border-color: #c34d03; border-style: hidden;\">\n<tbody>\n<tr>\n<td style=\"width: 100%; padding: 15px;\">\n<p><span style=\"font-size: 12pt;\">The cost of your repair will be deducted from the cost of a new bin.</span></p>\n<p><span style=\"font-size: 12pt;\">Please provide us with your reference number (this starts with WMR) from your repair request. If you provided us with your email we would have sent this to you.</span></p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<p></p>"
+          "content": "<div>\n<table border=\"6\" cellpadding=\"25px\" style=\"border-collapse: collapse; width: 100%; background-color: #f1f3fa; border-color: #c34d03; border-style: hidden;\">\n<tbody>\n<tr>\n<td style=\"width: 100%; padding: 15px;\">\n<p><span style=\"font-size: 12pt;\">The cost of your repair will be deducted from the cost of a new bin.</span></p>\n<p><span style=\"font-size: 12pt;\">Please provide us with your reference number (this starts with WMR) from your repair request. If you provided us with your email we would have sent this to you.</span></p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<p></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext311"
+            }
+          }
         },
         {
           "key": "WMRRefNum",
@@ -749,6 +1130,12 @@
           "layout": {
             "width": "15",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "WMRRefNum"
+            }
           }
         },
         {
@@ -760,6 +1147,13 @@
             "achieve": {
               "type": "autoLookup",
               "lookup": "668e5676c54a6",
+              "lookupCondition": "onDisplayInputChange",
+              "sourceName": "RepairDeducted"
+            }
+          },
+          "lookup": {
+            "source": "668e5676c54a6",
+            "parameters": {
               "lookupCondition": "onDisplayInputChange"
             }
           }
@@ -773,6 +1167,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "WMRRefNumDuplicate"
+            }
           }
         },
         {
@@ -784,6 +1184,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "validReference"
+            }
           }
         },
         {
@@ -795,6 +1201,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "RepairCodeUsed"
+            }
           }
         },
         {
@@ -807,6 +1219,12 @@
           "defaultValue": "0",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "discountAmount"
+            }
           }
         },
         {
@@ -819,6 +1237,12 @@
           "defaultValue": "if({BinRepair} is 'Yes' and {validReference} is 'True' and {RepairCodeUsed} is 'False',\n{discountAmount},\n0)",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "RepairCodeDiscount"
+            }
           }
         },
         {
@@ -826,21 +1250,39 @@
           "type": "static",
           "label": "staticText 2",
           "visibleWhen": "text(WMRRefNumDuplicate) != text('') and text(WMRRefNum) == text(WMRRefNumDuplicate) and text(validReference) == text('False')",
-          "content": "<div>\n<table border=\"6\" cellpadding=\"25px\" style=\"border-collapse: collapse; width: 100%; background-color: #f1f3fa; border-color: #c34d03; border-style: hidden;\">\n<tbody>\n<tr>\n<td style=\"width: 100%; padding: 15px;\">\n<p><span style=\"font-size: 12pt;\">We cannot find a case that matches that reference number. </span></p>\n<p><span style=\"font-size: 12pt;\">Please check again or continue with your order (you will not receive a discount).</span><span style=\"font-size: 12pt;\"></span></p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<p></p>"
+          "content": "<div>\n<table border=\"6\" cellpadding=\"25px\" style=\"border-collapse: collapse; width: 100%; background-color: #f1f3fa; border-color: #c34d03; border-style: hidden;\">\n<tbody>\n<tr>\n<td style=\"width: 100%; padding: 15px;\">\n<p><span style=\"font-size: 12pt;\">We cannot find a case that matches that reference number. </span></p>\n<p><span style=\"font-size: 12pt;\">Please check again or continue with your order (you will not receive a discount).</span><span style=\"font-size: 12pt;\"></span></p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<p></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext2"
+            }
+          }
         },
         {
           "key": "statictext6",
           "type": "static",
           "label": "staticText 6",
           "visibleWhen": "text(WMRRefNumDuplicate) != text('') and text(WMRRefNum) == text(WMRRefNumDuplicate) and text(validReference) == text('True') and text(RepairCodeUsed) == text('True')",
-          "content": "<div>\n<table border=\"6\" cellpadding=\"25px\" style=\"border-collapse: collapse; width: 100%; background-color: #f1f3fa; border-color: #c34d03; border-style: hidden;\">\n<tbody>\n<tr>\n<td style=\"width: 100%; padding: 15px;\">\n<p><span style=\"font-size: 16px;\">This reference number has already been used for a discount. Please check again or continue your order without a discount.</span></p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<p></p>"
+          "content": "<div>\n<table border=\"6\" cellpadding=\"25px\" style=\"border-collapse: collapse; width: 100%; background-color: #f1f3fa; border-color: #c34d03; border-style: hidden;\">\n<tbody>\n<tr>\n<td style=\"width: 100%; padding: 15px;\">\n<p><span style=\"font-size: 16px;\">This reference number has already been used for a discount. Please check again or continue your order without a discount.</span></p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<p></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext6"
+            }
+          }
         },
         {
           "key": "statictext7",
           "type": "static",
           "label": "staticText 7",
           "visibleWhen": "text(WMRRefNumDuplicate) != text('') and text(WMRRefNum) == text(WMRRefNumDuplicate) and text(validReference) == text('True') and text(RepairCodeUsed) == text('False')",
-          "content": "<div>\n<table border=\"6\" cellpadding=\"25px\" style=\"border-collapse: collapse; width: 100%; background-color: #f1f3fa; border-color: #c34d03; border-style: hidden;\">\n<tbody>\n<tr>\n<td style=\"width: 100%; padding: 15px;\">\n<p><span style=\"font-size: 16px;\">Your discount of &pound;{discountAmount} will be applied to your order. Please continue with your order.</span></p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<p></p>"
+          "content": "<div>\n<table border=\"6\" cellpadding=\"25px\" style=\"border-collapse: collapse; width: 100%; background-color: #f1f3fa; border-color: #c34d03; border-style: hidden;\">\n<tbody>\n<tr>\n<td style=\"width: 100%; padding: 15px;\">\n<p><span style=\"font-size: 16px;\">Your discount of &pound;{discountAmount} will be applied to your order. Please continue with your order.</span></p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<p></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext7"
+            }
+          }
         },
         {
           "key": "newBuild",
@@ -862,14 +1304,26 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "newBuild"
+            }
+          }
         },
         {
           "key": "statictext1",
           "type": "static",
           "label": "staticText 1",
           "visibleWhen": "text(newBuild) == text('yes')",
-          "content": "<p><span style=\"font-size: 12pt;\">Please note: providing incorrect information may prevent the delivery of the containers.</span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\">Please note: providing incorrect information may prevent the delivery of the containers.</span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext1"
+            }
+          }
         },
         {
           "key": "councilTax",
@@ -891,21 +1345,39 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "councilTax"
+            }
+          }
         },
         {
           "key": "statictext3",
           "type": "static",
           "label": "staticText 3",
           "visibleWhen": "text(councilTax) == text('no')",
-          "content": "<p><span style=\"font-size: 12pt;\">You need to register for Council Tax before you can order bins for the property. You also need to do this if you have changed address.</span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\">You need to register for Council Tax before you can order bins for the property. You also need to do this if you have changed address.</span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext3"
+            }
+          }
         },
         {
           "key": "statictext4",
           "type": "static",
           "label": "staticText 4",
           "visibleWhen": "text(newBuild) == text('no')",
-          "content": "<p><span style=\"font-size: 12pt;\">Please select which bins or lids you want to request or remove, then select '<strong>Add bin</strong>' to save the details. You can add a maximum of four rows.</span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\">Please select which bins or lids you want to request or remove, then select '<strong>Add bin</strong>' to save the details. You can add a maximum of four rows.</span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext4"
+            }
+          }
         },
         {
           "key": "binReason",
@@ -926,7 +1398,16 @@
           "extensions": {
             "achieve": {
               "lookup": "5e207083b110e",
-              "listSource": "lookup"
+              "listSource": "lookup",
+              "type": "select",
+              "sourceName": "binReason"
+            }
+          },
+          "lookup": {
+            "source": "5e207083b110e",
+            "parameters": {
+              "listSource": "lookup",
+              "lookupCondition": "onInputChange"
             }
           }
         },
@@ -940,6 +1421,12 @@
           "defaultValue": "{binReason:bartecCode}",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "binReasonBartec"
+            }
           }
         },
         {
@@ -951,6 +1438,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "exception"
+            }
           }
         },
         {
@@ -976,7 +1469,13 @@
               "value": "No",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "ctr"
+            }
+          }
         },
         {
           "key": "ctrReference",
@@ -996,6 +1495,12 @@
           "layout": {
             "width": "20",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "ctrReference"
+            }
           }
         },
         {
@@ -1018,7 +1523,8 @@
           },
           "extensions": {
             "achieve": {
-              "type": "upload"
+              "type": "upload",
+              "sourceName": "ctrDocument"
             }
           }
         },
@@ -1048,6 +1554,12 @@
               "defaultValue": "{product}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "channel"
+                }
               }
             },
             {
@@ -1060,6 +1572,12 @@
               "defaultValue": "{UPRN}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "uprn"
+                }
               }
             },
             {
@@ -1072,6 +1590,12 @@
               "defaultValue": "{collectionType}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "collectionTypeSub"
+                }
               }
             },
             {
@@ -1084,6 +1608,12 @@
               "defaultValue": "{binReason}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "reason"
+                }
               }
             },
             {
@@ -1096,6 +1626,12 @@
               "defaultValue": "{exception}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "subException"
+                }
               }
             },
             {
@@ -1103,14 +1639,26 @@
               "type": "static",
               "label": "staticText 3",
               "visibleWhen": "text(reason) == text('7')",
-              "content": "<p><span style=\"font-size: 12pt;\">If you wish to order containers for a new-build property, please contact 0300 123 7026.</span></p>"
+              "content": "<p><span style=\"font-size: 12pt;\">If you wish to order containers for a new-build property, please contact 0300 123 7026.</span></p>",
+              "extensions": {
+                "achieve": {
+                  "type": "staticText",
+                  "sourceName": "statictext3"
+                }
+              }
             },
             {
               "key": "statictext1_2",
               "type": "static",
               "label": "staticText 1",
               "visibleWhen": "text(reason) == text('8') or text(reason) == text('5')",
-              "content": "<p><span style=\"font-size: 12pt;\">Please note: bins to be repaired should be left available where your containers are collected from.</span></p>"
+              "content": "<p><span style=\"font-size: 12pt;\">Please note: bins to be repaired should be left available where your containers are collected from.</span></p>",
+              "extensions": {
+                "achieve": {
+                  "type": "staticText",
+                  "sourceName": "statictext1"
+                }
+              }
             },
             {
               "key": "type",
@@ -1128,7 +1676,16 @@
               "extensions": {
                 "achieve": {
                   "lookup": "5e2077b9d4f27",
-                  "listSource": "lookup"
+                  "listSource": "lookup",
+                  "type": "select",
+                  "sourceName": "type"
+                }
+              },
+              "lookup": {
+                "source": "5e2077b9d4f27",
+                "parameters": {
+                  "listSource": "lookup",
+                  "lookupCondition": "onDisplayInputChange"
                 }
               }
             },
@@ -1142,6 +1699,12 @@
               "defaultValue": "{type:bartecCode}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "typeBartec"
+                }
               }
             },
             {
@@ -1149,7 +1712,13 @@
               "type": "static",
               "label": "staticText 5",
               "visibleWhen": "text(reason) == text('1') and (text(type) == text('12') or text(type) == text('13'))",
-              "content": "<p><span style=\"font-size: 12pt;\">Please only order additional boxes if you have additional recycling on a weekly basis. Additional recycling can be placed in a suitable container for collection</span></p>"
+              "content": "<p><span style=\"font-size: 12pt;\">Please only order additional boxes if you have additional recycling on a weekly basis. Additional recycling can be placed in a suitable container for collection</span></p>",
+              "extensions": {
+                "achieve": {
+                  "type": "staticText",
+                  "sourceName": "statictext5"
+                }
+              }
             },
             {
               "key": "quantity",
@@ -1167,7 +1736,16 @@
               "extensions": {
                 "achieve": {
                   "lookup": "5e58e6839b247",
-                  "listSource": "lookup"
+                  "listSource": "lookup",
+                  "type": "select",
+                  "sourceName": "quantity"
+                }
+              },
+              "lookup": {
+                "source": "5e58e6839b247",
+                "parameters": {
+                  "listSource": "lookup",
+                  "lookupCondition": "onDisplayInputChange"
                 }
               }
             },
@@ -1181,6 +1759,12 @@
               "defaultValue": "if({reason} is '5','yes','no')",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "removeContainer"
+                }
               }
             },
             {
@@ -1188,7 +1772,13 @@
               "type": "static",
               "label": "staticText 2",
               "visibleWhen": "text(reason) == text('5')",
-              "content": "<p><span style=\"font-size: 12pt;\">Please place the damaged bin out for removal from today, if we are unable to remove a damaged bin a replacement may not be left.</span></p>"
+              "content": "<p><span style=\"font-size: 12pt;\">Please place the damaged bin out for removal from today, if we are unable to remove a damaged bin a replacement may not be left.</span></p>",
+              "extensions": {
+                "achieve": {
+                  "type": "staticText",
+                  "sourceName": "statictext2"
+                }
+              }
             },
             {
               "key": "damageDescription",
@@ -1200,6 +1790,12 @@
               "layout": {
                 "width": "20",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "textarea",
+                  "sourceName": "damageDescription"
+                }
               }
             },
             {
@@ -1212,6 +1808,12 @@
               "defaultValue": "if({reason} is '5',concat({type:display},' damage description: ',{damageDescription}),\n'')",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "damageText"
+                }
               }
             },
             {
@@ -1224,6 +1826,12 @@
               "defaultValue": "if({reason} is '8' or {replace} is 'Remove',2,1)",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "deliver"
+                }
               }
             },
             {
@@ -1236,6 +1844,12 @@
               "defaultValue": "if({removeContainer} is 'yes',concat({replace},'  ',{quantity},' ',{type:display}),\nif({type} is '1',concat({quantity},' ',{reason:display},' ',{type:display}),\n''))",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "removeText"
+                }
               }
             },
             {
@@ -1248,6 +1862,12 @@
               "defaultValue": "{selectedContainers}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "subSelectedContainers"
+                }
               }
             },
             {
@@ -1260,6 +1880,12 @@
               "defaultValue": "{count} + 1",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "subCount"
+                }
               }
             },
             {
@@ -1272,6 +1898,12 @@
               "defaultValue": "{type}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "selectedContainer"
+                }
               }
             },
             {
@@ -1284,6 +1916,12 @@
               "defaultValue": "if ({type} is '7' and ({reason} is '5' or {reason} is '3' or {reason} is '4'), 'True', 'False')",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "permiserv"
+                }
               }
             },
             {
@@ -1296,6 +1934,12 @@
               "defaultValue": "{ctr}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "CTRorNot"
+                }
               }
             },
             {
@@ -1308,6 +1952,12 @@
               "defaultValue": "{ctr}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "CTR"
+                }
               }
             },
             {
@@ -1320,6 +1970,12 @@
               "defaultValue": "{type:cost}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "costForContainer"
+                }
               }
             },
             {
@@ -1333,9 +1989,21 @@
               "defaultValue": "{costForContainer}*{quantity}",
               "layout": {
                 "labelPosition": "above"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "CostAndAmount"
+                }
               }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "bin"
+            }
+          }
         },
         {
           "key": "selectedContainers",
@@ -1347,6 +2015,12 @@
           "defaultValue": "{bin/selectedContainer}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "selectedContainers"
+            }
           }
         },
         {
@@ -1354,14 +2028,26 @@
           "type": "static",
           "label": "staticText 8",
           "visibleWhen": "contains(selectedContainers, '7', true)",
-          "content": "<div>\n<table border=\"6\" cellpadding=\"25px\" style=\"border-collapse: collapse; width: 100%; background-color: #f1f3fa; border-color: #c34d03; border-style: hidden;\">\n<tbody>\n<tr>\n<td style=\"width: 100%; padding: 15px;\">\n<p><span style=\"font-size: 16px;\"><strong>Please note:</strong> Your garden permit will automatically be posted to you. You do not need to request a new one</span></p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<p></p>"
+          "content": "<div>\n<table border=\"6\" cellpadding=\"25px\" style=\"border-collapse: collapse; width: 100%; background-color: #f1f3fa; border-color: #c34d03; border-style: hidden;\">\n<tbody>\n<tr>\n<td style=\"width: 100%; padding: 15px;\">\n<p><span style=\"font-size: 16px;\"><strong>Please note:</strong> Your garden permit will automatically be posted to you. You do not need to request a new one</span></p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<p></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext8"
+            }
+          }
         },
         {
           "key": "statictext5",
           "type": "static",
           "label": "staticText 5",
           "visibleWhen": "text(binReason) == text('8') and contains(selectedContainers, '7', true)",
-          "content": "<p><span style=\"font-size: 12pt;\">Please leave your additional garden waste bin accessible for removal. The bin will be collected within 10 working days. Any additional garden waste presented after this time will not be collected.</span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\">Please leave your additional garden waste bin accessible for removal. The bin will be collected within 10 working days. Any additional garden waste presented after this time will not be collected.</span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext5"
+            }
+          }
         },
         {
           "key": "damageNotes",
@@ -1373,6 +2059,12 @@
           "defaultValue": "substr({bin/damageText},0,250)",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "damageNotes"
+            }
           }
         },
         {
@@ -1385,6 +2077,12 @@
           "defaultValue": "concat({binInfo/domesticRound},' - ',{binInfo/domesticRoundName})",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "domesticRound"
+            }
           }
         },
         {
@@ -1397,6 +2095,12 @@
           "defaultValue": "concat({binInfo/gardenRound},' - ',{binInfo/gardenRoundName})",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "gardenRound"
+            }
           }
         },
         {
@@ -1409,6 +2113,12 @@
           "defaultValue": "concat({binInfo/recycleRound},' - ',{binInfo/recycleRoundName})",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "recycleRound"
+            }
           }
         },
         {
@@ -1421,6 +2131,12 @@
           "defaultValue": "count({bin})",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "count"
+            }
           }
         },
         {
@@ -1433,6 +2149,12 @@
           "defaultValue": "concat({Choose_Address:flat}, ' ', {Choose_Address:house}, ' ', {Choose_Address:street})",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "addressLine1"
+            }
           }
         },
         {
@@ -1445,6 +2167,12 @@
           "defaultValue": "{Choose_Address:town}",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "addressLine2"
+            }
           }
         },
         {
@@ -1457,13 +2185,25 @@
           "defaultValue": "{Choose_Address:postcode}",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "addressLine3"
+            }
           }
         },
         {
           "key": "line2",
           "type": "divider",
           "label": "",
-          "visibleWhen": "text(costUpToDate) == text('True') and text(costContainers) != text('')"
+          "visibleWhen": "text(costUpToDate) == text('True') and text(costContainers) != text('')",
+          "extensions": {
+            "achieve": {
+              "type": "line",
+              "sourceName": "line2"
+            }
+          }
         },
         {
           "key": "costContainers",
@@ -1475,6 +2215,12 @@
           "defaultValue": "{bin/selectedContainer}",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "costContainers"
+            }
           }
         },
         {
@@ -1487,6 +2233,12 @@
           "defaultValue": "{bin/quantity}",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "costQuantities"
+            }
           }
         },
         {
@@ -1497,6 +2249,13 @@
             "achieve": {
               "type": "autoLookup",
               "lookup": "690870badfb18",
+              "lookupCondition": "onDisplayInputChange",
+              "sourceName": "autolookup2"
+            }
+          },
+          "lookup": {
+            "source": "690870badfb18",
+            "parameters": {
               "lookupCondition": "onDisplayInputChange"
             }
           }
@@ -1510,6 +2269,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "costContainersDup"
+            }
           }
         },
         {
@@ -1521,6 +2286,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "costQuantitiesDup"
+            }
           }
         },
         {
@@ -1532,6 +2303,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "costTotal"
+            }
           }
         },
         {
@@ -1544,6 +2321,12 @@
           "defaultValue": "if({costContainers} is {costContainersDup} and {costQuantities} is {costQuantitiesDup},'True','False')",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "costUpToDate"
+            }
           }
         },
         {
@@ -1551,7 +2334,13 @@
           "type": "static",
           "label": "staticText 9",
           "visibleWhen": "text(costUpToDate) == text('False') and text(costContainers) != text('')",
-          "content": "<p><span style=\"font-size: 12pt;\">Calculating total cost..</span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\">Calculating total cost..</span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext9"
+            }
+          }
         },
         {
           "key": "total",
@@ -1563,6 +2352,12 @@
           "defaultValue": "{costTotal} - {RepairCodeDiscount}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "number",
+              "sourceName": "total"
+            }
           }
         },
         {
@@ -1575,6 +2370,12 @@
           "defaultValue": "if({councilTax} isnt 'no' and {costUpToDate} is 'True','True','False')",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "s1Valid"
+            }
           }
         }
       ],
@@ -1593,6 +2394,12 @@
           "layout": {
             "width": "15",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "First_Name"
+            }
           }
         },
         {
@@ -1604,13 +2411,25 @@
           "layout": {
             "width": "15",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "Surname"
+            }
           }
         },
         {
           "key": "statictext10",
           "type": "static",
           "label": "staticText 10",
-          "content": "<div>\n<table border=\"6\" cellpadding=\"25px\" style=\"border-collapse: collapse; width: 100%; background-color: #f1f3fa; border-color: #c34d03; border-style: hidden;\">\n<tbody>\n<tr>\n<td style=\"width: 100%; padding: 15px;\">\n<p><span data-olk-copy-source=\"MessageBody\" style=\"font-size: 12pt;\">By providing your email address or mobile number, you will receive a notification 48 hours prior to the scheduled delivery or repair.</span></p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<p></p>"
+          "content": "<div>\n<table border=\"6\" cellpadding=\"25px\" style=\"border-collapse: collapse; width: 100%; background-color: #f1f3fa; border-color: #c34d03; border-style: hidden;\">\n<tbody>\n<tr>\n<td style=\"width: 100%; padding: 15px;\">\n<p><span data-olk-copy-source=\"MessageBody\" style=\"font-size: 12pt;\">By providing your email address or mobile number, you will receive a notification 48 hours prior to the scheduled delivery or repair.</span></p>\n</td>\n</tr>\n</tbody>\n</table>\n</div>\n<p></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext10"
+            }
+          }
         },
         {
           "key": "Email_Address",
@@ -1625,6 +2444,12 @@
           "layout": {
             "width": "15",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "Email_Address"
+            }
           }
         },
         {
@@ -1641,6 +2466,12 @@
           "layout": {
             "width": "15",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "Phone_Number"
+            }
           }
         },
         {
@@ -1652,6 +2483,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "SubmitJobGuid"
+            }
           }
         },
         {
@@ -1663,6 +2500,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "SubmitJobResponse"
+            }
           }
         },
         {
@@ -1674,6 +2517,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "AuthenticateResponse"
+            }
           }
         },
         {
@@ -1685,6 +2534,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "ServiceCode"
+            }
           }
         },
         {
@@ -1697,6 +2552,12 @@
           "defaultValue": "2302",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "openStatusID"
+            }
           }
         },
         {
@@ -1707,6 +2568,13 @@
             "achieve": {
               "type": "autoLookup",
               "lookup": "624d72be596dd",
+              "lookupCondition": "onDisplayInputChange",
+              "sourceName": "autolookup1"
+            }
+          },
+          "lookup": {
+            "source": "624d72be596dd",
+            "parameters": {
               "lookupCondition": "onDisplayInputChange"
             }
           }
@@ -1720,6 +2588,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "permiservRef"
+            }
           }
         },
         {
@@ -1727,7 +2601,13 @@
           "type": "html",
           "label": "html 1",
           "visibleWhen": "text(bin_type) != text('') and TotalBinCost > 0",
-          "content": "<style>\n.submitbutton span {\n  display: none;\n}\n.submitbutton:after {\n  content: 'Proceed to payment';\n}\n\n.achieveforms-container a {\n    color: blue;\n    text-decoration: underline;\n}\n.achieveforms-container a:hover {\n    text-decoration: none;\n}\n</style>"
+          "content": "<style>\n.submitbutton span {\n  display: none;\n}\n.submitbutton:after {\n  content: 'Proceed to payment';\n}\n\n.achieveforms-container a {\n    color: blue;\n    text-decoration: underline;\n}\n.achieveforms-container a:hover {\n    text-decoration: none;\n}\n</style>",
+          "extensions": {
+            "achieve": {
+              "type": "html",
+              "sourceName": "html1"
+            }
+          }
         },
         {
           "key": "payAmountInMinor",
@@ -1739,6 +2619,12 @@
           "defaultValue": "{total}*100",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payAmountInMinor"
+            }
           }
         },
         {
@@ -1751,6 +2637,12 @@
           "defaultValue": "Container management",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payDescription"
+            }
           }
         },
         {
@@ -1762,6 +2654,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payTitle"
+            }
           }
         },
         {
@@ -1774,6 +2672,12 @@
           "defaultValue": "{First_Name}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payForename"
+            }
           }
         },
         {
@@ -1786,6 +2690,12 @@
           "defaultValue": "{Surname}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "paySurname"
+            }
           }
         },
         {
@@ -1798,6 +2708,12 @@
           "defaultValue": "concat({Choose_Address:flat}+' '+{Choose_Address:house}+', '+{Choose_Address:street})",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payAddress1"
+            }
           }
         },
         {
@@ -1809,6 +2725,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payAddress2"
+            }
           }
         },
         {
@@ -1821,6 +2743,12 @@
           "defaultValue": "{Choose_Address:town}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payAddress3"
+            }
           }
         },
         {
@@ -1832,6 +2760,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payAddress4"
+            }
           }
         },
         {
@@ -1844,6 +2778,12 @@
           "defaultValue": "{Choose_Address:county}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payCounty"
+            }
           }
         },
         {
@@ -1856,6 +2796,12 @@
           "defaultValue": "{Choose_Address:country}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payCountry"
+            }
           }
         },
         {
@@ -1868,6 +2814,12 @@
           "defaultValue": "{Choose_Address:postcode}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payPostCode"
+            }
           }
         },
         {
@@ -1880,6 +2832,12 @@
           "defaultValue": "{Email_Address}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payEmail"
+            }
           }
         },
         {
@@ -1892,6 +2850,12 @@
           "defaultValue": "R9302/R300802/NA/R9302003/201",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payReference"
+            }
           }
         },
         {
@@ -1904,6 +2868,12 @@
           "defaultValue": "25",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payFundCode"
+            }
           }
         },
         {
@@ -1916,6 +2886,12 @@
           "defaultValue": "SO",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payVatCode"
+            }
           }
         },
         {
@@ -1927,6 +2903,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payVatRate"
+            }
           }
         },
         {
@@ -1938,6 +2920,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payVatAmountInMinor"
+            }
           }
         },
         {
@@ -1950,6 +2938,12 @@
           "defaultValue": "{case_ref}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payAddRef"
+            }
           }
         },
         {
@@ -1962,6 +2956,12 @@
           "defaultValue": "concat({paySurname},', ',{payAddress2},', ',{payPostCode})",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payNarrative"
+            }
           }
         },
         {
@@ -1974,6 +2974,12 @@
           "defaultValue": "SELF",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payProduct"
+            }
           }
         },
         {
@@ -1986,6 +2992,12 @@
           "defaultValue": "if({payProduct}='SELF','ECOM','CNP')",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "payPanEntryMethod"
+            }
           }
         }
       ],
@@ -2066,7 +3078,86 @@
             "formId": "AF-Form-b6fccadc-6e1a-4b01-8214-f71200a07fad",
             "formName": "Container management - bin details - self"
           }
-        ]
+        ],
+        "fieldAliases": {
+          "binInfo_html1": "html1_2",
+          "binInfo_channel": "channel_2",
+          "binInfo_formName": "formName",
+          "binInfo_processName": "processName",
+          "binInfo_processID": "processID",
+          "binInfo_caseReference": "caseReference",
+          "binInfo_binUPRN": "binUPRN",
+          "binInfo_domesticLastCollection": "domesticLastCollection",
+          "binInfo_domesticLastCollectionUpdated": "domesticLastCollectionUpdated",
+          "binInfo_gardenLastCollection": "gardenLastCollection",
+          "binInfo_gardenLastCollectionUpdated": "gardenLastCollectionUpdated",
+          "binInfo_recycleLastCollection": "recycleLastCollection",
+          "binInfo_recycleLastCollectionUpdated": "recycleLastCollectionUpdated",
+          "binInfo_domesticNextCollection": "domesticNextCollection",
+          "binInfo_domesticNextCollectionUpdated": "domesticNextCollectionUpdated",
+          "binInfo_recycleStateNameJS": "recycleStateNameJS",
+          "binInfo_recycleStateName": "recycleStateName",
+          "binInfo_gardenNextCollection": "gardenNextCollection",
+          "binInfo_gardenNextCollectionUpdated": "gardenNextCollectionUpdated",
+          "binInfo_recycleNextCollection": "recycleNextCollection",
+          "binInfo_recycleNextCollectionUpdated": "recycleNextCollectionUpdated",
+          "binInfo_domesticStateNameJS": "domesticStateNameJS",
+          "binInfo_domesticStateName": "domesticStateName",
+          "binInfo_gardenStateNameJS": "gardenStateNameJS",
+          "binInfo_gardenStateName": "gardenStateName",
+          "binInfo_taskResolution": "taskResolution",
+          "binInfo_roundName": "roundName",
+          "binInfo_domesticRound": "domesticRound_2",
+          "binInfo_domesticRoundName": "domesticRoundName",
+          "binInfo_gardenRound": "gardenRound_2",
+          "binInfo_gardenRoundName": "gardenRoundName",
+          "binInfo_recycleRound": "recycleRound_2",
+          "binInfo_recycleRoundName": "recycleRoundName",
+          "binInfo_domesticStreetCompleteJS": "domesticStreetCompleteJS",
+          "binInfo_domesticStreetComplete": "domesticStreetComplete",
+          "binInfo_gardenStreetCompleteJS": "gardenStreetCompleteJS",
+          "binInfo_gardenStreetComplete": "gardenStreetComplete",
+          "binInfo_recycleStreetCompleteJS": "recycleStreetCompleteJS",
+          "binInfo_recycleStreetComplete": "recycleStreetComplete",
+          "binInfo_domRound1": "domRound1",
+          "binInfo_foodLastCollection": "foodLastCollection",
+          "binInfo_foodLastCollectionUpdated": "foodLastCollectionUpdated",
+          "binInfo_foodNextCollection": "foodNextCollection",
+          "binInfo_foodNextCollectionUpdated": "foodNextCollectionUpdated",
+          "binInfo_foodStateNameJS": "foodStateNameJS",
+          "binInfo_foodStateName": "foodStateName",
+          "binInfo_foodRound": "foodRound",
+          "binInfo_foodRoundName": "foodRoundName",
+          "binInfo_foodStreetCompleteJS": "foodStreetCompleteJS",
+          "binInfo_foodStreetComplete": "foodStreetComplete",
+          "binInfo_assisted": "assisted",
+          "binInfo_assisted2": "assisted2",
+          "bin_channel": "channel_3",
+          "bin_uprn": "uprn",
+          "bin_collectionTypeSub": "collectionTypeSub",
+          "bin_reason": "reason",
+          "bin_subException": "subException",
+          "bin_statictext3": "statictext3_2",
+          "bin_statictext1": "statictext1_2",
+          "bin_type": "type",
+          "bin_typeBartec": "typeBartec",
+          "bin_statictext5": "statictext5_2",
+          "bin_quantity": "quantity",
+          "bin_removeContainer": "removeContainer",
+          "bin_statictext2": "statictext2_2",
+          "bin_damageDescription": "damageDescription",
+          "bin_damageText": "damageText",
+          "bin_deliver": "deliver",
+          "bin_removeText": "removeText",
+          "bin_subSelectedContainers": "subSelectedContainers",
+          "bin_subCount": "subCount",
+          "bin_selectedContainer": "selectedContainer",
+          "bin_permiserv": "permiserv",
+          "bin_CTRorNot": "CTRorNot",
+          "bin_CTR": "CTR",
+          "bin_costForContainer": "costForContainer",
+          "bin_CostAndAmount": "CostAndAmount"
+        }
       }
     },
     "conversion": [
@@ -2095,5 +3186,91 @@
         "path": "AF_Section_26706821_772c_4b89_9568_69c3dc3c4608.quantity"
       }
     ]
+  },
+  "flow": {
+    "id": "AF-Form-50962086-ab0d-417f-855b-8958e60d3dcc-flow",
+    "name": "Request a new or replacement bin flow",
+    "start": "stage-AF_Section_26706821_772c_4b89_9568_69c3dc3c4608",
+    "stages": [
+      {
+        "id": "stage-AF_Section_26706821_772c_4b89_9568_69c3dc3c4608",
+        "title": "Request details",
+        "type": "form",
+        "sectionId": "AF_Section_26706821_772c_4b89_9568_69c3dc3c4608",
+        "next": "stage-AF_Section_0eb2848c_1b47_4af1_8496_0b1e2b98f7b9",
+        "layout": {
+          "x": 80,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_26706821_772c_4b89_9568_69c3dc3c4608"
+        }
+      },
+      {
+        "id": "stage-AF_Section_0eb2848c_1b47_4af1_8496_0b1e2b98f7b9",
+        "title": "Your details",
+        "type": "form",
+        "sectionId": "AF_Section_0eb2848c_1b47_4af1_8496_0b1e2b98f7b9",
+        "next": "confirmation",
+        "layout": {
+          "x": 360,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_0eb2848c_1b47_4af1_8496_0b1e2b98f7b9"
+        }
+      },
+      {
+        "id": "confirmation",
+        "title": "Confirmation",
+        "type": "confirmation",
+        "next": null,
+        "actions": [
+          {
+            "id": "achieve-message",
+            "type": "message",
+            "title": "Show confirmation message",
+            "config": {
+              "message": "<p><span style=\"font-size: 12pt;\">Thank you for your request. Your reference number is {case_ref}.</span></p>\n<p><span style=\"font-size: 12pt;\">We aim to resolve your request within 10 working days..</span></p>\n<p><span style=\"font-size: 12pt;\">If you have requested the removal of any bins or boxes please leave them clearly visible and accessible from the front of the property.</span></p>"
+            }
+          },
+          {
+            "id": "achieve-api",
+            "type": "integration",
+            "title": "Submit via API",
+            "config": {
+              "api": "/form/submit/"
+            }
+          },
+          {
+            "id": "achieve-save",
+            "type": "save",
+            "title": "Save draft / submission data",
+            "config": {
+              "lim": "5848172cc940a",
+              "displayCondition": "",
+              "conditionInputs": "",
+              "redirect": null,
+              "allow": false,
+              "fromName": "",
+              "message": "",
+              "subject": "",
+              "mail": false,
+              "from": "",
+              "disableSaveNotify": false
+            }
+          }
+        ],
+        "layout": {
+          "x": 640,
+          "y": 120
+        }
+      }
+    ],
+    "metadata": {
+      "sourceVendor": "achieveforms"
+    }
   }
 }

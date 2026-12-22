@@ -1,0 +1,114 @@
+- adx_adddescription: false
+  adx_attributelogicalname: pqvd_applicantname
+  adx_entityformmetadataid: 44444444-4444-4444-8444-444444444401
+  adx_fieldisrequired: true
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Applicant name"
+      }
+    ]
+  adx_requiredfieldvalidationerrormessage: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Enter the applicant name"
+      }
+    ]
+  adx_type: 100000000
+  adx_webformstep: 33333333-3333-4333-8333-333333333301
+- adx_adddescription: true
+  adx_attributelogicalname: pqvd_email
+  adx_description: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "We will send updates to this address"
+      }
+    ]
+  adx_entityformmetadataid: 44444444-4444-4444-8444-444444444402
+  adx_fieldisrequired: true
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Email address"
+      }
+    ]
+  adx_type: 100000000
+  adx_webformstep: 33333333-3333-4333-8333-333333333301
+- adx_adddescription: false
+  adx_attributelogicalname: pqvd_householdsize
+  adx_entityformmetadataid: 44444444-4444-4444-8444-444444444403
+  adx_fieldisrequired: false
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "People in household"
+      }
+    ]
+  adx_rangevalidationerrormessage: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Enter a number between 1 and 10"
+      }
+    ]
+  adx_type: 100000000
+  adx_webformstep: 33333333-3333-4333-8333-333333333301
+- adx_adddescription: false
+  adx_attributelogicalname: pqvd_service
+  adx_entityformmetadataid: 44444444-4444-4444-8444-444444444404
+  adx_fieldisrequired: true
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Service applied for"
+      }
+    ]
+  adx_type: 100000000
+  adx_webformstep: 33333333-3333-4333-8333-333333333301
+- adx_adddescription: false
+  adx_attributelogicalname: pqvd_eligible
+  adx_entityformmetadataid: 44444444-4444-4444-8444-444444444405
+  adx_fieldisrequired: false
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "I am eligible to apply"
+      }
+    ]
+  adx_type: 100000000
+  adx_webformstep: 33333333-3333-4333-8333-333333333301
+- adx_adddescription: false
+  adx_attributelogicalname: pqvd_details
+  adx_entityformmetadataid: 44444444-4444-4444-8444-444444444406
+  adx_fieldisrequired: false
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Supporting details"
+      }
+    ]
+  adx_type: 100000000
+  adx_webformstep: 33333333-3333-4333-8333-333333333301
+- adx_adddescription: false
+  adx_attributelogicalname: pqvd_reference
+  adx_entityformmetadataid: 44444444-4444-4444-8444-444444444407
+  adx_fieldisrequired: false
+  adx_label: >-
+    [
+      {
+        "LCID": 1033,
+        "Value": "Reference"
+      }
+    ]
+  adx_prepopulatetype: 100000000
+  adx_prepopulatevalue: APP-001
+  adx_type: 100000000
+  adx_webformstep: 33333333-3333-4333-8333-333333333301

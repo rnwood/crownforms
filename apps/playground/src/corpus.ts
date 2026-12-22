@@ -37,7 +37,7 @@ export const manifest = manifestJson as unknown as CorpusManifest;
 
 export interface NeutralCorpusEntry {
   id: string;
-  vendor: "achieveforms" | "goss" | "jadu";
+  vendor: "achieveforms" | "goss" | "jadu" | "powerpages" | "crownforms";
   kind: string;
   name: string;
   title: string;
@@ -67,6 +67,8 @@ export interface NeutralCorpusManifest {
     fields: number;
     inputFields: number;
     formulas: number;
+    stages: number;
+    actions: number;
     formulaErrors: number;
     issues: number;
   };
@@ -103,6 +105,8 @@ export const VENDOR_LABELS: Record<string, string> = {
   achieveforms: "AchieveForms",
   goss: "GOSS iCM",
   jadu: "Jadu XFP",
+  powerpages: "Power Pages",
+  crownforms: "CrownForms format",
 };
 
 const modules = import.meta.glob<FormTree>("../../../corpus/forms/*.tree.json", { import: "default" });

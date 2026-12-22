@@ -4,9 +4,13 @@ import {
   type CrownFormulaContext,
 } from "./formula";
 import type {
+  NeutralAction,
+  NeutralChoice,
   NeutralField,
+  NeutralFlow,
   NeutralForm,
   NeutralSection,
+  NeutralStage,
   NeutralValidation,
 } from "./types";
 import { walkNeutralFields } from "./types";
@@ -30,11 +34,23 @@ export interface NeutralSummaryRow {
   targetId: string;
 }
 
+export interface NeutralLookupRequest {
+  field: NeutralField;
+  lookup: NonNullable<NeutralField["lookup"]>;
+  form: NeutralForm;
+  values: Record<string, unknown>;
+  resolve: (path: string) => unknown;
+}
+
+export type NeutralLookupAdapter = (request: NeutralLookupRequest) => Promise<NeutralChoice[]> | NeutralChoice[];
+
 export interface NeutralEngineOptions {
   initialValues?: Record<string, unknown>;
   tokens?: Record<string, unknown>;
   now?: Date | string;
   validateOnInit?: boolean;
+  /** Loads choices for fields with a `lookup` descriptor. */
+  lookupAdapter?: NeutralLookupAdapter;
 }
 
 export interface NeutralSubmitPayload {
@@ -46,6 +62,16 @@ export interface NeutralSubmitPayload {
   valid: boolean;
   submittedAt: string;
   reference?: string;
+  /** Actions along the active flow path when the form defines a flow. */
+  actions?: NeutralAction[];
+  flow?: { path: string[] };
+}
+
+export interface NeutralFlowProgress {
+  step: number;
+  total: number;
+  stageId: string;
+  formStageIds: string[];
 }
 
 export type SectionScope = Record<string, unknown> | undefined;
@@ -84,14 +110,18 @@ export class NeutralFormEngine {
   private readonly fields = new Map<string, NeutralField>();
   private readonly tokens: Record<string, unknown>;
   private readonly now: Date;
+  private readonly lookupAdapter?: NeutralLookupAdapter;
+  private readonly lookupChoices = new Map<string, NeutralChoice[]>();
+  private readonly lookupStatus = new Map<string, "idle" | "loading" | "loaded" | "error">();
+  private readonly lookupErrors = new Map<string, string>();
   private readonly listeners = new Set<() => void>();
   private version = 0;
-  private cachedDates = false;
 
   constructor(form: NeutralForm, options: NeutralEngineOptions = {}) {
     this.form = form;
     this.tokens = { ...(options.tokens ?? {}) };
     this.now = options.now instanceof Date ? options.now : options.now ? new Date(options.now) : new Date();
+    this.lookupAdapter = options.lookupAdapter;
     for (const section of form.sections) {
       walkNeutralFields(section.fields, (field) => {
         if (!this.fields.has(field.key)) this.fields.set(field.key, field);
@@ -114,6 +144,46 @@ export class NeutralFormEngine {
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  hasLookupAdapter(): boolean {
+    return Boolean(this.lookupAdapter);
+  }
+
+  getFieldChoices(field: NeutralField): NeutralChoice[] {
+    return this.lookupChoices.get(field.key) ?? field.options ?? [];
+  }
+
+  getLookupStatus(fieldKey: string): "idle" | "loading" | "loaded" | "error" {
+    return this.lookupStatus.get(fieldKey) ?? "idle";
+  }
+
+  getLookupError(fieldKey: string): string | undefined {
+    return this.lookupErrors.get(fieldKey);
+  }
+
+  async loadFieldLookup(field: NeutralField): Promise<void> {
+    if (!field.lookup || !this.lookupAdapter) return;
+    const status = this.getLookupStatus(field.key);
+    if (status === "loading" || status === "loaded") return;
+    this.lookupStatus.set(field.key, "loading");
+    this.lookupErrors.delete(field.key);
+    this.emit();
+    try {
+      const choices = await this.lookupAdapter({
+        field,
+        lookup: field.lookup,
+        form: this.form,
+        values: this.getValues(),
+        resolve: (path) => this.context().resolve(path),
+      });
+      this.lookupChoices.set(field.key, choices);
+      this.lookupStatus.set(field.key, "loaded");
+    } catch (error) {
+      this.lookupErrors.set(field.key, error instanceof Error ? error.message : String(error));
+      this.lookupStatus.set(field.key, "error");
+    }
+    this.emit();
   }
 
   private emit(): void {
@@ -194,9 +264,7 @@ export class NeutralFormEngine {
 
   getValue(key: string, scope?: SectionScope): unknown {
     const field = this.fields.get(key);
-    if (field?.type === "calculated" && field.formula) {
-      const direct = this.valueFromScope(scope, key);
-      if (direct.found && direct.value !== undefined) return direct.value;
+    if (field?.formula && (field.type === "calculated" || field.type === "hidden" || field.readOnly)) {
       return this.evaluateValue(field.formula, scope);
     }
     return this.valueFromScope(scope, key).value;
@@ -240,12 +308,28 @@ export class NeutralFormEngine {
   }
 
   private context(scope?: SectionScope): CrownFormulaContext {
+    const achieve = this.form.metadata?.extensions?.achieve as Record<string, unknown> | undefined;
+    const aliases = achieve?.fieldAliases;
+    const aliasMap = aliases && typeof aliases === "object" ? (aliases as Record<string, unknown>) : undefined;
     const resolve = (path: string): unknown => {
       if (scope && Object.prototype.hasOwnProperty.call(scope, path)) return scope[path];
-      if (Object.prototype.hasOwnProperty.call(this.values, path)) return this.values[path];
+      if (Object.prototype.hasOwnProperty.call(this.values, path)) {
+        const field = this.fields.get(path);
+        if (field?.type === "repeater") return this.repeaterValuesWithComputed(field);
+        return this.values[path];
+      }
       const scoped = this.valueFromScope(scope, path);
       if (scoped.found) return scoped.value;
+      const field = this.fields.get(path);
+      if (field?.formula && (field.type === "calculated" || field.type === "hidden" || field.readOnly)) {
+        return this.evaluateValue(field.formula, scope);
+      }
+      if (field?.type === "repeater") return this.repeaterValuesWithComputed(field);
       if (Object.prototype.hasOwnProperty.call(this.tokens, path)) return this.tokens[path];
+      if (aliasMap && typeof aliasMap[path] === "string") {
+        const alias = aliasMap[path] as string;
+        if (alias !== path) return resolve(alias);
+      }
       return undefined;
     };
     return {
@@ -259,9 +343,12 @@ export class NeutralFormEngine {
       resolveDisplay: (path: string) => {
         const field = this.fields.get(path);
         const value = resolve(path);
-        if (field && Array.isArray(field.options)) {
-          const choice = field.options.find((option) => option.value === value || option.value === String(value ?? ""));
-          if (choice) return choice.label;
+        if (field) {
+          const choices = this.getFieldChoices(field);
+          if (choices.length) {
+            const choice = choices.find((option) => option.value === value || option.value === String(value ?? ""));
+            if (choice) return choice.label;
+          }
         }
         return value;
       },
@@ -273,12 +360,34 @@ export class NeutralFormEngine {
     return evaluateCrownCondition(source, this.context(scope), true);
   }
 
+  private repeaterValuesWithComputed(field: NeutralField): unknown[] {
+    const raw = this.values[field.key];
+    if (!Array.isArray(raw)) return [];
+    return raw.map((entry) => {
+      if (!entry || typeof entry !== "object") return entry;
+      const instance = { ...(entry as Record<string, unknown>) };
+      for (const child of field.children ?? []) {
+        if (child.formula && (child.type === "calculated" || child.type === "hidden" || child.readOnly)) {
+          const computed = this.evaluateValue(child.formula, instance);
+          if (computed !== undefined) instance[child.key] = computed;
+        }
+      }
+      return instance;
+    });
+  }
+
+  private evaluationDepth = 0;
+
   evaluateValue(source: string | null | undefined, scope?: SectionScope): unknown {
     if (typeof source !== "string" || source.trim() === "") return undefined;
+    if (this.evaluationDepth > 24) return undefined;
+    this.evaluationDepth += 1;
     try {
       return evaluateCrownFormula(source, this.context(scope));
     } catch {
       return undefined;
+    } finally {
+      this.evaluationDepth -= 1;
     }
   }
 
@@ -448,9 +557,141 @@ export class NeutralFormEngine {
     return errors;
   }
 
+  /* ---------------------------------------------------------------------- */
+  /* Multi-stage flows                                                       */
+  /* ---------------------------------------------------------------------- */
+
+  getFlow(): NeutralFlow | undefined {
+    return this.form.flow;
+  }
+
+  getStage(stageId: string | null | undefined): NeutralStage | undefined {
+    if (!stageId) return undefined;
+    return this.form.flow?.stages.find((stage) => stage.id === stageId);
+  }
+
+  getSection(sectionId: string | null | undefined): NeutralSection | undefined {
+    if (!sectionId) return undefined;
+    return this.form.sections.find((section) => section.id === sectionId);
+  }
+
+  /** Resolve the next stage id using routes in order, then `next` as fallback. */
+  getNextStageId(stageId: string): string | null {
+    const stage = this.getStage(stageId);
+    if (!stage) return null;
+    for (const route of stage.routes ?? []) {
+      if (!route.when || this.evaluateCondition(route.when)) return route.next;
+    }
+    if (stage.type === "condition" && stage.condition && !(stage.routes?.length)) {
+      return this.evaluateCondition(stage.condition) ? stage.next ?? null : null;
+    }
+    return stage.next ?? null;
+  }
+
+  /** Follow the active flow path from a start stage (defaults to `flow.start`). */
+  resolveFlowPath(startStageId?: string): NeutralStage[] {
+    const flow = this.form.flow;
+    if (!flow) return [];
+    const path: NeutralStage[] = [];
+    const seen = new Set<string>();
+    let current: string | null = startStageId ?? flow.start;
+    while (current && !seen.has(current) && path.length < 128) {
+      const stage = this.getStage(current);
+      if (!stage) break;
+      seen.add(current);
+      path.push(stage);
+      current = this.getNextStageId(stage.id);
+    }
+    return path;
+  }
+
+  private isVisibleFormStage(stage: NeutralStage | undefined): stage is NeutralStage {
+    if (!stage || stage.type !== "form" || !stage.sectionId) return false;
+    const section = this.getSection(stage.sectionId);
+    return Boolean(section && this.isSectionVisible(section));
+  }
+
+  /** First displayable form stage on the active path, skipping condition/action stages. */
+  getInitialFormStageId(): string | null {
+    const flow = this.form.flow;
+    if (!flow) return null;
+    const seen = new Set<string>();
+    let current: string | null = flow.start;
+    while (current && !seen.has(current) && seen.size < 128) {
+      seen.add(current);
+      const stage = this.getStage(current);
+      if (!stage) return null;
+      if (stage.type === "form") return this.isVisibleFormStage(stage) ? stage.id : null;
+      if (stage.type === "confirmation" || stage.type === "redirect") return null;
+      current = this.getNextStageId(stage.id);
+    }
+    return null;
+  }
+
+  /** Next displayable form stage, skipping condition/action stages; null means check answers/end. */
+  getNextFormStageId(afterStageId: string): string | null {
+    const seen = new Set<string>();
+    let current = this.getNextStageId(afterStageId);
+    while (current && !seen.has(current) && seen.size < 128) {
+      seen.add(current);
+      const stage = this.getStage(current);
+      if (!stage) return null;
+      if (stage.type === "form") return this.isVisibleFormStage(stage) ? stage.id : null;
+      if (stage.type === "confirmation" || stage.type === "redirect") return null;
+      current = this.getNextStageId(stage.id);
+    }
+    return null;
+  }
+
+  getPreviousFormStageId(stageId: string): string | null {
+    const path = this.resolveFlowPath();
+    const index = path.findIndex((stage) => stage.id === stageId);
+    if (index < 0) return null;
+    for (let i = index - 1; i >= 0; i -= 1) {
+      const stage = path[i]!;
+      if (this.isVisibleFormStage(stage)) return stage.id;
+    }
+    return null;
+  }
+
+  getFlowProgress(stageId?: string): NeutralFlowProgress | null {
+    const flow = this.form.flow;
+    if (!flow) return null;
+    const path = this.resolveFlowPath();
+    let formStageIds = path.filter((stage) => this.isVisibleFormStage(stage)).map((stage) => stage.id);
+    if (formStageIds.length === 0) {
+      formStageIds = flow.stages.filter((stage) => this.isVisibleFormStage(stage)).map((stage) => stage.id);
+    }
+    const current = stageId ?? this.getInitialFormStageId() ?? formStageIds[0] ?? "";
+    const index = formStageIds.indexOf(current);
+    return {
+      step: index >= 0 ? index + 1 : 1,
+      total: Math.max(formStageIds.length, 1),
+      stageId: current,
+      formStageIds,
+    };
+  }
+
+  /** Actions attached to stages on the active path, respecting action `when` guards. */
+  getActiveFlowActions(): NeutralAction[] {
+    if (!this.form.flow) return [];
+    const actions: NeutralAction[] = [];
+    for (const stage of this.resolveFlowPath()) {
+      for (const action of stage.actions ?? []) {
+        if (!action.when || this.evaluateCondition(action.when)) actions.push(action);
+      }
+    }
+    return actions;
+  }
+
   validate(): NeutralValidationError[] {
     const errors: NeutralValidationError[] = [];
+    const flow = this.form.flow;
+    const activeSectionIds = flow
+      ? new Set(this.resolveFlowPath().filter((stage) => stage.type === "form" && stage.sectionId).map((stage) => stage.sectionId!))
+      : null;
     for (const section of this.form.sections) {
+      if (activeSectionIds && !activeSectionIds.has(section.id)) continue;
       if (!this.isSectionVisible(section)) continue;
       if (section.validation && !this.evaluateCondition(section.validation)) {
         errors.push({
@@ -480,10 +721,11 @@ export class NeutralFormEngine {
     const value = this.getValue(field.key, scope);
     if (isEmptyNeutralValue(value)) return "";
     if (field.type === "checkbox") return value === true ? "Yes" : "No";
-    if (field.options?.length) {
+    const choices = this.getFieldChoices(field);
+    if (choices.length) {
       const values = Array.isArray(value) ? value : [value];
       return values
-        .map((item) => field.options?.find((option) => option.value === String(item))?.label ?? String(item))
+        .map((item) => choices.find((option) => option.value === String(item) || option.value === String(item ?? ""))?.label ?? String(item))
         .join(", ");
     }
     if (Array.isArray(value)) {
@@ -525,8 +767,12 @@ export class NeutralFormEngine {
         targetId: neutralFieldDomId(field.key),
       });
     };
+    const flowSectionIds = this.form.flow
+      ? new Set(this.resolveFlowPath().filter((stage) => stage.type === "form" && stage.sectionId).map((stage) => stage.sectionId!))
+      : null;
     for (const section of this.form.sections) {
       if (sectionId && section.id !== sectionId) continue;
+      if (flowSectionIds && !flowSectionIds.has(section.id)) continue;
       if (!this.isSectionVisible(section)) continue;
       for (const field of section.fields) addField(field, section);
     }
@@ -534,15 +780,25 @@ export class NeutralFormEngine {
   }
 
   buildPayload(valid = true, reference?: string): NeutralSubmitPayload {
+    const flow = this.form.flow ? { path: this.resolveFlowPath().map((stage) => stage.id) } : undefined;
+    const actions = this.getActiveFlowActions();
+    const values = this.getValues();
+    for (const [key, field] of this.fields) {
+      if (field.formula && (field.type === "calculated" || field.type === "hidden" || field.readOnly)) {
+        const computed = this.getValue(key);
+        if (computed !== undefined) values[key] = cloneValue(computed);
+      }
+    }
     return {
       formId: this.form.id,
       name: this.form.name,
       title: this.title,
-      values: this.getValues(),
+      values,
       tokens: cloneValue(this.tokens),
       valid,
       submittedAt: this.now.toISOString(),
       ...(reference ? { reference } : {}),
+      ...(this.form.flow ? { actions, flow } : {}),
     };
   }
 }

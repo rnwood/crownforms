@@ -18,8 +18,15 @@ export interface GossVisibilityRule {
   expression: string;
 }
 
+/** A computed field value produced by `helper.updateFieldValue(...)` calls. */
+export interface GossValueRule {
+  field: string;
+  expression: string;
+}
+
 export interface GossHandlerTranslation {
   visibility: GossVisibilityRule[];
+  assignments: GossValueRule[];
   issues: ConversionIssue[];
 }
 
@@ -547,6 +554,7 @@ export function translateGossHandler(source: string, options: GossHandlerOptions
     const statements = new JsParser(tokenizeJs(body)).parseProgram();
     const resolveField = options.resolveField ?? ((name: string) => toNeutralIdentifier(name));
     const visibility = new Map<string, CrownFormulaNode>();
+    const assignments = new Map<string, CrownFormulaNode>();
     const env = new Map<string, CrownFormulaNode>();
     const fieldKey = options.fieldKey ? resolveField(options.fieldKey) : undefined;
     if (fieldKey) env.set("value", identifier(fieldKey));
@@ -584,6 +592,26 @@ export function translateGossHandler(source: string, options: GossHandlerOptions
       visibility.set(key, next);
     };
 
+    const applyAssignment = (rawTarget: string, value: CrownFormulaNode, path: CrownFormulaNode): void => {
+      const key = resolveField(rawTarget);
+      const previous = assignments.get(key);
+      // GOSS field values are strings; coerce assigned expressions (including
+      // missing queryFieldValue results) so conditional assignments are typed.
+      const stringValue: CrownFormulaNode = { type: "call", callee: "text", arguments: [value] };
+      let next: CrownFormulaNode;
+      if (isLiteral(path, true)) next = stringValue;
+      else if (isLiteral(path, false)) next = previous ?? { type: "identifier", path: [key] };
+      else {
+        next = {
+          type: "conditional",
+          test: path,
+          consequent: stringValue,
+          alternate: previous ?? { type: "identifier", path: [key] },
+        };
+      }
+      assignments.set(key, next);
+    };
+
     const execute = (statement: JsStmt, path: CrownFormulaNode): void => {
       switch (statement.type) {
         case "empty":
@@ -612,6 +640,15 @@ export function translateGossHandler(source: string, options: GossHandlerOptions
               applyVisibility(args[0]!, method === "showField", path);
               return;
             }
+            if (method === "updateFieldValue" || method === "setFieldValue") {
+              if (expr.args.length < 2) throw new Error(`helper.${method} requires a field and a value`);
+              const target = evaluate(expr.args[0]!);
+              if (target.type !== "literal" || typeof target.value !== "string") {
+                throw new Error(`helper.${method} requires a literal field name`);
+              }
+              applyAssignment(target.value, evaluate(expr.args[1]!), path);
+              return;
+            }
           }
           throw new Error(`Unsupported handler statement: ${formatJsSnippet(expr)}`);
         }
@@ -628,7 +665,11 @@ export function translateGossHandler(source: string, options: GossHandlerOptions
       if (isLiteral(expression, true)) continue;
       rules.push({ field: key, expression: formatCrownFormula(expression, 0, false) });
     }
-    return { visibility: rules, issues };
+    const assignmentRules: GossValueRule[] = [];
+    for (const key of [...assignments.keys()].sort()) {
+      assignmentRules.push({ field: key, expression: formatCrownFormula(assignments.get(key)!, 0, false) });
+    }
+    return { visibility: rules, assignments: assignmentRules, issues };
   } catch (error) {
     issues.push({
       severity: "warning",
@@ -636,6 +677,6 @@ export function translateGossHandler(source: string, options: GossHandlerOptions
       message: `GOSS handler${options.label ? ` on ${options.label}` : ""} was not translated: ${error instanceof Error ? error.message : String(error)}`,
       path: options.label,
     });
-    return { visibility: [], issues };
+    return { visibility: [], assignments: [], issues };
   }
 }

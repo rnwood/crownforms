@@ -1,105 +1,175 @@
-# CrownForms architecture
+# Architecture
 
-CrownForms is a ground-up successor to the original CrownForms proof of concept in `rnwood/crownforms`. It renders forms with the UK Government Design System (GOV.UK Frontend 6.6.0) by default. The platform is built around a vendor-neutral form model (`crownforms/neutral v1`), a neutral formula language (Crown Expression) and converters for AchieveForms, GOSS iCM and Jadu XFP. The earlier AchieveForms runtime, GDS/compatibility renderer and Fluent UI 9 designer remain as the AchieveForms adapter and authoring workspace. See [`neutral.md`](neutral.md) for the neutral layer.
+CrownForms is a pnpm/TypeScript monorepo with three packages. It centres on a
+single common form/service format, Crown Expression, a general multi-stage flow
+model and converters that read other platforms' definitions on load or import.
 
-## Workspace layout
+The detailed format, converter and flow-designer reference is
+[form-format.md](form-format.md). The feature-by-feature comparison against each
+platform's documentation is [compatibility.md](compatibility.md).
 
-```
-CrownForms/
-  packages/
-    core/        @crownforms/core      - neutral model/formula/engine/converters, Achieve runtime, public-source loader, support registry
-    renderer/    @crownforms/renderer  - GOV.UK page chrome, NeutralFormRenderer, GDS Achieve renderer, React 19 bindings
-  apps/
-    playground/  @crownforms/playground - landing corpus browser, GDS/neutral preview, state inspector, Fluent UI designer
-  corpus/        public AchieveForms definitions, vendor fixtures, generated neutral snapshots + manifests + provenance
-  scripts/       corpus refresh, neutral corpus build, compatibility matrix generation, screenshot capture
-  docs/          architecture, neutral format/adapters, designer guide, generated compatibility matrix, screenshots
-```
+## Packages
 
-The engine packages are private workspace packages with no runtime dependency on the playground or on Fluent UI.
+| Package | Responsibility |
+| --- | --- |
+| `@crownforms/core` (`packages/core`) | AchieveForms types and runtime (`FormEngine`, expression engine), the common form/flow model, Crown Expression, converters (AchieveForms, GOSS iCM, Jadu XFP, Power Pages), reverse exporters, lookup adapter contract, public form resolver and the runtime support registry. No React dependency. |
+| `@crownforms/renderer` (`packages/renderer`) | GOV.UK Frontend 6.6.0 React renderer: page chrome, GDS wizard, error summary, check-your-answers, confirmation, file/date/choice controls, HTML sanitising, AchieveForms renderer (GDS or compatibility layout) and `NeutralFormRenderer` for common-format forms and flows. Server-renderable. |
+| `@crownforms/playground` (`apps/playground`) | Landing page, previews (GDS, compatibility and converted), state inspectors, Fluent UI v9 AchieveForms designer, React Flow flow designer, local drafts and live public-form retrieval middleware. |
 
-## Core (`@crownforms/core`)
+Supporting folders:
 
-### Neutral layer (`src/neutral/`)
+- `corpus/` — real public AchieveForms definitions, GOSS iCM exports, Jadu
+  packages, Power Pages ALM files, converted examples and manifests.
+- `scripts/` — refresh/sample scripts, `build-neutral-corpus.mjs`,
+  `generate-matrix.mjs`, screenshot capture.
+- `docs/` — this file, `form-format.md`, `designer.md`, generated
+  `compatibility.md` / `compatibility.json` and screenshots.
 
-- **`types.ts`** defines `crownforms/neutral` v1: sections, typed fields (text/choice/date/file/static/group/repeater/calculated/…), options, validation, submission configuration, conversion issues and vendor extensions. Field keys are stable identifiers valid in Crown Expression (`toNeutralIdentifier`).
-- **`formula.ts`** implements Crown Expression: a lexer/parser with conventional precedence, a formatter that preserves semantics with parentheses, an evaluator with typed equality, lists, conditionals, regex/text/number/date/collection built-ins and lazy `if`. Vendor syntax is never required by the neutral runtime.
-- **`achieve-expression.ts` / `achieve.ts`** translate AchieveForms expressions and definition trees into the neutral model, expanding subforms into groups/repeaters. AchieveForms' shared `and`/`or` precedence, stringified equality and `+` fallback are preserved in translation.
-- **`goss.ts` / `goss-handler.ts`** parse GOSS iCM XML exports and translate the documented JavaScript show/hide handler subset symbolically into per-field Crown Expression visibility formulas. Unsupported scripts are preserved with warnings.
-- **`jadu.ts`** converts an unpacked Jadu XFP package (form, pages, templates, sections, questions/settings, branching, actions) into neutral sections and fields.
-- **`engine.ts`** provides `NeutralFormEngine`: reactive visibility/required/read-only formulas, validation, calculated fields, repeaters, summaries, payloads and subscriptions. `index.ts` exposes `convertToNeutral`, `detectFormFormat` and all types/converters.
+## Common form and flow model
 
-Generated neutral snapshots and the manifest are built by `scripts/build-neutral-corpus.mjs` (`pnpm neutral:build`); the playground consumes the manifest to list and load neutral forms. Details, mapping tables, corpus counts and current limitations are in [`neutral.md`](neutral.md).
+The canonical JSON format (`crownforms/neutral` v1) and engine live in
+`packages/core/src/neutral/`:
 
-The sections below describe the AchieveForms compatibility layer, which remains in place for the existing renderer, designer and corpus tests.
+- **`types.ts`** — forms, sections, typed fields (`text`, `textarea`, `number`,
+  `date`, `datetime`, `time`, `richText`, `radio`, `checkboxes`, `checkbox`,
+  `select`, `file`, `hidden`, `html`, `static`, `heading`, `divider`,
+  `calculated`, `group`, `repeater`, `map`, `button`, `lookup`, `unknown`),
+  choices, validation, lookup descriptors, submission config, flows
+  (`NeutralFlow`: `form`/`condition`/`redirect`/`action`/`confirmation` stages,
+  conditional/default routes and actions) and vendor extensions.
+- **`formula.ts`** — Crown Expression: lexer, parser, canonical formatter,
+  typed evaluator, lazy `if`, lists, casts, regex/text/number/date/collection
+  built-ins and cross-instance aggregates (`sumBy`, `avgBy`, `minBy`, `maxBy`,
+  `countBy`, `joinBy`, `valuesBy`). Hosts can supply functions and tokens.
+- **`engine.ts`** — `NeutralFormEngine`: seeded values, reactive
+  visibility/required/read-only conditions, validation, calculated and hidden
+  formula fields (including inside repeaters), repeaters, dynamic lookup
+  loading/status, summary rows, flow traversal (`getInitialFormStageId`,
+  `getNextFormStageId`, `resolveFlowPath`, `getFlowProgress`,
+  `getActiveFlowActions`) and payload building with active flow actions.
+- **Converters** — `achieve.ts` + `achieve-expression.ts`; `goss.ts` +
+  `goss-handler.ts`; `jadu.ts`; `powerpages.ts` + `powerpages-condition.ts`.
+  `export.ts` writes AchieveForms trees and Power Pages packages (classic or
+  modern). `index.ts` detects input formats and unpacks ZIP archives.
+- **Lookup adapter** — `NeutralLookupAdapter` is a host callback receiving the
+  field, lookup descriptor, form, current values and a resolver, and returning
+  choices. The engine caches choices per field and exposes idle/loading/loaded/
+  error status to the renderer.
 
-### Types (`src/types.ts`)
+See [form-format.md](form-format.md) for the full format and per-converter
+details.
 
-`AchieveForm`, `AchieveSection`, `AchieveField`, `AchieveFieldProps`, `AchieveChoice` and `FormTree` describe the raw wire format. AchieveForms property bags are loosely typed, so the raw types intentionally keep an index signature. `FormTree` is `{ root, subforms }` where `subforms` is keyed by `AF-Form-*` id.
+## Crown Expression and AchieveForms expressions
 
-### Expression engine (`src/expressions.ts`)
+Crown Expression uses conventional precedence (`or` < `and` < `not` <
+comparisons < `+ -` < `* / %` < unary < calls < primary) and typed equality.
+AchieveForms expressions are translated by `achieve-expression.ts` with
+AchieveForms' own semantics: shared `and`/`or` precedence with explicit
+parentheses, string-coerced equality, case-sensitive and case-insensitive
+`contains`, null-safe `matches`, division/modulo-by-zero handling,
+`hasvaluelist`/`hasnovaluelist`, membership operators, `{subform/field}` token
+paths, `{field:display}`, `{field:label}` and `{querystring:name}`. The
+AchieveForms runtime's own JS interpreter (`expressions.ts`) remains for the
+AchieveForms renderer and engine; both dialects are exercised by the test
+suites. Supported and unsupported functions are listed in
+[compatibility.md](compatibility.md#achieveforms).
 
-A hand-written lexer, precedence-climbing parser and evaluator covering the AchieveForms formula language:
+## Rendering
 
-- curly-brace tokens (`{field}`, `{subform/field}`, `{field:display}`, `{querystring:name}`), string/number literals and function calls;
-- logical `and`/`or` with AchieveForms' **shared precedence (30) and left associativity**, not JavaScript precedence;
-- string-coercing equality (`is`, `isnt`, `=`, `==`, `!=`, `===`, `!==`), relational numeric/date comparisons, `contains`/`icontains` and negations, `matches`/`notmatches`, arithmetic, unary `not`/`!`;
-- AchieveForms extensions observed in the corpus: `hasnovaluelist`/`hasvaluelist`, vendor typo `isn't` normalised to `isnt`, and array-aware `contains`;
-- common functions: `if` (lazy), `count`, `dayName`, `startsWith`, `endsWith`, `trim`, `upperstr`, `lowerstr`, `ucfirst`, `replaceAll`, `replace`, `concat`, `sum`, `round`, `floor`, `ceil`, `abs`, `min`, `max`, `length`, `dateFormat`, `datediff`, plus host functions.
+- **`CrownForm` / `FormRenderer`** render AchieveForms trees. GDS mode shows one
+  section per step with GOV.UK components, error summary and check-your-answers;
+  compatibility mode shows all sections on one page and applies AchieveForms
+  layout hints. Validation and logic behaviour are shared.
+- **`NeutralFormRenderer`** renders common-format forms and flows. It follows
+  the flow: skips condition/action/redirect stages when displaying steps, shows
+  one visible form section per step, includes flow progress and back
+  navigation, renders check-your-answers and the confirmation panel (with
+  message interpolation), handles repeaters, groups and lookup-backed choices,
+  and exposes the active flow actions to `onSubmit`. It is server-renderable
+  (no browser globals during render).
+- **Sanitising** — vendor HTML (AchieveForms HTML fields, GOSS guidance,
+  Jadu instructions, Power Pages instructions, confirmation messages) is
+  sanitised before rendering with `dangerouslySetInnerHTML`.
+- **Accessibility** — GOV.UK markup, labels/legends, hints, error linking and
+  focus management; automated axe scans run in Playwright for landing, form
+  stages, compatibility mode, neutral previews, flow designer and a new form.
 
-`compileExpression` returns `{ ast, tokens, functions, error }` without throwing. Invalid conditions degrade safely in the UI while being reported as diagnostics.
+## Designers
 
-### AchieveForms runtime (`src/engine.ts`)
+- **AchieveForms designer** (`DesignerPage.tsx`, Fluent UI v9): tree view of
+  the working form, structured field/section/choice editing, JSON export,
+  import, drafts in `localStorage`, and an expression editor with highlighting,
+  autocomplete, live validation/preview, formula help and a visual builder.
+  Details: [designer.md](designer.md).
+- **React Flow flow designer** (`FlowDesignerPage.tsx`, lazy-loaded at
+  `?view=flow`): layered flow layout (`flow-layout.ts`), separate handles for
+  default and conditional routes, inspector for stages/routes/actions/fields and
+  service details, Crown Expression editor wired to all conditions and field
+  expressions, drafts in `localStorage`, import/export of common-format JSON,
+  AchieveForms JSON and Power Pages ZIPs (classic or modern), and live preview.
+  Details: [form-format.md](form-format.md#react-flow-flow-designer).
 
-`FormEngine` is framework-neutral and deterministic when given a fixed `now`.
+## Converter architecture
 
-- **Descriptors**: the root and every resolved subform are walked once into field/section descriptors keyed by stable template paths. Missing subforms and cycles become diagnostics rather than runtime crashes.
-- **Values**: flat value map keyed by runtime field key. Top-level fields use `dataName`; subform children use `parent/child`; repeatable instances use `parent#instanceId/child`. Repeatable instances have stable generated ids and explicit add/remove methods.
-- **Defaults**: literal, `today`, host tokens, query-string tokens and expression defaults. Literal defaults are applied first, then expression defaults are refined for a few rounds so defaults that reference other expression defaults settle regardless of field order. Malformed vendor defaults are reported and degrade to literal text.
-- **Token resolution**: root fields, relative subform fields, repeatable subform paths (first instance for scalar tokens, row arrays for `count`), `:display`/`:label` modifiers, derived tokens and host/built-in tokens. Subform rows are exposed as arrays/objects so `count({items}) > 0` works.
-- **View snapshot**: each rebuild computes section/field visibility, effective required/read-only state, choice lists, conditional errors, repeat-count errors, check-answers summary, diagnostics, submission state and a flat list of all field instances. React reads this snapshot through `useSyncExternalStore`.
-- **Validation**: required, lengths, regex masks (custom regex masks supported), numeric/date/time bounds, calendar validity, choice counts, file count/size/type, custom validation expressions, section validation expressions, nested subform and repeat limits. Errors are revealed on touch or validation. Vendor `validateOnInit` does not show errors before interaction; hosts can force that with engine option `validateOnInit`.
-- **Lookups**: automatic lookups run when a field becomes visible or its signature changes; explicit button lookups call `runLookup(fieldKey)`. Choice results and loading/error states are part of the snapshot. Provider lookup logic is injected through a `LookupAdapter`.
-- **Submission**: `validateAll` → host handler → success/error state. The payload is an AchieveForms-shaped envelope with `formDefinition`, `formValues`, tokens and creation time. Without a host `onSubmit` handler, nothing leaves the browser.
+Every converter reads a source definition and produces a common-format form
+plus `issues` (warnings and errors) and metadata about the source. Key design
+rules:
 
-### Public source resolver (`src/source.ts`)
+- **Canonical field keys and expressions.** Each adapter assigns stable,
+  expression-safe field keys once and maps all source references (subform
+  tokens, answer identifiers, placeholders, trigger questions, branch targets)
+  onto those keys.
+- **Adapters do not execute vendor code.** GOSS JavaScript and Jadu handlers
+  are parsed as text/AST and symbolically interpreted for a documented subset;
+  no vendor script is run at any point.
+- **Lossy or unsupported constructs are preserved, not dropped.** Source
+  metadata, unknown fields, rules, prefills, scripts and clauses are kept in
+  `extensions` with conversion warnings where they cannot be executed.
+- **Flow extraction.** Every adapter emits a flow: linear page/section flows for
+  AchieveForms/GOSS, Jadu branching rules as conditional/default routes, Power
+  Pages condition/redirect steps as condition/redirect stages, and submission
+  messages/emails/integrations as actions on the confirmation or end stage.
+- **Power Pages dual schema.** `powerpages.ts` normalises classic `adx_*`
+  records and modern enhanced-data-model records (flat unprefixed keys, `content`
+  wrappers, embedded `webFormSteps`/metadata) into one canonical shape before
+  conversion. `export.ts` emits either shape.
 
-The Node-facing helper `resolvePublicForm(pageUrl)` implements the same protocol used to build the corpus: fetch host page with cookies, read `FS.FormDefinition`, call `/api/get-document/json`, decode base64 JSON, recursively resolve subforms via `sandbox://<formId>`. Only GET requests are made. The Vite playground middleware and `scripts/refresh-corpus.mjs` reuse it.
+## Security and trust boundaries
 
-## Renderer (`@crownforms/renderer`)
+- No vendor JavaScript is executed by converters, the engine or the renderer.
+  GOSS handlers outside the supported subset, script buttons, form-init scripts
+  and validation scripts, AchieveForms button actions/custom scripts, Jadu
+  button/integration code and Power Pages client JavaScript are preserved as
+  inert metadata. HTML content is sanitised before display.
+- Uploaded files, submissions and drafts stay in the browser. The playground's
+  mock submit handler returns a local reference and sends nothing. Actions
+  (email/webhook/database/redirect) in converted flows are data for the host to
+  execute.
+- Live public-form retrieval runs only through the playground server middleware
+  and fetches public URLs; nothing is written back.
+- React Flow designer drafts and neutral previews are stored only in browser
+  `localStorage`.
 
-- **GOV.UK chrome** (`layout/GovUkPage.tsx`): v6 header with inline logotype, service navigation, phase banner, `govuk-width-container` / `govuk-main-wrapper`, skip link and v6 footer. Markup was checked against the `govuk-frontend` 6.6.0 component fixtures.
-- **Components**: canonical GOV.UK classes and attributes for error summary, panel, summary list, error messages, hints, labels, fieldsets, character count (React-managed live message), radios, checkboxes (single and multiple), selects, date inputs, time inputs, file upload, buttons, inset text and warning text.
-- **GDS-first mode** (`mode="gds"`, default): one visible section per page with Continue, error summary focus management, check-your-answers, Change links that return to the owning section, Submit, and a confirmation panel. Flow state lives in the renderer; the core remains UI-agnostic.
-- **Compatibility mode** (`mode="compatibility"`): all sections on one page, source label position/width/class hints honoured through a bounded compatibility stylesheet, GDS controls and validation retained. Vendor CSS, popup dialogs and legacy widgets are not reproduced.
-- **Fields**: every corpus type has a renderer path. Rich text falls back to a textarea; maps use an accessible coordinate fallback and an optional host `renderMap`; autoLookup fields are engine plumbing and are not shown to citizens; unknown types render an explicit warning rather than disappearing.
-- **Sanitisation**: HTML/static content goes through `sanitize-html` with scripts, event handlers, styles and `javascript:` URLs stripped. Labels and hints are rendered as text.
-- **Accessibility**: focus stays on form-level error summaries, inputs point to hints/errors with `aria-describedby`, invalid controls use `aria-invalid`, `Change` and `Remove` controls include visually hidden context, and wide mobile layouts were fixed by keeping the GOV.UK container auto-width within the flex column.
-- **Neutral renderer** (`NeutralFormRenderer.tsx`): renders `crownforms/neutral` forms with GOV.UK markup: one section per wizard step, stable field keys as DOM ids, errors focus only when first appearing (typing does not lose focus), conditional visibility, radios/checkboxes/selects/file uploads, repeaters with add/remove, check-your-answers, confirmation panel, interpolated submission message and optional page chrome. Server-renderable (no browser globals during render).
+## Verification
 
-## Playground (`@crownforms/playground`)
-
-- **Landing**: corpus statistics, filterable AchieveForms table with provenance, a vendor-imports table for GOSS/Jadu neutral fixtures, live public URL loader through Vite dev/preview middleware, links to open forms or inspect them in the designer.
-- **Preview workspace**: full GDS page, playground control strip (GDS default / Compatibility layout / Restart / Open designer), live mock submission, and a collapsible state inspector. The corpus is bundled lazily per form via `import.meta.glob`.
-- **Neutral preview** (`NeutralFormPage.tsx`, `/?form=neutral:<id>`): loads a bundled neutral snapshot by id, renders `NeutralFormRenderer` with a neutral control strip, restart and a collapsible submission-payload inspector; uses a local mock submit handler.
-- **Designer workspace**: lazy-loaded (so Fluent UI is not in the citizen-facing preview bundle) and wrapped in `FluentProvider` with `webLightTheme`.
-
-See [`designer.md`](./designer.md) for the designer architecture and formula tooling.
-
-## Corpus and evidence
-
-- `corpus/manifest.json` is generated from checked-in trees and `sources.json`; every file has a SHA-256 and source/provenance metadata.
-- `docs/compatibility.md` and `compatibility.json` are generated from the runtime support registry plus the corpus manifest.
-- Core tests cover neutral Crown Expression, AchieveForms expression translation, all vendor converters, `NeutralFormEngine`, expressions, defaults, conditions, validation, repeatables, token paths, lookups, payloads, summaries and reset. Corpus tests compile every conditional expression, resolve every subform, instantiate every form, validate it and feed representative values to every visible field type.
-- Renderer tests cover chrome, wizard navigation, error focus, check answers, compatibility mode, submission errors, conditional reveal, choice handling, dates/times, numbers, character count, sanitised HTML, maps, repeatable subforms and lookup errors, plus server rendering every corpus form in both modes. Neutral renderer tests cover the converted Jadu package end-to-end, GOSS conditional fields, repeaters/visibility/back navigation and SSR.
-- `corpus/neutral/manifest.json` records 20 converted neutral forms, field/formula counts, SHA-256 hashes and conversion issues; `scripts/build-neutral-corpus.mjs` regenerates snapshots deterministically.
-- Playwright E2E covers the landing page, SPA navigation/deep links, a full three-section real public form including conditional fields and subforms, compatibility mode, mobile overflow, live public retrieval, a full neutral Jadu wizard plus GOSS visibility via the neutral renderer, and the designer: editing, formula highlighting, autocomplete, formula help, nested visual builder with function calls, draft save/reload, export, new form creation and preview.
-
-## Security and operations
-
-- No cookies or credentials are included in checked-in corpus files.
-- Live URL retrieval is performed only by the Node middleware, with `http`/`https` URL validation. It is a development/preview convenience, not a hardened production proxy; put authentication, allow-listing and rate limits in front of any public deployment.
-- GOSS exports are parsed as data; embedded JavaScript handlers, form init handlers, validation scripts and script buttons are never executed by the converter or neutral runtime. Only the documented show/hide handler subset is translated symbolically into visibility formulas; unsupported scripts are preserved as inert metadata and reported as conversion issues.
-- Designer drafts and imported definitions are stored only in browser `localStorage`; the playground never uploads them.
-- The client bundle has no third-party analytics, remote scripts or fonts.
-- The repository has no open-source licence (see root README). Third-party dependencies and GOV.UK Frontend retain their own licences.
+- **Core unit tests** cover the AchieveForms expression engine and engine, Crown
+  Expression, AchieveForms translation and reverse export, all converters (with
+  real Jadu Library packages, real GOSS/GOSS-like handler cases, Power Pages
+  classic and modern schemas, flow actions, ZIPs), lookup adapters, computed
+  fields, repeater aggregates and the common-format flow runtime.
+- **Sample-library suite** (`pnpm test:corpus`) compiles every conditional
+  expression, resolves every subform and instantiates, validates and
+  representative-values every AchieveForms form in the sample library.
+- **Renderer tests** cover page chrome, wizard navigation, error focus, check
+  answers, compatibility mode, submission errors, conditional reveal, choices,
+  dates/times/numbers, countdown, sanitised HTML, maps, repeaters, lookup
+  errors, common-format flow rendering and server rendering of the sample forms.
+- **Playwright E2E** covers the landing page, SPA navigation/deep links, a full
+  public AchieveForms journey, compatibility mode, mobile overflow, live
+  retrieval, converted Jadu/GOSS/Power Pages previews, the React Flow designer
+  (layout, expression editing, building a new service, preview/submit),
+  common-format import/export, AchieveForms designer authoring/drafts/formula
+  builder and axe accessibility scans.
+- **Corpus build** (`pnpm neutral:build`) regenerates all converted examples
+  and the manifest with hashes, counts and warnings; `pnpm matrix` regenerates
+  the compatibility documentation.

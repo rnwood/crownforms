@@ -19,7 +19,9 @@
             "jadu": {
               "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\TextField\\TextFieldComponent",
               "component": "TextField",
-              "originalName": "full_name"
+              "originalName": "full_name",
+              "pageId": "500",
+              "pageSection": "main"
             }
           }
         },
@@ -38,6 +40,8 @@
               "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\TextField\\TextFieldComponent",
               "component": "TextField",
               "originalName": "email_address",
+              "pageId": "500",
+              "pageSection": "main",
               "validationCode": "4"
             }
           }
@@ -51,7 +55,9 @@
             "jadu": {
               "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\Date\\DateComponent",
               "component": "Date",
-              "originalName": "date_of_birth"
+              "originalName": "date_of_birth",
+              "pageId": "500",
+              "pageSection": "main"
             }
           }
         },
@@ -63,7 +69,9 @@
             "jadu": {
               "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\FileUpload\\FileUploadComponent",
               "component": "FileUpload",
-              "originalName": "proof_of_identity"
+              "originalName": "proof_of_identity",
+              "pageId": "500",
+              "pageSection": "main"
             }
           }
         }
@@ -77,7 +85,21 @@
             "title": "Your details",
             "instructions": "",
             "contentPlaceholders": []
-          }
+          },
+          "templateMetadata": {
+            "id": 1,
+            "title": "Your details",
+            "instructions": "",
+            "contentPlaceholders": []
+          },
+          "sections": [
+            {
+              "pageSection": "main",
+              "title": "main",
+              "pageSectionTitle": "main",
+              "repeatableSettings": []
+            }
+          ]
         }
       }
     },
@@ -94,7 +116,9 @@
             "jadu": {
               "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\TextField\\TextFieldComponent",
               "component": "TextField",
-              "originalName": "address_line_1"
+              "originalName": "address_line_1",
+              "pageId": "501",
+              "pageSection": "main"
             }
           }
         },
@@ -107,7 +131,9 @@
             "jadu": {
               "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\TextField\\TextFieldComponent",
               "component": "TextField",
-              "originalName": "postcode"
+              "originalName": "postcode",
+              "pageId": "501",
+              "pageSection": "main"
             }
           }
         },
@@ -140,7 +166,9 @@
             "jadu": {
               "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\Dropdown\\DropdownComponent",
               "component": "Dropdown",
-              "originalName": "country"
+              "originalName": "country",
+              "pageId": "501",
+              "pageSection": "main"
             }
           }
         }
@@ -154,7 +182,21 @@
             "title": "Your address",
             "instructions": "",
             "contentPlaceholders": []
-          }
+          },
+          "templateMetadata": {
+            "id": 1,
+            "title": "Your address",
+            "instructions": "",
+            "contentPlaceholders": []
+          },
+          "sections": [
+            {
+              "pageSection": "main",
+              "title": "main",
+              "pageSectionTitle": "main",
+              "repeatableSettings": []
+            }
+          ]
         }
       }
     },
@@ -182,7 +224,9 @@
             "jadu": {
               "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\RadioButtons\\RadioButtonsComponent",
               "component": "RadioButtons",
-              "originalName": "do_you_receive_any_benefits?"
+              "originalName": "do_you_receive_any_benefits?",
+              "pageId": "502",
+              "pageSection": "main"
             }
           }
         },
@@ -213,7 +257,9 @@
             "jadu": {
               "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\Checkboxes\\CheckboxesComponent",
               "component": "Checkboxes",
-              "originalName": "which_benefits_do_you_receive?"
+              "originalName": "which_benefits_do_you_receive?",
+              "pageId": "502",
+              "pageSection": "main"
             }
           }
         },
@@ -230,7 +276,9 @@
             "jadu": {
               "componentGUID": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\Component\\TextArea\\TextAreaComponent",
               "component": "TextArea",
-              "originalName": "additional_information"
+              "originalName": "additional_information",
+              "pageId": "502",
+              "pageSection": "main"
             }
           }
         }
@@ -244,7 +292,21 @@
             "title": "Your circumstances",
             "instructions": "",
             "contentPlaceholders": []
-          }
+          },
+          "templateMetadata": {
+            "id": 1,
+            "title": "Your circumstances",
+            "instructions": "",
+            "contentPlaceholders": []
+          },
+          "sections": [
+            {
+              "pageSection": "main",
+              "title": "main",
+              "pageSectionTitle": "main",
+              "repeatableSettings": []
+            }
+          ]
         }
       }
     }
@@ -340,6 +402,22 @@
             ],
             "enabled": true,
             "clauseGroups": []
+          }
+        ],
+        "emails": [
+          {
+            "title": "Email to service",
+            "to": "blue.badge@example.gov.uk",
+            "from": "noreply@email.co.uk",
+            "subject": "{{1}}: {{0}}",
+            "content": "{{1}} submitted.\n\nReference: {{0}}\n\n"
+          },
+          {
+            "title": "Email to user",
+            "to": "replace.me@email.co.uk",
+            "from": "noreply@email.co.uk",
+            "subject": "{{1}}: {{0}}",
+            "content": "{{1}} submitted.\n\nReference: {{0}}\n\n"
           }
         ],
         "actionTemplates": [
@@ -816,11 +894,33 @@
             ]
           }
         ],
+        "prefills": [],
+        "logics": [],
         "templateIds": [
           1000,
           1010,
           1020
         ],
+        "templateMetadata": {
+          "1000": {
+            "id": 1,
+            "title": "Your details",
+            "instructions": "",
+            "contentPlaceholders": []
+          },
+          "1010": {
+            "id": 1,
+            "title": "Your address",
+            "instructions": "",
+            "contentPlaceholders": []
+          },
+          "1020": {
+            "id": 1,
+            "title": "Your circumstances",
+            "instructions": "",
+            "contentPlaceholders": []
+          }
+        },
         "packageFiles": [
           "actions/rules/0-On_Submit.json",
           "actions/templates/2001-Submission_message.json",
@@ -836,6 +936,276 @@
           "version.json"
         ]
       }
+    }
+  },
+  "flow": {
+    "id": "100-flow",
+    "name": "Blue Badge Application flow",
+    "start": "stage-page_500",
+    "stages": [
+      {
+        "id": "stage-page_500",
+        "title": "Your details",
+        "type": "form",
+        "sectionId": "page_500",
+        "next": "stage-page_501",
+        "layout": {
+          "x": 80,
+          "y": 120
+        },
+        "extensions": {
+          "jadu": {
+            "pageId": 500,
+            "templateId": 1000
+          }
+        }
+      },
+      {
+        "id": "stage-page_501",
+        "title": "Your address",
+        "type": "form",
+        "sectionId": "page_501",
+        "next": "stage-page_502",
+        "layout": {
+          "x": 360,
+          "y": 120
+        },
+        "extensions": {
+          "jadu": {
+            "pageId": 501,
+            "templateId": 1010
+          }
+        }
+      },
+      {
+        "id": "stage-page_502",
+        "title": "Your circumstances",
+        "type": "form",
+        "sectionId": "page_502",
+        "next": "confirmation",
+        "layout": {
+          "x": 640,
+          "y": 120
+        },
+        "extensions": {
+          "jadu": {
+            "pageId": 502,
+            "templateId": 1020
+          }
+        }
+      },
+      {
+        "id": "confirmation",
+        "title": "Confirmation",
+        "type": "confirmation",
+        "next": null,
+        "actions": [
+          {
+            "id": "jadu-action-2001-On_Submit",
+            "type": "message",
+            "title": "Submission message",
+            "config": {
+              "actionType": "Jadu\\XFormsPro\\Form\\Rules\\Actions\\CompletePage\\CompletePageActionType",
+              "mappings": {
+                "content": "<p>Thank you for submitting this {{1}}.</p>\r\n\r\n<p>Your reference number is: {{0}}.</p>\r\n\r\n"
+              },
+              "placeholders": {
+                "content": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  }
+                ]
+              },
+              "ruleTitle": "On Submit",
+              "runtime": "on-submit"
+            }
+          },
+          {
+            "id": "jadu-action-2003-On_Submit",
+            "type": "email",
+            "title": "Email to service",
+            "config": {
+              "actionType": "Jadu\\XFormsPro\\Form\\Rules\\Actions\\Email\\EmailActionType",
+              "mappings": {
+                "template-to": "blue.badge@example.gov.uk",
+                "template-from": "noreply@email.co.uk",
+                "template-subject": "{{1}}: {{0}}",
+                "format": "HTML",
+                "content": "{{1}} submitted.\n\nReference: {{0}}\n\n",
+                "contentPlain": "",
+                "attachmentType": "File",
+                "attachmentFormat": "PDF",
+                "attachmentContent": "<h1>{{1}}</h1><p>Reference: {{0}}</p><p>Date: {{5}}</p><p>{{4}}</p>",
+                "attachmentPlain": ""
+              },
+              "placeholders": {
+                "template-subject": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  }
+                ],
+                "content": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  }
+                ],
+                "attachmentContent": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  },
+                  {
+                    "field": "4",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\AllQuestionAnswers\\FrontEndLabelsAndVisible"
+                  },
+                  {
+                    "field": "5",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\UserFormSubmittedDateDefinition"
+                  }
+                ]
+              },
+              "ruleTitle": "On Submit",
+              "runtime": "on-submit"
+            }
+          },
+          {
+            "id": "jadu-action-2002-On_Submit",
+            "type": "email",
+            "title": "Email to user",
+            "config": {
+              "actionType": "Jadu\\XFormsPro\\Form\\Rules\\Actions\\Email\\EmailActionType",
+              "mappings": {
+                "template-to": "replace.me@email.co.uk",
+                "template-from": "noreply@email.co.uk",
+                "template-subject": "{{1}}: {{0}}",
+                "format": "HTML",
+                "content": "{{1}} submitted.\n\nReference: {{0}}\n\n",
+                "contentPlain": "",
+                "attachmentType": "None",
+                "attachmentFormat": "",
+                "attachmentContent": "<h1>{{1}}</h1><p>Reference: {{0}}</p><p>Date: {{5}}</p><p>{{4}}</p>",
+                "attachmentPlain": ""
+              },
+              "placeholders": {
+                "template-subject": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  }
+                ],
+                "content": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  }
+                ],
+                "attachmentContent": [
+                  {
+                    "field": "0",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\CXMCaseOrUserFormReferenceDefinition"
+                  },
+                  {
+                    "field": "1",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\FormTitleDefinition"
+                  },
+                  {
+                    "field": "4",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\AllQuestionAnswers\\FrontEndLabelsAndVisible"
+                  },
+                  {
+                    "field": "5",
+                    "type": "variable",
+                    "value": "Jadu\\XFormsPro\\Bundle\\StandardFormComponentBundle\\VariableDefinition\\UserFormSubmittedDateDefinition"
+                  }
+                ]
+              },
+              "ruleTitle": "On Submit",
+              "runtime": "on-submit"
+            }
+          }
+        ],
+        "layout": {
+          "x": 920,
+          "y": 120
+        }
+      }
+    ],
+    "metadata": {
+      "sourceVendor": "jadu",
+      "branching": [
+        {
+          "pageID": "Start",
+          "clause": null,
+          "ruleNumber": 1,
+          "conditionNumber": 1,
+          "goToPageID": "500"
+        },
+        {
+          "pageID": "500",
+          "clause": null,
+          "ruleNumber": 1,
+          "conditionNumber": 1,
+          "goToPageID": "501"
+        },
+        {
+          "pageID": "501",
+          "clause": null,
+          "ruleNumber": 1,
+          "conditionNumber": 1,
+          "goToPageID": "502"
+        },
+        {
+          "pageID": "502",
+          "clause": null,
+          "ruleNumber": 1,
+          "conditionNumber": 1,
+          "goToPageID": "Confirmation"
+        }
+      ]
     }
   }
 }

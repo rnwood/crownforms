@@ -65,7 +65,7 @@ export function FluentSelect({ ariaLabel, value, options, onChange, placeholder 
           type="button"
           appearance="outline"
           className={styles.trigger}
-          aria-label={ariaLabel}
+          aria-label={selected ? `${ariaLabel}: ${selected.text}` : ariaLabel}
           disabled={disabled}
           icon={<ChevronDownRegular />}
           iconPosition="after"

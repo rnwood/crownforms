@@ -231,7 +231,7 @@ export function FormPage({
 
   const displayName = tree.root.formName || (remote ? "Live public form" : slug);
   const fieldCountLabel = corpusForm
-    ? `${corpusForm.fields.toLocaleString("en-GB")} fields in the snapshot, including subforms`
+    ? `${corpusForm.fields.toLocaleString("en-GB")} fields in this form, including subforms`
     : "Loaded from a public page";
   void displayName;
 
@@ -367,7 +367,7 @@ function metaLabel(remote: RemoteState | null, slug: string): string {
   if (parseDraftSlug(slug)) return "Local designer draft";
   const form = manifest.forms.find((candidate) => candidate.slug === slug);
   if (!form) return displaySlug(slug);
-  return `Corpus ${form.slug} · ${form.stageName || form.processName || "Public form"}`;
+  return `Sample ${form.slug} · ${form.stageName || form.processName || "Public form"}`;
 }
 
 function displaySlug(slug: string): string {

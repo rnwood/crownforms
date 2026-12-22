@@ -18,6 +18,7 @@
     "@crownforms/renderer": "workspace:*",
     "@fluentui/react-components": "9.75.3",
     "@fluentui/react-icons": "2.0.348",
+    "@xyflow/react": "^13.1.0",
     "govuk-frontend": "6.6.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

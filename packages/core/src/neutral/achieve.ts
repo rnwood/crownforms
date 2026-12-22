@@ -8,11 +8,14 @@ import type {
 } from "../types";
 import type {
   ConversionIssue,
+  NeutralAction,
   NeutralChoice,
   NeutralField,
   NeutralFieldType,
+  NeutralFlow,
   NeutralForm,
   NeutralSection,
+  NeutralStage,
   NeutralValidation,
 } from "./types";
 import {
@@ -116,6 +119,7 @@ function translateChoices(choices: AchieveChoice[] | null | undefined): NeutralC
 const FIELD_TYPE_MAP: Record<string, NeutralFieldType> = {
   text: "text",
   textarea: "textarea",
+  password: "text",
   richText: "richText",
   html: "html",
   staticText: "static",
@@ -126,11 +130,14 @@ const FIELD_TYPE_MAP: Record<string, NeutralFieldType> = {
   datetime: "datetime",
   time: "time",
   number: "number",
+  range: "number",
   upload: "file",
   subform: "group",
   autoLookup: "lookup",
   button: "button",
   line: "divider",
+  spacer: "divider",
+  hidden: "hidden",
   mapSingle: "map",
   mapMultiple: "map",
 };
@@ -222,6 +229,7 @@ function convertField(
   const props = field.props ?? {};
   const rawName = fieldRawName(field, index);
   const key = localKeys.get(rawName) ?? uniqueNeutralIdentifier(rawName, ctx.usedKeys);
+  const lookupSource = textProp(props.lookup) ?? (props.listSource === "lookup" ? "lookup" : undefined);
   const path = [...ctx.path, key];
   let type: NeutralFieldType = FIELD_TYPE_MAP[field.type] ?? "unknown";
   if (type === "unknown") {
@@ -282,9 +290,44 @@ function convertField(
       neutral.content = typeof props.content === "string" ? props.content : textProp(props.label) ?? "";
       break;
     case "line":
+    case "spacer":
       neutral.type = "divider";
       neutral.label = "";
+      if (field.type === "spacer") {
+        const height = numberProp(props.height);
+        neutral.extensions = { achieve: { type: "spacer", ...(height !== undefined ? { height } : {}) } };
+      }
       break;
+    case "password":
+      neutral.type = "text";
+      neutral.extensions = { achieve: { type: "password" } };
+      break;
+    case "hidden":
+      neutral.type = "hidden";
+      neutral.hidden = true;
+      break;
+    case "range": {
+      neutral.type = "number";
+      const min = numberProp(props.minimum);
+      const max = numberProp(props.maximum);
+      const rangeMessage = textProp(props.rangeMessage);
+      const existing = neutral.validation ?? {};
+      if (min !== undefined) existing.min = min;
+      if (max !== undefined) existing.max = max;
+      if (rangeMessage) {
+        if (min !== undefined) existing.minMessage = rangeMessage;
+        if (max !== undefined) existing.maxMessage = rangeMessage;
+      }
+      if (Object.keys(existing).length) neutral.validation = existing;
+      neutral.extensions = {
+        achieve: {
+          type: "range",
+          ...(props.stepValue !== undefined ? { stepValue: props.stepValue } : {}),
+          ...(numberProp(props.decimalPlaces) !== undefined ? { decimalPlaces: numberProp(props.decimalPlaces) } : {}),
+        },
+      };
+      break;
+    }
     case "button":
       neutral.type = "button";
       neutral.label = textProp(props.buttonText) ?? textProp(props.label) ?? "Continue";
@@ -419,6 +462,24 @@ function convertField(
     }
     neutral.extensions = { achieve };
   }
+  if (lookupSource && ["radio", "select", "checkboxes", "checkbox", "lookup"].includes(neutral.type)) {
+    neutral.lookup = {
+      source: lookupSource,
+      parameters: {
+        listSource: props.listSource ?? undefined,
+        lookupCondition: props.lookupCondition ?? undefined,
+        lookupButton: props.lookupButton ?? undefined,
+      },
+    };
+  }
+  neutral.extensions = {
+    ...(neutral.extensions ?? {}),
+    achieve: {
+      ...((neutral.extensions?.achieve as Record<string, unknown> | undefined) ?? {}),
+      type: field.type,
+      sourceName: rawName,
+    },
+  };
   return neutral;
 }
 
@@ -495,6 +556,92 @@ export function achieveTreeToNeutral(tree: FormTree): { form: NeutralForm; issue
       },
     },
   };
+  const aliases = collectAchieveAliases(sections);
+  if (Object.keys(aliases).length > 0) {
+    (form.metadata.extensions as Record<string, unknown>).achieve = {
+      ...((form.metadata.extensions as Record<string, unknown>).achieve as Record<string, unknown>),
+      fieldAliases: aliases,
+    };
+  }
+  form.flow = buildAchieveFlow(sections, root, form);
   if (ctx.issues.length) form.metadata.conversion = ctx.issues;
   return { form, issues: ctx.issues };
+}
+
+function collectAchieveAliases(sections: NeutralSection[]): Record<string, string> {
+  const aliases: Record<string, string> = {};
+  const walk = (fields: NeutralField[], parents: Array<{ raw: string; key: string }>): void => {
+    for (const field of fields) {
+      const achieve = field.extensions?.achieve as Record<string, unknown> | undefined;
+      const raw = typeof achieve?.sourceName === "string" ? achieve.sourceName : field.key;
+      for (const parent of parents) {
+        const aliasKeys = [
+          toNeutralIdentifier(`${parent.raw}/${raw}`),
+          toNeutralIdentifier(`${parent.raw}:${raw}`),
+          toNeutralIdentifier(`${parent.key}/${raw}`),
+          toNeutralIdentifier(`${parent.key}:${raw}`),
+          `${parent.key}_${toNeutralIdentifier(raw)}`,
+        ];
+        for (const alias of aliasKeys) {
+          if (!(alias in aliases)) aliases[alias] = field.key;
+        }
+      }
+      if (field.children?.length) walk(field.children, [...parents, { raw, key: field.key }]);
+    }
+  };
+  for (const section of sections) walk(section.fields, []);
+  return aliases;
+}
+
+function buildAchieveFlow(sections: NeutralSection[], root: FormTree["root"], form: NeutralForm): NeutralFlow {
+  const actions: NeutralAction[] = [];
+  const submission = root.props?.submission;
+  if (submission && typeof submission === "object") {
+    if (typeof submission.message === "string" && submission.message.trim() !== "") {
+      actions.push({ id: "achieve-message", type: "message", title: "Show confirmation message", config: { message: submission.message } });
+    }
+    if (typeof submission.api === "string" && submission.api.trim() !== "") {
+      actions.push({ id: "achieve-api", type: "integration", title: "Submit via API", config: { api: submission.api } });
+    }
+    if (typeof submission.redirect === "string" && submission.redirect.trim() !== "") {
+      actions.push({ id: "achieve-redirect", type: "redirect", title: "Redirect after submission", config: { url: submission.redirect } });
+    }
+  }
+  if (Array.isArray(root.props?.integrations)) {
+    root.props.integrations.forEach((integration, index) => {
+      actions.push({
+        id: `achieve-integration-${integration.id ?? index + 1}`,
+        type: "integration",
+        title: integration.id ? `Integration ${integration.id}` : `Integration ${index + 1}`,
+        config: integration as Record<string, unknown>,
+      });
+    });
+  }
+  if (root.props?.save && typeof root.props.save === "object") {
+    actions.push({ id: "achieve-save", type: "save", title: "Save draft / submission data", config: root.props.save as Record<string, unknown> });
+  }
+  const stages: NeutralStage[] = sections.map((section, index) => ({
+    id: `stage-${section.id}`,
+    title: section.title,
+    type: "form",
+    sectionId: section.id,
+    next: index < sections.length - 1 ? `stage-${sections[index + 1]!.id}` : "confirmation",
+    layout: { x: 80 + index * 280, y: 120 },
+    config: { source: "achieveforms", sectionId: section.id },
+  }));
+  stages.push({
+    id: "confirmation",
+    title: "Confirmation",
+    type: "confirmation",
+    next: null,
+    actions,
+    layout: { x: 80 + stages.length * 280, y: 120 },
+  });
+  return {
+    id: `${form.id}-flow`,
+    name: `${form.title ?? form.name} flow`,
+    start: stages[0]!.id,
+    stages,
+    metadata: { sourceVendor: "achieveforms" },
+  };
 }

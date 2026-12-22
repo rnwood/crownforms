@@ -5,7 +5,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { convertToNeutral, type NeutralForm } from "@crownforms/core";
+import { convertAllToNeutral, convertToNeutral, type NeutralForm, type NeutralLookupAdapter } from "@crownforms/core";
 import { NeutralFormRenderer, type NeutralSubmitContext } from "../src";
 
 const TEST_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -240,6 +240,113 @@ describe("NeutralFormRenderer", () => {
     await user.click(screen.getByRole("radio", { name: "No" }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("REQUEST");
+  });
+
+  it("runs a Power Pages multistep flow, follows condition branches and submits active actions", async () => {
+    const user = userEvent.setup();
+    const files = readTree(path.join(CORPUS_DIR, "vendor/power-pages/synthetic-metadata"));
+    const forms = convertAllToNeutral(files).map((result) => result.form);
+    const application = forms.find((candidate) => candidate.name === "Service Application")!;
+    const onSubmit = vi.fn(async (_context: NeutralSubmitContext) => ({ reference: "APP-1" }));
+    const { unmount } = render(<NeutralFormRenderer form={structuredClone(application)} chrome={false} onSubmit={onSubmit} />);
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("1 - Applicant Details");
+    expect(screen.queryByText(/Step 1 of/)).toBeNull(); // only one reachable form stage until eligibility is true
+    expect(screen.getByLabelText("Reference")).toHaveValue("APP-001");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter the applicant name");
+
+    await user.type(screen.getByLabelText("Applicant name"), "Ada Lovelace");
+    await user.type(screen.getByLabelText("Email address"), "ada@example.gov.uk");
+    await user.selectOptions(screen.getByLabelText("Service applied for"), "blue_badge");
+    await user.type(screen.getByLabelText("People in household"), "11");
+    await user.click(screen.getByLabelText("I am eligible to apply"));
+    expect(screen.getByText("Step 1 of 2")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Supporting details"), "Needs a replacement badge");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a number between 1 and 10");
+    await user.clear(screen.getByLabelText("People in household"));
+    await user.type(screen.getByLabelText("People in household"), "3");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("3 - Eligible Details");
+    expect(screen.getByText("Step 2 of 2")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Reason for eligibility"), "Receives qualifying benefit");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Check your answers");
+    expect(screen.getByText("Ada Lovelace")).toBeInTheDocument();
+    expect(screen.getByText("Blue Badge")).toBeInTheDocument();
+    expect(screen.getByText("Receives qualifying benefit")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Application complete" })).toBeInTheDocument());
+    const payload = onSubmit.mock.calls[0]![0].payload;
+    expect(payload.flow?.path).toHaveLength(4);
+    expect(payload.flow?.path).toContain("confirmation");
+    expect(payload.actions).toEqual([expect.objectContaining({ type: "message", config: { message: expect.stringContaining("Thank you for your application") } })]);
+    expect(payload.values.pqvd_reference).toBe("APP-001");
+    expect(payload.values.pqvd_eligible).toBe(true);
+    unmount();
+
+    const ineligibleSubmit = vi.fn(async (_context: NeutralSubmitContext) => ({ reference: "APP-2" }));
+    render(<NeutralFormRenderer form={structuredClone(application)} chrome={false} onSubmit={ineligibleSubmit} />);
+    await user.type(screen.getByLabelText("Applicant name"), "Bob Smith");
+    await user.type(screen.getByLabelText("Email address"), "bob@example.gov.uk");
+    await user.selectOptions(screen.getByLabelText("Service applied for"), "library_card");
+    await user.type(screen.getByLabelText("Supporting details"), "Not eligible");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Check your answers");
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Application complete" })).toBeInTheDocument());
+    const ineligiblePayload = ineligibleSubmit.mock.calls[0]![0].payload;
+    expect(ineligiblePayload.flow?.path.at(-1)).toBeTruthy();
+    expect(ineligiblePayload.actions).toEqual([
+      expect.objectContaining({ type: "redirect", config: expect.objectContaining({ url: "https://example.gov.uk/not-eligible" }) }),
+    ]);
+  });
+
+  it("loads select options through a lookup adapter and shows a helpful message without one", async () => {
+    const user = userEvent.setup();
+    const form: NeutralForm = {
+      format: "crownforms/neutral",
+      version: "1.0",
+      id: "lookup-render",
+      name: "Lookup render",
+      sections: [
+        {
+          id: "main",
+          title: "Choose a city",
+          fields: [
+            {
+              key: "city",
+              type: "select",
+              label: "City",
+              required: true,
+              lookup: { source: "cities" },
+            },
+          ],
+        },
+      ],
+    };
+    const lookupAdapter: NeutralLookupAdapter = async () => [
+      { value: "leeds", label: "Leeds" },
+      { value: "york", label: "York" },
+    ];
+    const onSubmit = vi.fn(async (_context: NeutralSubmitContext) => ({ reference: "CITY-1" }));
+    const { unmount } = render(<NeutralFormRenderer form={form} chrome={false} engineOptions={{ lookupAdapter }} onSubmit={onSubmit} />);
+    await waitFor(() => expect(screen.getByRole("option", { name: "Leeds" })).toBeInTheDocument());
+    expect(screen.getByRole("option", { name: "York" })).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("City"), "york");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByText("Check your answers")).toBeInTheDocument();
+    expect(screen.getByText("York")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0]![0].payload.values.city).toBe("york");
+    unmount();
+
+    render(<NeutralFormRenderer form={form} chrome={false} />);
+    expect(screen.getByText("Choices for this field require a lookup adapter.")).toBeInTheDocument();
   });
 
   it("supports server rendering without browser globals and suppresses chrome when requested", () => {

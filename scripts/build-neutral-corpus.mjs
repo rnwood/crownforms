@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { convertToNeutral, countNeutralFields, compileCrownFormula, walkNeutralFields } from "../packages/core/dist/index.js";
+import { convertAllToNeutral, convertToNeutral, countNeutralFields, compileCrownFormula, walkNeutralFields } from "../packages/core/dist/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CORPUS = path.join(ROOT, "corpus");
@@ -43,6 +43,11 @@ function collectFormulas(form) {
       add(field.validation?.custom);
     });
   }
+  for (const stage of form.flow?.stages ?? []) {
+    add(stage.condition);
+    for (const route of stage.routes ?? []) add(route.when);
+    for (const action of stage.actions ?? []) add(action.when);
+  }
   return formulas;
 }
 
@@ -65,6 +70,8 @@ function summarise(entry, result) {
     fieldsByType: counts.fieldsByType,
     formulas: formulas.length,
     formulaErrors,
+    stages: result.form.flow?.stages.length ?? 0,
+    actions: (result.form.flow?.stages ?? []).reduce((total, stage) => total + (stage.actions?.length ?? 0), 0),
     issueCounts,
     issues: result.issues,
   };
@@ -72,7 +79,7 @@ function summarise(entry, result) {
 
 function main() {
   fs.rmSync(OUT, { recursive: true, force: true });
-  for (const dir of ["achieve", "goss", "jadu"]) fs.mkdirSync(path.join(OUT, dir), { recursive: true });
+  for (const dir of ["achieve", "goss", "jadu", "powerpages"]) fs.mkdirSync(path.join(OUT, dir), { recursive: true });
   const entries = [];
 
   const achieveManifest = JSON.parse(fs.readFileSync(path.join(CORPUS, "manifest.json"), "utf8"));
@@ -134,30 +141,89 @@ function main() {
     );
   }
 
-  // Jadu package
-  const jaduDir = path.join(CORPUS, "vendor", "jadu", "blue-badge");
-  const jaduFiles = readTree(jaduDir);
-  const jaduSource = vendorSourceFor((entry) => entry.id === "jadu-blue-badge");
-  const jaduResult = convertToNeutral(jaduFiles, {
-    sourceUrl: jaduSource?.repositoryUrl,
-    retrievedAt,
-  });
-  const jaduOut = "jadu/blue-badge.neutral.json";
-  fs.writeFileSync(path.join(OUT, jaduOut), `${JSON.stringify(jaduResult.form, null, 2)}\n`);
-  entries.push(
-    summarise(
-      {
-        id: "jadu-blue-badge",
-        vendor: "jadu",
-        kind: "generated-vendor-fixture",
-        raw: "vendor/jadu/blue-badge",
-        neutral: jaduOut,
-        rawSha256: sha256(JSON.stringify(jaduFiles)),
-        neutralSha256: sha256(fs.readFileSync(path.join(OUT, jaduOut))),
-      },
-      jaduResult,
-    ),
-  );
+  // Jadu packages: the generated builder sample plus real Jadu Library exports (CC BY-SA 4.0).
+  const jaduPackages = [
+    {
+      id: "jadu-blue-badge",
+      dir: path.join(CORPUS, "vendor", "jadu", "blue-badge"),
+      raw: "vendor/jadu/blue-badge",
+      out: "jadu/blue-badge.neutral.json",
+      kind: "generated-vendor-fixture",
+    },
+    ...fs
+      .readdirSync(path.join(CORPUS, "vendor", "jadu", "library"), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(CORPUS, "vendor", "jadu", "library", entry.name, "form.json")))
+      .map((entry) => ({
+        id: `jadu-${entry.name}`,
+        dir: path.join(CORPUS, "vendor", "jadu", "library", entry.name),
+        raw: `vendor/jadu/library/${entry.name}`,
+        out: `jadu/${entry.name}.neutral.json`,
+        kind: "library-export",
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id)),
+  ];
+  for (const pkg of jaduPackages) {
+    const jaduFiles = readTree(pkg.dir);
+    const jaduSource = vendorSourceFor((entry) => entry.id === pkg.id);
+    const jaduResult = convertToNeutral(jaduFiles, {
+      sourceUrl: jaduSource?.sourceUrl ?? jaduSource?.repositoryUrl,
+      retrievedAt,
+    });
+    if (jaduResult.issues.some((issue) => issue.severity === "error")) {
+      throw new Error(`Jadu package ${pkg.id} produced conversion errors: ${JSON.stringify(jaduResult.issues)}`);
+    }
+    fs.writeFileSync(path.join(OUT, pkg.out), `${JSON.stringify(jaduResult.form, null, 2)}\n`);
+    entries.push(
+      summarise(
+        {
+          id: pkg.id,
+          vendor: "jadu",
+          kind: pkg.kind,
+          raw: pkg.raw,
+          neutral: pkg.out,
+          rawSha256: sha256(JSON.stringify(jaduFiles)),
+          neutralSha256: sha256(fs.readFileSync(path.join(OUT, pkg.out))),
+        },
+        jaduResult,
+      ),
+    );
+  }
+
+  // Power Pages portal packages (starter portal has several forms; synthetic metadata fixture adds fields)
+  const powerPagesSource = vendorSourceFor((entry) => entry.id === "powerpages-starter-portal");
+  for (const packageDir of ["starter-portal", "synthetic-metadata"]) {
+    const packageRoot = path.join(CORPUS, "vendor", "power-pages", packageDir);
+    if (!fs.existsSync(packageRoot)) continue;
+    const files = readTree(packageRoot);
+    const results = convertAllToNeutral(files, { sourceUrl: powerPagesSource?.sourceUrl, retrievedAt });
+    const usedIds = new Set();
+    for (const result of results) {
+      const baseId = `powerpages-${result.form.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "form"}`;
+      let entryId = baseId;
+      let suffix = 2;
+      while (usedIds.has(entryId)) {
+        entryId = `${baseId}-${suffix}`;
+        suffix += 1;
+      }
+      usedIds.add(entryId);
+      const outRel = `powerpages/${entryId.replace(/^powerpages-/, "")}.neutral.json`;
+      fs.writeFileSync(path.join(OUT, outRel), `${JSON.stringify(result.form, null, 2)}\n`);
+      entries.push(
+        summarise(
+          {
+            id: entryId,
+            vendor: "powerpages",
+            kind: packageDir === "starter-portal" ? "vendor-fixture" : "synthetic-metadata-fixture",
+            raw: `vendor/power-pages/${packageDir}`,
+            neutral: outRel,
+            rawSha256: sha256(JSON.stringify(files)),
+            neutralSha256: sha256(fs.readFileSync(path.join(OUT, outRel))),
+          },
+          result,
+        ),
+      );
+    }
+  }
 
   const totals = {
     forms: entries.length,
@@ -166,6 +232,8 @@ function main() {
     fields: 0,
     inputFields: 0,
     formulas: 0,
+    stages: 0,
+    actions: 0,
     formulaErrors: 0,
     issues: 0,
   };
@@ -175,6 +243,8 @@ function main() {
     totals.fields += entry.fields;
     totals.inputFields += entry.inputFields;
     totals.formulas += entry.formulas;
+    totals.stages += entry.stages;
+    totals.actions += entry.actions;
     totals.formulaErrors += entry.formulaErrors.length;
     totals.issues += entry.issues.length;
   }

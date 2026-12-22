@@ -1,0 +1,191 @@
+{
+  "format": "crownforms/neutral",
+  "version": "1.0",
+  "id": "68d12175-06d5-eb11-bacc-00224820eeac",
+  "name": "Application",
+  "title": "Application",
+  "sections": [
+    {
+      "id": "step_01_Personal_Information",
+      "title": "01 - Personal Information",
+      "fields": [],
+      "extensions": {
+        "powerPages": {
+          "kind": "advanced_step",
+          "stepId": "bceefe80-f5e7-eb11-bacb-000d3a1b79d2",
+          "stepType": "load_tab",
+          "targetEntity": "ce_application",
+          "formName": "Portal - Web Form",
+          "tabName": "Contact",
+          "metadata": []
+        }
+      }
+    },
+    {
+      "id": "step_03_Employment_Information",
+      "title": "03 - Employment Information",
+      "fields": [],
+      "extensions": {
+        "powerPages": {
+          "kind": "advanced_step",
+          "stepId": "e816bdc5-f5e7-eb11-bacb-000d3a1b79d2",
+          "stepType": "load_tab",
+          "targetEntity": "ce_application",
+          "formName": "Portal - Web Form",
+          "tabName": "Employment",
+          "metadata": []
+        }
+      }
+    }
+  ],
+  "submission": {
+    "message": "Thank you for submitting Application.",
+    "continueLabel": "Submit"
+  },
+  "flow": {
+    "id": "68d12175-06d5-eb11-bacc-00224820eeac-flow",
+    "name": "Application flow",
+    "start": "stage-_01_Personal_Information",
+    "stages": [
+      {
+        "id": "stage-_01_Personal_Information",
+        "title": "01 - Personal Information",
+        "type": "form",
+        "sectionId": "step_01_Personal_Information",
+        "next": "stage-_02_Condition",
+        "config": {
+          "source": "powerpages",
+          "stepId": "bceefe80-f5e7-eb11-bacb-000d3a1b79d2",
+          "stepType": "load_tab",
+          "formName": "Portal - Web Form",
+          "targetEntity": "ce_application",
+          "tabName": "Contact",
+          "movePreviousPermitted": true
+        },
+        "layout": {
+          "x": 80,
+          "y": 120
+        }
+      },
+      {
+        "id": "stage-_02_Condition",
+        "title": "02 - Condition",
+        "type": "condition",
+        "condition": "ce_currentlyemployed == true",
+        "routes": [
+          {
+            "id": "true-stage-_02_Condition",
+            "when": "ce_currentlyemployed == true",
+            "next": "stage-_03_Employment_Information",
+            "label": "Yes: ce_currentlyemployed == true"
+          }
+        ],
+        "next": null,
+        "layout": {
+          "x": 380,
+          "y": 120
+        },
+        "extensions": {
+          "powerPages": {
+            "stepId": "fb6e129e-f5e7-eb11-bacb-000d3a1b79d2",
+            "stepType": "condition",
+            "rawCondition": "ce_currentlyemployed == true",
+            "rawNextStep": "e816bdc5-f5e7-eb11-bacb-000d3a1b79d2",
+            "targetEntity": "ce_application"
+          }
+        }
+      },
+      {
+        "id": "stage-_03_Employment_Information",
+        "title": "03 - Employment Information",
+        "type": "form",
+        "sectionId": "step_03_Employment_Information",
+        "next": "confirmation",
+        "config": {
+          "source": "powerpages",
+          "stepId": "e816bdc5-f5e7-eb11-bacb-000d3a1b79d2",
+          "stepType": "load_tab",
+          "formName": "Portal - Web Form",
+          "targetEntity": "ce_application",
+          "mode": 100000001,
+          "tabName": "Employment",
+          "movePreviousPermitted": true
+        },
+        "layout": {
+          "x": 680,
+          "y": 120
+        }
+      },
+      {
+        "id": "confirmation",
+        "title": "Confirmation",
+        "type": "confirmation",
+        "next": null,
+        "layout": {
+          "x": 980,
+          "y": 120
+        }
+      }
+    ],
+    "metadata": {
+      "sourceVendor": "powerpages",
+      "kind": "advancedform",
+      "startStep": "bceefe80-f5e7-eb11-bacb-000d3a1b79d2",
+      "progressIndicator": {
+        "enabled": true,
+        "type": 756150002
+      }
+    }
+  },
+  "metadata": {
+    "source": {
+      "vendor": "powerpages",
+      "formId": "68d12175-06d5-eb11-bacc-00224820eeac",
+      "formName": "Application",
+      "sourceUrl": "https://github.com/sundayaz400/az400additionalfiles/tree/49ea68a5c4da1ba8c500b80201d2026bceb9c181/portal/starter-portal",
+      "retrievedAt": "2026-12-22"
+    },
+    "extensions": {
+      "powerPages": {
+        "sourcePath": "advanced-forms/application/Application.advancedform.yml",
+        "targetEntity": "ce_application",
+        "packageFiles": [
+          "advanced-forms/application/Application.advancedform.yml",
+          "advanced-forms/application/advanced-form-steps/01---personal-information/01---Personal-Information.advancedformstep.yml",
+          "advanced-forms/application/advanced-form-steps/02---condition/02---Condition.advancedformstep.yml",
+          "advanced-forms/application/advanced-form-steps/03---employment-information/03---Employment-Information.advancedformstep.yml",
+          "basic-forms/job-posting/Job-posting.basicform.yml",
+          "basic-forms/new-ticket/New-ticket.basicform.yml"
+        ],
+        "kind": "advancedform",
+        "webFormId": "68d12175-06d5-eb11-bacc-00224820eeac",
+        "startStep": "bceefe80-f5e7-eb11-bacb-000d3a1b79d2",
+        "stepIds": [
+          {
+            "stageId": "stage-_01_Personal_Information",
+            "rawStepId": "bceefe80-f5e7-eb11-bacb-000d3a1b79d2",
+            "name": "01 - Personal Information",
+            "type": "load_tab"
+          },
+          {
+            "stageId": "stage-_02_Condition",
+            "rawStepId": "fb6e129e-f5e7-eb11-bacb-000d3a1b79d2",
+            "name": "02 - Condition",
+            "type": "condition"
+          },
+          {
+            "stageId": "stage-_03_Employment_Information",
+            "rawStepId": "e816bdc5-f5e7-eb11-bacb-000d3a1b79d2",
+            "name": "03 - Employment Information",
+            "type": "load_tab"
+          }
+        ],
+        "progressIndicator": {
+          "enabled": true,
+          "type": 756150002
+        },
+        "metadataFiles": []
+      }
+    }
+  }
+}

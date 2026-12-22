@@ -186,9 +186,51 @@ function achieveCallToCrown(callee: string, args: CrownFormulaNode[]): CrownForm
     return args.length === 0 ? literal(false) : args.slice(1).reduce((left, right) => logical("or", left, right), args[0]!);
   }
   if (lower === "add") return call("add", args);
+  // AchieveForms: datediff(unit, from, to) / timediff(unit, from, to). Crown Expression takes (from, to, unit).
+  if (lower === "datediff" && args.length >= 3) {
+    const unit = args[0];
+    const mapped = unit && unit.type === "literal" && typeof unit.value === "string" ? DATE_UNIT_ALIASES[unit.value.trim().toLowerCase()] : undefined;
+    if (mapped) return call("dateDiff", [args[1]!, args[2]!, literal(mapped)]);
+    return call(callee, args);
+  }
+  if (lower === "timediff" && args.length >= 3) {
+    const unit = args[0];
+    const raw = unit && unit.type === "literal" && typeof unit.value === "string" ? unit.value.trim().toLowerCase() : "";
+    const mapped = DATE_UNIT_ALIASES[raw] ?? TIME_UNIT_ALIASES[raw];
+    if (mapped) return call("dateDiff", [args[1]!, args[2]!, literal(mapped)]);
+    return call(callee, args);
+  }
   const mapped = FUNCTION_ALIASES[lower] ?? callee;
   return call(mapped, args);
 }
+
+const DATE_UNIT_ALIASES: Record<string, string> = {
+  d: "days",
+  day: "days",
+  days: "days",
+  w: "weeks",
+  week: "weeks",
+  weeks: "weeks",
+  h: "hours",
+  hour: "hours",
+  hours: "hours",
+  min: "minutes",
+  minute: "minutes",
+  minutes: "minutes",
+  s: "seconds",
+  second: "seconds",
+  seconds: "seconds",
+  ms: "milliseconds",
+  mis: "milliseconds",
+  millisecond: "milliseconds",
+  milliseconds: "milliseconds",
+};
+
+const TIME_UNIT_ALIASES: Record<string, string> = {
+  fh: "hours",
+  fm: "minutes",
+  fs: "seconds",
+};
 
 function logical(operator: "and" | "or", left: CrownFormulaNode, right: CrownFormulaNode): CrownFormulaNode {
   return { type: "logical", operator, left, right };

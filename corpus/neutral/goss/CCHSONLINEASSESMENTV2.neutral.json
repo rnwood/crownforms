@@ -2327,5 +2327,71 @@
         "path": "FORM.FORMINITHANDLER"
       }
     ]
+  },
+  "flow": {
+    "id": "782-flow",
+    "name": "Online Self Assessment flow",
+    "start": "page-PAGE1",
+    "stages": [
+      {
+        "id": "page-PAGE1",
+        "title": "Questions",
+        "type": "form",
+        "sectionId": "PAGE1",
+        "next": "page-PAGE2",
+        "layout": {
+          "x": 80,
+          "y": 120
+        },
+        "extensions": {
+          "goss": {
+            "pageId": "PAGE1",
+            "pageName": "QUESTIONS"
+          }
+        }
+      },
+      {
+        "id": "page-PAGE2",
+        "title": "Summary",
+        "type": "form",
+        "sectionId": "PAGE2",
+        "next": "confirmation",
+        "layout": {
+          "x": 360,
+          "y": 120
+        },
+        "extensions": {
+          "goss": {
+            "pageId": "PAGE2",
+            "pageName": "SUMMARY"
+          }
+        }
+      },
+      {
+        "id": "confirmation",
+        "title": "Confirmation",
+        "type": "confirmation",
+        "next": null,
+        "actions": [
+          {
+            "id": "goss-database-1",
+            "type": "database",
+            "title": "ACTIONDATABASE",
+            "config": {
+              "name": "FIELD149",
+              "properties": "form, com.gossinteractive.community.form.actions.DatabaseSaveAction",
+              "rawType": "ACTIONDATABASE"
+            }
+          }
+        ],
+        "layout": {
+          "x": 640,
+          "y": 120
+        }
+      }
+    ],
+    "metadata": {
+      "sourceVendor": "goss"
+    }
   }
 }

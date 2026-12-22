@@ -13,7 +13,13 @@
           "key": "statictext2",
           "type": "static",
           "label": "staticText 2",
-          "content": "<div>\n<p><span style=\"font-size: 12pt;\">You will be asked to provide some personal information (such as name, address) in order to fulfil your request.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\">The information you provide will be held securely in accordance with the <span style=\"text-decoration: underline; color: #0000ff;\"><a href=\"https://ico.org.uk/for-organisations/guide-to-the-general-data-protection-regulation-gdpr\" target=\"_blank\" style=\"text-decoration: underline; color: #0000ff;\" rel=\"noopener\">General Data Protection Regulation</a></span></span></p>\n<p><span style=\"font-size: 12pt;\">The data we are collecting is necessary to provide this&nbsp;service.</span><span style=\"font-size: 12pt;\">&nbsp;</span><span style=\"font-size: 12pt;\">&nbsp;<br /><br /></span><span style=\"font-size: 12pt;\">Further information can be found in our <span style=\"color: #0000ff;\"><a href=\"https://www.cheshirewestandchester.gov.uk/system-pages/privacy-policy.aspx\" target=\"_blank\" rel=\"noopener\" style=\"color: #0000ff;\"><span style=\"text-decoration: underline;\">Privacy notice</span></a></span></span></p>\n</div>"
+          "content": "<div>\n<p><span style=\"font-size: 12pt;\">You will be asked to provide some personal information (such as name, address) in order to fulfil your request.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\">The information you provide will be held securely in accordance with the <span style=\"text-decoration: underline; color: #0000ff;\"><a href=\"https://ico.org.uk/for-organisations/guide-to-the-general-data-protection-regulation-gdpr\" target=\"_blank\" style=\"text-decoration: underline; color: #0000ff;\" rel=\"noopener\">General Data Protection Regulation</a></span></span></p>\n<p><span style=\"font-size: 12pt;\">The data we are collecting is necessary to provide this&nbsp;service.</span><span style=\"font-size: 12pt;\">&nbsp;</span><span style=\"font-size: 12pt;\">&nbsp;<br /><br /></span><span style=\"font-size: 12pt;\">Further information can be found in our <span style=\"color: #0000ff;\"><a href=\"https://www.cheshirewestandchester.gov.uk/system-pages/privacy-policy.aspx\" target=\"_blank\" rel=\"noopener\" style=\"color: #0000ff;\"><span style=\"text-decoration: underline;\">Privacy notice</span></a></span></span></p>\n</div>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext2"
+            }
+          }
         }
       ],
       "validationMessage": "This Section is Invalid"
@@ -26,7 +32,13 @@
           "key": "statictext1",
           "type": "static",
           "label": "staticText 1",
-          "content": "<p><span style=\"font-size: 12pt;\"><strong>Please note:</strong> you should only complete this form if you live in private rented property.</span></p>\n<p><span style=\"font-size: 12pt;\">Further information about repairs/enquiries for Council-managed Housing can be found on our <span style=\"text-decoration: underline;\"><a href=\"https://www.cheshirewestandchester.gov.uk/residents/housing/council-housing\" target=\"_blank\" rel=\"noopener\">Council Housing pages.</a></span></span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\"><strong>Please note:</strong> you should only complete this form if you live in private rented property.</span></p>\n<p><span style=\"font-size: 12pt;\">Further information about repairs/enquiries for Council-managed Housing can be found on our <span style=\"text-decoration: underline;\"><a href=\"https://www.cheshirewestandchester.gov.uk/residents/housing/council-housing\" target=\"_blank\" rel=\"noopener\">Council Housing pages.</a></span></span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext1"
+            }
+          }
         },
         {
           "key": "occupant",
@@ -37,6 +49,12 @@
           "layout": {
             "width": "30",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "textarea",
+              "sourceName": "occupant"
+            }
           }
         },
         {
@@ -58,6 +76,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "First_Name"
+                }
               }
             },
             {
@@ -68,6 +92,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Surname"
+                }
               }
             },
             {
@@ -83,6 +113,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Email_Address"
+                }
               }
             },
             {
@@ -98,12 +134,24 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "phoneNumber"
+                }
               }
             },
             {
               "key": "line1_2",
               "type": "divider",
-              "label": ""
+              "label": "",
+              "extensions": {
+                "achieve": {
+                  "type": "line",
+                  "sourceName": "line1"
+                }
+              }
             },
             {
               "key": "postcode_search",
@@ -119,6 +167,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "postcode_search"
+                }
               }
             },
             {
@@ -136,7 +190,16 @@
               "extensions": {
                 "achieve": {
                   "lookup": "580f214c7f5b5",
-                  "listSource": "lookup"
+                  "listSource": "lookup",
+                  "type": "select",
+                  "sourceName": "Choose_Address"
+                }
+              },
+              "lookup": {
+                "source": "580f214c7f5b5",
+                "parameters": {
+                  "listSource": "lookup",
+                  "lookupCondition": "onDisplayInputChange"
                 }
               }
             },
@@ -153,7 +216,8 @@
               "extensions": {
                 "achieve": {
                   "type": "checkbox",
-                  "tickedValue": "manual"
+                  "tickedValue": "manual",
+                  "sourceName": "manualAddress"
                 }
               }
             },
@@ -166,6 +230,13 @@
                 "achieve": {
                   "type": "autoLookup",
                   "lookup": "580f22042a39a",
+                  "lookupCondition": "onDisplayInputChange",
+                  "sourceName": "autolookup1"
+                }
+              },
+              "lookup": {
+                "source": "580f22042a39a",
+                "parameters": {
                   "lookupCondition": "onDisplayInputChange"
                 }
               }
@@ -179,6 +250,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "flat"
+                }
               }
             },
             {
@@ -190,6 +267,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "house"
+                }
               }
             },
             {
@@ -201,6 +284,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "street"
+                }
               }
             },
             {
@@ -212,6 +301,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "town"
+                }
               }
             },
             {
@@ -223,6 +318,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "county"
+                }
               }
             },
             {
@@ -239,6 +340,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "postcode"
+                }
               }
             },
             {
@@ -250,14 +357,32 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "uprn"
+                }
               }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "landlordDetails"
+            }
+          }
         },
         {
           "key": "line1",
           "type": "divider",
-          "label": ""
+          "label": "",
+          "extensions": {
+            "achieve": {
+              "type": "line",
+              "sourceName": "line1"
+            }
+          }
         },
         {
           "key": "propertyDescription",
@@ -268,6 +393,12 @@
           "layout": {
             "width": "30",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "textarea",
+              "sourceName": "propertyDescription"
+            }
           }
         },
         {
@@ -279,6 +410,12 @@
           "layout": {
             "width": "30",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "textarea",
+              "sourceName": "natureAndLocation"
+            }
           }
         },
         {
@@ -300,7 +437,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "contact"
+            }
+          }
         },
         {
           "key": "date",
@@ -315,6 +458,12 @@
           },
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "date",
+              "sourceName": "date"
+            }
           }
         },
         {
@@ -326,6 +475,12 @@
           "layout": {
             "width": "30",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "textarea",
+              "sourceName": "response"
+            }
           }
         }
       ],
@@ -355,6 +510,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "First_Name"
+                }
               }
             },
             {
@@ -366,6 +527,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Surname"
+                }
               }
             },
             {
@@ -382,6 +549,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Email_Address"
+                }
               }
             },
             {
@@ -398,12 +571,24 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "phoneNumber"
+                }
               }
             },
             {
               "key": "line1_3",
               "type": "divider",
-              "label": ""
+              "label": "",
+              "extensions": {
+                "achieve": {
+                  "type": "line",
+                  "sourceName": "line1"
+                }
+              }
             },
             {
               "key": "postcode_search_2",
@@ -420,6 +605,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "postcode_search"
+                }
               }
             },
             {
@@ -438,7 +629,16 @@
               "extensions": {
                 "achieve": {
                   "lookup": "580f214c7f5b5",
-                  "listSource": "lookup"
+                  "listSource": "lookup",
+                  "type": "select",
+                  "sourceName": "Choose_Address"
+                }
+              },
+              "lookup": {
+                "source": "580f214c7f5b5",
+                "parameters": {
+                  "listSource": "lookup",
+                  "lookupCondition": "onDisplayInputChange"
                 }
               }
             },
@@ -455,7 +655,8 @@
               "extensions": {
                 "achieve": {
                   "type": "checkbox",
-                  "tickedValue": "manual"
+                  "tickedValue": "manual",
+                  "sourceName": "manualAddress"
                 }
               }
             },
@@ -469,6 +670,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "flat"
+                }
               }
             },
             {
@@ -482,6 +689,12 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "house"
+                }
               }
             },
             {
@@ -495,6 +708,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "street"
+                }
               }
             },
             {
@@ -508,6 +727,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "town"
+                }
               }
             },
             {
@@ -520,6 +745,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "county"
+                }
               }
             },
             {
@@ -538,9 +769,21 @@
               "layout": {
                 "width": "10",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "postcode"
+                }
               }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "customerDetails"
+            }
+          }
         }
       ],
       "validationMessage": "This Section is Invalid"
@@ -620,7 +863,39 @@
             "formId": "AF-Form-c54f79cf-bbbe-4085-9d73-ee76a7cd7047",
             "formName": "Housing disrepair customer details"
           }
-        ]
+        ],
+        "fieldAliases": {
+          "landlordDetails_First_Name": "First_Name",
+          "landlordDetails_Surname": "Surname",
+          "landlordDetails_Email_Address": "Email_Address",
+          "landlordDetails_phoneNumber": "phoneNumber",
+          "landlordDetails_line1": "line1_2",
+          "landlordDetails_postcode_search": "postcode_search",
+          "landlordDetails_Choose_Address": "Choose_Address",
+          "landlordDetails_manualAddress": "manualAddress",
+          "landlordDetails_autolookup1": "autolookup1",
+          "landlordDetails_flat": "flat",
+          "landlordDetails_house": "house",
+          "landlordDetails_street": "street",
+          "landlordDetails_town": "town",
+          "landlordDetails_county": "county",
+          "landlordDetails_postcode": "postcode",
+          "landlordDetails_uprn": "uprn",
+          "customerDetails_First_Name": "First_Name_2",
+          "customerDetails_Surname": "Surname_2",
+          "customerDetails_Email_Address": "Email_Address_2",
+          "customerDetails_phoneNumber": "phoneNumber_2",
+          "customerDetails_line1": "line1_3",
+          "customerDetails_postcode_search": "postcode_search_2",
+          "customerDetails_Choose_Address": "Choose_Address_2",
+          "customerDetails_manualAddress": "manualAddress_2",
+          "customerDetails_flat": "flat_2",
+          "customerDetails_house": "house_2",
+          "customerDetails_street": "street_2",
+          "customerDetails_town": "town_2",
+          "customerDetails_county": "county_2",
+          "customerDetails_postcode": "postcode_2"
+        }
       }
     },
     "conversion": [
@@ -637,5 +912,106 @@
         "path": "AF_Section_e74b7b05_61f8_479d_9a6c_54759c9dfc68.Choose_Address_2"
       }
     ]
+  },
+  "flow": {
+    "id": "AF-Form-5f06f2bf-ce3a-4a8b-8ff3-fb8ddf3933c1-flow",
+    "name": "Housing disrepair enquiry flow",
+    "start": "stage-AF_Section_73ba1788_fa47_4768_924a_47bafe8de521",
+    "stages": [
+      {
+        "id": "stage-AF_Section_73ba1788_fa47_4768_924a_47bafe8de521",
+        "title": "Your data",
+        "type": "form",
+        "sectionId": "AF_Section_73ba1788_fa47_4768_924a_47bafe8de521",
+        "next": "stage-AF_Section_b197ac65_bef3_400b_a88c_11449610216e",
+        "layout": {
+          "x": 80,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_73ba1788_fa47_4768_924a_47bafe8de521"
+        }
+      },
+      {
+        "id": "stage-AF_Section_b197ac65_bef3_400b_a88c_11449610216e",
+        "title": "Enquiry details",
+        "type": "form",
+        "sectionId": "AF_Section_b197ac65_bef3_400b_a88c_11449610216e",
+        "next": "stage-AF_Section_e74b7b05_61f8_479d_9a6c_54759c9dfc68",
+        "layout": {
+          "x": 360,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_b197ac65_bef3_400b_a88c_11449610216e"
+        }
+      },
+      {
+        "id": "stage-AF_Section_e74b7b05_61f8_479d_9a6c_54759c9dfc68",
+        "title": "Your details",
+        "type": "form",
+        "sectionId": "AF_Section_e74b7b05_61f8_479d_9a6c_54759c9dfc68",
+        "next": "confirmation",
+        "layout": {
+          "x": 640,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_e74b7b05_61f8_479d_9a6c_54759c9dfc68"
+        }
+      },
+      {
+        "id": "confirmation",
+        "title": "Confirmation",
+        "type": "confirmation",
+        "next": null,
+        "actions": [
+          {
+            "id": "achieve-message",
+            "type": "message",
+            "title": "Show confirmation message",
+            "config": {
+              "message": "<p><span style=\"font-size: 12pt;\">Thank you for your enquiry. Your reference number is:&nbsp;<strong>{case_ref}</strong></span><span style=\"font-size: 12pt;\"><strong></strong></span><span style=\"font-size: 12pt;\"><strong></strong></span></p>\n<p><span style=\"font-size: 12pt;\">Your request has been passed on to the relevant team.</span></p>\n<p><span style=\"font-size: 12pt;\">Please use your reference number if you contact us about this enquiry.</span></p>"
+            }
+          },
+          {
+            "id": "achieve-api",
+            "type": "integration",
+            "title": "Submit via API",
+            "config": {
+              "api": "/form/submit/"
+            }
+          },
+          {
+            "id": "achieve-save",
+            "type": "save",
+            "title": "Save draft / submission data",
+            "config": {
+              "lim": "5848172cc940a",
+              "displayCondition": "",
+              "conditionInputs": "",
+              "redirect": null,
+              "allow": false,
+              "fromName": "",
+              "message": "",
+              "subject": "",
+              "mail": false,
+              "from": "",
+              "disableSaveNotify": false
+            }
+          }
+        ],
+        "layout": {
+          "x": 920,
+          "y": 120
+        }
+      }
+    ],
+    "metadata": {
+      "sourceVendor": "achieveforms"
+    }
   }
 }

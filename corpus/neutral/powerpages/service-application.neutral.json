@@ -1,0 +1,382 @@
+{
+  "format": "crownforms/neutral",
+  "version": "1.0",
+  "id": "22222222-2222-4222-8222-222222222222",
+  "name": "Service Application",
+  "title": "Service Application",
+  "sections": [
+    {
+      "id": "step_1_Applicant_Details",
+      "title": "1 - Applicant Details",
+      "fields": [
+        {
+          "key": "pqvd_applicantname",
+          "type": "text",
+          "label": "Applicant name",
+          "required": true,
+          "requiredMessage": "Enter the applicant name",
+          "extensions": {
+            "powerPages": {
+              "attribute": "pqvd_applicantname"
+            }
+          }
+        },
+        {
+          "key": "pqvd_email",
+          "type": "text",
+          "label": "Email address",
+          "required": true,
+          "hint": "We will send updates to this address",
+          "validation": {
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "patternMessage": "Enter a valid email address"
+          },
+          "extensions": {
+            "powerPages": {
+              "attribute": "pqvd_email"
+            }
+          }
+        },
+        {
+          "key": "pqvd_householdsize",
+          "type": "number",
+          "label": "People in household",
+          "validation": {
+            "min": 1,
+            "minMessage": "Enter a number between 1 and 10",
+            "max": 10,
+            "maxMessage": "Enter a number between 1 and 10"
+          },
+          "extensions": {
+            "powerPages": {
+              "attribute": "pqvd_householdsize",
+              "rangeValidationMessage": "Enter a number between 1 and 10"
+            }
+          }
+        },
+        {
+          "key": "pqvd_service",
+          "type": "select",
+          "label": "Service applied for",
+          "options": [
+            {
+              "value": "blue_badge",
+              "label": "Blue Badge"
+            },
+            {
+              "value": "parking_permit",
+              "label": "Resident parking permit"
+            },
+            {
+              "value": "library_card",
+              "label": "Library card"
+            }
+          ],
+          "required": true,
+          "extensions": {
+            "powerPages": {
+              "attribute": "pqvd_service"
+            }
+          }
+        },
+        {
+          "key": "pqvd_eligible",
+          "type": "checkbox",
+          "label": "I am eligible to apply",
+          "extensions": {
+            "powerPages": {
+              "attribute": "pqvd_eligible"
+            }
+          }
+        },
+        {
+          "key": "pqvd_details",
+          "type": "textarea",
+          "label": "Supporting details",
+          "extensions": {
+            "powerPages": {
+              "attribute": "pqvd_details"
+            }
+          }
+        },
+        {
+          "key": "pqvd_reference",
+          "type": "text",
+          "label": "Reference",
+          "defaultValue": "APP-001",
+          "extensions": {
+            "powerPages": {
+              "attribute": "pqvd_reference",
+              "prepopulateType": 100000000
+            }
+          }
+        }
+      ],
+      "extensions": {
+        "powerPages": {
+          "kind": "advanced_step",
+          "stepId": "33333333-3333-4333-8333-333333333301",
+          "stepType": "load_tab",
+          "targetEntity": "pqvd_serviceapplication",
+          "formName": "Service Application",
+          "tabName": "general",
+          "metadata": []
+        }
+      },
+      "description": "Tell us about the service you need."
+    },
+    {
+      "id": "step_3_Eligible_Details",
+      "title": "3 - Eligible Details",
+      "fields": [
+        {
+          "key": "pqvd_reason",
+          "type": "textarea",
+          "label": "Reason for eligibility",
+          "required": true,
+          "requiredMessage": "Explain why you are eligible",
+          "extensions": {
+            "powerPages": {
+              "attribute": "pqvd_reason"
+            }
+          }
+        },
+        {
+          "key": "pqvd_startdate",
+          "type": "datetime",
+          "label": "Preferred start date",
+          "hint": "Choose the date you would like the service to start",
+          "extensions": {
+            "powerPages": {
+              "attribute": "pqvd_startdate"
+            }
+          }
+        }
+      ],
+      "extensions": {
+        "powerPages": {
+          "kind": "advanced_step",
+          "stepId": "33333333-3333-4333-8333-333333333303",
+          "stepType": "load_tab",
+          "targetEntity": "pqvd_serviceapplication",
+          "formName": "Eligible Details",
+          "tabName": "eligible",
+          "metadata": []
+        }
+      }
+    }
+  ],
+  "submission": {
+    "message": "Thank you for your application. We will contact you within 10 working days.",
+    "continueLabel": "Submit"
+  },
+  "flow": {
+    "id": "22222222-2222-4222-8222-222222222222-flow",
+    "name": "Service Application flow",
+    "start": "stage-_1_Applicant_Details",
+    "stages": [
+      {
+        "id": "stage-_1_Applicant_Details",
+        "title": "1 - Applicant Details",
+        "type": "form",
+        "sectionId": "step_1_Applicant_Details",
+        "next": "stage-_2_Eligible",
+        "config": {
+          "source": "powerpages",
+          "stepId": "33333333-3333-4333-8333-333333333301",
+          "stepType": "load_tab",
+          "formName": "Service Application",
+          "targetEntity": "pqvd_serviceapplication",
+          "mode": 100000000,
+          "tabName": "general",
+          "movePreviousPermitted": true,
+          "instructions": "Tell us about the service you need."
+        },
+        "layout": {
+          "x": 80,
+          "y": 120
+        }
+      },
+      {
+        "id": "stage-_2_Eligible",
+        "title": "2 - Eligible?",
+        "type": "condition",
+        "condition": "pqvd_eligible == true",
+        "routes": [
+          {
+            "id": "true-stage-_2_Eligible",
+            "when": "pqvd_eligible == true",
+            "next": "stage-_3_Eligible_Details",
+            "label": "Yes: pqvd_eligible == true"
+          },
+          {
+            "id": "false-stage-_2_Eligible",
+            "next": "stage-_4_Not_Eligible",
+            "label": "No"
+          }
+        ],
+        "next": null,
+        "layout": {
+          "x": 380,
+          "y": 120
+        },
+        "extensions": {
+          "powerPages": {
+            "stepId": "33333333-3333-4333-8333-333333333302",
+            "stepType": "condition",
+            "rawCondition": "pqvd_eligible == true",
+            "rawNextStep": "33333333-3333-4333-8333-333333333303",
+            "rawDefaultNextStep": "33333333-3333-4333-8333-333333333304",
+            "entitySourceStep": "33333333-3333-4333-8333-333333333301",
+            "mode": 100000001,
+            "targetEntity": "pqvd_serviceapplication"
+          }
+        }
+      },
+      {
+        "id": "stage-_3_Eligible_Details",
+        "title": "3 - Eligible Details",
+        "type": "form",
+        "sectionId": "step_3_Eligible_Details",
+        "next": "confirmation",
+        "actions": [
+          {
+            "id": "powerpages-step-message-33333333-3333-4333-8333-333333333303",
+            "type": "message",
+            "title": "3 - Eligible Details success message",
+            "config": {
+              "message": "Thank you for your application. We will contact you within 10 working days."
+            }
+          }
+        ],
+        "config": {
+          "source": "powerpages",
+          "stepId": "33333333-3333-4333-8333-333333333303",
+          "stepType": "load_tab",
+          "formName": "Eligible Details",
+          "targetEntity": "pqvd_serviceapplication",
+          "entitySourceStep": "33333333-3333-4333-8333-333333333301",
+          "mode": 100000001,
+          "tabName": "eligible",
+          "movePreviousPermitted": true
+        },
+        "layout": {
+          "x": 680,
+          "y": 120
+        }
+      },
+      {
+        "id": "stage-_4_Not_Eligible",
+        "title": "4 - Not Eligible",
+        "type": "redirect",
+        "next": null,
+        "actions": [
+          {
+            "id": "powerpages-redirect-33333333-3333-4333-8333-333333333304",
+            "type": "redirect",
+            "title": "Redirect: 4 - Not Eligible",
+            "config": {
+              "url": "https://example.gov.uk/not-eligible",
+              "customQueryString": "source=service-application"
+            }
+          }
+        ],
+        "layout": {
+          "x": 980,
+          "y": 120
+        },
+        "extensions": {
+          "powerPages": {
+            "stepId": "33333333-3333-4333-8333-333333333304",
+            "stepType": "redirect"
+          }
+        }
+      },
+      {
+        "id": "confirmation",
+        "title": "Confirmation",
+        "type": "confirmation",
+        "next": null,
+        "layout": {
+          "x": 1280,
+          "y": 120
+        }
+      }
+    ],
+    "metadata": {
+      "sourceVendor": "powerpages",
+      "kind": "advancedform",
+      "startStep": "33333333-3333-4333-8333-333333333301",
+      "progressIndicator": {
+        "enabled": true,
+        "type": 756150000,
+        "position": 756150000
+      }
+    }
+  },
+  "metadata": {
+    "source": {
+      "vendor": "powerpages",
+      "formId": "22222222-2222-4222-8222-222222222222",
+      "formName": "Service Application",
+      "sourceUrl": "https://github.com/sundayaz400/az400additionalfiles/tree/49ea68a5c4da1ba8c500b80201d2026bceb9c181/portal/starter-portal",
+      "retrievedAt": "2026-12-22"
+    },
+    "extensions": {
+      "powerPages": {
+        "sourcePath": "advanced-forms/service-application/Service-Application.advancedform.yml",
+        "targetEntity": "pqvd_serviceapplication",
+        "packageFiles": [
+          "advanced-forms/service-application/Service-Application.advancedform.yml",
+          "advanced-forms/service-application/advanced-form-steps/01---applicant-details/01---Applicant-Details.advancedformstep.advancedformmetadata.yml",
+          "advanced-forms/service-application/advanced-form-steps/01---applicant-details/01---Applicant-Details.advancedformstep.yml",
+          "advanced-forms/service-application/advanced-form-steps/02---eligible/02---Eligible.advancedformstep.yml",
+          "advanced-forms/service-application/advanced-form-steps/03---eligible-details/03---Eligible-Details.advancedformstep.advancedformmetadata.yml",
+          "advanced-forms/service-application/advanced-form-steps/03---eligible-details/03---Eligible-Details.advancedformstep.yml",
+          "advanced-forms/service-application/advanced-form-steps/04---not-eligible/04---Not-Eligible.advancedformstep.yml",
+          "basic-forms/contact-us/Contact-Us.basicform.basicformmetadata.yml",
+          "basic-forms/contact-us/Contact-Us.basicform.yml",
+          "entity-schema.json"
+        ],
+        "kind": "advancedform",
+        "webFormId": "22222222-2222-4222-8222-222222222222",
+        "startStep": "33333333-3333-4333-8333-333333333301",
+        "stepIds": [
+          {
+            "stageId": "stage-_1_Applicant_Details",
+            "rawStepId": "33333333-3333-4333-8333-333333333301",
+            "name": "1 - Applicant Details",
+            "type": "load_tab"
+          },
+          {
+            "stageId": "stage-_2_Eligible",
+            "rawStepId": "33333333-3333-4333-8333-333333333302",
+            "name": "2 - Eligible?",
+            "type": "condition"
+          },
+          {
+            "stageId": "stage-_3_Eligible_Details",
+            "rawStepId": "33333333-3333-4333-8333-333333333303",
+            "name": "3 - Eligible Details",
+            "type": "load_tab"
+          },
+          {
+            "stageId": "stage-_4_Not_Eligible",
+            "rawStepId": "33333333-3333-4333-8333-333333333304",
+            "name": "4 - Not Eligible",
+            "type": "redirect"
+          }
+        ],
+        "progressIndicator": {
+          "enabled": true,
+          "type": 756150000,
+          "position": 756150000
+        },
+        "metadataFiles": [
+          "advanced-forms/service-application/advanced-form-steps/01---applicant-details/01---Applicant-Details.advancedformstep.advancedformmetadata.yml",
+          "advanced-forms/service-application/advanced-form-steps/03---eligible-details/03---Eligible-Details.advancedformstep.advancedformmetadata.yml"
+        ]
+      }
+    }
+  }
+}

@@ -575,6 +575,47 @@ function formatDateValue(date: Date, format = "yyyy-MM-dd"): string {
     .replace(/ss/g, pad(date.getUTCSeconds()));
 }
 
+function itemField(item: unknown, field: string): unknown {
+  if (!item || typeof item !== "object") return undefined;
+  let current: unknown = item;
+  for (const segment of field.split(".")) {
+    if (current && typeof current === "object" && segment in (current as Record<string, unknown>)) {
+      current = (current as Record<string, unknown>)[segment];
+    } else {
+      return undefined;
+    }
+  }
+  return current;
+}
+
+function listItems(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : value === null || value === undefined ? [] : [value];
+}
+
+function aggregateBy(name: string, args: unknown[]): { handled: boolean; value?: unknown } {
+  const field = toText(args[1]);
+  const items = listItems(args[0]).map((item) => itemField(item, field));
+  const numbers = items.map(toNumber).filter((value): value is number => value !== null);
+  switch (name) {
+    case "sumBy":
+      return { handled: true, value: numbers.reduce((total, value) => total + value, 0) };
+    case "avgBy":
+      return { handled: true, value: numbers.length ? numbers.reduce((total, value) => total + value, 0) / numbers.length : 0 };
+    case "minBy":
+      return { handled: true, value: numbers.length ? Math.min(...numbers) : undefined };
+    case "maxBy":
+      return { handled: true, value: numbers.length ? Math.max(...numbers) : undefined };
+    case "countBy":
+      return { handled: true, value: items.filter((value) => value !== null && value !== undefined && value !== "").length };
+    case "joinBy":
+      return { handled: true, value: items.map(toText).filter((value) => value !== "").join(toText(args[2] ?? ", ")) };
+    case "valuesBy":
+      return { handled: true, value: items };
+    default:
+      return { handled: false };
+  }
+}
+
 function regexFrom(pattern: unknown, flags = ""): RegExp | null {
   const raw = toText(pattern);
   const literal = /^\/([\s\S]*)\/([a-z]*)$/.exec(raw);
@@ -627,6 +668,9 @@ function containsValue(left: unknown, right: unknown, ignoreCase = false): boole
 
 function evaluateBuiltin(name: string, args: unknown[], context: CrownFormulaContext, lazy: (node: CrownFormulaNode) => unknown, rawArgs: CrownFormulaNode[]): { handled: boolean; value?: unknown } {
   const now = context.now ?? new Date();
+  if (name.endsWith("By") && ["sumBy", "avgBy", "minBy", "maxBy", "countBy", "joinBy", "valuesBy"].includes(name)) {
+    return aggregateBy(name, args);
+  }
   switch (name) {
     case "if":
       return { handled: true, value: rawArgs.length > 0 && isTruthy(lazy(rawArgs[0]!)) ? (rawArgs[1] ? lazy(rawArgs[1]) : null) : rawArgs[2] ? lazy(rawArgs[2]) : null };

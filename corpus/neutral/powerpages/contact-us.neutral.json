@@ -1,0 +1,221 @@
+{
+  "format": "crownforms/neutral",
+  "version": "1.0",
+  "id": "11111111-1111-4111-8111-111111111111",
+  "name": "Contact Us",
+  "title": "Contact Us",
+  "sections": [
+    {
+      "id": "form",
+      "title": "Contact Us",
+      "fields": [
+        {
+          "key": "firstname",
+          "type": "text",
+          "label": "First name",
+          "required": true,
+          "requiredMessage": "Enter your first name",
+          "extensions": {
+            "powerPages": {
+              "attribute": "firstname"
+            }
+          }
+        },
+        {
+          "key": "lastname",
+          "type": "text",
+          "label": "Last name",
+          "required": true,
+          "validation": {
+            "pattern": "^[A-Za-z -]+$",
+            "patternMessage": "Use letters, spaces and hyphens only"
+          },
+          "extensions": {
+            "powerPages": {
+              "attribute": "lastname"
+            }
+          }
+        },
+        {
+          "key": "emailaddress1",
+          "type": "text",
+          "label": "Email address",
+          "required": true,
+          "hint": "We will reply to this address",
+          "validation": {
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "patternMessage": "Enter a valid email address"
+          },
+          "extensions": {
+            "powerPages": {
+              "attribute": "emailaddress1"
+            }
+          }
+        },
+        {
+          "key": "telephone2",
+          "type": "text",
+          "label": "Mobile phone",
+          "extensions": {
+            "powerPages": {
+              "attribute": "telephone2"
+            }
+          }
+        },
+        {
+          "key": "pqvd_service",
+          "type": "select",
+          "label": "Which service is this about?",
+          "options": [
+            {
+              "value": "bins",
+              "label": "Bins and recycling"
+            },
+            {
+              "value": "housing",
+              "label": "Housing"
+            },
+            {
+              "value": "council_tax",
+              "label": "Council tax"
+            }
+          ],
+          "required": true,
+          "requiredMessage": "Select a service",
+          "extensions": {
+            "powerPages": {
+              "attribute": "pqvd_service"
+            }
+          }
+        },
+        {
+          "key": "description",
+          "type": "textarea",
+          "label": "How can we help?",
+          "required": true,
+          "requiredMessage": "Tell us how we can help",
+          "extensions": {
+            "powerPages": {
+              "attribute": "description"
+            }
+          }
+        },
+        {
+          "key": "pqvd_consent",
+          "type": "checkbox",
+          "label": "I agree to be contacted about this enquiry",
+          "required": true,
+          "requiredMessage": "Confirm that we may contact you",
+          "extensions": {
+            "powerPages": {
+              "attribute": "pqvd_consent"
+            }
+          }
+        }
+      ],
+      "extensions": {
+        "powerPages": {
+          "kind": "basicform",
+          "entityFormId": "11111111-1111-4111-8111-111111111111",
+          "targetEntity": "contact",
+          "formName": "Contact Us",
+          "metadata": []
+        }
+      },
+      "description": "Tell us how we can help and we will get back to you."
+    }
+  ],
+  "submission": {
+    "continueLabel": "Send enquiry",
+    "redirectUrl": "https://example.gov.uk/thank-you",
+    "message": "Thank you for submitting Contact Us."
+  },
+  "flow": {
+    "id": "11111111-1111-4111-8111-111111111111-flow",
+    "name": "Contact Us flow",
+    "start": "form",
+    "stages": [
+      {
+        "id": "form",
+        "title": "Contact Us",
+        "type": "form",
+        "sectionId": "form",
+        "next": "confirmation",
+        "layout": {
+          "x": 80,
+          "y": 120
+        },
+        "extensions": {
+          "powerPages": {
+            "entityFormId": "11111111-1111-4111-8111-111111111111",
+            "targetEntity": "contact",
+            "formName": "Contact Us",
+            "mode": 100000000,
+            "captchaRequired": false,
+            "showOwnerFields": false,
+            "showUnsupportedFields": false
+          }
+        }
+      },
+      {
+        "id": "confirmation",
+        "title": "Confirmation",
+        "type": "confirmation",
+        "next": null,
+        "actions": [
+          {
+            "id": "powerpages-success-redirect",
+            "type": "redirect",
+            "title": "Redirect after submission",
+            "config": {
+              "url": "https://example.gov.uk/thank-you"
+            }
+          }
+        ],
+        "layout": {
+          "x": 360,
+          "y": 120
+        }
+      }
+    ],
+    "metadata": {
+      "sourceVendor": "powerpages",
+      "kind": "basicform"
+    }
+  },
+  "metadata": {
+    "source": {
+      "vendor": "powerpages",
+      "formId": "11111111-1111-4111-8111-111111111111",
+      "formName": "Contact Us",
+      "sourceUrl": "https://github.com/sundayaz400/az400additionalfiles/tree/49ea68a5c4da1ba8c500b80201d2026bceb9c181/portal/starter-portal",
+      "retrievedAt": "2026-12-22"
+    },
+    "extensions": {
+      "powerPages": {
+        "sourcePath": "basic-forms/contact-us/Contact-Us.basicform.yml",
+        "targetEntity": "contact",
+        "formName": "Contact Us",
+        "packageFiles": [
+          "advanced-forms/service-application/Service-Application.advancedform.yml",
+          "advanced-forms/service-application/advanced-form-steps/01---applicant-details/01---Applicant-Details.advancedformstep.advancedformmetadata.yml",
+          "advanced-forms/service-application/advanced-form-steps/01---applicant-details/01---Applicant-Details.advancedformstep.yml",
+          "advanced-forms/service-application/advanced-form-steps/02---eligible/02---Eligible.advancedformstep.yml",
+          "advanced-forms/service-application/advanced-form-steps/03---eligible-details/03---Eligible-Details.advancedformstep.advancedformmetadata.yml",
+          "advanced-forms/service-application/advanced-form-steps/03---eligible-details/03---Eligible-Details.advancedformstep.yml",
+          "advanced-forms/service-application/advanced-form-steps/04---not-eligible/04---Not-Eligible.advancedformstep.yml",
+          "basic-forms/contact-us/Contact-Us.basicform.basicformmetadata.yml",
+          "basic-forms/contact-us/Contact-Us.basicform.yml",
+          "entity-schema.json"
+        ],
+        "kind": "basicform",
+        "entityFormId": "11111111-1111-4111-8111-111111111111",
+        "mode": 100000000,
+        "onSuccess": 756150001,
+        "captchaRequired": false,
+        "sectionMetadata": [],
+        "nonFieldMetadata": []
+      }
+    }
+  }
+}

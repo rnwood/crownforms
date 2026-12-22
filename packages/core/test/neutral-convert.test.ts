@@ -62,6 +62,11 @@ function formulaSources(form: NeutralForm): string[] {
       }
     });
   }
+  for (const stage of form.flow?.stages ?? []) {
+    if (stage.condition) sources.push(stage.condition);
+    for (const route of stage.routes ?? []) if (route.when) sources.push(route.when);
+    for (const action of stage.actions ?? []) if (action.when) sources.push(action.when);
+  }
   return sources;
 }
 
@@ -111,7 +116,7 @@ describe("neutral model and vendor conversion", () => {
     const counts = countNeutralFields(rwr);
     expect(counts.fields).toBe(81);
     expect(counts.fieldsByType).toMatchObject({ text: 12, textarea: 6, select: 8, radio: 1, checkbox: 9, hidden: 1 });
-    expect(formulaSources(rwr)).toHaveLength(17);
+    expect(formulaSources(rwr)).toHaveLength(18);
     expect(formulaSources(rwr).every((source) => compileCrownFormula(source).error === undefined)).toBe(true);
     expect(field(rwr, "OTHERSPECIFY").visibleWhen).toBe("TITLE == 'Other'");
     expect(field(rwr, "ADDRESSLBL").visibleWhen).toBe("POSTCODE != ''");
@@ -143,10 +148,14 @@ describe("neutral model and vendor conversion", () => {
     expect(field(rwr, "FIELD171").type).toBe("textarea");
 
     const codes = gossRwrbinResult.issues.map((entry) => entry.code).sort();
-    expect(codes).toEqual(["goss-form-init-script", "goss-handler-target-missing", "goss-handler-unsupported", "goss-script-button"]);
-    const unsupported = gossRwrbinResult.issues.find((entry) => entry.code === "goss-handler-unsupported");
-    expect(unsupported?.message).toContain("updateFieldValue");
-    expect(field(rwr, "FIELD143").extensions?.goss).toMatchObject({ handlerUnsupported: expect.stringContaining("updateFieldValue") });
+    expect(codes).toEqual(["goss-form-init-script", "goss-handler-target-missing", "goss-script-button"]);
+    // helper.updateFieldValue is translated into a computed field rather than an unsupported handler.
+    const computed = field(rwr, "EMAILCCTO");
+    expect(computed.formula).toBe("FIELD143 == true ? text(EMAIL) : text('')");
+    expect(computed.readOnly).toBe(true);
+    expect(computed.extensions?.goss).toMatchObject({ computedByHandler: true });
+    expect(rwr.flow?.stages.map((stage) => stage.type)).toEqual(["form", "form", "form", "confirmation"]);
+    expect(rwr.flow?.stages.at(-1)?.actions?.map((action) => action.type)).toEqual(expect.arrayContaining(["email", "database"]));
   });
 
   it("converts Jadu XFP packages with page order, choices, settings and actions", () => {
@@ -185,6 +194,9 @@ describe("neutral model and vendor conversion", () => {
     expect(form.submission?.replyTo).toBe("noreply@email.co.uk");
     expect(form.metadata?.source).toMatchObject({ vendor: "jadu", sourceUrl: "https://github.com/rf00132/JaduAutomatedFormBuilder" });
     expect(form.metadata?.extensions?.jadu).toMatchObject({ templateIds: [1000, 1010, 1020] });
+    expect(form.flow?.stages.map((stage) => stage.type)).toEqual(["form", "form", "form", "confirmation"]);
+    expect(form.flow?.stages[0]).toMatchObject({ next: "stage-page_501", sectionId: "page_500" });
+    expect(form.flow?.stages.at(-1)?.actions?.map((action) => action.type)).toEqual(["message", "email", "email"]);
   });
 
   it("converts every AchieveForms corpus tree and all of its formulas to the neutral model", () => {
@@ -445,7 +457,7 @@ describe("NeutralFormEngine", () => {
     expect(summary.map((row) => `${row.label}=${row.value}`)).toEqual(
       expect.arrayContaining(["Quantity=5", "Price=4", "Total=20", "I agree=Yes", "Item name=Widget", "Size=Small", "Item name=Gadget", "Size=Large"]),
     );
-    expect(engine.buildPayload(true).values.total).toBeUndefined();
+    expect(engine.buildPayload(true).values.total).toBe(20);
   });
 
   it("reads committed neutral corpus snapshots and manifest", () => {
@@ -453,8 +465,8 @@ describe("NeutralFormEngine", () => {
       totals: { forms: number; fields: number; formulas: number; formulaErrors: number; byVendor: Record<string, number> };
       entries: Array<{ id: string; vendor: string; neutral: string; fields: number; formulas: number; neutralSha256: string }>;
     };
-    expect(manifest.totals.forms).toBe(20);
-    expect(manifest.totals.byVendor).toEqual({ achieveforms: 17, goss: 2, jadu: 1 });
+    expect(manifest.totals.forms).toBe(28);
+    expect(manifest.totals.byVendor).toEqual({ achieveforms: 17, goss: 2, jadu: 4, powerpages: 5 });
     expect(manifest.totals.formulaErrors).toBe(0);
     expect(manifest.totals.fields).toBeGreaterThanOrEqual(3000);
     for (const entry of manifest.entries) {

@@ -18,7 +18,7 @@ test.describe("CrownForms playground", () => {
     await page.goto("/");
     await expect(page).toHaveTitle("CrownForms playground");
     await expect(page.getByRole("heading", { level: 1, name: "CrownForms playground" })).toBeVisible();
-    await expect(page.getByText("public root forms")).toBeVisible();
+    await expect(page.getByText("public forms", { exact: true })).toBeVisible();
     await expect(page.locator(".cf-corpus-table tbody tr")).toHaveCount(17);
     await expect(page.getByRole("link", { name: "Submit a new Highways request", exact: true })).toBeVisible();
 
@@ -43,7 +43,7 @@ test.describe("CrownForms playground", () => {
     await expect(page).toHaveURL(/\/\?form=form-004$/);
     await expect(page.getByRole("heading", { level: 1, name: "Request details" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Playground controls" })).toBeVisible();
-    await expect(page.getByText(/Corpus form-004/)).toBeVisible();
+    await expect(page.getByText(/Sample form-004/)).toBeVisible();
 
     // Deep link loads directly.
     await page.goto("/?form=form-004");
@@ -422,20 +422,21 @@ test.describe("CrownForms playground", () => {
   test("converts GOSS and Jadu definitions into the neutral model and completes a neutral wizard", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
-    const imports = page.locator("#neutral-imports");
-    await expect(imports.getByRole("heading", { name: "GOSS and Jadu imports through the neutral model" })).toBeVisible();
+    const imports = page.locator("#platform-imports");
+    await expect(imports.getByRole("heading", { name: "GOSS, Jadu and Power Pages imports in the common format" })).toBeVisible();
     await expect(imports.getByRole("link", { name: "Online Self Assessment", exact: true })).toBeVisible();
     await expect(imports.getByRole("link", { name: "Order replacement bins, boxes, bags and caddies - Beta", exact: true })).toBeVisible();
     await expect(imports.getByRole("link", { name: "Blue Badge Application", exact: true })).toBeVisible();
-    await expect(imports.getByText(/Neutral corpus totals: 20 converted forms/)).toBeVisible();
+    await expect(imports.getByRole("link", { name: "Service Application", exact: true })).toBeVisible();
+    await expect(imports.getByText(/Converted totals: 28 forms/)).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
 
     await imports.getByRole("link", { name: "Blue Badge Application", exact: true }).click();
     await expect(page).toHaveURL(/\/\?form=neutral%3Ajadu-blue-badge$/);
-    await expect(page).toHaveTitle(/Blue Badge Application - CrownForms neutral preview/);
+    await expect(page).toHaveTitle(/Blue Badge Application - CrownForms preview/);
     await expect(page.getByRole("heading", { level: 1, name: "Your details" })).toBeVisible();
     await expect(page.getByText("Jadu XFP converted on load to crownforms/neutral v1.0")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Restart neutral form" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Restart form" })).toBeVisible();
 
     await page.getByRole("button", { name: "Continue" }).click();
     const summary = page.locator(".govuk-error-summary");
@@ -472,8 +473,8 @@ test.describe("CrownForms playground", () => {
     await page.getByRole("button", { name: "Submit" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Application complete" })).toBeVisible();
     await expect(page.getByText(/^CF-\d{6}$/)).toBeVisible();
-    await expect(page.getByText("This neutral preview runs entirely in your browser.")).toBeVisible();
-    await page.getByText("Neutral submission payload").click();
+    await expect(page.getByText("This preview runs entirely in your browser.")).toBeVisible();
+    await page.getByText("Submission payload").click();
     await expect(page.locator("#neutral-submission pre")).toContainText('"full_name": "Ada Lovelace"');
     await expect(page.locator("#neutral-submission pre")).toContainText('"which_benefits_do_you_receive"');
     expect(await seriousViolations(page)).toEqual([]);
@@ -495,6 +496,129 @@ test.describe("CrownForms playground", () => {
     await expect(page.getByText("Getting ready to go in")).toHaveCount(0);
     await page.getByRole("checkbox", { name: "Planning for a stay in hospital" }).check();
     await expect(page.getByText("Getting ready to go in")).toBeVisible();
+  });
+
+  test("visualises converted Power Pages flows in the React Flow designer and edits conditions", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/?form=neutral%3Apowerpages-service-application&view=flow");
+    await expect(page.getByRole("heading", { level: 1, name: "Service Application" })).toBeVisible();
+    await expect(page.getByTestId(/^flow-node-/)).toHaveCount(5);
+    await expect(page.locator(".react-flow__node").filter({ hasText: "1 - Applicant Details" })).toBeVisible();
+    const conditionNode = page.locator(".react-flow__node").filter({ hasText: "2 - Eligible?" });
+    await expect(conditionNode).toBeVisible();
+    // Rendered as a clean top-to-bottom flow with non-overlapping stage cards and separate edges.
+    await expect(page.locator(".react-flow__edge")).toHaveCount(4);
+    const boxes = await page.locator(".react-flow__node").evaluateAll((elements) =>
+      elements.map((element) => {
+        const rect = element.getBoundingClientRect();
+        return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+      }),
+    );
+    for (let i = 0; i < boxes.length; i += 1) {
+      for (let j = i + 1; j < boxes.length; j += 1) {
+        const a = boxes[i]!;
+        const b = boxes[j]!;
+        const overlapX = a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1;
+        const overlapY = a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1;
+        expect(overlapX && overlapY, `nodes ${i} and ${j} overlap`).toBe(false);
+      }
+    }
+    await conditionNode.click();
+    await expect(page.getByLabel("Stage condition formula", { exact: true })).toHaveValue("pqvd_eligible == true");
+    await expect(page.getByLabel("Route 1 condition formula", { exact: true })).toHaveValue("pqvd_eligible == true");
+    await expect(page.getByRole("button", { name: "Open visual builder for Stage condition" })).toBeVisible();
+    await expect(page.getByText("Valid expression").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Power Pages schema" })).toBeVisible();
+    await page.getByLabel("Stage title").fill("2 - Eligibility check");
+    await expect(page.locator(".react-flow__node").filter({ hasText: "2 - Eligibility check" })).toBeVisible();
+    await page.getByLabel("Stage condition formula", { exact: true }).fill("pqvd_eligible == true and pqvd_householdsize > 0");
+    await expect(page.getByLabel("Route 1 condition formula", { exact: true })).toHaveValue("pqvd_eligible == true and pqvd_householdsize > 0");
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Export form JSON" }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe("22222222-2222-4222-8222-222222222222.crownforms.json");
+
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await expect(page.getByText(/Draft saved/)).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test("builds a neutral multi-stage service with fields, a condition and an action in React Flow", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/");
+    await page.getByRole("link", { name: "New service flow (React Flow)" }).click();
+    await expect(page).toHaveURL(/form=neutral%3Anew&view=flow/);
+    await expect(page.locator(".react-flow__node")).toHaveCount(2);
+
+    const formNode = page.locator(".react-flow__node").filter({ hasText: "Your details" });
+    await formNode.click();
+    await expect(page.getByLabel("Stage title")).toHaveValue("Your details");
+    await page.getByLabel("Stage title").fill("Your details and eligibility");
+    await expect(formNode).toContainText("Your details and eligibility");
+    await expect(page.getByLabel("Field 1 label")).toHaveValue("Your name");
+    await page.getByLabel("Field 1 label").fill("Applicant name");
+    await page.getByRole("button", { name: "Add field", exact: true }).click();
+    await page.getByLabel("Field 2 label").fill("Additional details");
+
+    await page.getByRole("button", { name: "Add condition", exact: true }).click();
+    await expect(page.locator(".react-flow__node")).toHaveCount(3);
+    await page.getByLabel("Stage title").fill("Eligibility check");
+    await page.getByLabel("Stage condition formula", { exact: true }).fill("full_name != ''");
+    await expect(page.getByText("Valid expression").first()).toBeVisible();
+    await page.getByRole("button", { name: "Open visual builder for Stage condition" }).click();
+    await expect(page.getByText(/Visual expression builder/)).toBeVisible();
+    await page.getByRole("button", { name: "Cancel" }).click();
+
+    const inspector = page.getByRole("complementary", { name: "Flow inspector" });
+    await page.locator(".react-flow__node").filter({ hasText: "Confirmation" }).click();
+    await inspector.getByRole("button", { name: "Add action", exact: true }).click();
+    await inspector.getByRole("button", { name: "Action 1 type" }).click();
+    await page.getByRole("menuitemradio", { name: "message", exact: true }).click();
+    await inspector.getByLabel("Action 1 message").fill("Your application has been received.");
+
+    await page.getByRole("button", { name: "Save draft" }).click();
+    await expect(page.getByText(/Draft saved/)).toBeVisible();
+    await page.getByRole("button", { name: "Preview flow" }).click();
+    await expect(page).toHaveURL(/form=neutral%3Alocal%3A/);
+    await expect(page.getByRole("heading", { level: 1, name: "Your details" })).toBeVisible();
+    await page.getByLabel("Applicant name").fill("Ada Lovelace");
+    await page.getByLabel("Additional details").fill("Prefers email contact");
+    await page.getByRole("button", { name: "Continue" }).click();
+
+    await expect(page.getByRole("heading", { level: 1, name: "Check your answers" })).toBeVisible();
+    await expect(page.getByText("Ada Lovelace")).toBeVisible();
+    await expect(page.getByText("Prefers email contact")).toBeVisible();
+    await page.getByRole("button", { name: "Submit" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Application complete" })).toBeVisible();
+    await expect(page.getByText("Thank you for submitting New service.")).toBeVisible();
+    await page.getByText("Submission payload").click();
+    await expect(page.locator("#neutral-submission pre")).toContainText('"type": "message"');
+    await expect(page.locator("#neutral-submission pre")).toContainText("Your application has been received.");
+    await expect(page.locator("#neutral-submission pre")).toContainText("stage-condition-1");
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test("imports a neutral JSON definition into the React Flow designer", async ({ page }) => {
+    await page.goto("/?form=neutral%3Anew&view=flow");
+    await expect(page.locator(".react-flow__node")).toHaveCount(2);
+    const imported = {
+      format: "crownforms/neutral",
+      version: "1.0",
+      id: "imported-service",
+      name: "Imported service",
+      title: "Imported service",
+      sections: [{ id: "imported_section", title: "Imported step", fields: [] }],
+    };
+    await page.getByLabel("Import form JSON file").setInputFiles({
+      name: "imported.neutral.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(imported)),
+    });
+    await expect(page.getByRole("heading", { level: 1, name: "Imported service" })).toBeVisible();
+    await expect(page.getByText("Imported imported.neutral.json")).toBeVisible();
+    await expect(page.locator(".react-flow__node")).toHaveCount(2);
+    await expect(page.locator(".react-flow__node").filter({ hasText: "Imported step" })).toBeVisible();
   });
 
   test("works on a narrow mobile viewport without horizontal overflow", async ({ page }) => {

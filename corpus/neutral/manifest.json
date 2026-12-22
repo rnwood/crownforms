@@ -2,20 +2,23 @@
   "schemaVersion": 1,
   "format": "crownforms/neutral",
   "version": "1.0",
-  "generatedAt": "2026-12-22T08:29:23.267Z",
+  "generatedAt": "2026-12-22T10:20:56.898Z",
   "totals": {
-    "forms": 20,
+    "forms": 28,
     "byVendor": {
       "achieveforms": 17,
       "goss": 2,
-      "jadu": 1
+      "jadu": 4,
+      "powerpages": 5
     },
-    "sections": 92,
-    "fields": 3055,
-    "inputFields": 2351,
-    "formulas": 1137,
+    "sections": 109,
+    "fields": 3146,
+    "inputFields": 2431,
+    "formulas": 1156,
+    "stages": 140,
+    "actions": 72,
     "formulaErrors": 0,
-    "issues": 73
+    "issues": 77
   },
   "entries": [
     {
@@ -25,7 +28,7 @@
       "raw": "forms/form-001.tree.json",
       "neutral": "achieve/form-001.neutral.json",
       "rawSha256": "b2e82f532beff457c85f4327d364d0e4d5b5c2020b4724eefe41447fd807782a",
-      "neutralSha256": "504f4020172b1d7760614cd7cc9751a2996442e6aa4bbfd34fea332d9342c5e8",
+      "neutralSha256": "51a998bf62fcfbbe32d57451e7afecad24d7447657faa1737c916dd0c336d089",
       "name": "Submit a new Highways request",
       "title": "Submit a new Highways request",
       "sections": 4,
@@ -54,6 +57,8 @@
       },
       "formulas": 253,
       "formulaErrors": [],
+      "stages": 5,
+      "actions": 4,
       "issueCounts": {
         "achieve-dynamic-choices": 8
       },
@@ -115,7 +120,7 @@
       "raw": "forms/form-002.tree.json",
       "neutral": "achieve/form-002.neutral.json",
       "rawSha256": "ca4845b3d9e3335430823f29de96d07516b1f5fd9ab0a32a109315c17ce8c941",
-      "neutralSha256": "11d79894fac3c58fbce27d406df0e1ff244cbb3410ae85b4c3b3f928056cfb58",
+      "neutralSha256": "74eeebb8909b97e102f908feba25da107b11b4ef547680047f79e716177160db",
       "name": "Enquire about special educational needs travel assistance",
       "title": "Enquire about special educational needs travel assistance",
       "sections": 9,
@@ -142,6 +147,8 @@
       },
       "formulas": 133,
       "formulaErrors": [],
+      "stages": 10,
+      "actions": 4,
       "issueCounts": {
         "achieve-dynamic-choices": 4
       },
@@ -179,7 +186,7 @@
       "raw": "forms/form-003.tree.json",
       "neutral": "achieve/form-003.neutral.json",
       "rawSha256": "07be601da2fd31ac6b042dff9a1d11ce4b770e0b7c4dcb92f27fee4457ba373a",
-      "neutralSha256": "cb4a4e71f700807963772cbc8170a38e464d24094652b336302e2cbc4e00587f",
+      "neutralSha256": "0ae513fd0a9f27a1ef044a673c39332819b6d4ff5a2c1fe8e5e14418730b8591",
       "name": "Your bin collection",
       "title": "Your bin collection",
       "sections": 1,
@@ -198,6 +205,8 @@
       },
       "formulas": 28,
       "formulaErrors": [],
+      "stages": 2,
+      "actions": 3,
       "issueCounts": {
         "achieve-dynamic-choices": 2
       },
@@ -223,7 +232,7 @@
       "raw": "forms/form-004.tree.json",
       "neutral": "achieve/form-004.neutral.json",
       "rawSha256": "6d5eb8616634b0c46e9339a3404306bd8df5a027757fbc75544218bc0a3cd53f",
-      "neutralSha256": "a770948271e03475fee8927497a425c210e8b06dbfcd8a852c265769f457da9d",
+      "neutralSha256": "ebaf2721e698247b33568fb7889f471272719de245a5fb42f6cc6cbb3c9edbf0",
       "name": "Request a new or replacement bin",
       "title": "Request a new or replacement bin",
       "sections": 2,
@@ -246,6 +255,8 @@
       },
       "formulas": 35,
       "formulaErrors": [],
+      "stages": 3,
+      "actions": 3,
       "issueCounts": {
         "achieve-dynamic-choices": 4
       },
@@ -283,7 +294,7 @@
       "raw": "forms/form-005.tree.json",
       "neutral": "achieve/form-005.neutral.json",
       "rawSha256": "8b06e6d82d045291ada6bfd8c58a71e046758c8129c1c5516b3477c1762ccd3b",
-      "neutralSha256": "7e94e310137245e06327196201c996a597b15633dc9b0f5527b505c728c275f5",
+      "neutralSha256": "a3dbf4025c18f53fd3ddb31a151e9f6f1b51d7cae62d6a5be59ec524a14c7647",
       "name": "Apply for free school meals",
       "title": "Apply for free school meals",
       "sections": 3,
@@ -306,6 +317,8 @@
       },
       "formulas": 33,
       "formulaErrors": [],
+      "stages": 4,
+      "actions": 3,
       "issueCounts": {
         "achieve-dynamic-choices": 1
       },
@@ -325,7 +338,7 @@
       "raw": "forms/form-006.tree.json",
       "neutral": "achieve/form-006.neutral.json",
       "rawSha256": "914a9aea84ac25df73abf03a5abc9d5a84e17a61bbfb591d542c4ab727005537",
-      "neutralSha256": "7f8d0d05269500e531b5b82addf9974bb464ac2a43172c55a1250f29fc13c84c",
+      "neutralSha256": "a1a6ec5db20abf5ad90061e5f69f8c9de25c2fbd84a3fa92132ffd925f744eb9",
       "name": "Housing disrepair enquiry",
       "title": "Housing disrepair enquiry",
       "sections": 3,
@@ -345,6 +358,8 @@
       },
       "formulas": 21,
       "formulaErrors": [],
+      "stages": 4,
+      "actions": 3,
       "issueCounts": {
         "achieve-dynamic-choices": 2
       },
@@ -370,7 +385,7 @@
       "raw": "forms/form-007.tree.json",
       "neutral": "achieve/form-007.neutral.json",
       "rawSha256": "79dd15623b52361e75a3c631243c6685d23053ef9ffc446f3e544ef0b9e0230e",
-      "neutralSha256": "ce573fe4f12dca0bf2a0ebc2b553eb143dab9e9c7c6b39585abb99c27afaea96",
+      "neutralSha256": "f7e1867103795fc7c5dd101b2ab1c2b56c811ef43a266b2bbc86c289d729fbb6",
       "name": "CLAS Application form",
       "title": "CLAS Application form",
       "sections": 7,
@@ -393,6 +408,8 @@
       },
       "formulas": 35,
       "formulaErrors": [],
+      "stages": 8,
+      "actions": 3,
       "issueCounts": {
         "achieve-dynamic-choices": 7
       },
@@ -448,7 +465,7 @@
       "raw": "forms/form-008.tree.json",
       "neutral": "achieve/form-008.neutral.json",
       "rawSha256": "d60615c544e5d4c5d77bda09e59e5f2dc099840d1ef596dcf14f0a57df70d6dd",
-      "neutralSha256": "7c60e639f16cbfffb6734e0497d5b0c893af3eda59e261aaf735c29f65e31666",
+      "neutralSha256": "08b36f7c75d25f280dd553015a29a9eb33435e1bd7e66a117bdccb1b4f295bd2",
       "name": "CLAS application for letting agents",
       "title": "CLAS application for letting agents",
       "sections": 3,
@@ -467,6 +484,8 @@
       },
       "formulas": 13,
       "formulaErrors": [],
+      "stages": 4,
+      "actions": 3,
       "issueCounts": {
         "achieve-dynamic-choices": 2
       },
@@ -492,7 +511,7 @@
       "raw": "forms/form-009.tree.json",
       "neutral": "achieve/form-009.neutral.json",
       "rawSha256": "a6f3c1a40c77136292676d05e5ac1fb9fcb8783543161feb83cc89dd62f3bbbc",
-      "neutralSha256": "62af783761b2c1f3e510533edddbd8f08ad2cc1be769cc85b390cdf0c6c39318",
+      "neutralSha256": "34491874ed0c9038e15f17e8a16d16f6b5682c812879250140573df04b23ffee",
       "name": "Membership renewal form",
       "title": "Membership renewal form",
       "sections": 5,
@@ -514,6 +533,8 @@
       },
       "formulas": 17,
       "formulaErrors": [],
+      "stages": 6,
+      "actions": 3,
       "issueCounts": {
         "achieve-dynamic-choices": 3
       },
@@ -545,7 +566,7 @@
       "raw": "forms/form-010.tree.json",
       "neutral": "achieve/form-010.neutral.json",
       "rawSha256": "227c0d85acabb4366183120fc9dd16de1b185395296301f98fd697af2c92bf30",
-      "neutralSha256": "8efb0c2e9a9da59545c831b88da4bbd46d84ae3e99c53ebd19b5fee28b0f858e",
+      "neutralSha256": "31e12d4c7527c72c317a0317c2adca5b244216e7a62c12275df5baa8da7261b2",
       "name": "Report fly tipping, litter, overgrown grass, dog fouling and abandoned vehicles",
       "title": "Report fly tipping, litter, overgrown grass, dog fouling and abandoned vehicles",
       "sections": 4,
@@ -569,6 +590,8 @@
       },
       "formulas": 45,
       "formulaErrors": [],
+      "stages": 5,
+      "actions": 3,
       "issueCounts": {
         "achieve-dynamic-choices": 3
       },
@@ -600,7 +623,7 @@
       "raw": "forms/form-011.tree.json",
       "neutral": "achieve/form-011.neutral.json",
       "rawSha256": "914a9aea84ac25df73abf03a5abc9d5a84e17a61bbfb591d542c4ab727005537",
-      "neutralSha256": "7f8d0d05269500e531b5b82addf9974bb464ac2a43172c55a1250f29fc13c84c",
+      "neutralSha256": "a1a6ec5db20abf5ad90061e5f69f8c9de25c2fbd84a3fa92132ffd925f744eb9",
       "name": "Housing disrepair enquiry",
       "title": "Housing disrepair enquiry",
       "sections": 3,
@@ -620,6 +643,8 @@
       },
       "formulas": 21,
       "formulaErrors": [],
+      "stages": 4,
+      "actions": 3,
       "issueCounts": {
         "achieve-dynamic-choices": 2
       },
@@ -645,7 +670,7 @@
       "raw": "forms/form-015.tree.json",
       "neutral": "achieve/form-015.neutral.json",
       "rawSha256": "76708dbd82f0b467b5d74b2105c4333925fbf1f1723823f9e0b59dc445434b05",
-      "neutralSha256": "b7bd57af19419056cfcfbcf2cbe062f4a7b232994e571a139ad02f61da403277",
+      "neutralSha256": "a9c982a434a2acc51d5a8aca971e8dfd5a98db894c8461a16a8e521cdefda91e",
       "name": "One You Kent",
       "title": "One You Kent",
       "sections": 4,
@@ -667,6 +692,8 @@
       },
       "formulas": 45,
       "formulaErrors": [],
+      "stages": 5,
+      "actions": 4,
       "issueCounts": {},
       "issues": []
     },
@@ -677,7 +704,7 @@
       "raw": "forms/form-016.tree.json",
       "neutral": "achieve/form-016.neutral.json",
       "rawSha256": "379cf5496cfc314fee57d61c4d97ded2c40507a9162973c74df1d400655d80e3",
-      "neutralSha256": "d03f08ddd4724bfed48f7f9e6a84cf01bf3a5e0d461e2e011e5a6c09f42bd3fd",
+      "neutralSha256": "3c5d2ee54726049193ddccd73be37eea9d2dfa06a8d75cf71759d07728b4f9f5",
       "name": "Accessibility statement for Achieve forms",
       "title": "Accessibility statement for Achieve forms",
       "sections": 1,
@@ -688,6 +715,8 @@
       },
       "formulas": 0,
       "formulaErrors": [],
+      "stages": 2,
+      "actions": 3,
       "issueCounts": {},
       "issues": []
     },
@@ -698,7 +727,7 @@
       "raw": "forms/form-017.tree.json",
       "neutral": "achieve/form-017.neutral.json",
       "rawSha256": "90af173b79690611d6bb5270605f6bdd3125ba9d48abc7974aef180f9195b4bc",
-      "neutralSha256": "5ab4325ea652b0c3324b8f8b77dd2bafaf258e9a3e8896fcab863cf3c3242b50",
+      "neutralSha256": "fa10e7928421f305504678595b422175687f574da045f394836948fd816f2292",
       "name": "Events - full application form",
       "title": "Events - full application form",
       "sections": 16,
@@ -724,6 +753,8 @@
       },
       "formulas": 204,
       "formulaErrors": [],
+      "stages": 17,
+      "actions": 3,
       "issueCounts": {
         "achieve-dynamic-choices": 4
       },
@@ -761,7 +792,7 @@
       "raw": "forms/form-019.tree.json",
       "neutral": "achieve/form-019.neutral.json",
       "rawSha256": "0eca51506ce813278b9939cb0cee576f44e6ae394f07fd43afcf52949281884f",
-      "neutralSha256": "185483591950d80b4177e78cfdf7e5390e9d35ee2a1761a2022efacb4dee7590",
+      "neutralSha256": "691de0df2461db1274384cbe84f0f037ee73ffa5589ee7e20779767e68d794a0",
       "name": "Change into Action - Funding application",
       "title": "Change into Action - Funding application",
       "sections": 5,
@@ -780,6 +811,8 @@
       },
       "formulas": 15,
       "formulaErrors": [],
+      "stages": 6,
+      "actions": 3,
       "issueCounts": {},
       "issues": []
     },
@@ -790,7 +823,7 @@
       "raw": "forms/form-020.tree.json",
       "neutral": "achieve/form-020.neutral.json",
       "rawSha256": "2dcb4af021883037044ac5c7caba246512e72c6a6ce9cb499070bff583ce2d32",
-      "neutralSha256": "a87dc56a865d75591c1b4d382fb519797846d62e6ca0bc2f9a67e684b8ba73a9",
+      "neutralSha256": "228fa4b50827bab76c2dfae8aa901b174f1f7dec4c6735f2c6db7058cfd38f3f",
       "name": "Service request",
       "title": "Service request",
       "sections": 1,
@@ -810,6 +843,8 @@
       },
       "formulas": 50,
       "formulaErrors": [],
+      "stages": 2,
+      "actions": 5,
       "issueCounts": {
         "achieve-dynamic-choices": 1
       },
@@ -829,7 +864,7 @@
       "raw": "forms/form-021.tree.json",
       "neutral": "achieve/form-021.neutral.json",
       "rawSha256": "db009843f312e21f7779db34e39e5c87156f28bcb14ce90523907327ec0b6246",
-      "neutralSha256": "59811cfb9bffd66104150add95da1e3cc4c16d3ef7d9e6d1bd09392794e96ce2",
+      "neutralSha256": "15648cfcdb760568cb7505bfa6911a4bb797ba07ec61e5d870dae5ebba09c845",
       "name": "Apply for an In Year Admission",
       "title": "Apply for an In Year Admission",
       "sections": 13,
@@ -849,6 +884,8 @@
       },
       "formulas": 124,
       "formulaErrors": [],
+      "stages": 14,
+      "actions": 4,
       "issueCounts": {
         "achieve-dynamic-choices": 24
       },
@@ -1006,7 +1043,7 @@
       "raw": "vendor/goss/forms/form_CCHSONLINEASSESMENTV2.xml",
       "neutral": "goss/CCHSONLINEASSESMENTV2.neutral.json",
       "rawSha256": "7a78bb06ec357be9521c5ab90456028a824e8afc4a13bf7f79dd87feeda3bfab",
-      "neutralSha256": "f2fb7e28da9cba2b8dd5255f906c05e971cad69967627aa9ed7d66ee41348e5d",
+      "neutralSha256": "3e22dab06c44d44ce2405c679fedc98ea5aa9dda6222ef9590d83cdc65415a22",
       "name": "CCHSONLINEASSESMENTV2",
       "title": "Online Self Assessment",
       "sections": 2,
@@ -1023,6 +1060,8 @@
       },
       "formulas": 48,
       "formulaErrors": [],
+      "stages": 3,
+      "actions": 1,
       "issueCounts": {
         "goss-script-button": 1,
         "goss-form-init-script": 1
@@ -1049,7 +1088,7 @@
       "raw": "vendor/goss/forms/form_RWRBINORDERV2.xml",
       "neutral": "goss/RWRBINORDERV2.neutral.json",
       "rawSha256": "fb2b257f54f9c8b797053f3ee84efce1d543cc3552841fcf412a791e70c58a9f",
-      "neutralSha256": "51fdf33e47444342e554fd3644888f733e18033c313ecdaa1445ab96293841d5",
+      "neutralSha256": "f6eea11b501181c6ac47fd0bb1df6341b4774db0792df97a7464249f1ad335f8",
       "name": "RWRBINORDERV2",
       "title": "Order replacement bins, boxes, bags and caddies - Beta",
       "sections": 3,
@@ -1067,11 +1106,12 @@
         "divider": 2,
         "hidden": 1
       },
-      "formulas": 17,
+      "formulas": 18,
       "formulaErrors": [],
+      "stages": 4,
+      "actions": 3,
       "issueCounts": {
         "goss-handler-target-missing": 1,
-        "goss-handler-unsupported": 1,
         "goss-script-button": 1,
         "goss-form-init-script": 1
       },
@@ -1081,12 +1121,6 @@
           "code": "goss-handler-target-missing",
           "message": "Handler on REQUEST/CADDY.HANDLERS targets \"FIELD127\", which is not a field in the converted form.",
           "path": "REQUEST.CADDY.HANDLERS"
-        },
-        {
-          "severity": "warning",
-          "code": "goss-handler-unsupported",
-          "message": "GOSS handler on CONFIRMATION/FIELD143.HANDLERS was not translated: Unsupported handler statement: helper.updateFieldValue(...)",
-          "path": "CONFIRMATION/FIELD143.HANDLERS"
         },
         {
           "severity": "warning",
@@ -1109,7 +1143,7 @@
       "raw": "vendor/jadu/blue-badge",
       "neutral": "jadu/blue-badge.neutral.json",
       "rawSha256": "3f44235021667ea985650d5e7f4578173ca26f2ec3262af7193bc9172ab1ace6",
-      "neutralSha256": "5b32a0d0c2c1eb6b17a65527affb78ed3bfa71feb6928c6916215fb9b04c40af",
+      "neutralSha256": "2de45c6be81be36869646506722cc979b2fb1ac779571fd1ad2447fda5f9c0ba",
       "name": "Blue Badge Application",
       "title": "Blue Badge Application",
       "sections": 3,
@@ -1126,6 +1160,250 @@
       },
       "formulas": 0,
       "formulaErrors": [],
+      "stages": 4,
+      "actions": 3,
+      "issueCounts": {},
+      "issues": []
+    },
+    {
+      "id": "jadu-antisocial-behaviour-report",
+      "vendor": "jadu",
+      "kind": "library-export",
+      "raw": "vendor/jadu/library/antisocial-behaviour-report",
+      "neutral": "jadu/antisocial-behaviour-report.neutral.json",
+      "rawSha256": "fbbf6507e1da86a899c1a87a4f59fb4015f238f8096ef4b3ab659a9e87fea0e0",
+      "neutralSha256": "f6be7af039456372e5b3c68758684bbe6dd5258f2e2819d1ef0db9af4365d9cb",
+      "name": "Antisocial Behaviour Nuisance Report",
+      "title": "Antisocial Behaviour Nuisance Report",
+      "sections": 3,
+      "fields": 22,
+      "inputFields": 20,
+      "fieldsByType": {
+        "hidden": 1,
+        "text": 6,
+        "unknown": 1,
+        "group": 2,
+        "textarea": 3,
+        "select": 8,
+        "date": 1
+      },
+      "formulas": 8,
+      "formulaErrors": [],
+      "stages": 4,
+      "actions": 5,
+      "issueCounts": {
+        "jadu-component-unsupported": 1
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "jadu-component-unsupported",
+          "message": "Jadu component \"IntegratedComponent\" on \"Address\" is not mapped to a native field type; it is preserved as an unknown field with its settings.",
+          "path": "page-templates/126.sections[main].questions[q39e587beba71ef3972f2eb7f96598fb12ecdf699]"
+        }
+      ]
+    },
+    {
+      "id": "jadu-basic-complaints",
+      "vendor": "jadu",
+      "kind": "library-export",
+      "raw": "vendor/jadu/library/basic-complaints",
+      "neutral": "jadu/basic-complaints.neutral.json",
+      "rawSha256": "d21c43a678e2d6380a46360e3542092cd2abbc568d73ddc6642ac1a42ce1bea0",
+      "neutralSha256": "91c1c1c804d9e17c10b08c32323b2f8ca9c4ff19e44d228c0b3c73edf1f881c5",
+      "name": "Basic Complaints Form",
+      "title": "Basic Complaints Form",
+      "sections": 2,
+      "fields": 11,
+      "inputFields": 10,
+      "fieldsByType": {
+        "text": 5,
+        "unknown": 1,
+        "group": 1,
+        "textarea": 3,
+        "select": 1
+      },
+      "formulas": 1,
+      "formulaErrors": [],
+      "stages": 3,
+      "actions": 0,
+      "issueCounts": {
+        "jadu-component-unsupported": 1
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "jadu-component-unsupported",
+          "message": "Jadu component \"IntegratedComponent\" on \"Address\" is not mapped to a native field type; it is preserved as an unknown field with its settings.",
+          "path": "page-templates/238.sections[main].questions[q39e587beba71ef3972f2eb7f96598fb12ecdf699]"
+        }
+      ]
+    },
+    {
+      "id": "jadu-business-grant",
+      "vendor": "jadu",
+      "kind": "library-export",
+      "raw": "vendor/jadu/library/business-grant",
+      "neutral": "jadu/business-grant.neutral.json",
+      "rawSha256": "7f30d81fff2806ad9abc222a6dbe4dbf157c896025a962634554ebfb010a7eb4",
+      "neutralSha256": "1904b04cdd692fada92858351a6c8b80abf5571617a26c0dbe1d775e96a9181e",
+      "name": "Coronavirus business grant",
+      "title": "Coronavirus business grant",
+      "sections": 5,
+      "fields": 42,
+      "inputFields": 34,
+      "fieldsByType": {
+        "text": 21,
+        "date": 3,
+        "textarea": 2,
+        "select": 4,
+        "group": 4,
+        "html": 3,
+        "repeater": 1,
+        "checkboxes": 4
+      },
+      "formulas": 5,
+      "formulaErrors": [],
+      "stages": 6,
+      "actions": 0,
+      "issueCounts": {
+        "jadu-validation-code-unknown": 3
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "jadu-validation-code-unknown",
+          "message": "Jadu validation code \"6\" on \"Correspondence Postcode\" is not in the documented email/phone mapping; it is preserved in extensions.",
+          "path": "page-templates/908.sections[main].questions[q4e91d783dc7068d2bd6c418a3224fdf45957241a].validation"
+        },
+        {
+          "severity": "warning",
+          "code": "jadu-validation-code-unknown",
+          "message": "Jadu validation code \"6\" on \"Postcode of property where grant is sought\" is not in the documented email/phone mapping; it is preserved in extensions.",
+          "path": "page-templates/906.sections[main].questions[q3f95004f15bebe84bc15413649040b800c0c50ee].validation"
+        },
+        {
+          "severity": "warning",
+          "code": "jadu-validation-code-unknown",
+          "message": "Jadu validation code \"16\" on \"Amount of de minimis aid\" is not in the documented email/phone mapping; it is preserved in extensions.",
+          "path": "page-templates/909.sections[se8bc64ad72be3aab9df8a83520fcc431787eb511].questions[q8eeb368386f4d0c0f29a73025e61f9ea26de9892].validation"
+        }
+      ]
+    },
+    {
+      "id": "powerpages-application",
+      "vendor": "powerpages",
+      "kind": "vendor-fixture",
+      "raw": "vendor/power-pages/starter-portal",
+      "neutral": "powerpages/application.neutral.json",
+      "rawSha256": "382c06482086c6317363f340bcfcbd72f2fa055f34b9a8db7f481b4b835e4fd4",
+      "neutralSha256": "44d592fd2a8acf6663f7302d657f09e4197c23eaed2b08453e5dbbbb4fccdd1d",
+      "name": "Application",
+      "title": "Application",
+      "sections": 2,
+      "fields": 0,
+      "inputFields": 0,
+      "fieldsByType": {},
+      "formulas": 2,
+      "formulaErrors": [],
+      "stages": 4,
+      "actions": 0,
+      "issueCounts": {},
+      "issues": []
+    },
+    {
+      "id": "powerpages-job-posting",
+      "vendor": "powerpages",
+      "kind": "vendor-fixture",
+      "raw": "vendor/power-pages/starter-portal",
+      "neutral": "powerpages/job-posting.neutral.json",
+      "rawSha256": "382c06482086c6317363f340bcfcbd72f2fa055f34b9a8db7f481b4b835e4fd4",
+      "neutralSha256": "21c73ef697bd4a9b8ccb3f18c9a2a1e2d4b529b2710e29d0370c702301c19a54",
+      "name": "Job posting",
+      "title": "Job posting",
+      "sections": 1,
+      "fields": 0,
+      "inputFields": 0,
+      "fieldsByType": {},
+      "formulas": 0,
+      "formulaErrors": [],
+      "stages": 2,
+      "actions": 0,
+      "issueCounts": {},
+      "issues": []
+    },
+    {
+      "id": "powerpages-new-ticket",
+      "vendor": "powerpages",
+      "kind": "vendor-fixture",
+      "raw": "vendor/power-pages/starter-portal",
+      "neutral": "powerpages/new-ticket.neutral.json",
+      "rawSha256": "382c06482086c6317363f340bcfcbd72f2fa055f34b9a8db7f481b4b835e4fd4",
+      "neutralSha256": "77f1c765fdfc5ed452d0f841d029c8a54382e373820084d5104395304b423184",
+      "name": "New ticket",
+      "title": "New ticket",
+      "sections": 1,
+      "fields": 0,
+      "inputFields": 0,
+      "fieldsByType": {},
+      "formulas": 0,
+      "formulaErrors": [],
+      "stages": 2,
+      "actions": 0,
+      "issueCounts": {},
+      "issues": []
+    },
+    {
+      "id": "powerpages-service-application",
+      "vendor": "powerpages",
+      "kind": "synthetic-metadata-fixture",
+      "raw": "vendor/power-pages/synthetic-metadata",
+      "neutral": "powerpages/service-application.neutral.json",
+      "rawSha256": "13d13ddb7f6288925c6106de9926571ac20fb4586b4de76f4e4c832ddf4fcafd",
+      "neutralSha256": "5c1612a81de68d1361e233780188e499b0208b4df577d5b4f8813309a56899c6",
+      "name": "Service Application",
+      "title": "Service Application",
+      "sections": 2,
+      "fields": 9,
+      "inputFields": 9,
+      "fieldsByType": {
+        "text": 3,
+        "number": 1,
+        "select": 1,
+        "checkbox": 1,
+        "textarea": 2,
+        "datetime": 1
+      },
+      "formulas": 2,
+      "formulaErrors": [],
+      "stages": 5,
+      "actions": 2,
+      "issueCounts": {},
+      "issues": []
+    },
+    {
+      "id": "powerpages-contact-us",
+      "vendor": "powerpages",
+      "kind": "synthetic-metadata-fixture",
+      "raw": "vendor/power-pages/synthetic-metadata",
+      "neutral": "powerpages/contact-us.neutral.json",
+      "rawSha256": "13d13ddb7f6288925c6106de9926571ac20fb4586b4de76f4e4c832ddf4fcafd",
+      "neutralSha256": "4f9a32dccd4bde10c9f42d684604f3da138410dfaeed64356dfceeaf6e389554",
+      "name": "Contact Us",
+      "title": "Contact Us",
+      "sections": 1,
+      "fields": 7,
+      "inputFields": 7,
+      "fieldsByType": {
+        "text": 4,
+        "select": 1,
+        "textarea": 1,
+        "checkbox": 1
+      },
+      "formulas": 0,
+      "formulaErrors": [],
+      "stages": 2,
+      "actions": 1,
       "issueCounts": {},
       "issues": []
     }

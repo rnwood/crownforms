@@ -13,6 +13,7 @@ import {
 import {
   NeutralFormEngine,
   neutralFieldDomId,
+  walkNeutralFields,
   type NeutralEngineOptions,
   type NeutralField,
   type NeutralForm,
@@ -99,9 +100,10 @@ export function NeutralFormRenderer({
   const initialValues = engineOptions?.initialValues;
   const tokens = engineOptions?.tokens;
   const now = engineOptions?.now;
+  const lookupAdapter = engineOptions?.lookupAdapter;
   const engine = useMemo(
-    () => new NeutralFormEngine(form, { initialValues, tokens, now, validateOnInit: engineOptions?.validateOnInit }),
-    [form, initialValues, tokens, now, engineOptions?.validateOnInit],
+    () => new NeutralFormEngine(form, { initialValues, tokens, now, validateOnInit: engineOptions?.validateOnInit, lookupAdapter }),
+    [form, initialValues, tokens, now, engineOptions?.validateOnInit, lookupAdapter],
   );
   const subscribe = useCallback((listener: () => void) => engine.subscribe(listener), [engine]);
   const getSnapshot = useCallback(() => engine.getVersion(), [engine]);
@@ -109,6 +111,7 @@ export function NeutralFormRenderer({
 
   const [phase, setPhase] = useState<Phase>(initialPhase);
   const [step, setStep] = useState(0);
+  const [currentStageId, setCurrentStageId] = useState<string | null>(null);
   const [errors, setErrors] = useState<NeutralValidationError[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -119,6 +122,7 @@ export function NeutralFormRenderer({
   useEffect(() => {
     setPhase(initialPhase);
     setStep(0);
+    setCurrentStageId(null);
     setErrors([]);
     setSubmitting(false);
     setSubmitError(null);
@@ -126,6 +130,18 @@ export function NeutralFormRenderer({
     setSubmittedAt("");
     // Reset only when a new engine/form is supplied.
   }, [engine, initialPhase]);
+
+  useEffect(() => {
+    if (!engine.hasLookupAdapter()) return;
+    for (const section of form.sections) {
+      if (!engine.isSectionVisible(section)) continue;
+      walkNeutralFields(section.fields, (field) => {
+        if (field.lookup && engine.getLookupStatus(field.key) === "idle") {
+          void engine.loadFieldLookup(field);
+        }
+      });
+    }
+  }, [engine, renderVersion, form]);
 
   const previousErrorCount = useRef(0);
   useEffect(() => {
@@ -143,9 +159,18 @@ export function NeutralFormRenderer({
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   };
 
+  const flow = form.flow;
   const visibleSections = engine.getVisibleSections();
   const safeStep = Math.min(step, Math.max(visibleSections.length - 1, 0));
-  const currentSection: NeutralSection | undefined = visibleSections[safeStep];
+  const initialFormStageId = flow ? engine.getInitialFormStageId() : null;
+  const activeStageId = flow ? currentStageId ?? initialFormStageId : null;
+  const activeStage = activeStageId ? engine.getStage(activeStageId) : undefined;
+  const flowSection = activeStage?.sectionId ? engine.getSection(activeStage.sectionId) : undefined;
+  const currentSection: NeutralSection | undefined = flow ? flowSection : visibleSections[safeStep];
+  const flowProgress = flow ? engine.getFlowProgress(activeStageId ?? undefined) : null;
+  const displayedStep = flow ? flowProgress?.step ?? 1 : safeStep + 1;
+  const displayedTotal = flow ? flowProgress?.total ?? 0 : visibleSections.length;
+  const flowPreviousStage = flow && activeStageId ? engine.getPreviousFormStageId(activeStageId) : null;
   const readOnly = (field: NeutralField, scope?: Record<string, unknown>): boolean => engine.isFieldReadOnly(field, scope);
   const fieldError = useCallback(
     (key: string, fieldKey: string, scopePrefix?: string): NeutralValidationError | undefined => {
@@ -158,6 +183,14 @@ export function NeutralFormRenderer({
   const handleContinue = (event?: FormEvent): void => {
     event?.preventDefault();
     if (!currentSection) {
+      if (flow && activeStageId) {
+        const nextStage = engine.getNextFormStageId(activeStageId);
+        if (nextStage) {
+          setCurrentStageId(nextStage);
+          scrollTop();
+          return;
+        }
+      }
       if (showSummary) setPhase("check");
       return;
     }
@@ -167,6 +200,19 @@ export function NeutralFormRenderer({
       return;
     }
     setErrors([]);
+    if (flow) {
+      const nextStage = activeStageId ? engine.getNextFormStageId(activeStageId) : null;
+      if (nextStage) {
+        setCurrentStageId(nextStage);
+        scrollTop();
+      } else if (showSummary) {
+        setPhase("check");
+        scrollTop();
+      } else {
+        void handleSubmit();
+      }
+      return;
+    }
     if (safeStep < visibleSections.length - 1) {
       setStep(safeStep + 1);
       scrollTop();
@@ -183,8 +229,22 @@ export function NeutralFormRenderer({
     setErrors([]);
     if (phase === "check") {
       setPhase("form");
-      setStep(Math.max(visibleSections.length - 1, 0));
+      if (flow && !activeStageId) {
+        const formStageIds = flowProgress?.formStageIds ?? [];
+        const last = formStageIds[formStageIds.length - 1];
+        if (last) setCurrentStageId(last);
+      }
+      if (!flow) setStep(Math.max(visibleSections.length - 1, 0));
       scrollTop();
+      return;
+    }
+    if (flow) {
+      if (flowPreviousStage) {
+        setCurrentStageId(flowPreviousStage);
+        scrollTop();
+        return;
+      }
+      if (onBackToStart) onBackToStart();
       return;
     }
     if (safeStep > 0) {
@@ -201,8 +261,14 @@ export function NeutralFormRenderer({
       setErrors(validationErrors);
       setPhase("form");
       const first = validationErrors[0]!;
-      const index = visibleSections.findIndex((section) => section.id === first.sectionId);
-      if (index >= 0) setStep(index);
+      if (flow) {
+        const errorStage = flow.stages.find((stage) => stage.type === "form" && stage.sectionId === first.sectionId);
+        if (errorStage) setCurrentStageId(errorStage.id);
+        else setCurrentStageId(engine.getInitialFormStageId());
+      } else {
+        const index = visibleSections.findIndex((section) => section.id === first.sectionId);
+        if (index >= 0) setStep(index);
+      }
       scrollTop();
       return;
     }
@@ -293,6 +359,20 @@ export function NeutralFormRenderer({
       }
     };
     const textInputClass = `govuk-input${inputErrorClass}`;
+    const choices = engine.getFieldChoices(field);
+    const lookupStatus = field.lookup ? engine.getLookupStatus(field.key) : undefined;
+    const lookupError = field.lookup ? engine.getLookupError(field.key) : undefined;
+    const lookupMessage =
+      lookupStatus === "loading"
+        ? "Loading choices."
+        : lookupError
+          ? `Could not load choices: ${lookupError}`
+          : field.lookup && choices.length === 0 && lookupStatus === "idle" && !engine.hasLookupAdapter()
+            ? "Choices for this field require a lookup adapter."
+            : null;
+    const lookupNode = lookupMessage ? (
+      <p className={lookupError ? "govuk-error-message" : "govuk-hint"}>{lookupMessage}</p>
+    ) : null;
 
     if (field.type === "html") {
       return (
@@ -409,8 +489,9 @@ export function NeutralFormRenderer({
             {legend}
             {hintNode}
             {errorNode}
+            {lookupNode}
             <div className="govuk-radios" data-module="govuk-radios">
-              {(field.options ?? []).map((option, index) => {
+              {choices.map((option, index) => {
                 const optionId = `${id}-${index}`;
                 return (
                   <div className="govuk-radios__item" key={option.value}>
@@ -445,8 +526,9 @@ export function NeutralFormRenderer({
             {legend}
             {hintNode}
             {errorNode}
+            {lookupNode}
             <div className="govuk-checkboxes" data-module="govuk-checkboxes">
-              {(field.options ?? []).map((option, index) => {
+              {choices.map((option, index) => {
                 const optionId = `${id}-${index}`;
                 return (
                   <div className="govuk-checkboxes__item" key={option.value}>
@@ -524,6 +606,7 @@ export function NeutralFormRenderer({
           )}
           {hintNode}
           {errorNode}
+          {lookupNode}
           <select
             key="control"
             className={`govuk-select${error ? " govuk-select--error" : ""}`}
@@ -540,7 +623,7 @@ export function NeutralFormRenderer({
             }}
           >
             {!field.multiple ? <option value="">{field.selectLabel ?? "Select an option"}</option> : null}
-            {(field.options ?? []).map((option) => (
+            {choices.map((option) => (
               <option key={option.value} value={option.value} disabled={option.disabled}>
                 {option.label}
               </option>
@@ -660,7 +743,9 @@ export function NeutralFormRenderer({
     );
   };
 
-  const backVisible = phase !== "success" && (phase === "check" || safeStep > 0 || Boolean(onBackToStart || backHref));
+  const backVisible =
+    phase !== "success" &&
+    (phase === "check" || (flow ? Boolean(flowPreviousStage || onBackToStart || backHref) : safeStep > 0 || Boolean(onBackToStart || backHref)));
   const backLink = backVisible ? (
     <a href={backHref} className="govuk-back-link" onClick={(event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -724,7 +809,12 @@ export function NeutralFormRenderer({
                       onChange: () => {
                         setErrors([]);
                         setPhase("form");
-                        setStep(sectionIndex >= 0 ? sectionIndex : 0);
+                        if (flow) {
+                          const stage = flow.stages.find((candidate) => candidate.type === "form" && candidate.sectionId === section.id);
+                          if (stage) setCurrentStageId(stage.id);
+                        } else {
+                          setStep(sectionIndex >= 0 ? sectionIndex : 0);
+                        }
                         scrollTop();
                       },
                     }))}
@@ -740,16 +830,16 @@ export function NeutralFormRenderer({
           <form onSubmit={handleContinue} noValidate>
             {backLink}
             {renderErrorSummary()}
-            {visibleSections.length > 0 && visibleSections.length > 1 ? (
+            {displayedTotal > 1 ? (
               <div className="govuk-caption-l cf-neutral-step" aria-live="polite">
-                Step {safeStep + 1} of {visibleSections.length}
+                Step {displayedStep} of {displayedTotal}
               </div>
             ) : null}
             {currentSection ? (
               <>
                 <h1 className="govuk-heading-xl">{currentSection.title || form.title || form.name}</h1>
                 {currentSection.description ? <p className="govuk-body-l">{currentSection.description}</p> : null}
-                {safeStep === 0 && !currentSection.description && form.description && form.sections.length > 1 ? (
+                {displayedStep === 1 && !currentSection.description && form.description && (flow ? displayedTotal > 1 : form.sections.length > 1) ? (
                   <p className="govuk-body-l">{form.description}</p>
                 ) : null}
                 {currentSection.fields.map((field) => renderField(field))}

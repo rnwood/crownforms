@@ -1,0 +1,46 @@
+{
+  "entities": {
+    "contact": {
+      "displayName": "Contact",
+      "attributes": {
+        "firstname": { "type": "String", "displayName": "First name" },
+        "lastname": { "type": "String", "displayName": "Last name" },
+        "emailaddress1": { "type": "String", "displayName": "Email address" },
+        "telephone2": { "type": "String", "displayName": "Mobile phone" },
+        "description": { "type": "Memo", "displayName": "How can we help?" },
+        "pqvd_consent": { "type": "Boolean", "displayName": "I agree to be contacted" },
+        "pqvd_service": {
+          "type": "Picklist",
+          "displayName": "Service",
+          "options": [
+            { "value": "bins", "label": "Bins and recycling" },
+            { "value": "housing", "label": "Housing" },
+            { "value": "council_tax", "label": "Council tax" }
+          ]
+        }
+      }
+    },
+    "pqvd_serviceapplication": {
+      "displayName": "Service application",
+      "attributes": {
+        "pqvd_applicantname": { "type": "String", "displayName": "Applicant name", "required": true },
+        "pqvd_email": { "type": "String", "displayName": "Email address" },
+        "pqvd_householdsize": { "type": "Integer", "displayName": "People in household", "min": 1, "max": 10 },
+        "pqvd_service": {
+          "type": "Picklist",
+          "displayName": "Service applied for",
+          "options": [
+            { "value": "blue_badge", "label": "Blue Badge" },
+            { "value": "parking_permit", "label": "Resident parking permit" },
+            { "value": "library_card", "label": "Library card" }
+          ]
+        },
+        "pqvd_eligible": { "type": "Boolean", "displayName": "I am eligible to apply" },
+        "pqvd_details": { "type": "Memo", "displayName": "Supporting details" },
+        "pqvd_reference": { "type": "String", "displayName": "Reference" },
+        "pqvd_reason": { "type": "Memo", "displayName": "Reason for eligibility" },
+        "pqvd_startdate": { "type": "DateTime", "displayName": "Preferred start date" }
+      }
+    }
+  }
+}

@@ -13,7 +13,13 @@
           "key": "statictext22",
           "type": "static",
           "label": "staticText 2",
-          "content": "<div>\n<p><span style=\"font-size: 12pt;\">You will be asked to provide some personal information (such as name, address) in order to fulfil your request.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\">The information you provide will be held securely in accordance with the <span style=\"text-decoration: underline; color: #0000ff;\"><a href=\"https://ico.org.uk/for-organisations/guide-to-the-general-data-protection-regulation-gdpr\" target=\"_blank\" style=\"text-decoration: underline; color: #0000ff;\" rel=\"noopener\">General Data Protection Regulation</a></span></span></p>\n<p><span style=\"font-size: 12pt;\">The data we are collecting is necessary to provide this&nbsp;service.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\"><br /></span><span style=\"font-size: 12pt;\">Further information can be found in our <span style=\"color: #0000ff;\"><a href=\"https://www.cheshirewestandchester.gov.uk/system-pages/privacy-policy.aspx\" target=\"_blank\" rel=\"noopener\" style=\"color: #0000ff;\"><span style=\"text-decoration: underline;\">Privacy notice</span></a></span></span></p>\n</div>"
+          "content": "<div>\n<p><span style=\"font-size: 12pt;\">You will be asked to provide some personal information (such as name, address) in order to fulfil your request.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\">The information you provide will be held securely in accordance with the <span style=\"text-decoration: underline; color: #0000ff;\"><a href=\"https://ico.org.uk/for-organisations/guide-to-the-general-data-protection-regulation-gdpr\" target=\"_blank\" style=\"text-decoration: underline; color: #0000ff;\" rel=\"noopener\">General Data Protection Regulation</a></span></span></p>\n<p><span style=\"font-size: 12pt;\">The data we are collecting is necessary to provide this&nbsp;service.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\"><br /></span><span style=\"font-size: 12pt;\">Further information can be found in our <span style=\"color: #0000ff;\"><a href=\"https://www.cheshirewestandchester.gov.uk/system-pages/privacy-policy.aspx\" target=\"_blank\" rel=\"noopener\" style=\"color: #0000ff;\"><span style=\"text-decoration: underline;\">Privacy notice</span></a></span></span></p>\n</div>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext22"
+            }
+          }
         },
         {
           "key": "APIKey",
@@ -25,6 +31,12 @@
           "defaultValue": "5ea60665fcce39c04033b1442a921fe1d720b15ace6b2eb98b318c71fe724d67cb31e8d0ca4dc6202356063d6fd4363113f772c66b212c11242b04e1cc73b0d6",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "APIKey"
+            }
           }
         }
       ],
@@ -44,6 +56,12 @@
           "defaultValue": "{product}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "channel"
+            }
           }
         },
         {
@@ -56,6 +74,12 @@
           "defaultValue": "{Authentication_type}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "authenticationType"
+            }
           }
         },
         {
@@ -78,7 +102,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "updateRequested"
+            }
+          }
         },
         {
           "key": "Issue",
@@ -95,7 +125,16 @@
           "extensions": {
             "achieve": {
               "lookup": "5a0ad4a044372",
-              "listSource": "lookup"
+              "listSource": "lookup",
+              "type": "select",
+              "sourceName": "Issue"
+            }
+          },
+          "lookup": {
+            "source": "5a0ad4a044372",
+            "parameters": {
+              "listSource": "lookup",
+              "lookupCondition": "onDisplay"
             }
           }
         },
@@ -104,28 +143,52 @@
           "type": "static",
           "label": "staticText 5",
           "visibleWhen": "contains(channel, 'Service') and contains(Issue, 'Grass hedges leaves and weeds', true)",
-          "content": "<p><span style=\"font-size: 12pt;\"><strong>Please note: </strong>If a customer calls to inquire about grass/hedge/weed maintenance in a cemetery, please refer to the FAQ section to determine if we are responsible for this or if they should contact another service provider.</span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\"><strong>Please note: </strong>If a customer calls to inquire about grass/hedge/weed maintenance in a cemetery, please refer to the FAQ section to determine if we are responsible for this or if they should contact another service provider.</span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext5"
+            }
+          }
         },
         {
           "key": "statictext4",
           "type": "static",
           "label": "staticText 4",
           "visibleWhen": "current_time >= '17:00:00' and text(Issue) == text('Sandbags')",
-          "content": "<div>\n<p><strong><span style=\"font-size: 12pt;\">Please also called this request through to 07747 476 233</span></strong></p>\n</div>"
+          "content": "<div>\n<p><strong><span style=\"font-size: 12pt;\">Please also called this request through to 07747 476 233</span></strong></p>\n</div>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext4"
+            }
+          }
         },
         {
           "key": "statictext13",
           "type": "static",
           "label": "staticText 13",
           "visibleWhen": "(current_time <= '08:00:00' or current_time >= '17:00:00' or contains(dayName(today), 'Saturday', true) or contains(dayName(today), 'Sunday', true)) and text(Issue) != text('')",
-          "content": "<p><span style=\"font-size: 12pt; font-family: arial;\"><strong>Out-of-hours emergencies can&nbsp;be reported to our team on&nbsp;0300 123 7035. </strong></span></p>\n<p><span style=\"font-size: 12pt; font-family: arial;\"><strong>Enquiries reported online&nbsp;are monitored during normal working hours, which are 7.30am to 4.30pm.</strong></span></p>"
+          "content": "<p><span style=\"font-size: 12pt; font-family: arial;\"><strong>Out-of-hours emergencies can&nbsp;be reported to our team on&nbsp;0300 123 7035. </strong></span></p>\n<p><span style=\"font-size: 12pt; font-family: arial;\"><strong>Enquiries reported online&nbsp;are monitored during normal working hours, which are 7.30am to 4.30pm.</strong></span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext13"
+            }
+          }
         },
         {
           "key": "statictext14",
           "type": "static",
           "label": "staticText 14",
           "visibleWhen": "(current_time >= '08:00:00' or current_time <= '17:00:00') and text(dayName(today)) != text('Saturday') and text(dayName(today)) != text('Sunday') and contains(Issue, 'Glass drug or body fluids', true)",
-          "content": "<p><span style=\"color: #000000; font-size: 12pt; font-family: arial;\"><strong>Due to the nature of this problem, you will need to report it to us as an emergency.</strong></span><strong></strong></p>\n<p><span style=\"font-size: 12pt; font-family: arial;\"><strong>Please call us on 0300 123 7026.</strong></span></p>\n<p></p>\n<p></p>"
+          "content": "<p><span style=\"color: #000000; font-size: 12pt; font-family: arial;\"><strong>Due to the nature of this problem, you will need to report it to us as an emergency.</strong></span><strong></strong></p>\n<p><span style=\"font-size: 12pt; font-family: arial;\"><strong>Please call us on 0300 123 7026.</strong></span></p>\n<p></p>\n<p></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext14"
+            }
+          }
         },
         {
           "key": "whatTypeOfLandOr",
@@ -144,7 +207,16 @@
           "extensions": {
             "achieve": {
               "lookup": "5a0ad574917da",
-              "listSource": "lookup"
+              "listSource": "lookup",
+              "type": "select",
+              "sourceName": "whatTypeOfLandOr"
+            }
+          },
+          "lookup": {
+            "source": "5a0ad574917da",
+            "parameters": {
+              "listSource": "lookup",
+              "lookupCondition": "onInputChange"
             }
           }
         },
@@ -153,21 +225,39 @@
           "type": "static",
           "label": "staticText 3",
           "visibleWhen": "contains(whatTypeOfLandOr, 'Weed Control', true) and contains(channel, 'Service', true)",
-          "content": "<p><span style=\"font-size: 12pt;\">If you are wanting to report weeds needing treatment please see our <span style=\"color: #000000;\">treatment schedule </span>on our <span style=\"text-decoration: underline; color: #0000ff;\"><a href=\"https://www.cheshirewestandchester.gov.uk/residents/streets-and-open-spaces/weed-control%20\" target=\"_blank\" rel=\"noopener\" style=\"color: #0000ff; text-decoration: underline;\">weed control page</a></span><span style=\"color: #0000ff;\"> </span><span style=\"color: #000000;\">before submitting a report.</span></span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\">If you are wanting to report weeds needing treatment please see our <span style=\"color: #000000;\">treatment schedule </span>on our <span style=\"text-decoration: underline; color: #0000ff;\"><a href=\"https://www.cheshirewestandchester.gov.uk/residents/streets-and-open-spaces/weed-control%20\" target=\"_blank\" rel=\"noopener\" style=\"color: #0000ff; text-decoration: underline;\">weed control page</a></span><span style=\"color: #0000ff;\"> </span><span style=\"color: #000000;\">before submitting a report.</span></span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext3"
+            }
+          }
         },
         {
           "key": "statictext6",
           "type": "static",
           "label": "staticText 6",
           "visibleWhen": "contains(Issue, 'Fly tipping', true)",
-          "content": "<p><span style=\"font-size: 12pt;\">If we know what has been left this helps us to get the right team out. Which means we can respond to reports more quickly.</span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\">If we know what has been left this helps us to get the right team out. Which means we can respond to reports more quickly.</span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext6"
+            }
+          }
         },
         {
           "key": "statictext7",
           "type": "static",
           "label": "staticText 7",
           "visibleWhen": "contains(whatTypeOfLandOr, 'Grass Cuttings', true)",
-          "content": "<p><span style=\"font-size: 12pt;\"><strong>Please note:</strong> due to prolonged wet weather, we are anticipating a delay to grass cutting which will commence once ground conditions start to improve.</span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\"><strong>Please note:</strong> due to prolonged wet weather, we are anticipating a delay to grass cutting which will commence once ground conditions start to improve.</span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext7"
+            }
+          }
         },
         {
           "key": "flyType",
@@ -202,7 +292,13 @@
               "label": "Black bags"
             }
           ],
-          "selectLabel": "Select..."
+          "selectLabel": "Select...",
+          "extensions": {
+            "achieve": {
+              "type": "select",
+              "sourceName": "flyType"
+            }
+          }
         },
         {
           "key": "QTY",
@@ -237,7 +333,13 @@
               "label": "Enough to fill a wagon/van"
             }
           ],
-          "selectLabel": "Select..."
+          "selectLabel": "Select...",
+          "extensions": {
+            "achieve": {
+              "type": "select",
+              "sourceName": "QTY"
+            }
+          }
         },
         {
           "key": "parkPlay",
@@ -263,7 +365,13 @@
               "value": "Other",
               "label": "Street or other location"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "parkPlay"
+            }
+          }
         },
         {
           "key": "streetSearch",
@@ -274,6 +382,12 @@
           "layout": {
             "width": "15",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "streetSearch"
+            }
           }
         },
         {
@@ -292,7 +406,17 @@
           "extensions": {
             "achieve": {
               "lookup": "5c811c812b986",
-              "listSource": "lookup"
+              "listSource": "lookup",
+              "type": "select",
+              "sourceName": "streetAndTown"
+            }
+          },
+          "lookup": {
+            "source": "5c811c812b986",
+            "parameters": {
+              "listSource": "lookup",
+              "lookupCondition": "onInputChange",
+              "lookupButton": ""
             }
           }
         },
@@ -310,7 +434,8 @@
           "extensions": {
             "achieve": {
               "type": "checkbox",
-              "tickedValue": "Tick here to manually locate the street on a map"
+              "tickedValue": "Tick here to manually locate the street on a map",
+              "sourceName": "checkbox1"
             }
           }
         },
@@ -324,6 +449,12 @@
           "defaultValue": "{streetAndTown:lat}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "mapuprn"
+            }
           }
         },
         {
@@ -336,6 +467,12 @@
           "defaultValue": "{streetAndTown:lon}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "maplongtde"
+            }
           }
         },
         {
@@ -343,28 +480,52 @@
           "type": "static",
           "label": "staticText 17",
           "visibleWhen": "text(checkbox1) != text('')",
-          "content": "<p><span style=\"font-size: 12pt;\">Use the +/- symbols to zoom in and out, then click on the map to identify the exact location.</span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\">Use the +/- symbols to zoom in and out, then click on the map to identify the exact location.</span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext17"
+            }
+          }
         },
         {
           "key": "statictext18",
           "type": "static",
           "label": "staticText 18",
           "visibleWhen": "(text(checkbox1) != text('') or text(streetAndTown) != text('')) and not contains(Issue, 'Abandoned vehicles') and text(Issue) != text('Full litter or dog bins')",
-          "content": "<div class=\"alert-info\">\n<p><span style=\"font-size: 12pt;\">Recently reported faults will appear as&nbsp;a <img src=\"https://apps-cheshire-east.s3.amazonaws.com/staging/confirm/2019-12-03/3255d4a1a8cf4/pin\" width=\"16\" height=\"16\" alt=\"\" /> marker on the map. Select a marker to view the details and when it was reported.</span></p>\n<p><span style=\"font-size: 12pt;\"><span>If an issue has already been reported within 5 working days, there is no need to submit another report.</span></span></p>\n</div>"
+          "content": "<div class=\"alert-info\">\n<p><span style=\"font-size: 12pt;\">Recently reported faults will appear as&nbsp;a <img src=\"https://apps-cheshire-east.s3.amazonaws.com/staging/confirm/2019-12-03/3255d4a1a8cf4/pin\" width=\"16\" height=\"16\" alt=\"\" /> marker on the map. Select a marker to view the details and when it was reported.</span></p>\n<p><span style=\"font-size: 12pt;\"><span>If an issue has already been reported within 5 working days, there is no need to submit another report.</span></span></p>\n</div>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext18"
+            }
+          }
         },
         {
           "key": "statictext1",
           "type": "static",
           "label": "staticText 1",
           "visibleWhen": "text(parkPlay) == text('Play area')",
-          "content": "<p><span style=\"font-size: 12pt;\">Please select the play area from the points on the map</span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\">Please select the play area from the points on the map</span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext1"
+            }
+          }
         },
         {
           "key": "statictext2",
           "type": "static",
           "label": "staticText 2",
           "visibleWhen": "text(parkPlay) == text('Park')",
-          "content": "<p><span style=\"font-size: 12pt;\">Please select the park from the points on the map</span></p>"
+          "content": "<p><span style=\"font-size: 12pt;\">Please select the park from the points on the map</span></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext2"
+            }
+          }
         },
         {
           "key": "map",
@@ -381,7 +542,8 @@
               "type": "mapMultiple",
               "initialViewCentre": "53.22,-2.73",
               "initialZoom": "12",
-              "mapTileService": "google"
+              "mapTileService": "google",
+              "sourceName": "map"
             }
           }
         },
@@ -395,6 +557,12 @@
           "defaultValue": "{map:confirmReference}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "existingConfirmReference"
+            }
           }
         },
         {
@@ -407,6 +575,12 @@
           "defaultValue": "{map:sitecode}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "mapSitecode"
+            }
           }
         },
         {
@@ -419,6 +593,12 @@
           "defaultValue": "{map:name}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "mapLocation"
+            }
           }
         },
         {
@@ -431,6 +611,12 @@
           "defaultValue": "{map:lat}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "mapLat"
+            }
           }
         },
         {
@@ -443,6 +629,12 @@
           "defaultValue": "{map:lon}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "mapLon"
+            }
           }
         },
         {
@@ -455,6 +647,12 @@
           "defaultValue": "{map:street}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "street_search"
+            }
           }
         },
         {
@@ -467,6 +665,12 @@
           "defaultValue": "{map:address}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "address1"
+            }
           }
         },
         {
@@ -479,6 +683,12 @@
           "defaultValue": "Confirm",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "systemName"
+            }
           }
         },
         {
@@ -491,6 +701,12 @@
           "defaultValue": "{reference}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "originalReference"
+            }
           }
         },
         {
@@ -504,6 +720,12 @@
           "defaultValue": "if({Issue} is 'Full litter or dog bins' and {map:assetID} is '' and {channel} is 'Self','','true')",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "binSelectedCheck"
+            }
           }
         },
         {
@@ -516,6 +738,12 @@
           "defaultValue": "{map:assetID}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "assetID"
+            }
           }
         },
         {
@@ -528,6 +756,12 @@
           "layout": {
             "width": "15",
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "vehicleRegistration"
+            }
           }
         },
         {
@@ -543,6 +777,12 @@
           },
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "textarea",
+              "sourceName": "EnquiryLocation"
+            }
           }
         },
         {
@@ -555,6 +795,12 @@
           "defaultValue": "if(({Issue} contains 'Full litter or dog bins' and ({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area')),\n'Provide any further information that will help us to deal with your enquiry e,g, type of bin, nearest house number or landmark.',\nif(({Issue} contains 'Dead animals' and ({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area')),\n'Provide as much information as possible about the animal type and its location.  If the dead animal is a domestic pet, please describe fully as its details may have already been logged with us.',\nif((({Issue} contains 'Graffiti' and {whatTypeOfLandOr} notcontains 'Fly Posting') and ({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area')),\n'Provide any further information on the location of the graffiti e.g. wall, garage, fence or door.',\nif(({Issue} contains 'Public toilets' and ({mapuprn} isnt '' or {checkbox1} isnt '')),\n'Provide any further information that will help us deal with your enquiry e.g. what has been damaged or where the cleaning is required.',\nif((({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area') and {Issue} contains 'Fly tipping'),\n'Provide any further information that will help us to deal with your enquiry including who fly tipped or vehicle description if known.',\nif(({whatTypeOfLandOr} contains 'Fly Posting' and ({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area')),\n'Provide any further information that will help us to deal with your enquiry e.g. is it political and which party?',\nif((({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area') and {Issue} contains 'Trees' or {Issue} contains 'Street cleaning' or {Issue} contains 'Public Toilets' or {Issue} contains 'Glass drug or body fluids' or {Issue} contains 'Grass hedges leaves and weeds' or {Issue} contains 'Damaged street furniture'),\n'Provide any further information that will help us to deal with your enquiry e,g, nearest house number or landmark.',\nif(({Issue} contains 'Abandoned vehicles' and ({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area')),\n'Provide any further information that will help us to deal with your enquiry e.g. how long has the vehicle been there, make, model and colour of the vehicle.',\nif((({mapuprn} isnt '' or {checkbox1} isnt '' or {parkPlay} icontains 'Park' or {parkPlay} icontains 'Play area') and {Issue} contains 'Dog fouling'),\n'Provide any further information that will help us to deal with your enquiry. If you witnessed the dog fouling please include the day and time, what you have seen and what they look like.','')))))))))",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "EnquiryDescriptionLabel"
+            }
           }
         },
         {
@@ -562,7 +808,13 @@
           "type": "static",
           "label": "staticText 8",
           "visibleWhen": "text(mapuprn) != text('') or text(checkbox1) != text('') or contains(parkPlay, 'Park', true) or contains(parkPlay, 'Play area', true)",
-          "content": "<p><strong>Please make sure you provide a description in this field.</strong></p>"
+          "content": "<p><strong>Please make sure you provide a description in this field.</strong></p>",
+          "extensions": {
+            "achieve": {
+              "type": "staticText",
+              "sourceName": "statictext8"
+            }
+          }
         },
         {
           "key": "EnquiryDescription",
@@ -577,6 +829,12 @@
           },
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "textarea",
+              "sourceName": "EnquiryDescription"
+            }
           }
         },
         {
@@ -599,7 +857,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "uploadPhoto"
+            }
+          }
         },
         {
           "key": "photos",
@@ -645,7 +909,8 @@
               },
               "extensions": {
                 "achieve": {
-                  "type": "upload"
+                  "type": "upload",
+                  "sourceName": "photo"
                 }
               }
             },
@@ -663,6 +928,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "photoNotes"
+                }
               }
             },
             {
@@ -675,6 +946,12 @@
               "defaultValue": "concat('staging/confirm/',dateFormat({now},'yyyy-MM-dd'),'/',{randomstring})",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "photopath"
+                }
               }
             },
             {
@@ -687,6 +964,12 @@
               "defaultValue": "concat({case_id},'_',{photo:value_label})",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "photofilenames"
+                }
               }
             },
             {
@@ -699,6 +982,12 @@
               "defaultValue": "if(({photo} is ''),'',concat('https://apps-cheshire-west.s3.amazonaws.com/',{photopath},'/',{photofilenames}))",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "photoDestination"
+                }
               }
             },
             {
@@ -706,15 +995,33 @@
               "type": "static",
               "label": "staticText 1",
               "visibleWhen": "text(photo) != text('') and text(serviceType) != text('MembersPortal')",
-              "content": "<p><span style=\"font-size: 12pt;\">Please click '<strong>Save upload</strong>' to save your photograph. You can add a maximum of three photographs.</span></p>"
+              "content": "<p><span style=\"font-size: 12pt;\">Please click '<strong>Save upload</strong>' to save your photograph. You can add a maximum of three photographs.</span></p>",
+              "extensions": {
+                "achieve": {
+                  "type": "staticText",
+                  "sourceName": "statictext1"
+                }
+              }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "photos"
+            }
+          }
         },
         {
           "key": "html1",
           "type": "html",
           "label": "html 1",
-          "content": "<head>\n<script>\nvar currentOption = $('.lat').val();\nvar currentZoom = AF.LeafletEsriGlMaps.map.theMap.getZoom()\nvar markerList\n\n$(document).ready(function() {\n  $('[data-name=\"problem\"]').on('change', clearMap);\n  $('[data-name=\"fault\"]').on('change', clearMap);\n  setInterval(checkChange,500);\n})\n\n\nfunction checkChange() {\n  if (currentOption != $('.lat').val()) {\n    currentOption = $('.lat').val();\n    moveMap();\n    clearMap()\n  }\n}\n\nfunction moveMap() {\n  var lat = $('.lat').val();\n  var lon = $('.lon').val();\n  AF.LeafletEsriGlMaps.map.theMap.setView([lat,lon],18);\n}\n\nfunction clearMap() {\n  AF.LeafletEsriGlMaps.map.removeAllMarkers();\n}\n</script>\n<style>\n@media screen and (max-width: 768px) {\n  .enlarge .map-holder {\n        height: 30em !important;\n    }\n}\n\n@media screen and (min-width: 768px) {\n  .enlarge .map-holder {\n        height: 40em !important;\n    }\n}\n</style>\n</head>"
+          "content": "<head>\n<script>\nvar currentOption = $('.lat').val();\nvar currentZoom = AF.LeafletEsriGlMaps.map.theMap.getZoom()\nvar markerList\n\n$(document).ready(function() {\n  $('[data-name=\"problem\"]').on('change', clearMap);\n  $('[data-name=\"fault\"]').on('change', clearMap);\n  setInterval(checkChange,500);\n})\n\n\nfunction checkChange() {\n  if (currentOption != $('.lat').val()) {\n    currentOption = $('.lat').val();\n    moveMap();\n    clearMap()\n  }\n}\n\nfunction moveMap() {\n  var lat = $('.lat').val();\n  var lon = $('.lon').val();\n  AF.LeafletEsriGlMaps.map.theMap.setView([lat,lon],18);\n}\n\nfunction clearMap() {\n  AF.LeafletEsriGlMaps.map.removeAllMarkers();\n}\n</script>\n<style>\n@media screen and (max-width: 768px) {\n  .enlarge .map-holder {\n        height: 30em !important;\n    }\n}\n\n@media screen and (min-width: 768px) {\n  .enlarge .map-holder {\n        height: 40em !important;\n    }\n}\n</style>\n</head>",
+          "extensions": {
+            "achieve": {
+              "type": "html",
+              "sourceName": "html1"
+            }
+          }
         }
       ],
       "validation": "text(mapLat) != text('') or text(parkLocation) != text('') or text(playLocation) != text('')",
@@ -746,6 +1053,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "First_Name"
+                }
               }
             },
             {
@@ -759,6 +1072,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Surname"
+                }
               }
             },
             {
@@ -777,6 +1096,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Email_Address"
+                }
               }
             },
             {
@@ -793,6 +1118,12 @@
               "layout": {
                 "width": "15",
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "Phone_Number"
+                }
               }
             },
             {
@@ -804,6 +1135,12 @@
               "requiredMessage": "UPRN is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "uprn"
+                }
               }
             },
             {
@@ -815,9 +1152,21 @@
               "requiredMessage": "USRN is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "usrn"
+                }
               }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "customerDetails"
+            }
+          }
         },
         {
           "key": "validEmail",
@@ -840,7 +1189,13 @@
               "value": "no",
               "label": "No"
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "radio",
+              "sourceName": "validEmail"
+            }
+          }
         },
         {
           "key": "confirmNumberRaised",
@@ -851,6 +1206,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "confirmNumberRaised"
+            }
           }
         },
         {
@@ -863,6 +1224,12 @@
           "defaultValue": "{Issue}+' - '+{whatTypeOfLandOr}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "issue1"
+            }
           }
         },
         {
@@ -875,6 +1242,12 @@
           "defaultValue": "if(({Issue} contains 'Abandoned vehicles'||{Issue} contains 'Fly tipping / posting'),{case_ref},'')",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "confirmOrFirmstep"
+            }
           }
         },
         {
@@ -885,6 +1258,13 @@
             "achieve": {
               "type": "autoLookup",
               "lookup": "5c6aaf6915fb1",
+              "lookupCondition": "onDisplayInputChange",
+              "sourceName": "autolookup3"
+            }
+          },
+          "lookup": {
+            "source": "5c6aaf6915fb1",
+            "parameters": {
               "lookupCondition": "onDisplayInputChange"
             }
           }
@@ -898,6 +1278,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "number",
+              "sourceName": "condition"
+            }
           }
         },
         {
@@ -910,6 +1296,12 @@
           "defaultValue": "{today}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "date",
+              "sourceName": "dateToday"
+            }
           }
         },
         {
@@ -922,6 +1314,12 @@
           "defaultValue": "dateFormat({today},'dd/MM/yyyy')",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "dateTodayFormat"
+            }
           }
         },
         {
@@ -933,6 +1331,13 @@
             "achieve": {
               "type": "autoLookup",
               "lookup": "5bfe9c9778389",
+              "lookupCondition": "onDisplayInputChange",
+              "sourceName": "autolookup2"
+            }
+          },
+          "lookup": {
+            "source": "5bfe9c9778389",
+            "parameters": {
               "lookupCondition": "onDisplayInputChange"
             }
           }
@@ -946,6 +1351,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "slaResponse"
+            }
           }
         },
         {
@@ -958,6 +1369,12 @@
           "defaultValue": "{product}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "serviceType"
+            }
           }
         },
         {
@@ -969,6 +1386,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "serviceCode"
+            }
           }
         },
         {
@@ -980,6 +1403,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "subjectCode"
+            }
           }
         },
         {
@@ -993,6 +1422,12 @@
           "defaultValue": "0020",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "enquiryStatusCode"
+            }
           }
         },
         {
@@ -1003,6 +1438,13 @@
             "achieve": {
               "type": "autoLookup",
               "lookup": "5a72edddcc8ec",
+              "lookupCondition": "onDisplayInputChange",
+              "sourceName": "USRNsearch"
+            }
+          },
+          "lookup": {
+            "source": "5a72edddcc8ec",
+            "parameters": {
               "lookupCondition": "onDisplayInputChange"
             }
           }
@@ -1016,6 +1458,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "mapUSRN"
+            }
           }
         },
         {
@@ -1026,6 +1474,13 @@
             "achieve": {
               "type": "autoLookup",
               "lookup": "5ce524ef8e10d",
+              "lookupCondition": "onDisplayInputChange",
+              "sourceName": "autolookup1"
+            }
+          },
+          "lookup": {
+            "source": "5ce524ef8e10d",
+            "parameters": {
               "lookupCondition": "onDisplayInputChange"
             }
           }
@@ -1039,6 +1494,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "northing"
+            }
           }
         },
         {
@@ -1050,6 +1511,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "easting"
+            }
           }
         },
         {
@@ -1062,6 +1529,12 @@
           "defaultValue": "if({mapSitecode} is '',{mapUSRN},{mapSitecode})",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "siteCode"
+            }
           }
         },
         {
@@ -1074,6 +1547,12 @@
           "defaultValue": "if({condition} is '0',{case_ref},\n{existingConfirmReference})",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "confirmNumberToSend"
+            }
           }
         },
         {
@@ -1085,6 +1564,12 @@
           "defaultValue": "{customerDetails/Email_Address}",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "Email_Address"
+            }
           }
         },
         {
@@ -1095,6 +1580,13 @@
             "achieve": {
               "type": "autoLookup",
               "lookup": "645ccb13e3d40",
+              "lookupCondition": "onDisplayInputChange",
+              "sourceName": "autolookup31"
+            }
+          },
+          "lookup": {
+            "source": "645ccb13e3d40",
+            "parameters": {
               "lookupCondition": "onDisplayInputChange"
             }
           }
@@ -1107,6 +1599,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "hidden"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "IsCllr"
+            }
           }
         },
         {
@@ -1118,6 +1616,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "above"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "FaultReason"
+            }
           }
         }
       ],
@@ -1137,6 +1641,13 @@
             "achieve": {
               "type": "autoLookup",
               "lookup": "5de51addcca87",
+              "lookupCondition": "once",
+              "sourceName": "InsertEnquiry"
+            }
+          },
+          "lookup": {
+            "source": "5de51addcca87",
+            "parameters": {
               "lookupCondition": "once"
             }
           }
@@ -1156,7 +1667,13 @@
               "key": "statictext1_3",
               "type": "static",
               "label": "staticText 1",
-              "content": "<div><strong><span style=\"font-size: 12pt;\">Please select if the customer's query has been resolved in one using the options below.</span></strong></div>\n<div><span style=\"font-size: 12pt;\">&nbsp;</span></div>\n<div><strong><span style=\"font-size: 12pt;\">If you have any questions, please contact your Team Leader/Senior.</span></strong></div>"
+              "content": "<div><strong><span style=\"font-size: 12pt;\">Please select if the customer's query has been resolved in one using the options below.</span></strong></div>\n<div><span style=\"font-size: 12pt;\">&nbsp;</span></div>\n<div><strong><span style=\"font-size: 12pt;\">If you have any questions, please contact your Team Leader/Senior.</span></strong></div>",
+              "extensions": {
+                "achieve": {
+                  "type": "staticText",
+                  "sourceName": "statictext1"
+                }
+              }
             },
             {
               "key": "serviceType_2",
@@ -1167,6 +1684,12 @@
               "defaultValue": "{product}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "serviceType"
+                }
               }
             },
             {
@@ -1178,6 +1701,12 @@
               "defaultValue": "{session_reason}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "reason"
+                }
               }
             },
             {
@@ -1189,6 +1718,12 @@
               "defaultValue": "{session_service_parent_name}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "service"
+                }
               }
             },
             {
@@ -1200,6 +1735,12 @@
               "defaultValue": "{session_service_name}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "type"
+                }
               }
             },
             {
@@ -1212,6 +1753,12 @@
               "defaultValue": "{service}+' - '+{reason}+' - '+{type}",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "text",
+                  "sourceName": "enquiry"
+                }
               }
             },
             {
@@ -1233,7 +1780,13 @@
                   "value": "no",
                   "label": "No"
                 }
-              ]
+              ],
+              "extensions": {
+                "achieve": {
+                  "type": "radio",
+                  "sourceName": "callGeneralEnquiries"
+                }
+              }
             },
             {
               "key": "wasIsResolvedInO",
@@ -1254,7 +1807,13 @@
                   "value": "no",
                   "label": "No"
                 }
-              ]
+              ],
+              "extensions": {
+                "achieve": {
+                  "type": "radio",
+                  "sourceName": "wasIsResolvedInO"
+                }
+              }
             },
             {
               "key": "isTheInformationA",
@@ -1275,7 +1834,13 @@
                   "value": "no",
                   "label": "No"
                 }
-              ]
+              ],
+              "extensions": {
+                "achieve": {
+                  "type": "radio",
+                  "sourceName": "isTheInformationA"
+                }
+              }
             },
             {
               "key": "wasTheInformation",
@@ -1309,7 +1874,13 @@
                   "value": "Non CWaC issue",
                   "label": "Non CWaC issue"
                 }
-              ]
+              ],
+              "extensions": {
+                "achieve": {
+                  "type": "radio",
+                  "sourceName": "wasTheInformation"
+                }
+              }
             },
             {
               "key": "whatWasTheCallRe",
@@ -1364,7 +1935,13 @@
                   "label": "Highways Agency"
                 }
               ],
-              "allowOther": true
+              "allowOther": true,
+              "extensions": {
+                "achieve": {
+                  "type": "radio",
+                  "sourceName": "whatWasTheCallRe"
+                }
+              }
             },
             {
               "key": "whatInformationIs",
@@ -1375,6 +1952,12 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "textarea",
+                  "sourceName": "whatInformationIs"
+                }
               }
             },
             {
@@ -1386,9 +1969,21 @@
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
+              },
+              "extensions": {
+                "achieve": {
+                  "type": "textarea",
+                  "sourceName": "furtherDetail"
+                }
               }
             }
-          ]
+          ],
+          "extensions": {
+            "achieve": {
+              "type": "subform",
+              "sourceName": "resolvedInOne"
+            }
+          }
         },
         {
           "key": "confirmNumberRaised2",
@@ -1398,6 +1993,12 @@
           "requiredMessage": "This field is required",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "confirmNumberRaised2"
+            }
           }
         },
         {
@@ -1409,6 +2010,12 @@
           "defaultValue": "{process_name}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "process"
+            }
           }
         },
         {
@@ -1420,6 +2027,12 @@
           "defaultValue": "{resolvedInOne/reason}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "reason1"
+            }
           }
         },
         {
@@ -1431,6 +2044,12 @@
           "defaultValue": "{case_ref}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "caseref"
+            }
           }
         },
         {
@@ -1442,6 +2061,12 @@
           "defaultValue": "{resolvedInOne/type}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "type1"
+            }
           }
         },
         {
@@ -1453,6 +2078,12 @@
           "defaultValue": "{resolvedInOne/service}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "service1"
+            }
           }
         },
         {
@@ -1464,6 +2095,12 @@
           "defaultValue": "{user_id}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "user"
+            }
           }
         },
         {
@@ -1475,6 +2112,12 @@
           "defaultValue": "{channel}",
           "layout": {
             "labelPosition": "inline"
+          },
+          "extensions": {
+            "achieve": {
+              "type": "text",
+              "sourceName": "channel1"
+            }
           }
         }
       ],
@@ -1568,7 +2211,34 @@
             "formId": "AF-Form-7573c790-1f38-461c-95fa-7277ba780bad",
             "formName": "Resolved in one and avoidable"
           }
-        ]
+        ],
+        "fieldAliases": {
+          "photos_photo": "photo",
+          "photos_photoNotes": "photoNotes",
+          "photos_photopath": "photopath",
+          "photos_photofilenames": "photofilenames",
+          "photos_photoDestination": "photoDestination",
+          "photos_statictext1": "statictext1_2",
+          "customerDetails_First_Name": "First_Name",
+          "customerDetails_Surname": "Surname",
+          "customerDetails_Email_Address": "Email_Address_2",
+          "customerDetails_Phone_Number": "Phone_Number",
+          "customerDetails_uprn": "uprn",
+          "customerDetails_usrn": "usrn",
+          "resolvedInOne_statictext1": "statictext1_3",
+          "resolvedInOne_serviceType": "serviceType_2",
+          "resolvedInOne_reason": "reason",
+          "resolvedInOne_service": "service",
+          "resolvedInOne_type": "type",
+          "resolvedInOne_enquiry": "enquiry",
+          "resolvedInOne_callGeneralEnquiries": "callGeneralEnquiries",
+          "resolvedInOne_wasIsResolvedInO": "wasIsResolvedInO",
+          "resolvedInOne_isTheInformationA": "isTheInformationA",
+          "resolvedInOne_wasTheInformation": "wasTheInformation",
+          "resolvedInOne_whatWasTheCallRe": "whatWasTheCallRe",
+          "resolvedInOne_whatInformationIs": "whatInformationIs",
+          "resolvedInOne_furtherDetail": "furtherDetail"
+        }
       }
     },
     "conversion": [
@@ -1591,5 +2261,121 @@
         "path": "AF_Section_325a7d73_9426_455e_9e8e_33d738c05571.streetAndTown"
       }
     ]
+  },
+  "flow": {
+    "id": "AF-Form-7c095a0a-9ef7-4e30-965f-15d0601af4d4-flow",
+    "name": "Report fly tipping, litter, overgrown grass, dog fouling and abandoned vehicles flow",
+    "start": "stage-AF_Section_33bb1b90_8771_4a0d_9528_f3c070d2477c",
+    "stages": [
+      {
+        "id": "stage-AF_Section_33bb1b90_8771_4a0d_9528_f3c070d2477c",
+        "title": "Your data",
+        "type": "form",
+        "sectionId": "AF_Section_33bb1b90_8771_4a0d_9528_f3c070d2477c",
+        "next": "stage-AF_Section_325a7d73_9426_455e_9e8e_33d738c05571",
+        "layout": {
+          "x": 80,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_33bb1b90_8771_4a0d_9528_f3c070d2477c"
+        }
+      },
+      {
+        "id": "stage-AF_Section_325a7d73_9426_455e_9e8e_33d738c05571",
+        "title": "Issue and location details",
+        "type": "form",
+        "sectionId": "AF_Section_325a7d73_9426_455e_9e8e_33d738c05571",
+        "next": "stage-AF_Section_caa6e1c7_8e17_4248_a470_606f251b8f86",
+        "layout": {
+          "x": 360,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_325a7d73_9426_455e_9e8e_33d738c05571"
+        }
+      },
+      {
+        "id": "stage-AF_Section_caa6e1c7_8e17_4248_a470_606f251b8f86",
+        "title": "Your details",
+        "type": "form",
+        "sectionId": "AF_Section_caa6e1c7_8e17_4248_a470_606f251b8f86",
+        "next": "stage-AF_Section_1b434964_0213_4afb_ae48_6112c693f1ee",
+        "layout": {
+          "x": 640,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_caa6e1c7_8e17_4248_a470_606f251b8f86"
+        }
+      },
+      {
+        "id": "stage-AF_Section_1b434964_0213_4afb_ae48_6112c693f1ee",
+        "title": "Resolved in one",
+        "type": "form",
+        "sectionId": "AF_Section_1b434964_0213_4afb_ae48_6112c693f1ee",
+        "next": "confirmation",
+        "layout": {
+          "x": 920,
+          "y": 120
+        },
+        "config": {
+          "source": "achieveforms",
+          "sectionId": "AF_Section_1b434964_0213_4afb_ae48_6112c693f1ee"
+        }
+      },
+      {
+        "id": "confirmation",
+        "title": "Confirmation",
+        "type": "confirmation",
+        "next": null,
+        "actions": [
+          {
+            "id": "achieve-message",
+            "type": "message",
+            "title": "Show confirmation message",
+            "config": {
+              "message": "<p><span style=\"font-size: 12pt;\"><strong>@af:if ({Issue} is 'Abandoned vehicles')</strong></span></p>\n<p><span style=\"font-size: 12pt;\"><strong>Your reference number is: {case_ref}</strong></span></p>\n<p><span style=\"font-size: 12pt;\"><strong></strong></span>@endaf:if</p>\n<p>@af:if ({Issue} noticontains 'Abandoned vehicles')</p>\n<p><span style=\"font-size: 12pt;\"><strong>Your reference number is:</strong> {confirmNumberRaised}</span></p>\n<p><span style=\"font-size: 12pt;\"></span>@endaf:if</p>\n<p><span style=\"font-size: 12pt;\"><strong>Fault type:</strong> {issue1}</span></p>\n<p><span style=\"font-size: 12pt;\">Thank you for your enquiry and we will try to respond promptly.</span></p>\n<p><span style=\"font-size: 12pt;\">All enquiries are being reviewed and, to ensure the safety of our residents, actions will be taken on a priority basis.</span></p>\n<p><span style=\"text-decoration: underline; color: #0000ff;\"><span style=\"font-size: 12pt;\"><a href=\"https://my.cheshirewestandchester.gov.uk/en/AchieveForms/?form_uri=sandbox-publish://AF-Process-4c7be761-fb0c-49a2-ad28-2bb7d8350016/AF-Stage-0515b6db-ba4b-454d-8952-4f1df2e94a22/definition.json&amp;redirectlink=%2Fen&amp;cancelRedirectLink=%2Fen&amp;consentMessage=yes\" style=\"color: #0000ff; text-decoration: underline;\">You can also check the status of your report or log another fault using our status checker.</a></span></span></p>"
+            }
+          },
+          {
+            "id": "achieve-api",
+            "type": "integration",
+            "title": "Submit via API",
+            "config": {
+              "api": "/form/submit/"
+            }
+          },
+          {
+            "id": "achieve-save",
+            "type": "save",
+            "title": "Save draft / submission data",
+            "config": {
+              "lim": "3f07ecf4-0dfa-11e2-b0b9-12313b03ed59",
+              "displayCondition": "",
+              "conditionInputs": "",
+              "redirect": null,
+              "allow": false,
+              "fromName": "",
+              "message": "",
+              "subject": "",
+              "mail": false,
+              "from": "",
+              "disableSaveNotify": false
+            }
+          }
+        ],
+        "layout": {
+          "x": 1200,
+          "y": 120
+        }
+      }
+    ],
+    "metadata": {
+      "sourceVendor": "achieveforms"
+    }
   }
 }

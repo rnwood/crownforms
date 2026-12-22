@@ -1,9 +1,11 @@
-import type { FormChoice, FormDefinition, FormField, FormSection, FormStage } from "../model/types";
-import { walkFormFields } from "../model/types";
+import type { FormChoice, FormDefinition, FormField, FormFileValue, FormSection, FormStage, FormValidation } from "../model/types";
+import { allowOtherBaseKey, fieldOtherLabel, otherFieldKey, walkFormFields } from "../model/types";
 import { FormApi } from "../runtime/api";
 import {
   FormEngine,
   fieldDomId,
+  isAllowOtherField,
+  resolveAllowOtherValue,
   type FormEngineSnapshot,
   type FormSubmitPayload,
   type FormSummaryRow,
@@ -96,6 +98,75 @@ function isJsonValue(value: unknown, depth = 0): boolean {
   return false;
 }
 
+const SAFE_VALIDATION_KEYS: Array<keyof FormValidation> = [
+  "pattern",
+  "patternFlags",
+  "patternMessage",
+  "minLength",
+  "maxLength",
+  "minLengthMessage",
+  "maxLengthMessage",
+  "min",
+  "max",
+  "minMessage",
+  "maxMessage",
+  "minSelected",
+  "maxSelected",
+  "minSelectedMessage",
+  "maxSelectedMessage",
+  "accept",
+  "maxFiles",
+  "maxFileSizeMb",
+  "fileTypeMessage",
+  "maxFilesMessage",
+  "maxFileSizeMessage",
+];
+
+/** Public, non-expression validation limits used for client-side hints and file upload feedback. */
+function publicValidation(validation: FormValidation | undefined): FormValidation | undefined {
+  if (!validation) return undefined;
+  const output: FormValidation = {};
+  for (const key of SAFE_VALIDATION_KEYS) {
+    const value = validation[key];
+    if (value !== undefined) (output as Record<string, unknown>)[key] = clone(value);
+  }
+  return Object.keys(output).length > 0 ? output : undefined;
+}
+
+function sanitizeFileMetadata(value: unknown): { id: string; name: string; size: number; type: string } | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const record = value as Record<string, unknown>;
+  if (typeof record.id !== "string" || record.id.trim() === "") return undefined;
+  if (record.name !== undefined && typeof record.name !== "string") return undefined;
+  if (record.type !== undefined && typeof record.type !== "string") return undefined;
+  const size = record.size;
+  if (size !== undefined && (typeof size !== "number" || !Number.isFinite(size) || size < 0)) return undefined;
+  return {
+    id: record.id.trim(),
+    name: typeof record.name === "string" ? record.name : "",
+    size: typeof size === "number" ? size : 0,
+    type: typeof record.type === "string" ? record.type : "",
+  };
+}
+
+function sanitizeFileValue(
+  field: FormField,
+  value: unknown,
+): { ok: true; value: FormFileValue[] } | { ok: false; code: string; message: string } {
+  if (!Array.isArray(value)) {
+    return { ok: false, code: "invalid_upload", message: `${field.label || field.key} must be a list of uploaded file references` };
+  }
+  const output: FormFileValue[] = [];
+  for (const item of value) {
+    const metadata = sanitizeFileMetadata(item);
+    if (!metadata) {
+      return { ok: false, code: "invalid_upload", message: `Invalid file reference for ${field.label || field.key}` };
+    }
+    output.push(metadata);
+  }
+  return { ok: true, value: output };
+}
+
 function sanitizeRepeaterEntries(
   field: FormField,
   value: unknown,
@@ -109,7 +180,18 @@ function sanitizeRepeaterEntries(
     const entry: Record<string, unknown> = {};
     for (const [childKey, childValue] of Object.entries(rawEntry as Record<string, unknown>)) {
       const child = findChildField(field, childKey);
-      if (!child) return { ok: false, code: "unknown_field", message: `Unknown field "${childKey}" in ${field.key}` };
+      if (!child) {
+        const baseKey = allowOtherBaseKey(childKey);
+        const baseChild = baseKey ? findChildField(field, baseKey) : undefined;
+        if (baseChild && isAllowOtherField(baseChild) && isWritableField(baseChild)) {
+          if (typeof childValue !== "string") {
+            return { ok: false, code: "invalid_value", message: `Invalid value for ${childKey}` };
+          }
+          entry[childKey] = childValue;
+          continue;
+        }
+        return { ok: false, code: "unknown_field", message: `Unknown field "${childKey}" in ${field.key}` };
+      }
       if (!isWritableField(child)) {
         // Known calculated/read-only/display children are ignored; the server recomputes them.
         continue;
@@ -118,6 +200,10 @@ function sanitizeRepeaterEntries(
         const nested = sanitizeRepeaterEntries(child, childValue);
         if (!nested.ok) return nested;
         entry[childKey] = nested.value;
+      } else if (child.type === "file") {
+        const sanitized = sanitizeFileValue(child, childValue);
+        if (!sanitized.ok) return sanitized;
+        entry[childKey] = sanitized.value;
       } else {
         if (!isJsonValue(childValue)) return { ok: false, code: "invalid_value", message: `Invalid value for ${childKey}` };
         entry[childKey] = clone(childValue);
@@ -150,8 +236,14 @@ function visibleValuesForFields(
       });
       continue;
     }
-    const value = engine.getValue(field.key, scope);
-    if (value !== undefined) output[field.key] = clone(value);
+    const rawValue = engine.getValue(field.key, scope);
+    if (rawValue === undefined) continue;
+    if (isAllowOtherField(field)) {
+      const otherText = engine.getValue(otherFieldKey(field.key), scope);
+      output[field.key] = clone(resolveAllowOtherValue(field, rawValue, otherText));
+      continue;
+    }
+    output[field.key] = clone(rawValue);
   }
 }
 
@@ -207,6 +299,8 @@ function buildFieldView(field: FormField, engine: FormEngine, session: Authorita
     };
   }
   const choices = engine.getFieldChoices(field);
+  const validation = publicValidation(field.validation);
+  const otherValue = isAllowOtherField(field) ? engine.getValue(otherFieldKey(field.key), scope) : undefined;
   return {
     ...base,
     value: clone(engine.getValue(field.key, scope)),
@@ -214,6 +308,14 @@ function buildFieldView(field: FormField, engine: FormEngine, session: Authorita
     ...(field.description !== undefined ? { description: field.description } : {}),
     ...(choices.length > 0 ? { options: choices } : {}),
     ...(field.multiple ? { multiple: true } : {}),
+    ...(isAllowOtherField(field)
+      ? {
+          allowOther: true,
+          otherLabel: fieldOtherLabel(field),
+          ...(typeof otherValue === "string" ? { otherValue } : {}),
+        }
+      : {}),
+    ...(validation ? { validation } : {}),
     ...(field.selectLabel ? { selectLabel: field.selectLabel } : {}),
   };
 }
@@ -377,12 +479,21 @@ export function applyAuthoritativeInputs(
   const rejected: AuthoritativeRejection[] = [];
   const accepted: Array<{ fieldKey: string; value: unknown }> = [];
   for (const [fieldKey, rawValue] of Object.entries(changes ?? {})) {
-    const field = runtime.engine.getField(fieldKey);
+    let field = runtime.engine.getField(fieldKey);
+    let companionOf: string | undefined;
+    if (!field) {
+      const baseKey = allowOtherBaseKey(fieldKey);
+      const base = baseKey ? runtime.engine.getField(baseKey) : undefined;
+      if (base && isAllowOtherField(base)) {
+        field = base;
+        companionOf = baseKey;
+      }
+    }
     if (!field) {
       rejected.push({ fieldKey, code: "unknown_field", message: `Unknown field "${fieldKey}".` });
       continue;
     }
-    if (session.phase !== "form" || !activeFieldKeys.has(fieldKey)) {
+    if (session.phase !== "form" || !activeFieldKeys.has(field.key)) {
       rejected.push({
         fieldKey,
         code: "field_not_on_current_step",
@@ -402,8 +513,25 @@ export function applyAuthoritativeInputs(
       rejected.push({ fieldKey, code: "field_read_only", message: `"${fieldKey}" is read-only in the current form state.` });
       continue;
     }
+    if (companionOf) {
+      if (typeof rawValue !== "string") {
+        rejected.push({ fieldKey, code: "invalid_value", message: `Invalid value for "${fieldKey}".` });
+        continue;
+      }
+      accepted.push({ fieldKey, value: rawValue });
+      continue;
+    }
     if (field.type === "repeater") {
       const sanitized = sanitizeRepeaterEntries(field, rawValue);
+      if (!sanitized.ok) {
+        rejected.push({ fieldKey, code: sanitized.code, message: sanitized.message });
+        continue;
+      }
+      accepted.push({ fieldKey, value: sanitized.value });
+      continue;
+    }
+    if (field.type === "file") {
+      const sanitized = sanitizeFileValue(field, rawValue);
       if (!sanitized.ok) {
         rejected.push({ fieldKey, code: sanitized.code, message: sanitized.message });
         continue;
@@ -425,6 +553,12 @@ export function applyAuthoritativeInputs(
   }
 
   for (const { fieldKey, value } of accepted) {
+    if (allowOtherBaseKey(fieldKey)) {
+      // Companion values share the base field's error key so a later validation
+      // pass clears/reports errors against the visible choice control.
+      runtime.engine.setValue(fieldKey, value);
+      continue;
+    }
     const applied = runtime.api.setFieldValue(fieldKey, value);
     if (!applied) {
       rejected.push({ fieldKey, code: "invalid_value", message: `Could not apply "${fieldKey}".` });
@@ -437,6 +571,10 @@ export function applyAuthoritativeInputs(
   }
 
   const acceptedKeys = new Set(accepted.map((entry) => entry.fieldKey));
+  for (const key of [...acceptedKeys]) {
+    const baseKey = allowOtherBaseKey(key);
+    if (baseKey) acceptedKeys.add(baseKey);
+  }
   const nextSession: AuthoritativeSessionRecord = {
     ...clone(session),
     revision: session.revision + 1,
@@ -665,7 +803,13 @@ export function toPublicFormDefinition(definition: FormDefinition): PublicFormDe
     if (field.summary) next.summary = true;
     if (field.options) next.options = clone(field.options);
     if (field.multiple) next.multiple = true;
-    if (field.allowOther) next.allowOther = true;
+    if (field.allowOther) {
+      next.allowOther = true;
+      next.otherLabel = fieldOtherLabel(field);
+    }
+    if (field.requiredMessage) next.requiredMessage = field.requiredMessage;
+    const validation = publicValidation(field.validation);
+    if (validation) next.validation = validation;
     if (field.selectLabel) next.selectLabel = field.selectLabel;
     if (field.content !== undefined) next.content = field.content;
     if (field.description !== undefined) next.description = field.description;

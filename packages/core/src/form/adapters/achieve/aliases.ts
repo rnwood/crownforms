@@ -39,6 +39,7 @@ export function rewriteAchieveAliases(form: FormDefinition, aliases: Record<stri
     if (field.requiredWhen !== undefined) field.requiredWhen = rewrite(field.requiredWhen);
     if (field.readOnlyWhen !== undefined) field.readOnlyWhen = rewrite(field.readOnlyWhen);
     if (field.formula !== undefined) field.formula = rewrite(field.formula);
+    if (field.defaultValueExpression !== undefined) field.defaultValueExpression = rewrite(field.defaultValueExpression);
     if (field.validation?.custom !== undefined) field.validation.custom = rewrite(field.validation.custom);
   }
   for (const stage of form.flow?.stages ?? []) {

@@ -40,6 +40,7 @@ function OperandEditor({
           { value: "operation" as const, text: "Calculation" },
           { value: "condition" as const, text: "Condition (comparison or group)" },
           { value: "negated" as const, text: "Negated value (not)" },
+          ...(dialect === "crown" ? [{ value: "list" as const, text: "List of values" }] : []),
         ]
       : []),
   ];
@@ -76,6 +77,8 @@ function OperandEditor({
       onChange({ kind: "boolean", value: "true" });
     } else if (kind === "negated") {
       onChange({ kind: "negated", operand: blankOperand() });
+    } else if (kind === "list") {
+      onChange({ kind: "list", items: [blankOperand(), blankOperand()] });
     }
   };
 
@@ -219,6 +222,59 @@ function OperandEditor({
               label={`${label} right value`}
               depth={depth + 1}
             />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (operand.kind === "list") {
+    return (
+      <div className={styles.operandBox}>
+        <FluentSelect ariaLabel={`${label} type`} value={operand.kind} options={kindOptions} onChange={(kind) => switchKind(kind as BuilderOperand["kind"])} />
+        <div className={styles.argList}>
+          {operand.items.map((item, index) => (
+            <div className={styles.argRow} key={index}>
+              <div className={styles.argHeader}>
+                <span className={styles.argLabel}>Item {index + 1}</span>
+                <Button
+                  size="small"
+                  appearance="transparent"
+                  icon={<DeleteRegular />}
+                  aria-label={`Remove item ${index + 1} from ${label}`}
+                  onClick={() =>
+                    onChange({
+                      kind: "list",
+                      items: operand.items.filter((_item, itemIndex) => itemIndex !== index),
+                    })
+                  }
+                />
+              </div>
+              <OperandEditor
+                operand={item}
+                onChange={(next) =>
+                  onChange({
+                    kind: "list",
+                    items: operand.items.map((current, itemIndex) => (itemIndex === index ? next : current)),
+                  })
+                }
+                tokens={tokens}
+                dialect={dialect}
+                styles={styles}
+                label={`${label} item ${index + 1}`}
+                depth={depth + 1}
+              />
+            </div>
+          ))}
+          <div>
+            <Button
+              size="small"
+              appearance="subtle"
+              icon={<AddRegular />}
+              onClick={() => onChange({ kind: "list", items: [...operand.items, blankOperand()] })}
+            >
+              Add item
+            </Button>
           </div>
         </div>
       </div>

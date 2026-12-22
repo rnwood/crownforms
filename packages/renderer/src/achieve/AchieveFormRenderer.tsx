@@ -59,6 +59,8 @@ export function AchieveFormRenderer({
   const [stage, setStage] = useState<"form" | "summary" | "confirmation">("form");
   const [focusSignal, setFocusSignal] = useState(0);
   const [focusTarget, setFocusTarget] = useState<"error" | "heading" | null>(null);
+  const [dismissedErrorSignature, setDismissedErrorSignature] = useState<string | null>(null);
+  const [pendingFocusHref, setPendingFocusHref] = useState<string | null>(null);
   const [lastEngine, setLastEngine] = useState(engine);
   const snapshotVersionRef = useRef(snapshot.version);
 
@@ -68,6 +70,8 @@ export function AchieveFormRenderer({
     setActiveSectionKey(null);
     setStage("form");
     setFocusSignal(0);
+    setDismissedErrorSignature(null);
+    setPendingFocusHref(null);
   }
   snapshotVersionRef.current = snapshot.version;
 
@@ -87,6 +91,16 @@ export function AchieveFormRenderer({
       }
     }
   }, [focusSignal, focusTarget]);
+
+  useEffect(() => {
+    if (!pendingFocusHref) return;
+    const target = document.getElementById(pendingFocusHref.replace(/^#/, ""));
+    if (target) {
+      target.scrollIntoView({ block: "center" });
+      target.focus({ preventScroll: true });
+    }
+    setPendingFocusHref(null);
+  }, [pendingFocusHref, stage, activeSectionKey]);
 
   const visibleSections = snapshot.visibleSections;
   const sectionsToRender = showHidden ? snapshot.sections : visibleSections;
@@ -126,8 +140,11 @@ export function AchieveFormRenderer({
       href: "#cf-submit-error",
     });
   }
+  const errorSignature = summaryErrorItems.map((item) => `${item.href}|${item.text}`).join("||");
+  const errorSummaryVisible = showErrorSummary && dismissedErrorSignature !== errorSignature;
 
   const triggerFocus = (target: "error" | "heading") => {
+    if (target === "error") setDismissedErrorSignature(null);
     setFocusTarget(target);
     setFocusSignal((value) => value + 1);
   };
@@ -260,10 +277,11 @@ export function AchieveFormRenderer({
             </a>
           ) : null}
 
-          {showErrorSummary ? (
+          {errorSummaryVisible ? (
             <GovUkErrorSummary
               errors={summaryErrorItems}
               id="cf-error-summary"
+              onDismiss={() => setDismissedErrorSignature(errorSignature)}
               onErrorClick={(href) => {
                 if (href === "#cf-submit-error") return;
                 if (useWizard && stage === "summary") {
@@ -275,6 +293,7 @@ export function AchieveFormRenderer({
                     if (targetSection) {
                       setStage("form");
                       setActiveSectionKey(targetSection.key);
+                      setPendingFocusHref(href);
                     }
                   }
                 }
@@ -448,7 +467,11 @@ export function AchieveFormRenderer({
   );
 
   if (!chrome) {
-    return <div className={className}>{mainContent}</div>;
+    return (
+      <main className={className} id="main-content">
+        {mainContent}
+      </main>
+    );
   }
 
   return (
@@ -459,7 +482,7 @@ export function AchieveFormRenderer({
           {pageBeforeContent}
           {mode === "compatibility" && stage !== "confirmation" ? (
             <div className="govuk-inset-text cf-compat-notice">
-              Compatibility layout is on. AchieveForms layout hints are honoured; wording and controls still use GOV.UK
+              Compatibility layout is on. Service Designer layout hints are honoured; wording and controls still use GOV.UK
               Design System styles.
             </div>
           ) : null}

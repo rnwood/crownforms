@@ -1,14 +1,16 @@
 # CrownForms
 
-A GDS-first e-forms platform built on one **common form format**, one **expression language (Crown Expression)**, and converters for **AchieveForms**, **GOSS iCM**, **Jadu XFP** and **Power Pages** definitions.
+A GDS-first e-forms platform built on one **common form format**, one **expression language (Crown Expression)**, and converters for **Service Designer** (Granicus **Service Request Management – UK**), **GOSS iCM**, **Jadu XFP** and **Power Pages** definitions.
+
+> **Granicus naming:** Granicus now calls its UK service-request platform **Service Request Management – UK** (formerly govService/Firmstep) and its form builder and forms **Service Designer** (previously Forms). This documentation and the UI use the current names; internal code identifiers, the `achieveforms` format key, filenames and legacy Granicus page URL paths keep their historical spelling for compatibility.
 
 - **Common form format:** `crownforms/form v1` is the canonical model, with typed fields, repeaters, lookups, validation, submission settings, Crown Expression formulas and general multi-stage flows (form steps, conditions, redirects, actions and confirmation). Source definitions are converted when loaded or imported; platform quirks stay in the converters.
-- **Converters:** AchieveForms JSON trees; GOSS iCM XML exports (including symbolic translation of JavaScript handlers and `updateFieldValue` assignments); Jadu XFP packages from both the real Jadu Library exports and the builder format, including ZIP archives; Power Pages ALM YAML for the classic/standard data model and the modern/enhanced-data-model layouts (simple and multistep forms, metadata, optional entity schema).
-- **Reverse export:** common-format forms can be exported as AchieveForms trees or as Power Pages packages in classic or modern layout (ZIP or files).
-- **Default rendering:** GOV.UK Design System / GOV.UK Frontend 6.6.0 — one-thing-per-page flow, GDS error summary, check-your-answers, confirmation panel and canonical components. `FormRenderer` renders converted forms and flows, including lookup-backed choices; the AchieveForms renderer keeps GDS and an opt-in **compatibility layout**.
-- **Designer:** reusable `@crownforms/designer` workspace with a Fluent UI v9 AchieveForms form designer: a full-width live preview beside the selected item's inspector, a filterable floating structure tree, form/section/field editing, move fields and sections, the unified condition dialog with syntax-highlighted Crown Expression editor and visual builder, choices editor, hidden-at-runtime preview markers, click-to-select and selected-item highlighting/scrolling. The default host opens the designer from the combined forms and containers grid and can import examples into it.
-- **Default host:** `@crownforms/host` runs production-ready public forms with a SQLite authoritative store, built-in `ServerFormRenderer` UI, configurable login and external identity providers, embeddable iframe/web-component forms, a Fluent UI v9 admin console with fake development login, a combined containers-and-forms tree grid, example import dialog, integrated form designer (embed, access, versions), built-in Global Admin / All Authenticated Users / Anonymous Users principals with additive top-level, container and form grants, explicit and implicit IdP team membership, identity provider management, submissions/outbox/sessions/maintenance screens, outbox worker, retention, backups and CLI; the common engine, renderer, designer and server packages remain optional for embedding into other contexts.
-- **Evidence:** a sample library of real public AchieveForms forms, GOSS iCM exports, Jadu Library exports and Power Pages ALM forms, verified by core, sample-library, renderer, host, accessibility and Playwright tests.
+- **Converters:** Service Designer JSON trees; GOSS iCM XML exports (including symbolic translation of JavaScript handlers and `updateFieldValue` assignments); Jadu XFP packages from both the real Jadu Library exports and the builder format, including ZIP archives; Power Pages ALM YAML for the classic/standard data model and the modern/enhanced-data-model layouts (simple and multistep forms, metadata, optional entity schema).
+- **Reverse export:** common-format forms can be exported as Service Designer trees or as Power Pages packages in classic or modern layout (ZIP or files).
+- **Default rendering:** GOV.UK Design System / GOV.UK Frontend 6.6.0 — one-thing-per-page flow, GDS error summary, check-your-answers, confirmation panel and canonical components. `FormRenderer` renders converted forms and flows, including lookup-backed choices; the Service Designer renderer keeps GDS and an opt-in **compatibility layout**.
+- **Designer and flow editor:** reusable `@crownforms/designer` workspace with a Fluent UI v9 Service Designer: a full-width live preview beside the selected item's inspector, a filterable floating structure tree, form/section/field editing, move fields and sections, the unified condition dialog with CodeMirror 6 syntax-highlighted Crown Expression editor and visual builder, choices editor, hidden-at-runtime preview markers, click-to-select and selected-item highlighting/scrolling. The default host opens each service on its **Flow** editor first: a React Flow (`@xyflow/react`) node canvas with draggable stages, connection handles, obvious Edit form / Edit step / Add route / Add action node buttons, a step inspector for routes, conditions and flow actions, auto-layout and Back to flow navigation; **Edit form** jumps from a form step into the form editor. Examples can be imported into it.
+- **Default host:** `@crownforms/host` runs production-ready public forms with a SQLite authoritative store, built-in `ServerFormRenderer` UI, configurable login and external identity providers, embeddable iframe/web-component forms, a Fluent UI v9 admin console with fake development login, a combined services-and-flows tree grid with flow columns/filters, example import dialog, flow editor first with the integrated form editor (embed, access, versions), built-in Global Admin / All Authenticated Users / Anonymous Users principals with additive top-level, container and form grants, explicit and implicit IdP team membership, identity provider management, submissions/outbox/sessions/maintenance screens, outbox worker, retention, backups and CLI; the common engine, renderer, designer and server packages remain optional for embedding into other contexts.
+- **Evidence:** a sample library of real public Service Designer forms, GOSS iCM exports, Jadu Library exports and Power Pages ALM forms, verified by core, sample-library, renderer, host, accessibility and Playwright tests.
 
 > This repository is a re-imagining and extension of the original CrownForms proof of concept. Legacy code remains in git history (master through October 2022). **No open-source licence applies to this repository**; see [Licence](#licence).
 
@@ -32,17 +34,21 @@ The captures below are refreshed from the default host with `pnpm screenshots` (
 | --- | --- |
 | ![Host admin login](docs/screenshots/29-host-admin-login.png) | ![Host admin overview](docs/screenshots/30-host-admin-overview.png) |
 
-| Forms & containers tree grid | Complete row action list |
+| Services & flows tree grid | Complete row action list |
 | --- | --- |
-| ![Host admin forms and containers](docs/screenshots/31-host-admin-forms-containers.png) | ![Host admin row actions](docs/screenshots/31c-host-admin-row-actions.png) |
+| ![Host admin services and flows](docs/screenshots/31-host-admin-forms-containers.png) | ![Host admin row actions](docs/screenshots/31c-host-admin-row-actions.png) |
 
 | Collapsed sidebar rail | Import example dialog |
 | --- | --- |
 | ![Collapsed host admin sidebar](docs/screenshots/31d-host-admin-sidebar-collapsed.png) | ![Import example dialog](docs/screenshots/31b-host-admin-import-example.png) |
 
-| Form designer and live preview | Structure overlay |
+| Flow editor opens first | Flow editor step editor |
 | --- | --- |
-| ![Host admin form designer](docs/screenshots/32-host-admin-form-designer.png) | ![Host admin structure overlay](docs/screenshots/32c-host-admin-designer-structure.png) |
+| ![Host admin flow editor](docs/screenshots/32a-host-admin-flow-editor.png) | ![Host admin flow step editor](docs/screenshots/32e-host-admin-flow-step-editor.png) |
+
+| Form editor and live preview | Structure overlay |
+| --- | --- |
+| ![Host admin form editor](docs/screenshots/32-host-admin-form-designer.png) | ![Host admin structure overlay](docs/screenshots/32c-host-admin-designer-structure.png) |
 
 | Selected field highlighted and scrolled into view | Conditions summary |
 | --- | --- |
@@ -51,6 +57,22 @@ The captures below are refreshed from the default host with `pnpm screenshots` (
 | Condition dialog | Visual expression builder |
 | --- | --- |
 | ![Host admin condition dialog](docs/screenshots/34-host-admin-designer-condition-dialog.png) | ![Host admin visual builder](docs/screenshots/35-host-admin-designer-visual-builder.png) |
+
+### Expression editor
+
+Refreshed with `pnpm screenshots:expression` against a running host.
+
+| Field path completion | Function completion |
+| --- | --- |
+| ![Expression field completion](docs/screenshots/46-expression-field-completion.png) | ![Expression function completion](docs/screenshots/47-expression-function-completion.png) |
+
+| Signature help | Caret help on a function |
+| --- | --- |
+| ![Expression signature help](docs/screenshots/48-expression-signature-help.png) | ![Expression caret help](docs/screenshots/49-expression-caret-help.png) |
+
+| Operator completion | Caret help on a field |
+| --- | --- |
+| ![Expression operator completion](docs/screenshots/50-expression-operator-completion.png) | ![Expression field caret help](docs/screenshots/51-expression-field-caret-help.png) |
 
 | Form details tab | Versions tab |
 | --- | --- |
@@ -82,18 +104,18 @@ The captures below are refreshed from the default host with `pnpm screenshots` (
 
 ## Compatibility and documentation
 
-- **[docs/compatibility.md](docs/compatibility.md)** — feature-by-feature compatibility for each platform, with links to its own documentation: every AchieveForms field type, operator and function; the GOSS field and helper-function library; Jadu XFP components, logic, branching, rules, actions and prefills; and Power Pages classic and enhanced data model properties, step types and condition operators.
+- **[docs/compatibility.md](docs/compatibility.md)** — feature-by-feature compatibility for each platform, with links to its own documentation: every Service Designer field type, operator and function; the GOSS field and helper-function library; Jadu XFP components, logic, branching, rules, actions and prefills; and Power Pages classic and enhanced data model properties, step types and condition operators.
 - **[docs/form-format.md](docs/form-format.md)** - the common form format, flow model, Crown Expression, converter/exporter behaviour and remaining boundaries.
 - **[docs/architecture.md](docs/architecture.md)** - repository design, runtime rendering rules, security notes and verification.
 - **[docs/authoritative-backend.md](docs/authoritative-backend.md)** - server-authoritative API, store contract, outbox, client and `ServerFormRenderer`.
 - **[docs/host.md](docs/host.md)** - default host: SQLite store, built-in UI, CLI, outbox worker, retention, backups and deployment notes.
-- **[docs/designer.md](docs/designer.md)** - using the AchieveForms designer.
+- **[docs/designer.md](docs/designer.md)** - using Service Designer.
 
 ## Sample library
 
 The checked-in sample library in [`corpus/`](corpus) has two parts.
 
-### Public AchieveForms forms
+### Public Service Designer forms
 
 **17 public root forms**, **64 referenced subforms**, **148 sections**, **2,385 fields**, **19 field types** and **1,033 conditional expressions**, saved from public page requests on 22 December 2026. All conditional expressions compile, every subform resolves, and every form is instantiated, validated and rendered in both GDS and compatibility modes.
 
@@ -105,7 +127,7 @@ The checked-in sample library in [`corpus/`](corpus) has two parts.
 - **4 Jadu packages**: **3 real exports from the Jadu Library** ([jadu/Library](https://github.com/jadu/Library), CC BY-SA 4.0) — Basic Complaints Form, Antisocial Behaviour Nuisance Report and Coronavirus business grant — covering hashed component ids, nested and conditional sections, a repeatable section, maths logic, rule conditions, placeholders and action templates; plus **1 generated package** from `rf00132/JaduAutomatedFormBuilder` covering the builder export shape.
 - **5 Power Pages forms**: **3 real forms from the ALM starter-portal sample** in `sundayaz400/az400additionalfiles` (MIT) — two basic forms (`Job posting`, `New ticket`) and one multistep `Application` form with a conditional branch — plus **2 authored examples** (`Contact Us`, `Service Application`) that add metadata, entity schema, typed fields, conditions, redirects and success messages. The starter portal references Dataverse forms by name and contains no field metadata, so those three forms convert with flow but zero fields.
 
-`pnpm form:build` converts everything into `corpus/converted/` and writes a manifest. Current totals: **28 forms** (17 AchieveForms, 2 GOSS, 4 Jadu, 5 Power Pages), **109 sections**, **3,146 fields** (2,431 input fields), **1,156 Crown Expression formulas**, **140 flow stages**, **72 actions**, **77 conversion warnings** and **0 formula compilation errors**. See [`docs/form-format.md`](docs/form-format.md) and [`corpus/vendor/README.md`](corpus/vendor/README.md).
+`pnpm form:build` converts everything into `corpus/converted/` and writes a manifest. Current totals: **28 forms** (17 Service Designer, 2 GOSS, 4 Jadu, 5 Power Pages), **109 sections**, **3,146 fields** (2,431 input fields), **1,156 Crown Expression formulas**, **140 flow stages**, **72 actions**, **77 conversion warnings** and **0 formula compilation errors**. See [`docs/form-format.md`](docs/form-format.md) and [`corpus/vendor/README.md`](corpus/vendor/README.md).
 
 ## Quick start
 
@@ -120,34 +142,35 @@ pnpm dev               # hot-reloading default host at http://localhost:3000 (ad
 pnpm build             # build core, server, renderer, designer and host
 pnpm host -- --database ./crownforms.sqlite --forms ./forms --port 3000  # default host
 pnpm test              # core, server, renderer, designer and host tests (includes auth, built-in principals and scoped grants)
-pnpm test:corpus       # public AchieveForms sample suite
+pnpm test:corpus       # public Service Designer sample suite
 pnpm test:e2e          # Playwright journeys + axe scans (run pnpm build first)
 pnpm form:build        # convert all source definitions into corpus/converted/ + manifest
 pnpm matrix            # regenerate docs/compatibility.md and docs/compatibility.json
-pnpm corpus:refresh    # re-fetch public AchieveForms definitions (network)
+pnpm corpus:refresh    # re-fetch public Service Designer definitions (network)
 pnpm screenshots       # capture public site, admin console and designer screenshots against a running host
 ```
 
-## Admin forms, containers, examples and designer
+## Admin services, flows, containers, examples and editors
 
-The default host consolidates building and browsing forms into one **Forms & containers** view (`/admin/forms`):
+The default host consolidates building and browsing services into one **Services & flows** view (`/admin/forms`):
 
-- **Single containers and forms tree grid:** containers and forms appear together in one tabular tree view with clear indentation for container rows and their forms. Container rows expand and collapse; unassigned forms sit at the top level. Clicking a form row opens it in the designer by default; clicking a container row expands or collapses it. The Access column uses icons to show that signed-in users (All Authenticated Users) can complete the form and, when granted, that anonymous users (Anonymous Users) can also complete it. Each row has a **…** actions menu with the complete action list (the same pattern is used by every grid in the admin console).
-- **Form actions:** the grid row **…** menu provides **Open in designer**, **Embed**, **Versions**, **Access & settings**, **Move to container** and **Open public form**. Forms can also be dragged onto a container row to move them. Opening a form in the designer shows tabs with icons for **Designer**, **Form details** (ID, name, description, version label and status), **Versions**, **Access & settings** and **Embed**; the tab labels are compact and wrap onto another line when they do not fit, and the designer header actions (Preview, Import JSON, Export tree, Reset, Publish new version) sit in one compact toolbar.
+- **Single containers and services tree grid:** containers and services (forms) appear together in one tabular tree view with clear indentation for container rows and their services. Container rows expand and collapse; unassigned services sit at the top level. Each service row has a **Flow** column showing flow stage/route/action counts, **Multi-stage** / **Branching** badges and a **View flow** link, and the flow filter narrows the grid to all, multi-stage, branching, single-stage or no-flow services. Clicking a service row opens its **flow editor first**; clicking a container row expands or collapses it. The Access column uses icons to show that signed-in users (All Authenticated Users) can complete the service and, when granted, that anonymous users (Anonymous Users) can also complete it. Each row has a **…** actions menu with the complete action list (the same pattern is used by every grid in the admin console).
+- **Service actions:** the grid row **…** menu provides **Open flow editor**, **View flow**, **Embed**, **Versions**, **Service details & access**, **Move to container** and **Open public form**. Services can also be dragged onto a container row to move them. Opening a service shows tabs with icons for **Flow** (first/default), **Form editor**, **Form details** (ID, name, description, version label, status and flow stage count), **Versions** (with flow counts), **Access & settings** and **Embed**; tab labels are compact and wrap when needed, and the header actions (Preview, Import JSON, Export tree, Reset, Publish new version) sit in one compact toolbar.
+- **Flow editor first (React Flow):** each flow stage is a draggable React Flow (`@xyflow/react`) node with its type, title, ID, section, condition, action badges and routes, plus obvious node actions: **Edit form** on form steps, **Edit step**, **Add route** and **Add action**. Handles and edges connect stages and conditional routes; the canvas has zoom/fit controls, a minimap and **Auto layout**. Selecting a node or connector opens the inspector for titles, Crown Expression conditions/guards, next/fallback stages, ordered routes and flow actions (including JSON configuration, and **Set as start** / **Delete step** on non-form steps). **Add condition/redirect/action stage** adds stages after the selected step. **Edit form** opens the **Form editor** tab at that step's section, and **Back to flow** returns with the step still selected. Publishing reconciles and saves the edited flow and form together.
 - **Container actions:** create, edit and delete containers, and manage container-scoped grants in the container permissions dialog. A container's **…** menu lists its complete actions.
-- **Examples import dialog:** **Import example** opens a dialog with the filterable sample library (AchieveForms samples and converted GOSS/Jadu/Power Pages samples) and a **Public URL** tab for fetching a live AchieveForms page. Selecting a sample or fetching a URL imports it into the designer as an unpublished new form; examples are not browsing/live routes and do not become live forms until published.
-- **Versions:** switching to an older version or making it current happens from the **Versions** tab in the designer and from each form row's actions menu. Published versions are immutable and sessions stay pinned to their original version.
-- **Form detail page:** `/admin/forms/<id>` remains available for direct access settings, embedded snippets and full version history.
+- **Examples import dialog:** **Import example** opens a dialog with the filterable sample library (Service Designer samples and converted GOSS/Jadu/Power Pages samples) and a **Public URL** tab for fetching a live Service Designer page. Selecting a sample or fetching a URL imports it into the flow editor as an unpublished new form; examples are not browsing/live routes and do not become live forms until published.
+- **Versions:** switching to an older version or making it current happens from the **Versions** tab in the editor and from each service row's actions menu. Published versions are immutable and sessions stay pinned to their original version.
+- **Service detail page:** `/admin/forms/<id>` provides service summary, a read-only **Flow** tab, version history with flow counts, definition JSON, embed instructions and access settings.
 
-### AchieveForms designer capabilities
+### Service Designer capabilities
 
-- **Structure and inspector:** the designer has a full-width **Live preview** beside the selected item's **inspector**. The inspector header shows `Section:`, `Field:` or `Subform:` with the item name and an outlined **Show structure** icon; the icon opens a floating structure tree over the same space as the inspector, with filtering, expand/collapse and section/field/subform inspection. Selecting in the structure closes the overlay and shows the item's properties. Fields and sections can be moved up and down.
+- **Structure and inspector:** the **Form editor** tab has a full-width **Live preview** beside the selected item's **inspector**. The inspector header shows `Section:`, `Field:` or `Subform:` with the item name and an outlined **Show structure** icon; the icon opens a floating structure tree over the same space as the inspector, with filtering, expand/collapse and section/field/subform inspection. Selecting in the structure closes the overlay and shows the item's properties. Fields and sections can be moved up and down.
 - **Live preview:** renders every section and field, including elements hidden at runtime, each marked with a subtle eye-off icon at its top right; hovering, focusing or clicking the icon shows a tooltip with the reason or failing condition. A **Show hidden fields** toggle in the preview toolbar (on by default) hides or restores them. Clicking a preview field or section selects it in the inspector/structure; the selected field or section is highlighted in the preview, and selecting from the structure scrolls it into view. The preview toolbar also has **Inspect live form state**, a split **Add field** / **Add section** dropdown, and an icon-only **Reset preview** button. Newly added fields and sections are selected automatically, highlighted and scrolled into view with no follow-up notice. Hidden elements become normal preview content as soon as their condition is satisfied.
 - Edit conditions in the unified condition dialog with **Formula editor** and **Visual builder** modes: syntax highlighting, context-aware completion, live validation/result preview, formula help, and a nested ALL/ANY/NOT visual builder for operands and function calls. Conditions show a compact current-formula summary.
 - Create a new blank form, import an example or JSON file, export the tree, and publish immutable `crownforms/form` versions with optional labels.
 - Embed the published form or adjust its access and container settings without leaving the designer.
 
-See [`docs/designer.md`](docs/designer.md) for the AchieveForms form designer and [`docs/form-format.md`](docs/form-format.md) for the common format.
+See [`docs/designer.md`](docs/designer.md) for the Service Designer and [`docs/form-format.md`](docs/form-format.md) for the common format.
 
 ## Default host, login and access control
 
@@ -162,21 +185,21 @@ pnpm host -- --database ./crownforms.sqlite --forms ./forms --port 3000
 - **Login and identity providers:** configure the fake development provider plus OpenID Connect, Google, Microsoft consumer, Microsoft Entra ID or Apple providers (multiple providers of any type are supported). Providers do not assign default roles. Provider settings live in the admin **Identity providers** screen, in `createCrownFormsHost({ auth: { providers } })`, or through `--auth-config <file>`. Public sign-in is at `/login` and `/auth/...`; admin sign-in is at `/admin/login`.
 - **Built-in principals and scoped grants:** permissions are additive and come from **Global Admin** (built-in team whose members implicitly have every permission at every scope), **All Authenticated Users** (built-in team containing every signed-in user, with no privileges by default) and **Anonymous Users** (built-in team for visitors who are not signed in), plus explicit grants to users and teams at **top level** (`global`), **container** scope or **form** scope. There are no editable roles. Permissions cover `admin.access`, `access.manage`, `forms.read/write/publish/complete`, `submissions.read/manage` and `operations.read/manage`.
 - **Teams and implicit IdP membership:** custom teams have explicit members and can optionally include users implicitly from selected identity providers, optionally requiring a matching role claim returned by the provider. Global Admin membership can be toggled per user or managed on the built-in team; configured Global Admin email addresses (`auth.globalAdminEmails` / `--auth-config` / `CROWN_FORMS_GLOBAL_ADMIN_EMAILS`) are added automatically on sign-in.
-- **Admin console:** `/admin` is a Fluent UI v9 admin experience using native components throughout — `NavDrawer`/`NavItem` grouped sidebar with a collapsible 56px icon rail, `Toolbar`, `Table`/tree grid, `Card`, `Dialog`, `Field`/`Input`/`Select`/`Checkbox`, `TabList`, `MessageBar` and `Menu` — with the v1 CrownForms crown logo. The desktop console uses one compact header (top bar only on mobile) with the signed-in user shown once; selecting a navigation item collapses an expanded sidebar. It includes Overview, **Forms & containers** (combined tree grid, examples import dialog and designer), Submissions, Outbox, Sessions, **Permissions & access** (top-level grants and built-in principals), People & teams (users and teams with implicit IdP rules), Identity providers and Maintenance. Grid rows click through to their default action and expose the complete action list behind a **…** menu. Admins can publish immutable versions, inspect submissions and raw payloads, retry failed outbox events, prune sessions, create SQLite backups and view system information.
+- **Admin console:** `/admin` is a Fluent UI v9 admin experience using native components throughout — `NavDrawer`/`NavItem` grouped sidebar with a collapsible 56px icon rail, `Toolbar`, `Table`/tree grid, `Card`, `Dialog`, `Field`/`Input`/`Select`/`Checkbox`, `TabList`, `MessageBar` and `Menu` — with the v1 CrownForms crown logo. The desktop console uses one compact header (top bar only on mobile) with the signed-in user shown once; selecting a navigation item collapses an expanded sidebar. It includes Overview, **Services & flows** (combined tree grid with flow column/filter, examples import dialog, flow editor first and form editor), Submissions, Outbox, Sessions, **Permissions & access** (top-level grants and built-in principals), People & teams (users and teams with implicit IdP rules), Identity providers and Maintenance. Grid rows click through to their default action and expose the complete action list behind a **…** menu. Admins can publish immutable versions, inspect submissions and raw payloads, retry failed outbox events, prune sessions, create SQLite backups and view system information.
 - **Development hot reload:** `pnpm dev` builds the lower-level packages, watches the host server/client and designer sources, restarts the host on server changes and live-reloads open browser pages on client changes (via `/__dev/token`).
 - **Security note:** the fake login (admin Global Admin toggle and public fake provider) is a development placeholder. Configure real external identity providers, Global Admin email addresses and scoped grants before production, or disable the admin UI/API with `admin: false`. See [`docs/host.md`](docs/host.md) for configuration, provider setup, deployment and security notes.
 
-The admin form designer edits an AchieveForms tree and converts it back to `crownforms/form` on publish. For existing forms with unchanged section counts, original section ids, custom flow stages and metadata are preserved; new forms and blank designs get a new flow. Full details, CLI options, API endpoints and limits are in [`docs/host.md`](docs/host.md).
+The admin editor opens on the service's flow and edits the Service Designer form tree behind each form step, saving the flow and converted form together as `crownforms/form` on publish. Existing forms preserve original section ids, custom flow stages/routes/actions and metadata while reconciling section changes; new forms and blank designs get a new flow. Full details, CLI options, API endpoints and limits are in [`docs/host.md`](docs/host.md).
 
 ## Repository layout
 
 ```text
-packages/core       @crownforms/core      - AchieveForms runtime, common format, Crown Expression, converters, script plans, FormEngine/FormApi and authority session logic
+packages/core       @crownforms/core      - Service Designer runtime, common format, Crown Expression, converters, script plans, FormEngine/FormApi and authority session logic
 packages/server     @crownforms/server    - authoritative backend service, HTTP handler, sessions, server lookups/actions/submissions, store contract and outbox types
-packages/renderer   @crownforms/renderer  - GOV.UK components, page chrome, AchieveForms renderer, FormRenderer and ServerFormRenderer
-packages/designer   @crownforms/designer  - reusable expression editor, Fluent UI AchieveForms form designer workspace, panels, preview and draft helpers
-packages/host       @crownforms/host      - default host: SQLite store, built-in public UI, built-in principals/teams/containers/providers, combined forms & containers tree grid, examples import dialog, admin designer and console, embedding, outbox worker, retention, backups, CLI and hot-reload dev script
-corpus/             public AchieveForms definitions, platform examples (GOSS/Jadu/Power Pages), converted examples + manifests
+packages/renderer   @crownforms/renderer  - GOV.UK components, page chrome, Service Designer renderer, FormRenderer and ServerFormRenderer
+packages/designer   @crownforms/designer  - reusable expression editor, Fluent UI Service Designer workspace, panels, preview and draft helpers
+packages/host       @crownforms/host      - default host: SQLite store, built-in public UI, built-in principals/teams/containers/providers, services & flows tree grid, flow editor first and form editor, examples import dialog, admin console, embedding, outbox worker, retention, backups, CLI and hot-reload dev script
+corpus/             public Service Designer definitions, platform examples (GOSS/Jadu/Power Pages), converted examples + manifests
 scripts/            refresh sample sources, convert the sample library, generate compatibility matrix
 docs/               architecture, format/adapters, designer guide, generated compatibility notes, screenshots
 ```
@@ -202,13 +225,13 @@ const tree: FormTree = await fetch("/my-form.tree.json").then((response) => resp
 
 `AchieveForm` renders the full GOV.UK page. Use `AchieveFormRenderer` with `chrome={false}` to embed the form without page chrome. `AchieveFormEngine` and the expression helpers can be used without React. No data leaves the browser unless you provide `onSubmit` (and a lookup adapter for lookup-backed fields).
 
-Common-format forms (from JSON, an AchieveForms tree, GOSS XML, a Jadu package or Power Pages files) use `convertToForm` / `convertAllToForm` and `FormRenderer`:
+Common-format forms (from JSON, an Service Designer tree, GOSS XML, a Jadu package or Power Pages files) use `convertToForm` / `convertAllToForm` and `FormRenderer`:
 
 ```tsx
 import { convertAllToForm, convertToForm, exportToPowerPagesZip } from "@crownforms/core";
 import { FormRenderer } from "@crownforms/renderer";
 
-// Accepts common-format JSON, an AchieveForms tree, GOSS XML text, an unpacked
+// Accepts common-format JSON, an Service Designer tree, GOSS XML text, an unpacked
 // or zipped Jadu package, or an unpacked Power Pages source map.
 const { form, issues } = convertToForm(achieveTreeOrGossXmlOrJaduFilesOrPowerPagesFiles);
 console.warn(`${issues.length} conversion warning(s)`);
@@ -255,7 +278,7 @@ The same API is available through the `onReady` prop, an `apiRef`, and the DOM `
 
 ```sh
 pnpm test                    # core, authoritative server, formula-builder and renderer tests
-pnpm test:corpus             # all public AchieveForms forms: expressions, subforms, instantiation, validation, values
+pnpm test:corpus             # all public Service Designer forms: expressions, subforms, instantiation, validation, values
 pnpm build && pnpm test:e2e  # browser journeys, combined tree grid, designer preview/selection, visual builder, axe WCAG 2.2 AA scans
 ```
 

@@ -105,6 +105,8 @@ describe("visual builder in Crown Expression mode", () => {
     ["status == 'open' and amount > 100", "(status == 'open' and amount > 100)"],
     ["notEmpty(email) and contains(email, '@example.gov.uk', true)", "(notEmpty(email) and contains(email, '@example.gov.uk', true))"],
     ["status in 'open, pending'", "status in 'open, pending'"],
+    ["status in ['open', 'pending']", "status in ['open', 'pending']"],
+    ["inArray(status, ['open', 'pending'])", "inArray(status, ['open', 'pending'])"],
     ["(a == 1 or b != 'x') and not (c < 3)", "((a == 1 or b != 'x') and not (c < 3))"],
     ["sumBy(items, 'amount') > 500", "sumBy(items, 'amount') > 500"],
     ["notEmpty(items) and dueDate >= today()", "(notEmpty(items) and dueDate >= today())"],
@@ -119,7 +121,7 @@ describe("visual builder in Crown Expression mode", () => {
   });
 
   it("falls back safely for syntax the Crown visual builder cannot represent yet", () => {
-    const parsed = parseFormulaForBuilder("status in ['open', 'closed']", "status", "crown");
+    const parsed = parseFormulaForBuilder("status == 'open' ? 1 : 2", "status", "crown");
     expect(parsed.supported).toBe(false);
     expect(parsed.root.children.length).toBe(1);
     expect(nodeToExpression(parsed.root, "crown")).toBe("status == ''");

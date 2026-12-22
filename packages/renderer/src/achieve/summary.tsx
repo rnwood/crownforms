@@ -58,8 +58,12 @@ export function AnswersSummary({
   return (
     <>
       {visibleGroups.map(([sectionKey, group], index) => (
-        <section className="cf-summary-section" key={sectionKey} aria-labelledby={`summary-heading-${index}`}>
-          {visibleGroups.length > 1 && group.title ? (
+        <section
+          className="cf-summary-section"
+          key={sectionKey}
+          aria-labelledby={group.title ? `summary-heading-${index}` : undefined}
+        >
+          {group.title ? (
             <h2 className="govuk-heading-m" id={`summary-heading-${index}`}>
               {group.title}
             </h2>

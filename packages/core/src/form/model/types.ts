@@ -48,6 +48,40 @@ export interface FormChoice {
   disabled?: boolean;
 }
 
+/**
+ * Canonical metadata retained for a file uploaded through a host upload
+ * endpoint. File field values are arrays of these metadata references; raw
+ * bytes are never stored in form values or submission payloads.
+ */
+export interface FormFileValue {
+  id: string;
+  name: string;
+  size: number;
+  type: string;
+}
+
+/** Choice value used for an `allowOther` free-text choice. */
+export const OTHER_CHOICE_VALUE = "Other";
+/** Suffix used for the internal companion value of an `allowOther` field. */
+export const OTHER_FIELD_SUFFIX = "__other";
+
+/** Companion value key storing the typed free-text answer for an `allowOther` field. */
+export function otherFieldKey(fieldKey: string): string {
+  return `${fieldKey}${OTHER_FIELD_SUFFIX}`;
+}
+
+/** Resolve the companion key suffix back to its base field key, if the key is a companion key. */
+export function allowOtherBaseKey(key: string): string | undefined {
+  if (!key.endsWith(OTHER_FIELD_SUFFIX)) return undefined;
+  const base = key.slice(0, -OTHER_FIELD_SUFFIX.length);
+  return base === "" ? undefined : base;
+}
+
+/** Default label for the generated "Other" choice. */
+export function fieldOtherLabel(field: Pick<FormField, "otherLabel">): string {
+  return typeof field.otherLabel === "string" && field.otherLabel.trim() !== "" ? field.otherLabel.trim() : OTHER_CHOICE_VALUE;
+}
+
 export interface FormValidation {
   /** Converted expression: field is valid while this is true. */
   custom?: string;
@@ -83,6 +117,11 @@ export interface FormField {
   hint?: string;
   placeholder?: string;
   defaultValue?: unknown;
+  /** Converted Crown Expression for an expression-based default value. */
+  defaultValueExpression?: string;
+  /** Optional input prefix/suffix preserved from vendor definitions. */
+  prefix?: string;
+  suffix?: string;
   required?: boolean;
   requiredMessage?: string;
   readOnly?: boolean;
@@ -99,6 +138,8 @@ export interface FormField {
   options?: FormChoice[];
   multiple?: boolean;
   allowOther?: boolean;
+  /** Label for the generated "Other" choice when `allowOther` is true (default "Other"). */
+  otherLabel?: string;
   selectLabel?: string;
   content?: string;
   /** Alternative text for HTML/static blocks. */

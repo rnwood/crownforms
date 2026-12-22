@@ -154,7 +154,7 @@ export function AdminImportExampleDialog({
       source: "achieve",
       id: form.slug,
       title: form.formName,
-      subtitle: `AchieveForms sample · ${form.slug}`,
+      subtitle: `Service Designer sample · ${form.slug}`,
       meta: `${form.sections} sections · ${form.fields} fields`,
     }));
     const converted: SampleItem[] = data.formManifest.entries.map((entry) => ({
@@ -216,7 +216,7 @@ export function AdminImportExampleDialog({
     if (busyKey) return;
     const target = url.trim();
     if (!target) {
-      setDialogError("Enter the URL of a public AchieveForms page.");
+      setDialogError("Enter the URL of a public Service Designer page.");
       return;
     }
     setBusyKey("url");
@@ -236,7 +236,7 @@ export function AdminImportExampleDialog({
     <AdminModal
       open={open}
       title="Import an example"
-      subtitle="Choose a sample from the library or fetch a public AchieveForms URL. The example opens in the designer as an unpublished form; it only becomes a live form when you publish it."
+      subtitle="Choose a sample from the library or fetch a public Service Designer URL. The example opens in the designer as an unpublished form; it only becomes a live form when you publish it."
       onClose={() => {
         if (!busyKey) onClose();
       }}
@@ -273,7 +273,7 @@ export function AdminImportExampleDialog({
           ) : data ? (
             <>
               <p className={styles.summary}>
-                {data.manifest.forms.length} AchieveForms samples · {data.formManifest.entries.length} converted samples.
+                {data.manifest.forms.length} Service Designer samples · {data.formManifest.entries.length} converted samples.
                 Importing does not publish or create a live form.
               </p>
               <Input
@@ -314,7 +314,7 @@ export function AdminImportExampleDialog({
         ) : (
           <form className={styles.urlForm} onSubmit={(event) => void importFromUrl(event)}>
             <Field
-              label="Public AchieveForms page URL"
+              label="Public Service Designer page URL"
               hint="Use the full page URL containing form_uri=. Login-only forms cannot be retrieved. The fetched form opens in the designer for editing and is not live until published."
             >
               <Input

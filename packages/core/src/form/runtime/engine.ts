@@ -14,7 +14,7 @@ import type {
   FormStage,
   FormValidation,
 } from "../model/types";
-import { walkFormFields } from "../model/types";
+import { OTHER_CHOICE_VALUE, fieldOtherLabel, otherFieldKey, walkFormFields } from "../model/types";
 
 export interface FormValidationError {
   key: string;
@@ -48,6 +48,8 @@ export type FormLookupAdapter = (request: FormLookupRequest) => Promise<FormChoi
 export interface FormEngineOptions {
   initialValues?: Record<string, unknown>;
   tokens?: Record<string, unknown>;
+  /** Query-string values for `token(...)` / `querystring:...` defaults. */
+  query?: Record<string, unknown>;
   now?: Date | string;
   validateOnInit?: boolean;
   /** Loads choices for fields with a `lookup` descriptor. */
@@ -144,12 +146,49 @@ export function isEmptyFieldValue(value: unknown): boolean {
   return false;
 }
 
+/** True for choice fields supporting an `allowOther` free-text choice. */
+export function isAllowOtherField(field: FormField): boolean {
+  return Boolean(field.allowOther) && ["radio", "select", "checkboxes", "checkbox"].includes(field.type);
+}
+
+/** True when the field's current selection includes the Other sentinel. */
+export function isOtherSelected(field: FormField, value: unknown): boolean {
+  if (!isAllowOtherField(field)) return false;
+  if (field.type === "checkboxes" || field.type === "checkbox") {
+    if (Array.isArray(value)) return value.map(String).includes(OTHER_CHOICE_VALUE);
+    return value === OTHER_CHOICE_VALUE || (typeof value === "string" && value.trim() === OTHER_CHOICE_VALUE);
+  }
+  return value === OTHER_CHOICE_VALUE || (typeof value === "string" && value.trim() === OTHER_CHOICE_VALUE);
+}
+
+/**
+ * Resolve a field value for output/submission payloads. When Other is selected,
+ * the typed companion text replaces the Other sentinel (or the Other label when
+ * the text is blank), so payloads never contain `__other` companion keys.
+ */
+export function resolveAllowOtherValue(field: FormField, value: unknown, otherText: unknown): unknown {
+  if (!isAllowOtherField(field) || !isOtherSelected(field, value)) return value;
+  const text = typeof otherText === "string" ? otherText.trim() : "";
+  const replacement = text || fieldOtherLabel(field);
+  if (field.type === "checkboxes" || field.type === "checkbox") {
+    const items = Array.isArray(value) ? value.map(String) : [];
+    return items.map((item) => (item === OTHER_CHOICE_VALUE ? replacement : item));
+  }
+  return replacement;
+}
+
+/** Validation message when a required allowOther field has Other selected but no text. */
+export function otherRequiredMessage(field: FormField): string {
+  return `Enter ${fieldOtherLabel(field)} details`;
+}
+
 /** Framework-independent runtime for `crownforms/form` forms. */
 export class FormEngine {
   readonly form: FormDefinition;
   private values: Record<string, unknown> = {};
   private readonly fields = new Map<string, FormField>();
   private readonly tokens: Record<string, unknown>;
+  private readonly query: Record<string, unknown>;
   private readonly now: Date;
   private readonly lookupAdapter?: FormLookupAdapter;
   private readonly lookupChoices = new Map<string, FormChoice[]>();
@@ -169,6 +208,7 @@ export class FormEngine {
   constructor(form: FormDefinition, options: FormEngineOptions = {}) {
     this.form = form;
     this.tokens = { ...(options.tokens ?? {}) };
+    this.query = { ...(options.query ?? {}) };
     this.now = options.now instanceof Date ? options.now : options.now ? new Date(options.now) : new Date();
     this.lookupAdapter = options.lookupAdapter;
     this.customFunctions = { ...(options.functions ?? {}) };
@@ -183,7 +223,10 @@ export class FormEngine {
     };
     for (const section of form.sections) registerFields(section.fields, []);
     this.applyDefaults();
-    for (const [key, value] of Object.entries(this.initialValues)) this.values[key] = cloneValue(value);
+    for (const [key, value] of Object.entries(this.initialValues)) {
+      this.values[key] = cloneValue(this.normalizeValue(this.fields.get(key), value));
+    }
+    this.refineExpressionDefaults(new Set(Object.keys(this.initialValues)));
   }
 
   get title(): string {
@@ -238,7 +281,20 @@ export class FormEngine {
   }
 
   getFieldChoices(field: FormField): FormChoice[] {
-    return this.lookupChoices.get(field.key) ?? field.options ?? [];
+    const base = this.lookupChoices.get(field.key) ?? field.options ?? [];
+    if (!isAllowOtherField(field)) return base;
+    if (base.some((choice) => choice.value === OTHER_CHOICE_VALUE)) return base;
+    return [...base, { label: fieldOtherLabel(field), value: OTHER_CHOICE_VALUE }];
+  }
+
+  /** Normalize checkbox group values to arrays (matching the Achieve engine). */
+  private normalizeValue(field: FormField | undefined, value: unknown): unknown {
+    if (field && (field.type === "checkboxes" || (field.type === "checkbox" && field.allowOther))) {
+      if (Array.isArray(value)) return value.map((item) => String(item));
+      if (value === null || value === undefined || value === "" || value === false) return [];
+      return [String(value)];
+    }
+    return value;
   }
 
   getLookupStatus(fieldKey: string): "idle" | "loading" | "loaded" | "error" {
@@ -278,9 +334,9 @@ export class FormEngine {
     for (const listener of this.listeners) listener();
   }
 
-  private fieldDefaults(field: FormField): unknown {
+  private literalFieldDefault(field: FormField): unknown {
     if (field.defaultValue !== undefined) return cloneValue(field.defaultValue);
-    if (field.type === "checkbox") return false;
+    if (field.type === "checkbox") return field.allowOther ? [] : false;
     if (field.type === "checkboxes") return [];
     if (field.type === "file") return [];
     if (field.type === "group") return undefined;
@@ -288,7 +344,32 @@ export class FormEngine {
     return undefined;
   }
 
-  private applyDefaultsToFields(fields: FormField[], target: Record<string, unknown>): void {
+  private fieldDefaults(field: FormField, scope?: SectionScope): unknown {
+    if (typeof field.defaultValueExpression === "string" && field.defaultValueExpression.trim() !== "") {
+      const computed = this.evaluateValue(field.defaultValueExpression, scope);
+      if (computed !== undefined) return cloneValue(computed);
+    }
+    return this.literalFieldDefault(field);
+  }
+
+  private expressionDefaultFields(fields: FormField[]): FormField[] {
+    const result: FormField[] = [];
+    const visit = (list: FormField[]): void => {
+      for (const field of list) {
+        if (field.type === "group") {
+          visit(field.children ?? []);
+          continue;
+        }
+        if (field.type === "repeater") continue;
+        if (["html", "static", "heading", "divider", "button"].includes(field.type)) continue;
+        if (typeof field.defaultValueExpression === "string" && field.defaultValueExpression.trim() !== "") result.push(field);
+      }
+    };
+    visit(fields);
+    return result;
+  }
+
+  private applyDefaultsToFields(fields: FormField[], target: Record<string, unknown>, scope?: SectionScope): void {
     for (const field of fields) {
       if (field.type === "repeater") {
         if (target[field.key] === undefined) target[field.key] = [];
@@ -296,14 +377,28 @@ export class FormEngine {
         continue;
       }
       if (field.type === "group") {
-        this.applyDefaultsToFields(field.children ?? [], target);
+        this.applyDefaultsToFields(field.children ?? [], target, scope);
         continue;
       }
       if (["html", "static", "heading", "divider", "button"].includes(field.type)) continue;
       if (target[field.key] === undefined) {
-        const value = this.fieldDefaults(field);
+        const value = this.fieldDefaults(field, scope);
         if (value !== undefined) target[field.key] = value;
       }
+    }
+    // Expression defaults may reference other expression defaults; settle them
+    // in repeated passes regardless of field order.
+    const expressionFields = this.expressionDefaultFields(fields);
+    for (let round = 0; round < 4 && expressionFields.length > 0; round += 1) {
+      let changed = false;
+      for (const field of expressionFields) {
+        const next = this.evaluateValue(field.defaultValueExpression, scope);
+        if (next !== undefined && JSON.stringify(next) !== JSON.stringify(target[field.key])) {
+          target[field.key] = cloneValue(next);
+          changed = true;
+        }
+      }
+      if (!changed) break;
     }
   }
 
@@ -312,9 +407,25 @@ export class FormEngine {
     for (const section of this.form.sections) this.applyDefaultsToFields(section.fields, this.values);
   }
 
+  private refineExpressionDefaults(excluded: Set<string>): void {
+    const fields = this.form.sections.flatMap((section) => this.expressionDefaultFields(section.fields));
+    for (let round = 0; round < 4 && fields.length > 0; round += 1) {
+      let changed = false;
+      for (const field of fields) {
+        if (excluded.has(field.key)) continue;
+        const next = this.evaluateValue(field.defaultValueExpression);
+        if (next !== undefined && JSON.stringify(next) !== JSON.stringify(this.values[field.key])) {
+          this.values[field.key] = cloneValue(next);
+          changed = true;
+        }
+      }
+      if (!changed) break;
+    }
+  }
+
   private newRepeatInstance(field: FormField): Record<string, unknown> {
     const instance: Record<string, unknown> = {};
-    this.applyDefaultsToFields(field.children ?? [], instance);
+    this.applyDefaultsToFields(field.children ?? [], instance, instance);
     return instance;
   }
 
@@ -349,31 +460,67 @@ export class FormEngine {
     return { found: false, value: undefined };
   }
 
+  private computedSource(field: FormField): string | undefined {
+    if (field.type === "calculated" || field.type === "hidden" || field.readOnly) {
+      return field.formula ?? field.defaultValueExpression;
+    }
+    return undefined;
+  }
+
   getValue(key: string, scope?: SectionScope): unknown {
     const field = this.fields.get(key);
-    if (field?.formula && (field.type === "calculated" || field.type === "hidden" || field.readOnly)) {
-      return this.evaluateValue(field.formula, scope);
-    }
+    const source = field ? this.computedSource(field) : undefined;
+    if (field && source) return this.evaluateValue(source, scope);
     return this.valueFromScope(scope, key).value;
   }
 
   setValue(key: string, value: unknown, scope?: SectionScope): void {
-    if (scope) scope[key] = value;
-    else this.values[key] = value;
+    const normalized = this.normalizeValue(this.fields.get(key), value);
+    if (scope) scope[key] = normalized;
+    else this.values[key] = normalized;
     this.emit();
   }
 
   /** Apply several top-level values with a single change notification. */
   setValues(patch: Record<string, unknown>): void {
-    for (const [key, value] of Object.entries(patch)) this.values[key] = cloneValue(value);
+    for (const [key, value] of Object.entries(patch)) {
+      this.values[key] = cloneValue(this.normalizeValue(this.fields.get(key), value));
+    }
     this.emit();
+  }
+
+  private resolveOutputValues(fields: FormField[], values: Record<string, unknown>): void {
+    for (const field of fields) {
+      if (field.type === "group") {
+        this.resolveOutputValues(field.children ?? [], values);
+        continue;
+      }
+      if (field.type === "repeater") {
+        const instances = values[field.key];
+        if (Array.isArray(instances)) {
+          for (const instance of instances) {
+            if (instance && typeof instance === "object") {
+              this.resolveOutputValues(field.children ?? [], instance as Record<string, unknown>);
+            }
+          }
+        }
+        continue;
+      }
+      if (!isAllowOtherField(field)) continue;
+      const companion = otherFieldKey(field.key);
+      const otherText = values[companion];
+      if (Object.prototype.hasOwnProperty.call(values, field.key)) {
+        values[field.key] = resolveAllowOtherValue(field, values[field.key], otherText);
+      }
+      delete values[companion];
+    }
   }
 
   /** Values with calculated/hidden/read-only formula fields resolved (including inside repeaters). */
   getResolvedValues(): Record<string, unknown> {
-    const values = this.getValues();
+    const values = cloneValue(this.values);
     for (const [key, field] of this.fields) {
-      if (field.formula && (field.type === "calculated" || field.type === "hidden" || field.readOnly)) {
+      if (this.computedSource(field)) {
         const computed = this.getValue(key);
         if (computed !== undefined) values[key] = cloneValue(computed);
       }
@@ -381,6 +528,7 @@ export class FormEngine {
     for (const [key, field] of this.fields) {
       if (field.type === "repeater") values[key] = cloneValue(this.repeaterValuesWithComputed(field));
     }
+    for (const section of this.form.sections) this.resolveOutputValues(section.fields, values);
     return values;
   }
 
@@ -388,7 +536,10 @@ export class FormEngine {
   resetValues(values?: Record<string, unknown>): void {
     if (values !== undefined) this.initialValues = cloneValue(values);
     this.applyDefaults();
-    for (const [key, value] of Object.entries(this.initialValues)) this.values[key] = cloneValue(value);
+    for (const [key, value] of Object.entries(this.initialValues)) {
+      this.values[key] = cloneValue(this.normalizeValue(this.fields.get(key), value));
+    }
+    this.refineExpressionDefaults(new Set(Object.keys(this.initialValues)));
     this.emit();
   }
 
@@ -423,14 +574,15 @@ export class FormEngine {
   setFieldValue(fieldKey: string, value: unknown, instance?: number): boolean {
     const field = this.fields.get(fieldKey);
     if (!field) return false;
+    const normalized = this.normalizeValue(field, value);
     const chain = this.fieldScopes.get(fieldKey);
     if (chain && chain.length > 0) {
       const scope = this.getFieldScope(fieldKey, instance);
       if (!scope) return false;
-      scope[fieldKey] = cloneValue(value);
+      scope[fieldKey] = cloneValue(normalized);
     } else {
       if (instance !== undefined) return false;
-      this.values[fieldKey] = cloneValue(value);
+      this.values[fieldKey] = cloneValue(normalized);
     }
     this.emit();
     return true;
@@ -469,18 +621,17 @@ export class FormEngine {
 
   private context(scope?: SectionScope): CrownFormulaContext {
     const resolve = (path: string): unknown => {
+      const field = this.fields.get(path);
+      const computedSource = field ? this.computedSource(field) : undefined;
+      if (field && computedSource) return this.evaluateValue(computedSource, scope);
+      if (field?.type === "group") return this.groupValuesWithComputed(field, scope);
       if (scope && Object.prototype.hasOwnProperty.call(scope, path)) return scope[path];
       if (Object.prototype.hasOwnProperty.call(this.values, path)) {
-        const field = this.fields.get(path);
         if (field?.type === "repeater") return this.repeaterValuesWithComputed(field);
         return this.values[path];
       }
       const scoped = this.valueFromScope(scope, path);
       if (scoped.found) return scoped.value;
-      const field = this.fields.get(path);
-      if (field?.formula && (field.type === "calculated" || field.type === "hidden" || field.readOnly)) {
-        return this.evaluateValue(field.formula, scope);
-      }
       if (field?.type === "repeater") return this.repeaterValuesWithComputed(field);
       if (Object.prototype.hasOwnProperty.call(this.tokens, path)) return this.tokens[path];
       return undefined;
@@ -499,14 +650,29 @@ export class FormEngine {
       },
       now: this.now,
       resolveToken: (name: string) => {
-        const direct = resolve(name);
+        const trimmed = String(name ?? "").trim();
+        const queryMatch = /^querystring:(.+)$/i.exec(trimmed);
+        if (queryMatch) {
+          const key = queryMatch[1]!;
+          if (Object.prototype.hasOwnProperty.call(this.query, key)) return this.query[key];
+          if (Object.prototype.hasOwnProperty.call(this.tokens, key)) return this.tokens[key];
+          if (Object.prototype.hasOwnProperty.call(this.tokens, trimmed)) return this.tokens[trimmed];
+          return undefined;
+        }
+        const direct = resolve(trimmed);
         if (direct !== undefined) return direct;
-        return this.tokens[name];
+        if (Object.prototype.hasOwnProperty.call(this.query, trimmed)) return this.query[trimmed];
+        return this.tokens[trimmed];
       },
       resolveDisplay: (path: string) => {
         const field = this.fields.get(path);
         const value = resolve(path);
         if (field) {
+          if (isAllowOtherField(field) && isOtherSelected(field, value)) {
+            const otherText = this.getValue(otherFieldKey(field.key), scope);
+            const text = typeof otherText === "string" ? otherText.trim() : "";
+            return text || fieldOtherLabel(field);
+          }
           const choices = this.getFieldChoices(field);
           if (choices.length) {
             const choice = choices.find((option) => option.value === value || option.value === String(value ?? ""));
@@ -523,6 +689,48 @@ export class FormEngine {
     return evaluateCrownCondition(source, this.context(scope), true);
   }
 
+  /**
+   * Materialise a group/subform container as an object of its non-empty child
+   * values. Conditions such as `{Subform} isnt ''` become `notEmpty(Subform)`,
+   * so an all-blank group resolves to `{}` (empty) and a filled group resolves
+   * to an object with its populated children.
+   */
+  private groupValuesWithComputed(field: FormField, scope?: SectionScope): Record<string, unknown> {
+    const result: Record<string, unknown> = {};
+    const hasContent = (value: unknown): boolean => {
+      if (value === undefined || value === null || value === "" || value === false) return false;
+      if (Array.isArray(value)) return value.length > 0;
+      if (typeof value === "object") return Object.keys(value as object).length > 0;
+      return true;
+    };
+    for (const child of field.children ?? []) {
+      if (child.type === "group") {
+        const nested = this.groupValuesWithComputed(child, scope);
+        if (Object.keys(nested).length > 0) result[child.key] = nested;
+        continue;
+      }
+      if (child.type === "repeater") {
+        const rows = this.repeaterValuesWithComputed(child);
+        if (rows.length > 0) result[child.key] = rows;
+        continue;
+      }
+      if (["html", "static", "heading", "divider", "button"].includes(child.type)) continue;
+      const source = this.computedSource(child);
+      let value: unknown;
+      if (source) {
+        value = this.evaluateValue(source, scope);
+      } else if (scope && Object.prototype.hasOwnProperty.call(scope, child.key)) {
+        value = scope[child.key];
+      } else if (Object.prototype.hasOwnProperty.call(this.values, child.key)) {
+        value = this.values[child.key];
+      } else {
+        value = this.fieldDefaults(child, scope);
+      }
+      if (hasContent(value)) result[child.key] = cloneValue(value);
+    }
+    return result;
+  }
+
   private repeaterValuesWithComputed(field: FormField): unknown[] {
     const raw = this.values[field.key];
     if (!Array.isArray(raw)) return [];
@@ -530,8 +738,9 @@ export class FormEngine {
       if (!entry || typeof entry !== "object") return entry;
       const instance = { ...(entry as Record<string, unknown>) };
       for (const child of field.children ?? []) {
-        if (child.formula && (child.type === "calculated" || child.type === "hidden" || child.readOnly)) {
-          const computed = this.evaluateValue(child.formula, instance);
+        const source = this.computedSource(child);
+        if (source) {
+          const computed = this.evaluateValue(source, instance);
           if (computed !== undefined) instance[child.key] = computed;
         }
       }
@@ -801,8 +1010,8 @@ export class FormEngine {
 
   private requiredMessage(field: FormField): string {
     if (field.requiredMessage && field.requiredMessage.trim() !== "") return field.requiredMessage;
-    if (field.type === "checkbox") return `Select ${field.label || field.key} to continue`;
-    if (["radio", "checkboxes", "select"].includes(field.type)) return `Select ${field.label || field.key}`;
+    if (field.type === "checkbox" && !field.allowOther) return `Select ${field.label || field.key} to continue`;
+    if (["radio", "checkboxes", "select"].includes(field.type) || field.allowOther) return `Select ${field.label || field.key}`;
     if (field.type === "file") return `Upload ${field.label || field.key}`;
     return `Enter ${field.label || field.key}`;
   }
@@ -811,12 +1020,17 @@ export class FormEngine {
     if (field.type === "group" || field.type === "repeater") return null;
     if (["html", "static", "heading", "divider", "button", "hidden"].includes(field.type)) return null;
     const required = this.isFieldRequired(field, scope);
-    if (field.type === "checkbox") {
+    if (field.type === "checkbox" && !field.allowOther) {
       if (required && value !== true) return this.requiredMessage(field);
       return null;
     }
     if (required && isEmptyFieldValue(value)) return this.requiredMessage(field);
     if (isEmptyFieldValue(value)) return null;
+    if (isAllowOtherField(field) && isOtherSelected(field, value)) {
+      const otherText = this.getValue(otherFieldKey(field.key), scope);
+      const hasOtherText = typeof otherText === "string" && otherText.trim() !== "";
+      if (!hasOtherText && required) return otherRequiredMessage(field);
+    }
     const rules: FormValidation = field.validation ?? {};
 
     if (rules.custom) {
@@ -1121,12 +1335,21 @@ export class FormEngine {
   displayValue(field: FormField, scope?: SectionScope): string {
     const value = this.getValue(field.key, scope);
     if (isEmptyFieldValue(value)) return "";
-    if (field.type === "checkbox") return value === true ? "Yes" : "No";
+    if (field.type === "checkbox" && !field.allowOther) return value === true ? "Yes" : "No";
     const choices = this.getFieldChoices(field);
     if (choices.length) {
+      const otherTextRaw = isAllowOtherField(field) ? this.getValue(otherFieldKey(field.key), scope) : undefined;
+      const otherText = typeof otherTextRaw === "string" ? otherTextRaw.trim() : "";
+      const otherLabel = fieldOtherLabel(field);
       const values = Array.isArray(value) ? value : [value];
       return values
-        .map((item) => choices.find((option) => option.value === String(item) || option.value === String(item ?? ""))?.label ?? String(item))
+        .map((item) => {
+          const text = String(item ?? "");
+          if (isAllowOtherField(field) && text === OTHER_CHOICE_VALUE) {
+            return otherText ? `${otherLabel}: ${otherText}` : otherLabel;
+          }
+          return choices.find((option) => option.value === text)?.label ?? text;
+        })
         .join(", ");
     }
     if (Array.isArray(value)) {

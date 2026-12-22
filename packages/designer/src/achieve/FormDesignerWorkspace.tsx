@@ -18,11 +18,23 @@ import {
 } from "@crownforms/core";
 import { CHOICE_TYPES } from "./constants";
 import { buildDesignerModel, collectBranchIds, collectFormulaTokens, filterDesignerNodes, type DesignerNode } from "./designer-model";
-import { cloneTree, newSection, newTextField } from "./designer-store";
-import { blankPropsForType, findOwningSection } from "./helpers";
+import { cloneTree } from "./designer-store";
+import {
+  addFieldToFormSection,
+  addSectionToForm,
+  applyFieldTypeChange,
+  blankPropsForType,
+  createSubform,
+  fieldDataName,
+  findOwningSection,
+  incompatiblePropsForType,
+  renameFieldDataName,
+  updateSubformMeta,
+} from "./helpers";
 import { NodeDetailsPanel } from "./NodeDetailsPanel";
 import { PreviewPanel, type PreviewSelectionKeys } from "./PreviewPanel";
 import { StructurePanel } from "./StructurePanel";
+import { SubformDialog, type SubformDialogValues } from "./SubformDialog";
 import { useDesignerStyles } from "./styles";
 import { updateFormInTree } from "./tree-mutations";
 import type { DesignerNotice, InspectorTab } from "./types";
@@ -76,6 +88,37 @@ function findNodeAncestors(nodes: DesignerNode[], targetId: string, trail: strin
   return null;
 }
 
+/** Find the tree id prefix ("form" or ".../sub") for a form definition. */
+function findFormPrefix(nodes: DesignerNode[], formRef: string | null): string | null {
+  for (const node of nodes) {
+    if (node.kind === "section" && (node.formRef ?? null) === (formRef ?? null)) {
+      return node.id.replace(/\/s\d+$/, "");
+    }
+    const found = findFormPrefix(node.children, formRef);
+    if (found) return found;
+  }
+  return null;
+}
+
+function findFormSectionNodeId(nodes: DesignerNode[], formRef: string | null, sectionIndex: number): string | null {
+  for (const node of nodes) {
+    if (
+      node.kind === "section" &&
+      (node.formRef ?? null) === (formRef ?? null) &&
+      node.sectionIndex === sectionIndex
+    ) {
+      return node.id;
+    }
+    const found = findFormSectionNodeId(node.children, formRef, sectionIndex);
+    if (found) return found;
+  }
+  return null;
+}
+
+type SubformDialogState =
+  | { mode: "create"; cloneFrom?: string; targetNodeId?: string }
+  | { mode: "edit"; formId: string };
+
 export interface FormDesignerWorkspaceProps {
   tree: FormTree;
   onChange: (tree: FormTree) => void;
@@ -83,10 +126,12 @@ export interface FormDesignerWorkspaceProps {
   query?: Record<string, string>;
   /** Embedded mode fills its parent height and fits the admin layout. */
   embedded?: boolean;
+  /** Optional structure node to select when the workspace mounts (for example from a flow step). */
+  initialSelectedNodeId?: string;
 }
 
 /**
- * Controlled three-pane AchieveForms form designer workspace: structure tree,
+ * Controlled three-pane Service Designer form editor workspace: structure tree,
  * node details (overview, logic/conditions, choices, JSON) and live preview.
  * Shared by the playground designer page and the default host admin console.
  */
@@ -98,15 +143,22 @@ export function FormDesignerWorkspace({
   mode = "gds",
   query = EMPTY_QUERY,
   embedded = false,
+  initialSelectedNodeId,
 }: FormDesignerWorkspaceProps) {
   const styles = useDesignerStyles();
-  const [selectedId, setSelectedId] = useState(() => buildDesignerModel(tree).nodes[0]?.id ?? "");
+  const [selectedId, setSelectedId] = useState(() => {
+    const initialModel = buildDesignerModel(tree);
+    return initialSelectedNodeId && initialModel.flat.has(initialSelectedNodeId)
+      ? initialSelectedNodeId
+      : initialModel.nodes[0]?.id ?? "";
+  });
   const [selectedTab, setSelectedTab] = useState<InspectorTab>("overview");
   const [filter, setFilter] = useState("");
   const [manualOpenIds, setManualOpenIds] = useState<string[] | null>(null);
   const [previewNonce, setPreviewNonce] = useState(0);
   const [notice, setNotice] = useState<DesignerNotice | null>(null);
   const [structureOpen, setStructureOpen] = useState(false);
+  const [subformDialog, setSubformDialog] = useState<SubformDialogState | null>(null);
 
   useEffect(() => {
     if (!structureOpen) return;
@@ -184,6 +236,18 @@ export function FormDesignerWorkspace({
     });
   };
 
+  const replaceFieldProps = (node: DesignerNode, props: Record<string, unknown>): void => {
+    editField(node, (field) => {
+      field.props = props;
+    });
+  };
+
+  const replaceSectionProps = (node: DesignerNode, props: Record<string, unknown>): void => {
+    editSection(node, (section) => {
+      section.props = props;
+    });
+  };
+
   const patchRootForm = (patch: { formName?: string; formDescription?: string }): void => {
     const next = cloneTree(tree);
     if (patch.formName !== undefined) next.root.formName = patch.formName;
@@ -191,10 +255,25 @@ export function FormDesignerWorkspace({
     onChange(next);
   };
 
+  const patchSubformMeta = (formId: string, patch: { formName?: string; formDescription?: string }): void => {
+    const next = updateSubformMeta(tree, formId, patch);
+    if (next !== tree) onChange(next);
+  };
+
   const changeFieldType = (node: DesignerNode, nextType: string): void => {
+    if (!node.field || node.field.type === nextType) return;
+    const removed = incompatiblePropsForType(node.field, nextType);
+    if (
+      removed.length > 0 &&
+      !window.confirm(
+        `Changing "${node.label}" from ${node.field.type} to ${nextType} will clear properties that do not apply: ${removed.join(", ")}. Continue?`,
+      )
+    ) {
+      return;
+    }
     editField(node, (field) => {
       if (field.type === nextType) return;
-      field.type = nextType;
+      applyFieldTypeChange(field, nextType);
       const blank = blankPropsForType(nextType);
       field.props = { ...field.props, ...blank, label: field.props.label || blank.label || "New question" };
       if (nextType === "subform" && !field.props.formId) {
@@ -221,44 +300,148 @@ export function FormDesignerWorkspace({
       return;
     }
     const sectionNode = owningSection;
-    const dataNames = new Set(
-      (tree.root.sections ?? []).flatMap((section) =>
-        (section.fields ?? []).map((field) => String(field.props.dataName ?? "")),
-      ),
-    );
-    const existingFieldCount = sectionNode.children.length;
-    onChange(
-      updateFormInTree(tree, sectionNode.formRef ?? null, (form) => {
-        const section = form.sections[sectionNode.sectionIndex!]!;
-        section.fields = section.fields ?? [];
-        let suffix = section.fields.length + 1;
-        let dataName = `newField${suffix}`;
-        while (dataNames.has(dataName)) {
-          suffix += 1;
-          dataName = `newField${suffix}`;
-        }
-        const field = newTextField("New question", dataName, 0);
-        field.props.summaryField = true;
-        section.fields.push(field);
-      }),
-    );
+    const sectionIndex = sectionNode.sectionIndex!;
+    const result = addFieldToFormSection(tree, sectionNode.formRef ?? null, sectionIndex, {
+      label: "New question",
+      preferredDataName: `newField${sectionNode.children.length + 1}`,
+    });
+    if (result.fieldIndex < 0) {
+      setNotice({ intent: "warning", title: "No section selected", body: "Select a section first, then add a field." });
+      return;
+    }
+    onChange(result.tree);
     setFilter("");
     setManualOpenIds((current) => [...new Set([...(current ?? allOpenIds), sectionNode.id])]);
-    setSelectedId(`${sectionNode.id}/f${existingFieldCount}`);
+    setSelectedId(`${sectionNode.id}/f${result.fieldIndex}`);
     setSelectedTab("overview");
     setStructureOpen(false);
   };
 
-  const addRootSection = (): void => {
-    const newCount = (tree.root.sections ?? []).length + 1;
-    const next = cloneTree(tree);
-    next.root.sections = [...(next.root.sections ?? []), newSection(`Section ${newCount}`)];
-    onChange(next);
+  const addRootSection = (targetFormRef?: string | null): void => {
+    const formRef = targetFormRef === undefined ? selectedNode?.formRef ?? null : targetFormRef;
+    const result = addSectionToForm(tree, formRef);
+    if (result.sectionIndex < 0) {
+      setNotice({ intent: "warning", title: "Form definition not found", body: "Select a section inside a loaded form or subform first." });
+      return;
+    }
+    onChange(result.tree);
+    const prefix = findFormPrefix(model.nodes, formRef) ?? (formRef ? null : "form");
     setFilter("");
-    setManualOpenIds((current) => [...new Set([...(current ?? allOpenIds), "form"])]);
-    setSelectedId(`form/s${newCount - 1}`);
+    if (prefix) {
+      const ancestors = findNodeAncestors(model.nodes, prefix) ?? [];
+      setManualOpenIds((current) => [...new Set([...(current ?? allOpenIds), prefix, ...ancestors])]);
+      setSelectedId(`${prefix}/s${result.sectionIndex}`);
+    }
     setSelectedTab("overview");
     setStructureOpen(false);
+  };
+
+  const addFieldToSubform = (formId: string): void => {
+    const subform = tree.subforms[formId];
+    if (!subform) return;
+    if ((subform.sections ?? []).length === 0) {
+      const sectionResult = addSectionToForm(tree, formId);
+      if (sectionResult.sectionIndex < 0) return;
+      const fieldResult = addFieldToFormSection(sectionResult.tree, formId, 0, { label: "New question" });
+      onChange(fieldResult.tree);
+      return;
+    }
+    const result = addFieldToFormSection(tree, formId, 0, { label: "New question" });
+    if (result.fieldIndex < 0) return;
+    onChange(result.tree);
+    const sectionNodeId = findFormSectionNodeId(model.nodes, formId, 0);
+    const prefix = findFormPrefix(model.nodes, formId);
+    if (sectionNodeId && prefix) {
+      const ancestors = findNodeAncestors(model.nodes, prefix) ?? [];
+      setManualOpenIds((current) => [...new Set([...(current ?? allOpenIds), prefix, ...ancestors])]);
+      setSelectedId(`${sectionNodeId}/f${result.fieldIndex}`);
+      setSelectedTab("overview");
+      setStructureOpen(false);
+    } else {
+      setNotice({
+        intent: "info",
+        title: "Added field to subform",
+        body: `The new field was added to ${subform.formName || formId}. Link that subform from a subform field to edit it in the tree.`,
+      });
+    }
+  };
+
+  const renameSelectedField = (node: DesignerNode, newName: string): void => {
+    if (node.sectionIndex === undefined || node.fieldIndex === undefined) return;
+    const owningForm = node.formRef ? tree.subforms[node.formRef] : tree.root;
+    const oldName = fieldDataName(node.field);
+    const otherUsesName = (owningForm?.sections ?? []).some((section, sectionIndex) =>
+      (section.fields ?? []).some(
+        (field, fieldIndex) =>
+          !(sectionIndex === node.sectionIndex && fieldIndex === node.fieldIndex) &&
+          fieldDataName(field) === newName,
+      ),
+    );
+    if (otherUsesName && !window.confirm(`Another field in this form already uses the data name "${newName}". Rename anyway?`)) {
+      return;
+    }
+    const next = renameFieldDataName(
+      tree,
+      { formRef: node.formRef ?? null, sectionIndex: node.sectionIndex, fieldIndex: node.fieldIndex },
+      newName,
+    );
+    if (next === tree) return;
+    onChange(next);
+    if (oldName) {
+      setNotice({
+        intent: "info",
+        title: "Renamed field data name",
+        body: `References to {${oldName}} were updated to {${newName}} where applicable.`,
+      });
+    }
+  };
+
+  const handleSubformSubmit = (values: SubformDialogValues): void => {
+    if (!subformDialog) return;
+    if (subformDialog.mode === "edit") {
+      const next = updateSubformMeta(tree, subformDialog.formId, {
+        formName: values.name,
+        formDescription: values.description,
+      });
+      setSubformDialog(null);
+      if (next !== tree) {
+        onChange(next);
+        setNotice({
+          intent: "success",
+          title: "Subform updated",
+          body: `Saved "${values.name}" (${subformDialog.formId}).`,
+        });
+      }
+      return;
+    }
+    const result = createSubform(tree, {
+      name: values.name,
+      description: values.description,
+      cloneFrom: values.cloneFrom,
+    });
+    let nextTree = result.tree;
+    const targetNode = subformDialog.targetNodeId ? model.flat.get(subformDialog.targetNodeId) : undefined;
+    if (
+      targetNode &&
+      targetNode.sectionIndex !== undefined &&
+      targetNode.fieldIndex !== undefined &&
+      targetNode.field?.type === "subform"
+    ) {
+      nextTree = updateFormInTree(nextTree, targetNode.formRef ?? null, (form) => {
+        const field = form.sections?.[targetNode.sectionIndex!]?.fields?.[targetNode.fieldIndex!];
+        if (!field) return;
+        field.props.formId = result.id;
+        field.props.formName = values.name;
+        field.props.form = `"${result.id}"`;
+      });
+    }
+    setSubformDialog(null);
+    onChange(nextTree);
+    setNotice({
+      intent: "success",
+      title: values.cloneFrom ? "Subform cloned" : "Subform created",
+      body: `Created "${values.name}" with id ${result.id}.${targetNode ? " Linked to the selected subform field." : ""}`,
+    });
   };
 
   const moveSelectedSection = (delta: -1 | 1): void => {
@@ -375,6 +558,13 @@ export function FormDesignerWorkspace({
     });
   };
 
+  const dialogSubform =
+    subformDialog?.mode === "edit" ? tree.subforms[subformDialog.formId] : undefined;
+  const dialogCloneSource =
+    subformDialog?.mode === "create" && subformDialog.cloneFrom
+      ? tree.subforms[subformDialog.cloneFrom]
+      : undefined;
+
   return (
     <FluentProvider theme={webLightTheme}>
       <div
@@ -400,17 +590,37 @@ export function FormDesignerWorkspace({
               formulaTokens={formulaTokens}
               evaluateToken={evaluateToken}
               onRootFormChange={patchRootForm}
+              onSubformMetaChange={patchSubformMeta}
+              onCloneSubform={(formId) => setSubformDialog({ mode: "create", cloneFrom: formId })}
               onSectionNameChange={handleSectionNameChange}
               onFieldPatch={(patch) => {
                 if (selectedNode) patchFieldProps(selectedNode, patch);
               }}
+              onFieldPropsReplace={(props) => {
+                if (selectedNode) replaceFieldProps(selectedNode, props);
+              }}
+              onSectionPropsReplace={(props) => {
+                if (selectedNode) replaceSectionProps(selectedNode, props);
+              }}
               onSectionPatch={(patch) => {
                 if (selectedNode) patchSectionProps(selectedNode, patch);
+              }}
+              onFieldRename={(newName) => {
+                if (selectedNode) renameSelectedField(selectedNode, newName);
               }}
               onFieldTypeChange={(type) => {
                 if (selectedNode) changeFieldType(selectedNode, type);
               }}
               onAddField={addFieldToOwningSection}
+              onAddSection={() => addRootSection(selectedNode?.formRef ?? null)}
+              onCreateSubform={() =>
+                setSubformDialog({
+                  mode: "create",
+                  ...(selectedNode?.kind === "subform" ? { targetNodeId: selectedNode.id } : {}),
+                })
+              }
+              onAddFieldToSubform={addFieldToSubform}
+              onAddSectionToSubform={(formId) => addRootSection(formId)}
               onDeleteSection={deleteSelectedSection}
               onMoveField={moveSelectedField}
               onDeleteField={deleteSelectedField}
@@ -431,6 +641,16 @@ export function FormDesignerWorkspace({
                   onOpenChange={handleOpenChange}
                   onSelectNode={handleSelectNode}
                   onClose={() => setStructureOpen(false)}
+                  subforms={tree.subforms}
+                  selectedSubformId={
+                    selectedNode?.kind === "subform"
+                      ? selectedNode.subformId ?? null
+                      : selectedNode?.formRef ?? null
+                  }
+                  onNewSubform={() => setSubformDialog({ mode: "create" })}
+                  onEditSubform={(formId) => setSubformDialog({ mode: "edit", formId })}
+                  onCloneSubform={(formId) => setSubformDialog({ mode: "create", cloneFrom: formId })}
+                  onAddSectionToSubform={(formId) => addRootSection(formId)}
                   styles={styles}
                 />
               </div>
@@ -444,12 +664,31 @@ export function FormDesignerWorkspace({
             previewNonce={previewNonce}
             onResetPreview={() => setPreviewNonce((value) => value + 1)}
             onAddField={addFieldToOwningSection}
-            onAddSection={addRootSection}
+            onAddSection={() => addRootSection(selectedNode?.formRef ?? null)}
             onSelectNode={handleSelectPreviewNode}
             selectedPreview={selectedPreview}
             styles={styles}
           />
         </div>
+        {subformDialog ? (
+          <SubformDialog
+            open
+            mode={subformDialog.mode}
+            {...(subformDialog.mode === "edit" ? { formId: subformDialog.formId } : {})}
+            initialName={
+              dialogSubform?.formName ??
+              (dialogCloneSource ? `${dialogCloneSource.formName || "Subform"} (copy)` : "Subform")
+            }
+            initialDescription={dialogSubform?.formDescription ?? dialogCloneSource?.formDescription ?? ""}
+            initialCloneFrom={subformDialog.mode === "create" ? subformDialog.cloneFrom : undefined}
+            subforms={tree.subforms}
+            onOpenChange={(open) => {
+              if (!open) setSubformDialog(null);
+            }}
+            onSubmit={handleSubformSubmit}
+            styles={styles}
+          />
+        ) : null}
       </div>
     </FluentProvider>
   );

@@ -55,15 +55,113 @@ body {
   text-decoration: none;
 }
 
-.cf-form:focus {
-  outline: none;
+.cf-form :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+.cf-link-button:focus-visible,
+.cf-error-summary__dismiss:focus-visible {
+  outline: 3px solid transparent;
+  color: #0b0c0c;
+  background-color: #ffdd00;
+  box-shadow:
+    0 -2px #ffdd00,
+    0 4px #0b0c0c;
+  text-decoration: none;
 }
 
-.cf-form h1:focus {
-  outline: none;
+.cf-error-summary {
+  position: relative;
+  overflow-wrap: anywhere;
 }
 
-/* Rich HTML sourced from AchieveForms definitions is rendered inside the GDS
+.cf-error-summary__title {
+  padding-right: 44px;
+}
+
+.cf-error-summary__dismiss {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #0b0c0c;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cf-error-summary__dismiss:hover {
+  text-decoration: underline;
+}
+
+.cf-error-alert .govuk-error-summary__body {
+  overflow-wrap: anywhere;
+}
+
+.cf-page {
+  overflow-wrap: break-word;
+}
+
+.cf-page img,
+.cf-page svg,
+.cf-page table {
+  max-width: 100%;
+}
+
+.cf-page .govuk-error-summary__body,
+.cf-page .govuk-error-message,
+.cf-page .govuk-body,
+.cf-page .govuk-label,
+.cf-page .govuk-hint,
+.cf-page .govuk-summary-list__value,
+.cf-page .govuk-summary-list__key {
+  overflow-wrap: anywhere;
+}
+
+.cf-upload-list li,
+.cf-other-conditional,
+.cf-form-repeater__item,
+.govuk-form-group {
+  min-width: 0;
+}
+
+@media (max-width: 20em) {
+  .cf-width-wide {
+    margin-left: 8px;
+    margin-right: 8px;
+  }
+
+  .cf-error-summary__dismiss {
+    top: 4px;
+    right: 4px;
+  }
+
+  .govuk-footer__meta {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .govuk-footer__meta-item {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .govuk-footer__meta-item--grow {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .govuk-footer__licence-description,
+  .govuk-footer__copyright-logo {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Rich HTML sourced from Service Designer definitions is rendered inside the GDS
    typography scope. Normalise elements that the GDS reset does not cover. */
 .cf-rich-html {
   color: #0b0c0c;

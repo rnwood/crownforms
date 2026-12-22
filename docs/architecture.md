@@ -12,16 +12,16 @@ platform's documentation is [compatibility.md](compatibility.md).
 
 | Package | Responsibility |
 | --- | --- |
-| `@crownforms/core` (`packages/core`) | AchieveForms types and runtime (`AchieveFormEngine`, expression engine), the common form/flow model, Crown Expression, converters (AchieveForms, GOSS iCM, Jadu XFP, Power Pages), reverse exporters, lookup adapter contract, public form resolver and the runtime support registry. No React dependency. |
+| `@crownforms/core` (`packages/core`) | Service Designer types and runtime (`AchieveFormEngine`, expression engine), the common form/flow model, Crown Expression, converters (Service Designer, GOSS iCM, Jadu XFP, Power Pages), reverse exporters, lookup adapter contract, public form resolver and the runtime support registry. No React dependency. |
 | `@crownforms/server` (`packages/server`) | Authoritative backend service: immutable form versions, server sessions/revisions, server-only rules/calculations/script plans, authenticated Fetch/Node handlers, lookup adapter, server actions, idempotent submissions, optimistic concurrency, transactional submission/outbox extension and store contract. |
 | `@crownforms/host` (`packages/host`) | Default host: SQLite store (`node:sqlite`, WAL, migrations, `0600` file), built-in `ServerFormRenderer` browser UI, admin Examples/previews/designers, configurable identity providers (fake, OIDC, Google, Microsoft consumer/Entra ID, Apple), unified sessions, roles, teams, containers, scoped per-container/per-form grants, embeddable iframe/web-component forms, overview/forms/versions/submissions/outbox/sessions/access/maintenance screens, outbox worker with retries, session retention cleanup, backups, health endpoint, CLI and hot-reload dev script. |
-| `@crownforms/renderer` (`packages/renderer`) | GOV.UK Frontend 6.6.0 React renderer: page chrome, GDS wizard, error summary, check-your-answers, confirmation, file/date/choice controls, HTML sanitising, AchieveForms renderer (GDS or compatibility layout), `FormRenderer` for common-format forms and flows and `ServerFormRenderer` for authoritative view state. Server-renderable. |
-| `@crownforms/designer` (`packages/designer`) | Shared designer workspace and expression editor: Fluent UI v9 AchieveForms form designer (structure tree, node details, compact conditions list with focused edit dialog and Formula editor/Visual builder modes, choices, JSON, live preview), controlled `FormDesignerWorkspace` for embedding (used by admin Examples and the admin form designer), local draft helpers and import/export. |
+| `@crownforms/renderer` (`packages/renderer`) | GOV.UK Frontend 6.6.0 React renderer: page chrome, GDS wizard, error summary, check-your-answers, confirmation, file/date/choice controls, HTML sanitising, Service Designer renderer (GDS or compatibility layout), `FormRenderer` for common-format forms and flows and `ServerFormRenderer` for authoritative view state. Server-renderable. |
+| `@crownforms/designer` (`packages/designer`) | Shared designer workspace and expression editor: Fluent UI v9 Service Designer (structure tree, node details, compact conditions list with focused edit dialog and Formula editor/Visual builder modes, choices, JSON, live preview), controlled `FormDesignerWorkspace` for embedding (used by admin Examples and the admin form designer), local draft helpers and import/export. |
 
 
 Supporting folders:
 
-- `corpus/` — real public AchieveForms definitions, GOSS iCM exports, Jadu
+- `corpus/` — real public Service Designer definitions, GOSS iCM exports, Jadu
   packages, Power Pages ALM files, converted examples and manifests.
 - `scripts/` — refresh/sample scripts, `build-form-corpus.mjs`,
   `generate-matrix.mjs`, screenshot capture.
@@ -33,13 +33,13 @@ Supporting folders:
 
 ```text
 packages/core/src/
-  achieve/        legacy AchieveForms runtime: engine, expressions, source resolver, types
+  achieve/        legacy Service Designer runtime: engine, expressions, source resolver, types
   form/
     model/        common form/flow model types and helpers (crownforms/form v1)
-    expression/   Crown Expression (formula parser/evaluator/functions) and AchieveForms translation
+    expression/   Crown Expression (formula parser/evaluator/functions) and Service Designer translation
     runtime/      FormEngine and FormApi (values, state, validation, flows, events)
     script/       Acorn AST parsing, FormApi script plans, mapper and safe plan executor
-    adapters/     AchieveForms, GOSS, Jadu and Power Pages converters/exporters + format detection
+    adapters/     Service Designer, GOSS, Jadu and Power Pages converters/exporters + format detection
   compatibility.ts  runtime support registry
 packages/server/src/
   store / service / http / node   authoritative sessions, evaluation, API handler and Node listener
@@ -56,11 +56,11 @@ packages/host/src/
   embed/                  standalone crownforms-form web component script
   cli.ts                  crownforms-host CLI
 packages/designer/src/
-  achieve/                AchieveForms form designer panels, conditions list/dialog, workspace, model, drafts and styles
+  achieve/                Service Designer panels, conditions list/dialog, workspace, model, drafts and styles
   expression-editor/      Crown/Achieve expression editor, visual builder, highlighting, autocomplete and help
   FluentSelect.tsx        shared Fluent UI menu-select
 packages/renderer/src/
-  achieve/        AchieveForms renderer modules (fields, summary, submission, sanitising)
+  achieve/        Service Designer renderer modules (fields, summary, submission, sanitising)
   form/           common-format FormRenderer, FormField, validation and FormApi host binding
   server/         ServerFormRenderer for authoritative view state
   components/     GOV.UK components
@@ -83,8 +83,8 @@ script bridge and adapters live under `packages/core/src/form/`:
   typed evaluator, lazy `if`, lists, casts, regex/text/number/date/collection
   built-ins and cross-instance aggregates (`sumBy`, `avgBy`, `minBy`, `maxBy`,
   `countBy`, `joinBy`, `valuesBy`). Hosts can supply functions and tokens.
-  `achieve-translation.ts` translates AchieveForms expressions into Crown
-  Expression ASTs with AchieveForms semantics.
+  `achieve-translation.ts` translates Service Designer expressions into Crown
+  Expression ASTs with Service Designer semantics.
 - **`runtime/engine.ts`** - `FormEngine`: seeded values, reactive
   visibility/required/read-only conditions, validation, calculated and hidden
   formula fields (including inside repeaters), repeaters, dynamic lookup
@@ -106,9 +106,9 @@ script bridge and adapters live under `packages/core/src/form/`:
   YAML/ZIP export), `achieve-export.ts`, `export.ts` (compatibility re-exports)
   and `index.ts` (format detection, ZIP unpacking and `convertToForm` /
   `convertAllToForm`).
-- **`achieve/` (legacy)** - the original AchieveForms runtime
+- **`achieve/` (legacy)** - the original Service Designer runtime
   (`AchieveFormEngine`, `expressions.ts`, `source.ts`, `types.ts`) retained for
-  the AchieveForms designer/renderer and expression dialect.
+  the designer/renderer and expression dialect.
 - **Lookup adapter** - `FormLookupAdapter` is a host callback receiving the
   field, lookup descriptor, form, current values and a resolver, and returning
   choices. The engine caches choices per field and exposes idle/loading/loaded/
@@ -117,26 +117,26 @@ script bridge and adapters live under `packages/core/src/form/`:
 See [form-format.md](form-format.md) for the full format and per-converter
 details.
 
-## Crown Expression and AchieveForms expressions
+## Crown Expression and Service Designer expressions
 
 Crown Expression uses conventional precedence (`or` < `and` < `not` <
 comparisons < `+ -` < `* / %` < unary < calls < primary) and typed equality.
-AchieveForms expressions are translated by `achieve-expression.ts` with
-AchieveForms' own semantics: shared `and`/`or` precedence with explicit
+Service Designer expressions are translated by `achieve-expression.ts` with
+Service Designer' own semantics: shared `and`/`or` precedence with explicit
 parentheses, string-coerced equality, case-sensitive and case-insensitive
 `contains`, null-safe `matches`, division/modulo-by-zero handling,
 `hasvaluelist`/`hasnovaluelist`, membership operators, `{subform/field}` token
 paths, `{field:display}`, `{field:label}` and `{querystring:name}`. The
-AchieveForms runtime's own JS interpreter (`expressions.ts`) remains for the
-AchieveForms renderer and engine; both dialects are exercised by the test
+Service Designer runtime's own JS interpreter (`expressions.ts`) remains for the
+Service Designer renderer and engine; both dialects are exercised by the test
 suites. Supported and unsupported functions are listed in
-[compatibility.md](compatibility.md#achieveforms).
+[compatibility.md](compatibility.md#service-designer-granicus).
 
 ## Rendering
 
-- **`AchieveForm` / `AchieveFormRenderer`** render AchieveForms trees. GDS mode shows one
+- **`AchieveForm` / `AchieveFormRenderer`** render Service Designer trees. GDS mode shows one
   section per step with GOV.UK components, error summary and check-your-answers;
-  compatibility mode shows all sections on one page and applies AchieveForms
+  compatibility mode shows all sections on one page and applies Service Designer
   layout hints. Validation and logic behaviour are shared.
 - **`FormRenderer`** renders common-format forms and flows. It follows
   the flow: skips condition/action/redirect stages when displaying steps, shows
@@ -151,7 +151,7 @@ suites. Supported and unsupported functions are listed in
   validation/script errors, variables, custom functions, flow navigation,
   submission and events. See
   [form-format.md](form-format.md#javascript-api).
-- **Sanitising** — vendor HTML (AchieveForms HTML fields, GOSS guidance,
+- **Sanitising** — vendor HTML (Service Designer HTML fields, GOSS guidance,
   Jadu instructions, Power Pages instructions, confirmation messages) is
   sanitised before rendering with `dangerouslySetInnerHTML`.
 - **Designer warnings:** imported forms surface unimplemented formula
@@ -164,7 +164,7 @@ suites. Supported and unsupported functions are listed in
 
 ## Designers
 
-- **AchieveForms designer** (`@crownforms/designer`, embedded at
+- **Service Designer** (`@crownforms/designer`, embedded at
   `/admin/designer` and in the combined `/admin/forms` grid): a full-width live
   preview beside the selected item's inspector, a filterable floating
   structure overlay, structured field/section/choice editing, conditions and
@@ -184,14 +184,14 @@ rules:
   tokens, answer identifiers, placeholders, trigger questions, branch targets)
   onto those keys.
 - **JavaScript is parsed, never executed.** GOSS, Power Pages and
-  AchieveForms scripts are parsed with Acorn (`form/script/`) and recognised
+  Service Designer scripts are parsed with Acorn (`form/script/`) and recognised
   calls are mapped to `FormApi` script plans; unmapped statements are preserved
   as inert metadata and reported. No vendor script is run at any point.
 - **Lossy or unsupported constructs are preserved, not dropped.** Source
   metadata, unknown fields, rules, prefills, scripts and clauses are kept in
   `extensions` with conversion warnings where they cannot be executed.
 - **Flow extraction.** Every adapter emits a flow: linear page/section flows for
-  AchieveForms/GOSS, Jadu branching rules as conditional/default routes, Power
+  Service Designer/GOSS, Jadu branching rules as conditional/default routes, Power
   Pages condition/redirect steps as condition/redirect stages, and submission
   messages/emails/integrations as actions on the confirmation or end stage.
 - **Power Pages dual schema.** `powerpages.ts` normalises classic `adx_*`
@@ -202,7 +202,7 @@ rules:
 ## Security and trust boundaries
 
 - No vendor JavaScript is executed by converters, the engine or the renderer.
-  GOSS, Power Pages and AchieveForms scripts are parsed with Acorn and mapped to
+  GOSS, Power Pages and Service Designer scripts are parsed with Acorn and mapped to
   vendor-independent `FormApi` script plans (`form/script/`); unmapped
   statements, script buttons, form-init scripts, validation scripts, Jadu
   button/integration code and other unsupported scripts are preserved as inert
@@ -219,14 +219,14 @@ rules:
 
 ## Verification
 
-- **Core unit tests** cover the AchieveForms expression engine and engine, Crown
-  Expression, AchieveForms translation and reverse export, all converters (with
+- **Core unit tests** cover the Service Designer expression engine and engine, Crown
+  Expression, Service Designer translation and reverse export, all converters (with
   real Jadu Library packages, real GOSS/GOSS-like handler cases, Power Pages
   classic and modern schemas, flow actions, ZIPs), lookup adapters, computed
   fields, repeater aggregates and the common-format flow runtime.
 - **Sample-library suite** (`pnpm test:corpus`) compiles every conditional
   expression, resolves every subform and instantiates, validates and
-  representative-values every AchieveForms form in the sample library.
+  representative-values every Service Designer form in the sample library.
 - **Renderer tests** cover page chrome, wizard navigation, error focus, check
   answers, compatibility mode, submission errors, conditional reveal, choices,
   dates/times/numbers, countdown, sanitised HTML, maps, repeaters, lookup

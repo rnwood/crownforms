@@ -24,20 +24,57 @@ import {
 } from "@fluentui/react-components";
 import { evaluateCrownFormula, evaluateExpression, type ExpressionNode } from "@crownforms/core";
 import { blankGroup, nodeToExpression, parseFormulaForBuilder } from "./builder";
-import { examplesFor, functionsFor, operatorsFor, tokenSyntax } from "./dialects";
-import { highlightExpression } from "./highlight";
-import { buildSuggestions, compileForDialect, detectTrigger, formatEvaluation } from "./parser";
+import { CodeEditor, type CodeEditorHandle } from "./CodeEditor";
+import { arityFor, examplesFor, functionsFor, operatorsFor, tokenSyntax } from "./dialects";
+import { compileForDialect, cursorHelpAt, formatEvaluation } from "./parser";
 import { useStyles } from "./styles";
 import type { ExpressionEditorStyles } from "./styles";
 import { GroupEditor } from "./VisualBuilder";
 import type {
   BuilderGroup,
+  CursorHelp,
   ExpressionDialect,
   ExpressionEditorProps,
   FormulaToken,
-  Suggestion,
-  Trigger,
 } from "./types";
+
+const CONTEXT_KIND_LABELS: Record<CursorHelp["kind"], string> = {
+  function: "Function",
+  field: "Field",
+  operator: "Operator",
+  keyword: "Keyword",
+  literal: "Value",
+  parameter: "Parameter",
+};
+
+function SignatureCode({ help, styles }: { help: CursorHelp; styles: ExpressionEditorStyles }) {
+  const signature = help.signature;
+  if (!signature) return <code className={styles.signatureCode}>{help.detail ?? help.title}</code>;
+  if (signature.parameters.length === 0) {
+    return <code className={styles.signatureCode}>{signature.signature}</code>;
+  }
+  return (
+    <code className={styles.signatureCode} aria-label={signature.signature}>
+      <span>{signature.name}(</span>
+      {signature.parameters.map((parameter, index) => (
+        <span key={`${parameter.label}-${index}`}>
+          {index > 0 ? <span className={styles.signaturePunctuation}>, </span> : null}
+          <span
+            className={`${styles.parameterChip}${
+              index === signature.activeParameter ? ` ${styles.parameterChipActive}` : ""
+            }`}
+            title={parameter.description}
+            aria-current={index === signature.activeParameter ? "true" : undefined}
+          >
+            {parameter.label}
+            {parameter.optional && !parameter.variadic ? "?" : ""}
+          </span>
+        </span>
+      ))}
+      <span>)</span>
+    </code>
+  );
+}
 
 function BuilderEditorSurface({
   group,
@@ -98,7 +135,7 @@ function BuilderEditorSurface({
       <Caption1 className={styles.builderHint}>
         {dialect === "crown"
           ? "The builder writes Crown Expression, including nested groups and function calls. You can refine it further in the code editor after applying."
-          : "The builder writes plain AchieveForms syntax, including nested groups and function calls. You can refine it further in the code editor after applying."}
+          : "The builder writes plain Service Designer syntax, including nested groups and function calls. You can refine it further in the code editor after applying."}
       </Caption1>
     </>
   );
@@ -151,16 +188,13 @@ export function ExpressionEditor({
   dialect = "achieve",
   builderMode = "dialog",
   showVisualBuilder = true,
+  compact = false,
 }: ExpressionEditorProps) {
   const styles = useStyles();
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const mirrorRef = useRef<HTMLPreElement>(null);
+  const editorRef = useRef<CodeEditorHandle>(null);
   const pendingCaret = useRef<number | null>(null);
-  const selectionRef = useRef({ start: value.length, end: value.length });
-  const blurTimer = useRef<number | null>(null);
 
-  const [trigger, setTrigger] = useState<Trigger | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [cursor, setCursor] = useState(value.length);
   const [helpTab, setHelpTab] = useState<"fields" | "functions" | "operators" | "examples">("fields");
 
   // Visual builder state
@@ -168,7 +202,6 @@ export function ExpressionEditor({
   const [builderRoot, setBuilderRoot] = useState<BuilderGroup>(() => blankGroup());
   const [builderUnsupported, setBuilderUnsupported] = useState(false);
 
-  const suggestions = useMemo(() => buildSuggestions(tokenList, trigger, dialect), [tokenList, trigger, dialect]);
   const compiled = useMemo(() => compileForDialect(value, dialect), [value, dialect]);
   const evaluated = useMemo(() => {
     if (!compiled.ast || !evaluateToken) return null;
@@ -187,30 +220,34 @@ export function ExpressionEditor({
   const examples = examplesFor(dialect);
   const tokenPaths = useMemo(() => new Set(tokenList.map((token) => token.path)), [tokenList]);
 
-  useEffect(() => {
-    if (pendingCaret.current !== null) {
-      const caret = pendingCaret.current;
-      pendingCaret.current = null;
-      const textarea = textareaRef.current;
-      if (textarea) {
-        textarea.focus();
-        textarea.setSelectionRange(caret, caret);
-        selectionRef.current = { start: caret, end: caret };
-        syncScroll();
-      }
-    }
-  }, [value]);
-
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [trigger?.kind, trigger?.start, trigger?.query]);
-
-  useEffect(
-    () => () => {
-      if (blurTimer.current !== null) window.clearTimeout(blurTimer.current);
-    },
-    [],
+  const contextHelp = useMemo(
+    () => cursorHelpAt(value, cursor, dialect, tokenList),
+    [value, cursor, dialect, tokenList],
   );
+  const contextValue = useMemo(() => {
+    if (contextHelp?.kind !== "field" || !contextHelp.path || !evaluateToken) return undefined;
+    try {
+      return evaluateToken(contextHelp.path);
+    } catch {
+      return undefined;
+    }
+  }, [contextHelp, evaluateToken]);
+  const activeSignature = contextHelp?.signature;
+  const activeParameter =
+    activeSignature && activeSignature.activeParameter >= 0
+      ? activeSignature.parameters[activeSignature.activeParameter]
+      : undefined;
+  const contextDescription = contextHelp
+    ? [contextHelp.description, activeParameter?.description].filter(Boolean).join(" ")
+    : "Move the caret over a field, function or operator for details. Press Ctrl+Space for suggestions.";
+
+  useEffect(() => {
+    if (pendingCaret.current === null) return;
+    const caret = pendingCaret.current;
+    pendingCaret.current = null;
+    editorRef.current?.setSelection(caret);
+    editorRef.current?.focus();
+  }, [value]);
 
   // Fluent's modal focus trap leaves hidden <i data-tabster-dummy> sentinels in
   // the body after the visual-builder dialog closes; remove them once closed so
@@ -220,88 +257,9 @@ export function ExpressionEditor({
     document.querySelectorAll("i[data-tabster-dummy]").forEach((node) => node.remove());
   }, [builderOpen]);
 
-  const syncScroll = () => {
-    const textarea = textareaRef.current;
-    const mirror = mirrorRef.current;
-    if (!textarea || !mirror) return;
-    mirror.scrollTop = textarea.scrollTop;
-    mirror.scrollLeft = textarea.scrollLeft;
-  };
-
-  const updateAutocomplete = (nextValue: string, cursor: number) => {
-    const textarea = textareaRef.current;
-    if (textarea && document.activeElement === textarea) {
-      setTrigger(detectTrigger(nextValue, cursor, dialect));
-    }
-  };
-
-  const handleValueChange = (nextValue: string, cursor: number, options: { openAutocomplete?: boolean } = {}) => {
-    selectionRef.current = { start: cursor, end: cursor };
-    onChange(nextValue);
-    if (options.openAutocomplete === false) setTrigger(null);
-    else window.setTimeout(() => updateAutocomplete(nextValue, cursor), 0);
-  };
-
-  const replaceRange = (start: number, end: number, insert: string, focus = true) => {
-    const nextValue = value.slice(0, start) + insert + value.slice(end);
-    const caret = start + insert.length;
-    pendingCaret.current = focus ? caret : null;
-    selectionRef.current = { start: caret, end: caret };
-    setTrigger(null);
-    onChange(nextValue);
-  };
-
-  const acceptSuggestion = (suggestion: Suggestion) => {
-    if (!trigger) return;
-    replaceRange(trigger.start, trigger.end, suggestion.insert);
-  };
-
-  const insertAtCaret = (snippet: string) => {
-    const textarea = textareaRef.current;
-    const start = textarea ? textarea.selectionStart : selectionRef.current.start;
-    const end = textarea ? textarea.selectionEnd : selectionRef.current.end;
-    const boundedStart = Math.max(0, Math.min(start, value.length));
-    const boundedEnd = Math.max(boundedStart, Math.min(end, value.length));
-    replaceRange(boundedStart, boundedEnd, snippet);
-  };
-
-  const handleScroll = () => syncScroll();
-  const handleSelect = () => {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
-    const cursor = textarea.selectionStart;
-    selectionRef.current = { start: textarea.selectionStart, end: textarea.selectionEnd };
-    if (document.activeElement === textarea) setTrigger(detectTrigger(textarea.value, cursor, dialect));
-  };
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (suggestions.length > 0) {
-      if (event.key === "ArrowDown") {
-        event.preventDefault();
-        setActiveIndex((index) => (index + 1) % suggestions.length);
-        return;
-      }
-      if (event.key === "ArrowUp") {
-        event.preventDefault();
-        setActiveIndex((index) => (index - 1 + suggestions.length) % suggestions.length);
-        return;
-      }
-      if (event.key === "Enter" || event.key === "Tab") {
-        event.preventDefault();
-        acceptSuggestion(suggestions[activeIndex] ?? suggestions[0]!);
-        return;
-      }
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setTrigger(null);
-        return;
-      }
-    }
-    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-      event.preventDefault();
-      setTrigger(null);
-      (event.currentTarget as HTMLTextAreaElement).blur();
-    }
+  const insertAtCaret = (snippet: string, caretOffset?: number, openAfterCompletion = false) => {
+    editorRef.current?.insert(snippet, { caretOffset, openCompletion: openAfterCompletion });
+    editorRef.current?.focus();
   };
 
   const openBuilder = () => {
@@ -315,7 +273,6 @@ export function ExpressionEditor({
     const next = nodeToExpression(builderRoot, dialect);
     pendingCaret.current = next.length;
     setBuilderOpen(false);
-    setTrigger(null);
     onChange(next);
   };
 
@@ -365,66 +322,16 @@ export function ExpressionEditor({
       </div>
 
       <div className={styles.editorWrap}>
-        <div className={styles.editorSurface}>
-          <pre ref={mirrorRef} className={styles.mirror} aria-hidden="true">
-            {highlightExpression(value, dialect, tokenPaths)}
-          </pre>
-          <textarea
-            ref={textareaRef}
-            className={styles.textarea}
-            aria-label={`${label} formula`}
-            value={value}
-            placeholder={dialect === "crown" ? "status == 'open' and amount > 100" : "{field} is 'value'"}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            wrap="soft"
-            onChange={(event) => {
-              const nextValue = event.currentTarget.value;
-              const cursor = event.currentTarget.selectionStart ?? nextValue.length;
-              handleValueChange(nextValue, cursor);
-            }}
-            onKeyDown={handleKeyDown}
-            onKeyUp={handleSelect}
-            onClick={handleSelect}
-            onSelect={handleSelect}
-            onScroll={handleScroll}
-            onBlur={() => {
-              const textarea = textareaRef.current;
-              if (textarea) selectionRef.current = { start: textarea.selectionStart, end: textarea.selectionEnd };
-              blurTimer.current = window.setTimeout(() => setTrigger(null), 150);
-            }}
-            onFocus={() => {
-              if (blurTimer.current !== null) window.clearTimeout(blurTimer.current);
-            }}
-          />
-        </div>
-        {suggestions.length > 0 ? (
-          <div className={styles.autocomplete} role="listbox" aria-label={`${label} suggestions`}>
-            {suggestions.map((suggestion, index) => (
-              <button
-                key={suggestion.id}
-                type="button"
-                role="option"
-                aria-selected={index === activeIndex}
-                className={`${styles.autocompleteItem} ${index === activeIndex ? styles.autocompleteItemActive : ""}`}
-                onMouseDown={(event) => {
-                  event.preventDefault();
-                  acceptSuggestion(suggestion);
-                }}
-                onMouseEnter={() => setActiveIndex(index)}
-              >
-                <span className={styles.autocompleteMain}>
-                  <span className={styles.autocompleteLabel}>{suggestion.label}</span>
-                  <span className={styles.autocompleteDetail}>{suggestion.detail}</span>
-                </span>
-                <Badge size="small" appearance="tint" color={suggestion.kind === "operator" ? "informative" : "brand"}>
-                  {suggestion.kind}
-                </Badge>
-              </button>
-            ))}
-          </div>
-        ) : null}
+        <CodeEditor
+          ref={editorRef}
+          value={value}
+          label={label}
+          dialect={dialect}
+          tokens={tokenList}
+          placeholder={dialect === "crown" ? "status == 'open' and amount > 100" : "{field} is 'value'"}
+          onChange={onChange}
+          onCursorChange={setCursor}
+        />
       </div>
 
       {helpText ? <Caption1 className={styles.hintText}>{helpText}</Caption1> : null}
@@ -435,7 +342,7 @@ export function ExpressionEditor({
         ) : compiled.error ? (
           <>
             <ErrorCircleRegular color={tokens.colorPaletteRedForeground1} />
-            <Caption1>{compiled.error.message.replace(/ in ".*"$/, "")}</Caption1>
+            <Caption1>{compiled.error.message.replace(/ at position \d+ in ".*"$/, "").replace(/ in ".*"$/, "")}</Caption1>
           </>
         ) : (
           <>
@@ -448,6 +355,41 @@ export function ExpressionEditor({
             ) : null}
           </>
         )}
+      </div>
+
+      {compact ? null : (
+        <>
+      <div className={styles.contextBar} data-testid="expression-context-help">
+        <div className={styles.contextHeader}>
+          <LightbulbRegular />
+          <span className={styles.contextKind}>{contextHelp ? CONTEXT_KIND_LABELS[contextHelp.kind] : "Caret help"}</span>
+          {contextHelp ? <code className={styles.contextCode}>{contextHelp.title}</code> : null}
+          {contextHelp?.kind === "field" && contextHelp.detail ? (
+            <span className={styles.contextMuted}>{contextHelp.detail}</span>
+          ) : null}
+          {contextHelp?.kind === "field" && contextValue !== undefined ? (
+            <Badge appearance="tint" color="informative" size="small">
+              Currently: {formatEvaluation(contextValue)}
+            </Badge>
+          ) : null}
+        </div>
+        {activeSignature ? (
+          <div className={styles.signatureLine}>
+            <SignatureCode help={contextHelp!} styles={styles} />
+            {activeSignature.activeParameter >= 0 ? (
+              <Badge appearance="tint" color="informative" size="small">
+                {activeParameter?.variadic
+                  ? `Argument ${activeSignature.activeParameter + 1}+`
+                  : `Argument ${activeSignature.activeParameter + 1} of ${activeSignature.parameters.length}`}
+              </Badge>
+            ) : (
+              <Badge appearance="outline" color="informative" size="small">
+                Signature
+              </Badge>
+            )}
+          </div>
+        ) : null}
+        <Caption1 className={styles.contextDescription}>{contextDescription}</Caption1>
       </div>
 
       <div className={styles.helpPanel}>
@@ -503,18 +445,25 @@ export function ExpressionEditor({
 
         {helpTab === "functions" ? (
           <div className={styles.helpList}>
-            {functions.map((fn) => (
-              <button
-                key={fn.name}
-                type="button"
-                className={styles.helpFunctionRow}
-                onClick={() => insertAtCaret(`${fn.name}(`)}
-                title={`Insert ${fn.signature}`}
-              >
-                <span className={styles.helpCode}>{fn.signature}</span>
-                <Caption1>{fn.description}</Caption1>
-              </button>
-            ))}
+            {functions.map((fn) => {
+              const arity = arityFor(fn.name, dialect);
+              return (
+                <button
+                  key={fn.name}
+                  type="button"
+                  className={styles.helpFunctionRow}
+                  onClick={() =>
+                    arity.min === 0
+                      ? insertAtCaret(`${fn.name}()`, fn.name.length + 2)
+                      : insertAtCaret(`${fn.name}()`, fn.name.length + 1, true)
+                  }
+                  title={`Insert ${fn.signature}`}
+                >
+                  <span className={styles.helpCode}>{fn.signature}</span>
+                  <Caption1>{fn.description}</Caption1>
+                </button>
+              );
+            })}
           </div>
         ) : null}
 
@@ -551,6 +500,8 @@ export function ExpressionEditor({
           </div>
         ) : null}
       </div>
+        </>
+      )}
 
       {showVisualBuilder && builderOpen ? (
         <Dialog open onOpenChange={(_event, data) => setBuilderOpen(data.open)}>

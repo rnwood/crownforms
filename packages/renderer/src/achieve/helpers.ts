@@ -26,7 +26,7 @@ export function findFieldByKey(sections: SectionView[], key: string): FieldView 
 }
 
 /**
- * GDS error summary links should identify the question. AchieveForms often
+ * GDS error summary links should identify the question. Service Designer often
  * supplies only the generic "This field is required", so prefix the visible
  * field label in that case while leaving bespoke messages untouched.
  */

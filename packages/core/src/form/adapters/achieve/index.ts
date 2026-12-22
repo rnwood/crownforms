@@ -15,7 +15,15 @@ import type { ScriptPlan } from "../../script";
 
 /** Convert one AchieveForms tree (root + referenced subforms) to the converted CrownForms model. */
 export function convertAchieveTree(tree: FormTree): { form: FormDefinition; issues: ConversionIssue[] } {
-  const ctx: ConvertContext = { tree, usedKeys: new Set(), issues: [], path: [], pendingScripts: [] };
+  const ctx: ConvertContext = {
+    tree,
+    usedKeys: new Set(),
+    issues: [],
+    path: [],
+    pendingScripts: [],
+    tokenPaths: {},
+    knownTokenPaths: collectKnownAchieveTokenPaths(tree),
+  };
   const root = tree.root;
   const rootKeys = assignModelKeys(root, ctx);
   const usedSections = new Set<string>();
@@ -66,14 +74,12 @@ export function convertAchieveTree(tree: FormTree): { form: FormDefinition; issu
     },
   };
   const aliases = collectAchieveAliases(sections);
-  if (Object.keys(aliases).length > 0) {
-    (form.metadata.extensions as Record<string, unknown>).achieve = {
-      ...((form.metadata.extensions as Record<string, unknown>).achieve as Record<string, unknown>),
-      fieldAliases: aliases,
-    };
-  }
+  const achieveMetadata = (form.metadata.extensions as Record<string, unknown>).achieve as Record<string, unknown>;
+  if (Object.keys(aliases).length > 0) achieveMetadata.fieldAliases = aliases;
+  if (Object.keys(ctx.tokenPaths).length > 0) achieveMetadata.tokenPaths = ctx.tokenPaths;
   form.flow = buildAchieveFlow(sections, root, form);
   rewriteAchieveAliases(form, aliases);
+  applyAchieveSelectConditions(sections, ctx);
 
   // Map custom action scripts after fields exist so raw names/dataNames resolve
   // to their converted field keys.
@@ -127,6 +133,10 @@ function collectAchieveAliases(sections: FormSection[]): Record<string, string> 
     for (const field of fields) {
       const achieve = field.extensions?.achieve as Record<string, unknown> | undefined;
       const raw = typeof achieve?.sourceName === "string" ? achieve.sourceName : field.key;
+      if (typeof achieve?.sourcePath === "string" && achieve.sourcePath.trim() !== "") {
+        const alias = toFieldIdentifier(achieve.sourcePath);
+        if (alias && !(alias in aliases)) aliases[alias] = field.key;
+      }
       for (const parent of parents) {
         const aliasKeys = [
           toFieldIdentifier(`${parent.raw}/${raw}`),
@@ -144,6 +154,135 @@ function collectAchieveAliases(sections: FormSection[]): Record<string, string> 
   };
   for (const section of sections) walk(section.fields, []);
   return aliases;
+}
+
+function collectKnownAchieveTokenPaths(tree: FormTree): Set<string> {
+  const known = new Set<string>();
+  const visit = (model: FormTree["root"], prefix: string[]): void => {
+    for (const section of model.sections ?? []) {
+      for (const field of section.fields ?? []) {
+        const raw = textProp(field.props?.dataName) ?? textProp(field.id) ?? textProp(field.props?.label);
+        if (!raw) continue;
+        const fullPath = [...prefix, raw].join("/");
+        if (prefix.length > 0) {
+          known.add(fullPath);
+          known.add(`${prefix[prefix.length - 1]}:${raw}`);
+          known.add(`${prefix.join("/")}:${raw}`);
+        }
+        if (field.type === "subform") {
+          const formId = textProp(field.props?.formId) ?? textProp(field.props?.form);
+          const subform = formId ? tree.subforms?.[formId] : undefined;
+          if (subform) visit(subform, [...prefix, raw]);
+        }
+      }
+    }
+  };
+  visit(tree.root, []);
+  for (const subform of Object.values(tree.subforms ?? {})) visit(subform, []);
+  return known;
+}
+
+function quoteCrownString(value: string): string {
+  return `'${value.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/\t/g, "\\t")}'`;
+}
+
+function parseSelectConditionMapping(source: unknown): Record<string, string[]> | undefined {
+  if (source && typeof source === "object" && !Array.isArray(source)) {
+    const result: Record<string, string[]> = {};
+    for (const [target, rawValues] of Object.entries(source as Record<string, unknown>)) {
+      if (Array.isArray(rawValues)) {
+        result[target] = rawValues.map((value) => String(value));
+      } else if (typeof rawValues === "string") {
+        result[target] = [rawValues];
+      }
+    }
+    return Object.keys(result).length ? result : undefined;
+  }
+  if (typeof source !== "string") return undefined;
+  const trimmed = source.trim();
+  if (!trimmed || trimmed === "{}" || trimmed === "[]") return undefined;
+  try {
+    const parsed = JSON.parse(trimmed);
+    const result = parseSelectConditionMapping(parsed);
+    if (result) return result;
+  } catch {
+    // Fall through to the loose single-quoted object parser.
+  }
+  const result: Record<string, string[]> = {};
+  const entryRe = /(['"]?)([^'":,\s{}\[\]]+)\1\s*:\s*\[([^\]]*)\]/g;
+  for (const match of trimmed.matchAll(entryRe)) {
+    const target = match[2];
+    if (!target) continue;
+    const values = [...(match[3] ?? "").matchAll(/(['"])(.*?)\1/g)].map((valueMatch) => valueMatch[2] ?? "");
+    if (!(target in result)) result[target] = values;
+  }
+  return Object.keys(result).length ? result : undefined;
+}
+
+function applyAchieveSelectConditions(sections: FormSection[], ctx: ConvertContext): void {
+  const allFields: Array<{ field: FormField; parents: FormField[] }> = [];
+  for (const section of sections) {
+    walkFormFields(section.fields, (field, parents) => {
+      allFields.push({ field, parents });
+    });
+  }
+  const findByRawName = (name: string, sourceParents: FormField[]): FormField | undefined => {
+    const lower = name.trim().toLowerCase();
+    const identifier = toFieldIdentifier(name);
+    const sameParents = new Set(sourceParents.map((parent) => parent.key));
+    const matches = allFields.filter(({ field }) => {
+      const achieve = field.extensions?.achieve as Record<string, unknown> | undefined;
+      const sourceName = typeof achieve?.sourceName === "string" ? achieve.sourceName : field.key;
+      const sourcePath = typeof achieve?.sourcePath === "string" ? achieve.sourcePath : sourceName;
+      return (
+        field.key.toLowerCase() === lower ||
+        sourceName.toLowerCase() === lower ||
+        sourcePath.toLowerCase() === lower ||
+        toFieldIdentifier(sourceName) === identifier ||
+        toFieldIdentifier(field.key) === identifier
+      );
+    });
+    if (matches.length <= 1) return matches[0]?.field;
+    const sharingParent = matches.find(({ parents }) => parents.some((parent) => sameParents.has(parent.key)));
+    return (sharingParent ?? matches[0])?.field;
+  };
+
+  for (const { field: source, parents } of allFields) {
+    const achieve = source.extensions?.achieve as Record<string, unknown> | undefined;
+    const rawSelectCondition = achieve?.properties
+      ? (achieve.properties as Record<string, unknown>).selectCondition
+      : undefined;
+    const mapping = parseSelectConditionMapping(
+      rawSelectCondition ?? (typeof achieve?.selectCondition === "object" ? achieve.selectCondition : undefined),
+    );
+    if (!mapping) continue;
+    if (achieve) achieve.selectCondition = mapping;
+    for (const [targetName, values] of Object.entries(mapping)) {
+      const target = findByRawName(targetName, parents);
+      if (!target) {
+        ctx.issues.push({
+          severity: "warning",
+          code: "achieve-select-condition-target",
+          message: `Select condition on "${source.key}" references missing target field "${targetName}".`,
+          path: source.key,
+        });
+        continue;
+      }
+      const isMultiValue = source.type === "checkboxes" || (source.type === "select" && source.multiple === true);
+      let condition: string;
+      if (values.length === 0) {
+        condition = `notEmpty(${source.key})`;
+      } else if (isMultiValue) {
+        condition = values.map((value) => `contains(${source.key}, ${quoteCrownString(value)}, true)`).join(" or ");
+      } else {
+        condition = `${source.key} in [${values.map((value) => quoteCrownString(value)).join(", ")}]`;
+      }
+      const existing = target.visibleWhen;
+      if (!existing) target.visibleWhen = condition;
+      else if (existing === condition || existing === `(${condition})`) continue;
+      else target.visibleWhen = `(${existing}) and (${condition})`;
+    }
+  }
 }
 
 export { mapAchieveActionScript } from "../achieve-script";

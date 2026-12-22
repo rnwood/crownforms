@@ -13,7 +13,7 @@ documentation is in [compatibility.md](compatibility.md).
 | Plain term | What it means in this repository |
 | --- | --- |
 | Common format / CrownForms format | The canonical JSON shape for forms and flows. Its format id is `crownforms/form` (version `1.0`); the id is only a technical string. |
-| Converted form | A form that was read from a source definition (AchieveForms, GOSS, Jadu or Power Pages) and turned into the common format. |
+| Converted form | A form that was read from a source definition (Service Designer, GOSS, Jadu or Power Pages) and turned into the common format. |
 | Source definition | The file(s) exported by the original platform. |
 | Sample library | The checked-in public definitions, converted examples and manifest under `corpus/`. |
 | Flow | A general multi-stage service: form steps, conditions, redirects, actions and confirmation. |
@@ -25,16 +25,16 @@ The implementation is in [`packages/core/src/common/`](../packages/core/src/comm
 | `types.ts` | Form, sections, fields, choices, validation, lookup descriptors, stages, routes, actions, flows and identifiers |
 | `formula.ts` | Crown Expression lexer, parser, formatter, evaluator and built-ins |
 | `engine.ts` | Framework-independent `FormEngine`: validation, visibility, calculations, repeaters, lookup loading, flow traversal, summaries and submission payloads |
-| `achieve.ts`, `achieve-expression.ts` | AchieveForms definitions and formulas → common format |
+| `achieve.ts`, `achieve-expression.ts` | Service Designer definitions and formulas → common format |
 | `goss.ts`, `goss-handler.ts` | GOSS iCM XML → common format; symbolic translation of JavaScript handlers |
 | `jadu.ts` | Jadu XFP packages (builder shape and real Jadu Library exports) → common format |
 | `powerpages.ts`, `powerpages-condition.ts` | Power Pages ALM YAML (classic and enhanced layouts) → common format; condition translator |
-| `export.ts` | Common format → AchieveForms trees and Power Pages packages (classic or modern) |
+| `export.ts` | Common format → Service Designer trees and Power Pages packages (classic or modern) |
 | `index.ts` | `convertToForm`, `convertAllToForm`, `detectFormFormat`, ZIP handling and re-exports |
 
 The renderer adds `FormRenderer` (GOV.UK Design System, flow-aware and
 lookup-aware), and the default host renders published forms through
-`ServerFormRenderer`; the admin designer edits AchieveForms trees and examples
+`ServerFormRenderer`; the admin designer edits Service Designer trees and examples
 are imported through the **Import example** dialog.
 
 ## The common form format
@@ -74,6 +74,19 @@ group, repeater, map, button, lookup, unknown
 fields, patterns and flags (including regular-expression flags), length, numeric
 and date bounds, selected-choice counts, custom expressions and file
 count/size/type limits.
+
+Fields with `allowOther: true` (radio, checkboxes, select and single checkbox)
+gain an "Other" choice (`OTHER_CHOICE_VALUE = "Other"`, label configurable with
+`otherLabel`). Selecting it reveals a companion text input whose value is held
+under `${key}__other`; a required field requires that text when Other is
+selected. Summary/display renders `Other: <text>`, and resolved values,
+authoritative values, summaries and submission payloads replace the Other
+sentinel with the typed text and omit the internal companion key.
+
+File fields hold arrays of `FormFileValue = { id, name, size, type }`. File
+bytes are stored by the host and referenced by id; hosts configure an upload
+adapter/endpoints (see [host.md](host.md)). When uploads are not configured the
+renderer shows that uploads are unavailable instead of a disabled input.
 
 ### Engine capabilities
 
@@ -186,7 +199,7 @@ state.
 
 Converters never evaluate vendor JavaScript. Any JavaScript found in a source
 definition (GOSS handlers, validation/default/button/init scripts, Power Pages
-startup/custom scripts and sidecars, AchieveForms button `action` scripts) is
+startup/custom scripts and sidecars, Service Designer button `action` scripts) is
 parsed with the real ECMAScript parser Acorn (`acorn`, through
 `packages/core/src/form/script/ast.ts`) and translated into a serialisable
 **script plan**:
@@ -211,7 +224,7 @@ names in the plan (for example a GOSS `helper.showField("x")` becomes
 `formContext.getAttribute("x").getValue()` becomes `api.getFieldValue("x")`,
 `formContext.data.entity.save()` / `$pages.entityForm.data.entity.save()`
 becomes `api.submit()`, Power Pages `addOnChange`/`addOnSave` registrations
-become field `change` / form `submit` plan triggers, and AchieveForms
+become field `change` / form `submit` plan triggers, and Service Designer
 DOM/jQuery value assignments become `api.setFieldValue(...)` where the field
 can be resolved). Safe value methods such as `.trim()` are represented as
 `method` expressions and evaluated with a fixed whitelist. Plans are stored in
@@ -249,7 +262,7 @@ remain available in metadata for hosts that want to run them directly.
 
 **Implementation warnings.** `collectFormImplementationWarnings(form, { knownFunctions? })`
 from `@crownforms/core` lists every unimplemented formula function and every
-unmapped script snippet. The AchieveForms designer surfaces these as per-node
+unmapped script snippet. The Service Designer UI surfaces these as per-node
 issues in the inspector; hosts can use the same helper for their own warnings UI.
 
 Features outside the mapped subset remain inert metadata rather than executable
@@ -322,18 +335,38 @@ Syntax and semantics:
 - Falsy values: `false`, `null`, `undefined`, `0`, `NaN`, whitespace-only text
   and empty lists.
 - `if(condition, a, b)` is lazy: only the chosen branch is evaluated.
+  `ifError(expression, fallback)` / `try` and `switch(value, case, result, ...,
+  default?)` are lazy too.
+- `-` subtracts two numbers, or returns the millisecond difference when both
+  operands are dates (matching Service Designer date arithmetic). `+` adds numbers
+  or, when either operand is not numeric, joins text.
+- A group/subform container identifier resolves to an object of its populated
+  children (`{}` when every child is blank), so `empty(container)` and
+  `notEmpty(container)` test whether the subform has any content.
+- Functions are case-sensitive and use the exact spelling below.
 
 Built-in functions:
 
 | Group | Functions |
 | --- | --- |
-| Condition / emptiness | `if`, `coalesce`, `empty`, `notEmpty` |
+| Condition / logic / types | `if`, `coalesce` / `default`, `ifError` / `try`, `switch`, `empty`, `notEmpty`, `isBlank`, `isNull`, `isNumber`, `isText`, `isBoolean`, `isArray`, `typeOf`, `between` / `inRange` |
 | Conversion | `text` / `string`, `number`, `boolean` |
-| Text | `upper`, `lower`, `ucfirst`, `trim`, `substr`, `substring`, `replace`, `replaceAll`, `contains`, `startsWith`, `endsWith`, `matches`, `length`, `concat`, `join`, `pad`, `toCamelCase`, `fromCamelCase`, `toUnderScore`, `instr`, `inString`, `inArray`, `entry`, `split`, `array` |
-| Numbers | `add`, `sum` / `total`, `avg`, `min`, `max`, `round`, `floor`, `ceil`, `abs`, `n`, `decimal`, `roundUsingExponent` |
-| Dates and times | `today`, `now`, `formatDate` / `dateFormat`, `timeFormat`, `dateDiff`, `addDays`, `addWeeks`, `addWorkdays`, `addWorkweeks`, `addMonths`, `addYears`, `addHours`, `addMinutes`, `addSeconds`, `addMilliseconds`, `getDay`, `getWeek`, `getMonth`, `getYear`, `dayofweek`, `dayofyear`, `weekofyear`, `dow`, `dayName`, `monthName`, `isLeapYear` |
-| Lists and repeaters | `count`, `sumBy`, `avgBy`, `minBy`, `maxBy`, `countBy`, `joinBy`, `valuesBy` |
+| Text | `upper`, `lower`, `ucfirst`, `trim`, `trimStart`, `trimEnd`, `substr`, `substring`, `left`, `right`, `replace`, `replaceAll`, `replaceFirst`, `contains`, `startsWith`, `endsWith`, `matches`, `regexExtract`, `indexOf`, `lastIndexOf`, `length`, `wordCount`, `concat`, `join`, `pad`, `padStart`, `padEnd`, `toCamelCase`, `fromCamelCase`, `toUnderScore`, `fromUnderScore`, `titleCase`, `normalizeWhitespace`, `instr`, `inString`, `inArray`, `entry`, `split`, `array`, `urlEncode`, `urlDecode`, `base64Encode`, `base64Decode`, `htmlEscape`, `stripHtml`, `slugify` |
+| Numbers | `add`, `sum` / `total`, `avg`, `min`, `max`, `product`, `median`, `mode`, `percentage`, `round`, `floor`, `ceil`, `trunc`, `abs`, `sign`, `clamp`, `pow` / `power`, `sqrt`, `log`, `log10`, `ln`, `exp`, `gcd`, `lcm`, `n`, `decimal`, `roundUsingExponent` |
+| Dates and times | `today`, `now`, `parseDate`, `dateOnly`, `formatDate` / `dateFormat`, `timeFormat`, `dateDiff`, `addDays`, `addWeeks`, `addWorkdays`, `addWorkweeks`, `addMonths`, `addYears`, `addHours`, `addMinutes`, `addSeconds`, `addMilliseconds`, `addBusinessDays`, `startOfDay`, `endOfDay`, `startOfWeek`, `endOfWeek`, `startOfMonth`, `endOfMonth`, `startOfYear`, `endOfYear`, `isBefore`, `isAfter`, `isBetween`, `isWeekend`, `age`, `getDay`, `getWeek`, `getMonth`, `getYear`, `dayofweek`, `dayofyear`, `weekofyear`, `dow`, `dayName`, `monthName`, `isLeapYear` |
+| Lists and repeaters | `count`, `sumBy`, `avgBy`, `minBy`, `maxBy`, `countBy`, `joinBy`, `valuesBy`, `filterBy` / `where`, `mapBy` / `pluck`, `sumWhere`, `countWhere`, `avgWhere`, `minWhere`, `maxWhere`, `sortBy` / `sort`, `distinctBy`, `unique` / `distinct`, `firstWhere`, `someBy`, `everyBy`, `noneBy`, `groupBy`, `slice`, `first`, `last`, `reverse`, `flatten`, `compact` / `removeEmpty`, `join`, `append`, `prepend`, `merge`, `range`, `indexOfValue`, `lastIndexOfValue` |
 | Host-aware | `token(name)`, `variable(name, fallback?)`, `display(field)`, `label(field)` |
+
+Date helpers work in UTC and return `yyyy-MM-dd` (or `yyyy-MM-ddTHH:mm:ss` for
+datetimes). Invalid date inputs return empty text or `0`/`false`; `sqrt` of a
+negative number and logarithms of non-positive numbers return `0`. `pow`,
+`sqrt`, `log`, `median`, `switch`, `ifError`, `addBusinessDays` and the other
+extended helpers above are Crown Expression extensions: they are available in
+Crown-dialect forms and converted common-format expressions, while the
+Service Designer's expression dialect stays limited to the documented
+Service Designer function inventory. Host-specific async services (lookups,
+payments, integrations) remain outside the expression language; see the
+remaining limitations below.
 
 Hosts can inject more functions and tokens through the evaluation context, as
 well as display/label resolvers, variables through `FormApi` and lookup
@@ -348,21 +381,29 @@ The expression editor (`packages/designer/src/expression-editor/ExpressionEditor
 with shared logic split into dialect, parser, highlighting, builder and style modules)
 supports two dialects:
 
-- **AchieveForms** (used in the AchieveForms designer): `{field}` tokens,
-  AchieveForms functions and operators, including its shared `and`/`or`
+- **Service Designer** (used in Service Designer): `{field}` tokens,
+  Service Designer functions and operators, including its shared `and`/`or`
   precedence.
 - **Crown Expression** (available through the expression engine and for
   common-format flows): plain identifiers, `==`/`!=`, `and`/`or`/`not`, lists
   and the Crown functions above.
 
-In both modes it provides syntax highlighting, autocomplete for fields,
-functions and operators, live validation with an error message, a live "currently"
-result when preview values exist, formula help tabs (fields, functions,
-operators, examples) and a visual builder for comparisons, nested AND/OR/NOT
-groups, calculations and function calls. The builder opens with the current
-expression parsed; anything it cannot represent is flagged and left untouched
-unless you apply the builder. In the AchieveForms designer it edits field and
-section display, required, read-only and validation conditions.
+The formula editor is built on CodeMirror 6 with dialect-aware highlighting,
+inline error linting, undo/redo and caret-anchored, context-sensitive
+completion. Completion ranks field/token paths (including nested subform paths
+and `:display`/`:label` modifiers), functions (with their parameters and
+descriptions), operators (including `is not` completed as a two-word operator)
+and literals; accepting a function inserts balanced brackets and moves into the
+first argument. A signature tooltip shows the enclosing call and active
+parameter, and a caret-help bar below the editor explains the field, function,
+operator or literal under the insertion point with the live value where
+available. Live validation shows an error message and a "currently" result when
+preview values exist; formula help tabs list fields, functions, operators and
+examples. The visual builder edits comparisons, nested AND/OR/NOT groups,
+calculations, function calls and, in Crown mode, list literals. It opens with
+the current expression parsed; anything it cannot represent is flagged and left
+untouched unless you apply the builder. In Service Designer it edits
+field and section display, required, read-only and validation conditions.
 
 ## Importing and conversion
 
@@ -370,29 +411,45 @@ All converters return `{ form, sourceFormat, issues }`. Power Pages packages can
 contain several forms and use `convertAllToForm`. `detectFormFormat` detects
 the input shape; ZIP archives are unpacked automatically when relevant.
 
-### AchieveForms
+### Service Designer
 
 `convertToForm(achieveTree)` expands referenced subforms into `group` and
 `repeater` fields, mapping field types, choices, validation, layout hints and
 conditional logic. Lookup-backed choices and `autoLookup` fields receive lookup
-descriptors instead of being dropped. A linear flow is emitted (one form stage
-per section plus a confirmation stage) with message, redirect and integration
+descriptors instead of being dropped, `selectCondition` mappings become target
+visibility conditions, checkbox ticked values and original choice labels are
+preserved, and expression `defaultValue`/`defaultValueText` values become
+evaluated Crown defaults (including `{today}`, `{now}`, `{current_time}`,
+query-string and `#` tokens). A linear flow is emitted (one form stage per
+section plus a confirmation stage) with message, redirect and integration
 actions derived from the submission settings. Subform token paths and
-display/label/query-string tokens are mapped to Crown Expression.
+display/label/query-string tokens are mapped to Crown Expression, including
+per-instance subform aliases and `{Subform} isnt ''` → `notEmpty(Subform)`.
+Complete raw source properties are retained under `extensions.achieve` so
+fields, sections, subforms and form settings can be re-exported losslessly.
 
-AchieveForms expressions are translated semantically: shared `and`/`or`
-precedence, string-coerced equality, `+` → `add`, case-sensitive and
-case-insensitive `contains`, `matches`, division/modulo-by-zero handling,
-membership, `hasvaluelist` and `{field:display}`/`{field:label}`/`{querystring:x}`.
-The complete list of AchieveForms field types, operators, functions and
-properties and how each is handled is in
-[compatibility.md](compatibility.md#achieveforms).
+Service Designer expressions are translated semantically: shared `and`/`or`
+precedence, string-coerced equality including the two-word `is not` operator,
+`+` → `add`, case-sensitive and case-insensitive `contains`, `matches`,
+division/modulo-by-zero handling for numeric and string zero, membership,
+`hasvaluelist`, date-unit postfix expressions (`{today} + 7 days`, workdays,
+months and so on), `not(condition, falseValue, trueValue)`, `datediff`/`timediff`
+unit-first arguments, date/time tokens, `{field:display}`/`{field:label}`/
+`{querystring:x}` and unknown modifiers preserved as host tokens. The complete
+list of Service Designer field types, operators, functions and properties and how
+each is handled is in [compatibility.md](compatibility.md#service-designer-granicus).
 
-`exportToAchieveTree(form)` converts a form back into an AchieveForms
+`exportToAchieveTree(form)` converts a form back into an Service Designer
 `FormTree`, including fields, choices, conditions, validation (regex masks),
-layout, groups/repeaters as generated subforms, subform lookup descriptors and
-submission settings. The exported tree is accepted by the AchieveForms
-`AchieveFormEngine`.
+layout, groups/repeaters as generated subforms, subform lookup descriptors,
+data defaults/calculated formulas, ticked values and submission settings.
+`exportToAchieveTreeWithIssues(form)` returns `{ tree, issues }` (the convenience
+wrapper attaches the issues as a non-enumerable `tree.issues`). Crown-only
+constructs are lowered where Service Designer has an equivalent (`today()`/`now()`,
+`display`/`label`/`token`, date-add helpers, `coalesce`, ternaries, list
+membership arguments) and anything that cannot be represented is reported
+instead of emitting invalid syntax. The exported tree is accepted by the
+Service Designer `AchieveFormEngine`.
 
 ### GOSS iCM
 
@@ -499,7 +556,10 @@ in [compatibility.md](compatibility.md#power-pages).
 
 ## Reverse export
 
-- `exportToAchieveTree(form)` - AchieveForms tree.
+- `exportToAchieveTree(form)` - Service Designer tree (with non-enumerable
+  `tree.issues`); `exportToAchieveTreeWithIssues(form)` returns
+  `{ tree, issues }`. Unsupported Crown-only constructs are reported instead of
+  writing invalid Service Designer syntax.
 - `exportToPowerPages(form, { schema: "classic" | "modern" })` - returns
   `{ files, issues, schema }` with deterministic ids. `classic` writes `adx_*`
   keys for the standard data model; `modern` writes flat unprefixed keys with
@@ -536,7 +596,7 @@ in [compatibility.md](compatibility.md#power-pages).
 
 `pnpm form:build` converts everything under `corpus/` and writes JSON
 examples plus `corpus/converted/manifest.json`. Current totals: **28 forms**
-(17 AchieveForms, 2 GOSS iCM, 4 Jadu XFP, 5 Power Pages), **109 sections**,
+(17 Service Designer, 2 GOSS iCM, 4 Jadu XFP, 5 Power Pages), **109 sections**,
 **3,146 fields** (2,431 input fields), **1,156 Crown Expression formulas**,
 **140 flow stages**, **72 actions**, **0 formula compilation errors** and
 **77 conversion issues**. Every formula compiles and every converted form is
@@ -544,7 +604,7 @@ instantiated, validated and rendered in tests.
 
 Source examples include:
 
-- 17 real public AchieveForms definitions (two live-retrieval samples plus
+- 17 real public Service Designer definitions (two live-retrieval samples plus
   saved definitions);
 - 2 real GOSS iCM XML exports from West Berkshire Council;
 - 4 Jadu packages: 3 real exports from the CC BY-SA 4.0
@@ -560,7 +620,7 @@ Provenance and licences are recorded in `corpus/vendor/sources.json`,
 ## Known limitations and boundaries
 
 - **JavaScript execution:** no vendor JavaScript is ever executed. GOSS, Power
-  Pages and AchieveForms scripts are parsed with Acorn and mapped to
+  Pages and Service Designer scripts are parsed with Acorn and mapped to
   `FormApi` script plans; only the mapped subset runs automatically via the
   plan interpreter. Unmapped statements, arbitrary custom scripts, DOM/timers,
   SDK calls without a common engine operation and complex JavaScript remain
@@ -586,23 +646,60 @@ Provenance and licences are recorded in `corpus/vendor/sources.json`,
   lookup adapter; no external service is called by the runtime.
 - **Actions:** message/redirect/email/webhook/database/integration actions are
   declarative payload data; the host performs them.
-- **Reverse export:** AchieveForms, Power Pages (classic or modern), GOSS XML
+- **Reverse export:** Service Designer, Power Pages (classic or modern), GOSS XML
   and Jadu builder-shape packages/ZIPs are implemented for their documented
   subsets. Some source-specific flow steps, platform integrations and
   non-field metadata do not round-trip and are reported in export issues.
-- **Expression coverage:** the documented AchieveForms date/string/formatting
-  functions, date arithmetic and date-diff units are built into Crown
-  Expression. A few runtime-only helpers (`coords`, `hidden`, `isValid`,
-  `isInvalid`) are still carried by name and require host functions or are
-  reported by the designer's implementation warnings. See the AchieveForms
-  function table in [compatibility.md](compatibility.md#achieveforms).
+- **Expression coverage:** the documented Service Designer operators, date/string/
+  formatting functions, date arithmetic and date-diff units are built into
+  Crown Expression, together with Crown extensions for maths (powers, roots,
+  logarithms, median/mode/product/percentage), text utilities (padding,
+  indexing, extraction, escaping, slugs, base64/URL), date helpers (start/end
+  of periods, business days, comparisons, age) and logic/types (`switch`,
+  `ifError`, `default`, `between`, type checks). The runtime-only Service Designer
+  helpers (`coords`, `hidden`, `valid`, `invalid`, `isValid`, `isInvalid`) are
+  implemented conservatively in the Service Designer engine using host tokens and
+  return neutral values when no derived token is supplied; `valid()`/`invalid()`
+  are validation-context helpers and need host support in common-format forms.
+  See the Service Designer function table in
+  [compatibility.md](compatibility.md#service-designer-granicus).
+- **Expression language boundaries:** expressions are synchronous and
+  side-effect free, so lookups, payments and integrations are not callable from
+  a formula. Date helpers operate in UTC (no IANA timezone conversion).
+  Service Designer array containment coerces values as text while Crown `contains`
+  on lists uses exact typed membership; tests document this difference.
+  List helpers work on scalar lists and arrays of row objects (subform/repeater
+  rows) using dot-separated field paths. Predicate helpers (`filterBy`/`where`,
+  `sumWhere`, `countWhere`, `avgWhere`, `minWhere`, `maxWhere`, `firstWhere`,
+  `someBy`, `everyBy`, `noneBy`) accept either a predicate operator (`==`, `=`,
+  `!=`, `>`, `>=`, `<`, `<=`, `contains`, `icontains`, `matches`, `in`,
+  `notin`, `empty`, `notEmpty`) or an equality value as shorthand; strings are
+  case-sensitive except `icontains`. Projection, sorting, grouping and
+  deduplication helpers (`mapBy`/`pluck`, `sortBy`/`sort`, `distinctBy`,
+  `unique`/`distinct`, `groupBy`) and list utilities (`slice`, `first`, `last`,
+  `reverse`, `flatten`, `compact`/`removeEmpty`, `append`, `prepend`, `merge`,
+  `range`, `indexOfValue`, `lastIndexOfValue`, `join` with optional blank
+  dropping) always return new arrays without mutating their inputs. Lambda or
+  arrow-function syntax (`filter(x => ...)`, arbitrary `map`/`reduce`) remains
+  future work; the `*Where` and `*By` helpers cover the common cases without
+  user-defined functions.
 - **Expressions and calculation warnings:** `FormRenderer`/`FormEngine` evaluate
   Crown Expression formulas; functions outside the built-in set require host
   functions. `collectFormImplementationWarnings(form)` lists every unknown
   function in section/field/stage/route/action expressions and every unmapped
-  vendor script snippet for hosts and tests to surface.
-- **Designer scope:** the embedded designer edits AchieveForms definitions,
-  conditions, choices, lookups and form metadata; common-format multistage flows
-  can be rendered but are not authored in this UI.
+  vendor script snippet for hosts and tests to surface. The Service Designer engine
+  reports invalid display/mandatory/read-only/validation expressions and
+  unknown functions as diagnostics instead of failing silently.
+- **Host-side follow-ups:** preserving custom flow stages/routes/actions when a
+  flow editor or form editor user changes a form's section count is handled by
+  the host publish path, and the runtime evaluation of vendor-derived colon
+  lookup tokens (for example `{photo:value_label}`) remains a host/adapter
+  responsibility even though the tokens round-trip.
+- **Designer scope:** the embedded editor opens on a flow editor for
+  common-format flow stages, routes, conditions and flow actions (Crown
+  Expression), and switches to the Service Designer form editor for sections,
+  fields, conditions, choices, lookups and form metadata. Imported Service
+  Designer process/stage documents, integrations and server-side scripts still
+  require raw definition JSON or source files.
 - **Validation evidence:** automated tests and axe accessibility scans are
   extensive but do not replace a manual accessibility audit before live use.

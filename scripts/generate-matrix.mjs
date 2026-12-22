@@ -15,6 +15,14 @@ const LEVEL_LABEL = {
 };
 
 const escapeCell = (value) => String(value).replaceAll("|", "\\|").replaceAll("\n", " ");
+const VENDOR_LABEL = {
+  achieveforms: "Service Designer",
+  goss: "GOSS iCM",
+  jadu: "Jadu XFP",
+  powerpages: "Power Pages",
+  crownforms: "CrownForms",
+};
+const vendorLabel = (vendor) => VENDOR_LABEL[vendor] ?? vendor;
 const hostOf = (url) => {
   try {
     return new URL(url).hostname;
@@ -31,7 +39,7 @@ const totalByLevel = (entries) => {
 };
 
 const sourceSections = await Promise.all(
-  ["achieveforms", "goss", "jadu", "powerpages"].map((name) =>
+  ["service-designer", "goss", "jadu", "powerpages"].map((name) =>
     fs.readFile(path.join(ROOT, "docs", "sources", `${name}.md`), "utf8"),
   ),
 );
@@ -47,7 +55,7 @@ lines.push(
 );
 lines.push("");
 lines.push(
-  `Generated: **${new Date().toISOString().slice(0, 10)}** · Sample library snapshot: **${manifest.generatedAt.slice(0, 10)}** · ${manifest.totals.rootForms} public AchieveForms forms · ${manifest.totals.subforms} referenced subforms resolved · ${manifest.totals.models} form models · ${manifest.totals.sections} sections · **${formatNumber(manifest.totals.fields)} fields** · ${Object.keys(manifest.totals.byFieldType).length} AchieveForms field types. Converted examples: **${convertedManifest.totals.forms} forms** across AchieveForms, GOSS iCM, Jadu XFP and Power Pages, **${formatNumber(convertedManifest.totals.formulas)} Crown Expression formulas**, **${convertedManifest.totals.formulaErrors} formula errors**.`,
+  `Generated: **${new Date().toISOString().slice(0, 10)}** · Sample library snapshot: **${manifest.generatedAt.slice(0, 10)}** · ${manifest.totals.rootForms} public Service Designer forms · ${manifest.totals.subforms} referenced subforms resolved · ${manifest.totals.models} form models · ${manifest.totals.sections} sections · **${formatNumber(manifest.totals.fields)} fields** · ${Object.keys(manifest.totals.byFieldType).length} Service Designer field types. Converted examples: **${convertedManifest.totals.forms} forms** across Service Designer, GOSS iCM, Jadu XFP and Power Pages, **${formatNumber(convertedManifest.totals.formulas)} Crown Expression formulas**, **${convertedManifest.totals.formulaErrors} formula errors**.`,
 );
 lines.push("");
 lines.push("## How to read this file");
@@ -71,7 +79,7 @@ lines.push(
 lines.push("| **Not converted / out of scope** | Not represented in the common format; a warning is emitted where conversion sees it. |");
 lines.push("");
 lines.push(
-  "Evidence levels: official documentation links are given for each platform. AchieveForms support articles are mostly behind a Granicus customer login; the shipped AchieveForms runtime script and 17 real public definitions are used as additional evidence. Jadu has no public export schema, so real packages from Jadu Library and the public builder are the evidence. Power Pages has full Microsoft Learn documentation; normal `pac` downloads of both data models use the classic `adx_*` YAML shape, while the Git/enhanced-data-model `content` shape is documented separately.",
+  "Evidence levels: official documentation links are given for each platform. Service Designer support articles are mostly behind a Granicus customer login; the shipped Service Designer runtime script and 17 real public definitions are used as additional evidence. Jadu has no public export schema, so real packages from Jadu Library and the public builder are the evidence. Power Pages has full Microsoft Learn documentation; normal `pac` downloads of both data models use the classic `adx_*` YAML shape, while the Git/enhanced-data-model `content` shape is documented separately.",
 );
 lines.push("");
 lines.push("## At a glance");
@@ -79,7 +87,7 @@ lines.push("");
 lines.push("| Source platform | Formats accepted | Handlers/logic | Reverse export | Primary documentation | Sample evidence |");
 lines.push("| --- | --- | --- | --- | --- | --- |");
 lines.push(
-  "| **AchieveForms** (Granicus / Firmstep) | Definition JSON tree with root form + referenced subforms | Expressions, conditions, validation, lookups | Yes — single form tree JSON | Granicus support articles + training PDF + shipped runtime | 17 real public government forms |",
+  "| **Service Designer** (Granicus Service Request Management – UK) | Definition JSON tree with root form + referenced subforms | Expressions, conditions, validation, lookups | Yes — single form tree JSON | Granicus support articles + training PDF + shipped runtime | 17 real public government forms |",
 );
 lines.push(
   "| **GOSS iCM** | XML export embedding JSON form data | Symbolic translation of a JavaScript handler subset; no JavaScript executed | Yes - XML (supported subset) | docs.gossinteractive.com | 2 real GOSS exports from West Berkshire Council |",
@@ -100,10 +108,10 @@ for (const section of sourceSections) {
   lines.push("");
 }
 
-lines.push("## AchieveForms runtime support registry");
+lines.push("## Service Designer runtime support registry");
 lines.push("");
 lines.push(
-  "This registry is the evidence-backed baseline for the AchieveForms runtime used by the default host and the original compatibility matrix. The source-by-source notes above take precedence where they add more detail.",
+  "This registry is the evidence-backed baseline for the Service Designer runtime used by the default host and the original compatibility matrix. The source-by-source notes above take precedence where they add more detail.",
 );
 lines.push("");
 lines.push("### Field types");
@@ -135,7 +143,7 @@ lines.push("## Converted examples and checks");
 lines.push("");
 lines.push(
   `The sample library contains **${convertedManifest.totals.forms} converted forms**: ${Object.entries(convertedManifest.totals.byVendor)
-    .map(([vendor, count]) => `${count} ${vendor}`)
+    .map(([vendor, count]) => `${count} ${vendorLabel(vendor)}`)
     .join(", ")}. Totals: ${convertedManifest.totals.sections} sections, ${formatNumber(convertedManifest.totals.fields)} fields (${formatNumber(convertedManifest.totals.inputFields)} input fields), ${formatNumber(convertedManifest.totals.formulas)} formulas, ${convertedManifest.totals.stages} flow stages, ${convertedManifest.totals.actions} actions, ${convertedManifest.totals.formulaErrors} formula errors and ${convertedManifest.totals.issues} conversion warnings.`,
 );
 lines.push("");
@@ -143,14 +151,14 @@ lines.push("| Converted example | Source platform | Sections | Fields | Formulas
 lines.push("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |");
 for (const entry of convertedManifest.entries) {
   lines.push(
-    `| ${escapeCell(entry.title)} (\`${entry.id}\`) | ${escapeCell(entry.vendor)} | ${entry.sections} | ${entry.fields} | ${entry.formulas} | ${entry.stages ?? "—"} | ${entry.actions ?? "—"} | ${entry.issues.length} |`,
+    `| ${escapeCell(entry.title)} (\`${entry.id}\`) | ${escapeCell(vendorLabel(entry.vendor))} | ${entry.sections} | ${entry.fields} | ${entry.formulas} | ${entry.stages ?? "—"} | ${entry.actions ?? "—"} | ${entry.issues.length} |`,
   );
 }
 lines.push("");
-lines.push("### Public AchieveForms sample library coverage");
+lines.push("### Public Service Designer sample library coverage");
 lines.push("");
 lines.push(
-  "The 17 public AchieveForms definitions in the sample library are checked by `pnpm test:corpus`: every field type and section is instantiated, every conditional expression compiles, every referenced subform resolves, and representative values are fed to every visible field type.",
+  "The 17 public Service Designer definitions in the sample library are checked by `pnpm test:corpus`: every field type and section is instantiated, every conditional expression compiles, every referenced subform resolves, and representative values are fed to every visible field type.",
 );
 lines.push("");
 lines.push("| Sample ID | Form | Source host | Sections | Subforms | Fields | Types |");
@@ -189,13 +197,13 @@ for (const entry of SUPPORT_MATRIX.behaviours.filter((item) => item.level === "o
   lines.push(`- **${entry.name}:** ${entry.notes}`);
 }
 lines.push(
-  "- AchieveForms process/stage definitions beyond a single published form tree are not modelled. A new service in the AchieveForms designer is one self-contained form definition; multi-stage services can be expressed with the common flow format and rendered by the common FormRenderer.",
+  "- Service Designer process/stage definitions beyond a single published form tree are not modelled. A new form in Service Designer is one self-contained form definition; multi-stage services can be expressed with the common flow format and rendered by the common FormRenderer.",
 );
 lines.push(
   "- Source-platform lookups, authentication, payment, case-management and integration services are only available through host adapters; the runtime does not call external services.",
 );
 lines.push(
-  "- Reverse export covers the documented subset for all four platforms: AchieveForms tree, Power Pages (classic and modern) YAML/ZIP, GOSS XML and Jadu builder-shape package/ZIP. Source-only features that a target format cannot represent are reported in export issues or skipped with warnings.",
+  "- Reverse export covers the documented subset for all four platforms: Service Designer tree, Power Pages (classic and modern) YAML/ZIP, GOSS XML and Jadu builder-shape package/ZIP. Source-only features that a target format cannot represent are reported in export issues or skipped with warnings.",
 );
 lines.push(
   "- Power Pages modern YAML export follows the documented enhanced-data-model content shape; it has not been imported into a live Power Pages environment in this repository.",
@@ -221,5 +229,5 @@ await fs.writeFile(
   "utf8",
 );
 console.log(
-  `Wrote docs/compatibility.md and docs/compatibility.json (${manifest.totals.rootForms} AchieveForms forms, ${convertedManifest.totals.forms} converted forms).`,
+  `Wrote docs/compatibility.md and docs/compatibility.json (${manifest.totals.rootForms} Service Designer forms, ${convertedManifest.totals.forms} converted forms).`,
 );

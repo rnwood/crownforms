@@ -1,6 +1,6 @@
 import type { AchieveField, AchieveForm, FormTree } from "../../../achieve/types";
 import type { ConversionIssue } from "../../model/types";
-import { uniqueFieldIdentifier } from "../../model/types";
+import { toFieldIdentifier, uniqueFieldIdentifier } from "../../model/types";
 import { translateAchieveExpression } from "../../expression/achieve-translation";
 
 export function booleanProp(value: unknown, fallback = false): boolean {
@@ -32,6 +32,10 @@ export interface ConvertContext {
   issues: ConversionIssue[];
   path: string[];
   pendingScripts: PendingAchieveScript[];
+  /** Original Achieve token text keyed by flattened/converted identifier. */
+  tokenPaths: Record<string, string>;
+  /** Nested subform token paths (`Parent:child` / `Parent/child`) known in the tree. */
+  knownTokenPaths: Set<string>;
 }
 
 export interface PendingAchieveScript {
@@ -46,6 +50,26 @@ export function issue(ctx: ConvertContext, severity: ConversionIssue["severity"]
   ctx.issues.push({ severity, code, message, path: path ?? ctx.path.join(".") });
 }
 
+/** Record original vendor token text for colon paths and nested subform paths. */
+export function recordAchieveTokenPaths(ctx: ConvertContext, source: unknown): void {
+  if (typeof source !== "string" || source.trim() === "" || !source.includes("{")) return;
+  for (const match of source.matchAll(/\{([^{}]+)\}/g)) {
+    const raw = match[1]?.trim();
+    if (!raw) continue;
+    const colon = raw.indexOf(":");
+    if (colon > 0) {
+      const prefix = raw.slice(0, colon).trim().toLowerCase();
+      const suffix = raw.slice(colon + 1).trim().toLowerCase();
+      if (prefix === "querystring" || prefix === "token") continue;
+      if (suffix === "display" || suffix === "label") continue;
+    }
+    const identifier = toFieldIdentifier(raw);
+    if (identifier && identifier !== raw && !(identifier in ctx.tokenPaths)) {
+      ctx.tokenPaths[identifier] = raw;
+    }
+  }
+}
+
 export function condition(
   source: unknown,
   ctx: ConvertContext,
@@ -53,7 +77,8 @@ export function condition(
   path: string,
 ): string | undefined {
   if (typeof source !== "string" || source.trim() === "") return undefined;
-  const translated = translateAchieveExpressionWithKeys(source, localKeys, path);
+  recordAchieveTokenPaths(ctx, source);
+  const translated = translateAchieveExpressionWithKeys(source, localKeys, path, { knownTokenPaths: ctx.knownTokenPaths });
   if (translated.issues.length) ctx.issues.push(...translated.issues);
   return translated.expression;
 }
@@ -62,14 +87,24 @@ export function condition(
  * AchieveForms tokens are `{dataName}`; nested references use `/` or `:`.
  * Local keys are resolved through the model's assigned converted keys first.
  */
-export function translateAchieveExpressionWithKeys(source: string, localKeys: Map<string, string>, path?: string) {
+export function translateAchieveExpressionWithKeys(
+  source: string,
+  localKeys: Map<string, string>,
+  path?: string,
+  options?: { knownTokenPaths?: Iterable<string> },
+) {
   // Rewrite exact tokens before translating so renamed keys stay resolvable.
   const rewritten = source.replace(/\{([^{}]+)\}/g, (match, raw: string) => {
     const trimmed = raw.trim();
     if (localKeys.has(trimmed)) return `{${localKeys.get(trimmed)}}`;
     return match;
   });
-  return translateAchieveExpression(rewritten, path);
+  const fieldTokens = new Set<string>();
+  for (const [raw, key] of localKeys) {
+    fieldTokens.add(raw);
+    fieldTokens.add(key);
+  }
+  return translateAchieveExpression(rewritten, path, { fieldTokens, knownTokenPaths: options?.knownTokenPaths });
 }
 
 export function fieldRawName(field: AchieveField, index: number): string {

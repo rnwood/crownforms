@@ -23,7 +23,7 @@ export interface ResolvedPublicExample {
 }
 
 export const EXAMPLE_VENDOR_LABELS: Record<string, string> = {
-  achieveforms: "AchieveForms",
+  achieveforms: "Service Designer",
   goss: "GOSS iCM",
   jadu: "Jadu XFP",
   powerpages: "Power Pages",

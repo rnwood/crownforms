@@ -230,7 +230,23 @@ describe("default host admin", () => {
     const listResponse = await call(baseUrl, "/admin/api/forms", {}, cookie);
     expect(listResponse.status).toBe(200);
     const list = (await listResponse.json()) as {
-      forms: Array<{ id: string; title: string; currentVersion: string; versionCount: number; fields: number }>;
+      forms: Array<{
+        id: string;
+        title: string;
+        currentVersion: string;
+        versionCount: number;
+        fields: number;
+        flow: {
+          start: string | null;
+          stageCount: number;
+          formStageCount: number;
+          confirmationStageCount: number;
+          actionCount: number;
+          isMultiStage: boolean;
+          hasBranching: boolean;
+          stages: Array<{ id: string; title: string; type: string; sectionId?: string; actions: Array<{ id?: string; type: string }> }>;
+        };
+      }>;
     };
     expect(list.forms).toHaveLength(1);
     expect(list.forms[0]).toMatchObject({
@@ -239,18 +255,41 @@ describe("default host admin", () => {
       currentVersion: "v1",
       versionCount: 1,
       fields: 7,
+      flow: {
+        start: "step-details",
+        stageCount: 3,
+        formStageCount: 2,
+        confirmationStageCount: 1,
+        actionCount: 1,
+        isMultiStage: true,
+        hasBranching: false,
+      },
     });
+    expect(list.forms[0]!.flow.stages.map((stage) => `${stage.type}:${stage.title}`)).toEqual([
+      "form:Details",
+      "form:Confirm",
+      "confirmation:Done",
+    ]);
+    expect(list.forms[0]!.flow.stages[2]!.actions).toEqual([
+      expect.objectContaining({ id: "notify", type: "email" }),
+    ]);
 
     const detailResponse = await call(baseUrl, "/admin/api/forms/benefits", {}, cookie);
     expect(detailResponse.status).toBe(200);
     const detail = (await detailResponse.json()) as {
       selectedVersion: string;
       definition: { title: string };
-      versions: Array<{ version: string; isCurrent: boolean }>;
+      versions: Array<{ version: string; isCurrent: boolean; flow: { stageCount: number; actionCount: number } }>;
     };
     expect(detail.selectedVersion).toBe("v1");
     expect(detail.definition.title).toBe("Benefits application");
-    expect(detail.versions).toEqual([expect.objectContaining({ version: "v1", isCurrent: true })]);
+    expect(detail.versions).toEqual([
+      expect.objectContaining({
+        version: "v1",
+        isCurrent: true,
+        flow: expect.objectContaining({ stageCount: 3, actionCount: 1 }),
+      }),
+    ]);
 
     const v2Definition = { ...sampleForm(), title: "Benefits application v2" };
     const publish = await call(baseUrl, "/admin/api/forms/publish", {

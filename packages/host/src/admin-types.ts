@@ -1,4 +1,4 @@
-import type { FormDefinition } from "@crownforms/core";
+import type { FormDefinition, FormStageType } from "@crownforms/core";
 import type {
   FormAuthorityOutboxEvent,
   FormAuthoritySessionSummary,
@@ -44,6 +44,50 @@ export interface AdminOverview {
   uptimeSeconds: number;
 }
 
+export interface AdminFlowRouteSummary {
+  id?: string;
+  label?: string;
+  when?: string;
+  next: string;
+}
+
+export interface AdminFlowActionSummary {
+  id?: string;
+  type: string;
+  title?: string;
+  when?: string;
+}
+
+export interface AdminFlowStageSummary {
+  id: string;
+  title: string;
+  type: FormStageType;
+  sectionId?: string;
+  condition?: string;
+  next?: string | null;
+  routes: AdminFlowRouteSummary[];
+  actions: AdminFlowActionSummary[];
+}
+
+/** Summary of a service's flow (`form.flow`), used by admin lists, versions and the Flow tab. */
+export interface AdminFlowSummary {
+  id?: string;
+  name?: string;
+  start: string | null;
+  stageCount: number;
+  formStageCount: number;
+  conditionStageCount: number;
+  redirectStageCount: number;
+  actionStageCount: number;
+  confirmationStageCount: number;
+  routeCount: number;
+  conditionalRouteCount: number;
+  actionCount: number;
+  isMultiStage: boolean;
+  hasBranching: boolean;
+  stages: AdminFlowStageSummary[];
+}
+
 export interface AdminFormVersionSummary {
   version: string;
   hash: string;
@@ -51,8 +95,7 @@ export interface AdminFormVersionSummary {
   isCurrent: boolean;
   sections: number;
   fields: number;
-  stages: number;
-  actions: number;
+  flow: AdminFlowSummary;
 }
 
 export interface AdminFormListItem {
@@ -66,7 +109,7 @@ export interface AdminFormListItem {
   versionCount: number;
   sections: number;
   fields: number;
-  stages: number;
+  flow: AdminFlowSummary;
   anonymousCompletable?: boolean;
   containerId?: string | null;
   containerName?: string;

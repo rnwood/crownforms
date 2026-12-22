@@ -1,7 +1,7 @@
 /**
- * Wire types for Granicus / Firmstep AchieveForms definition documents.
+ * Wire types for Granicus Service Designer definition documents.
  *
- * These intentionally describe the raw documents closely. AchieveForms props are
+ * These intentionally describe the raw documents closely. Service Designer props are
  * loosely typed and vary by field type, so every props object carries an index
  * signature and values are narrowed by the runtime where they are used.
  */

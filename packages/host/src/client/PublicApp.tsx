@@ -3,6 +3,7 @@ import { createFormAuthorityClient } from "@crownforms/core";
 import { GovUkPage, ServerFormRenderer } from "@crownforms/renderer";
 import type { BootstrapConfig } from "./bootstrap";
 import { Link, publicFormHref, useLocation } from "./router";
+import { createUploadsAdapter } from "./upload-client";
 
 export function PublicApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
   const location = useLocation();
@@ -12,6 +13,15 @@ export function PublicApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
   const homeHref = `${bootstrap.basePath}/`;
   const authUser = bootstrap.auth?.user;
   const [client] = useState(() => createFormAuthorityClient({ baseUrl: bootstrap.basePath }));
+  const uploads = useMemo(
+    () =>
+      createUploadsAdapter({
+        baseUrl: bootstrap.basePath,
+        enabled: bootstrap.uploads?.enabled,
+        ...(bootstrap.uploads?.maxBytes !== undefined ? { maxBytes: bootstrap.uploads.maxBytes } : {}),
+      }),
+    [bootstrap.basePath, bootstrap.uploads?.enabled, bootstrap.uploads?.maxBytes],
+  );
 
   useEffect(() => {
     if (!form) return;
@@ -93,6 +103,7 @@ export function PublicApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
       key={form.id}
       client={client}
       formId={form.id}
+      uploads={uploads}
       backHref={homeHref}
       onBackToStart={() => {
         window.location.href = homeHref;

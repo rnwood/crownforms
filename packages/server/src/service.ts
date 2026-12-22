@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import {
   applyAuthoritativeInputs,
   createAuthoritativeSessionRecord,
@@ -8,6 +10,7 @@ import {
   navigateAuthoritativeSession,
   renderAuthoritativeView,
   toPublicFormDefinition,
+  walkFormFields,
   type AuthoritativeConfirmation,
   type AuthoritativeContext,
   type AuthoritativeLookupResponse,
@@ -18,6 +21,8 @@ import {
   type FormAction,
   type FormChoice,
   type FormDefinition,
+  type FormField,
+  type FormFileValue,
   type FormLookupAdapter,
   type FormLookupRequest,
   type FormSubmitPayload,
@@ -71,8 +76,30 @@ export interface FormAuthorityLookupContext extends FormLookupRequest {
   query: Record<string, unknown>;
 }
 
+export interface FormUploadOptions {
+  /** Set false to explicitly disable uploads (the default when uploads is omitted). */
+  enabled?: boolean;
+  /** Directory for uploaded bytes + metadata. Omit for an in-memory store (tests/embedded). */
+  directory?: string;
+  /** Maximum size per uploaded file in bytes (default 10 MiB). */
+  maxBytes?: number;
+  /** Optional allowed content types/extensions (e.g. "application/pdf", "image/*", ".pdf"). */
+  allowedTypes?: string[];
+  /** Optional upload id generator (default UUID). */
+  idGenerator?: () => string;
+}
+
+export type UploadedFileMetadata = FormFileValue;
+
+interface StoredUploadRecord extends UploadedFileMetadata {
+  ownerId: string;
+  createdAt: string;
+}
+
 export interface FormAuthorityServiceOptions {
   store?: FormAuthorityStore;
+  /** File upload storage configuration. Uploads are disabled when omitted or `false`. */
+  uploads?: false | FormUploadOptions;
   /** Server-side lookup data source; never called directly from the browser. */
   lookupAdapter?: (request: FormAuthorityLookupContext) => Promise<FormChoice[]> | FormChoice[];
   /**
@@ -132,6 +159,13 @@ export class FormAuthorityService {
   private readonly options: FormAuthorityServiceOptions;
   private readonly now: () => Date;
   private readonly idGenerator: () => string;
+  private readonly uploadConfig: {
+    maxBytes: number;
+    allowedTypes?: string[];
+    directory?: string;
+    idGenerator: () => string;
+  } | null;
+  private readonly memoryUploads = new Map<string, { record: StoredUploadRecord; data: Uint8Array }>();
 
   constructor(options: FormAuthorityServiceOptions = {}) {
     this.options = options;
@@ -141,6 +175,249 @@ export class FormAuthorityService {
     }
     this.now = options.now ?? (() => new Date());
     this.idGenerator = options.idGenerator ?? (() => crypto.randomUUID());
+    const uploadOptions = options.uploads;
+    if (uploadOptions && uploadOptions.enabled !== false) {
+      const directory = uploadOptions.directory ? path.resolve(uploadOptions.directory) : undefined;
+      if (directory) fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
+      this.uploadConfig = {
+        maxBytes: Math.max(1, Math.floor(uploadOptions.maxBytes ?? 10 * 1024 * 1024)),
+        ...(uploadOptions.allowedTypes?.length
+          ? { allowedTypes: uploadOptions.allowedTypes.map((entry) => entry.trim().toLowerCase()).filter(Boolean) }
+          : {}),
+        ...(directory ? { directory } : {}),
+        idGenerator: uploadOptions.idGenerator ?? (() => crypto.randomUUID()),
+      };
+    } else {
+      this.uploadConfig = null;
+    }
+  }
+
+  /** Whether file uploads are configured for this service. */
+  get uploadsEnabled(): boolean {
+    return this.uploadConfig !== null;
+  }
+
+  get maxUploadBytes(): number {
+    return this.uploadConfig?.maxBytes ?? 10 * 1024 * 1024;
+  }
+
+  get uploadCapabilities(): { enabled: boolean; maxBytes?: number; allowedTypes?: string[] } {
+    if (!this.uploadConfig) return { enabled: false };
+    return {
+      enabled: true,
+      maxBytes: this.uploadConfig.maxBytes,
+      ...(this.uploadConfig.allowedTypes ? { allowedTypes: [...this.uploadConfig.allowedTypes] } : {}),
+    };
+  }
+
+  private requireUploadConfig() {
+    if (!this.uploadConfig) {
+      throw new FormAuthorityError(503, "uploads_disabled", "File uploads are not available in this service.");
+    }
+    return this.uploadConfig;
+  }
+
+  private uploadPaths(id: string): { bytes: string; meta: string } | null {
+    if (!/^[A-Za-z0-9_-]{1,160}$/.test(id)) return null;
+    const directory = this.uploadConfig?.directory;
+    if (!directory) return null;
+    return {
+      bytes: path.join(directory, `${id}.bin`),
+      meta: path.join(directory, `${id}.json`),
+    };
+  }
+
+  private readUploadRecord(id: string): StoredUploadRecord | undefined {
+    if (!/^[A-Za-z0-9_-]{1,160}$/.test(id)) return undefined;
+    if (!this.uploadConfig?.directory) return this.memoryUploads.get(id)?.record;
+    const paths = this.uploadPaths(id);
+    if (!paths || !fs.existsSync(paths.meta)) return undefined;
+    try {
+      const parsed = JSON.parse(fs.readFileSync(paths.meta, "utf8")) as Partial<StoredUploadRecord>;
+      if (typeof parsed.id !== "string" || typeof parsed.ownerId !== "string") return undefined;
+      return {
+        id: parsed.id,
+        ownerId: parsed.ownerId,
+        name: typeof parsed.name === "string" ? parsed.name : "file",
+        size: typeof parsed.size === "number" ? parsed.size : 0,
+        type: typeof parsed.type === "string" ? parsed.type : "",
+        createdAt: typeof parsed.createdAt === "string" ? parsed.createdAt : new Date(0).toISOString(),
+      };
+    } catch {
+      return undefined;
+    }
+  }
+
+  private sanitizeUploadName(raw: string): string {
+    const leaf = String(raw ?? "")
+      .split(/[\\/]/)
+      .pop()!
+      .replace(/[\u0000-\u001f\u007f]/g, "")
+      .trim()
+      .slice(0, 255);
+    return leaf || "file";
+  }
+
+  private sanitizeContentType(raw: string | undefined): string {
+    const value = String(raw ?? "").split(";")[0]!.trim().toLowerCase();
+    return /^[a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9!#$&^_.+*-]*$/.test(value) ? value : "application/octet-stream";
+  }
+
+  private assertAllowedUploadType(type: string, name: string): void {
+    const allowed = this.uploadConfig?.allowedTypes;
+    if (!allowed || allowed.length === 0) return;
+    const lowerName = name.toLowerCase();
+    const matches = allowed.some((entry) => {
+      if (entry.startsWith(".")) return lowerName.endsWith(entry);
+      if (entry.endsWith("/*")) return type.startsWith(entry.slice(0, -1));
+      if (!entry.includes("/")) return lowerName.endsWith(`.${entry}`);
+      return type === entry;
+    });
+    if (!matches) {
+      throw new FormAuthorityError(415, "file_type_not_allowed", "This file type is not allowed.");
+    }
+  }
+
+  /** Store uploaded bytes and return public file metadata (never exposes the storage path). */
+  async storeUpload(principal: Principal, input: { data: Uint8Array | ArrayBuffer; name: string; type?: string }): Promise<UploadedFileMetadata> {
+    const config = this.requireUploadConfig();
+    const data = input.data instanceof Uint8Array ? input.data : new Uint8Array(input.data);
+    if (data.byteLength > config.maxBytes) {
+      throw new FormAuthorityError(413, "upload_too_large", "The file is larger than the maximum allowed size.");
+    }
+    const name = this.sanitizeUploadName(input.name);
+    const type = this.sanitizeContentType(input.type);
+    this.assertAllowedUploadType(type, name);
+    const id = config.idGenerator();
+    if (!/^[A-Za-z0-9_-]{1,160}$/.test(id)) {
+      throw new FormAuthorityError(500, "upload_storage_error", "Could not allocate an upload identifier.");
+    }
+    const record: StoredUploadRecord = {
+      id,
+      ownerId: principal.id,
+      name,
+      size: data.byteLength,
+      type,
+      createdAt: this.now().toISOString(),
+    };
+    if (config.directory) {
+      const paths = this.uploadPaths(id)!;
+      try {
+        fs.writeFileSync(paths.bytes, data, { mode: 0o600 });
+        fs.writeFileSync(paths.meta, JSON.stringify(record), { mode: 0o600 });
+      } catch {
+        try {
+          if (fs.existsSync(paths.bytes)) fs.rmSync(paths.bytes, { force: true });
+          if (fs.existsSync(paths.meta)) fs.rmSync(paths.meta, { force: true });
+        } catch {
+          // Ignore cleanup failures.
+        }
+        throw new FormAuthorityError(500, "upload_storage_error", "Could not store the uploaded file.");
+      }
+    } else {
+      this.memoryUploads.set(id, { record, data: new Uint8Array(data) });
+    }
+    return { id: record.id, name: record.name, size: record.size, type: record.type };
+  }
+
+  /** Fetch uploaded bytes; only the uploading principal may download or delete them. */
+  async getUpload(principal: Principal, id: string): Promise<{ metadata: UploadedFileMetadata; data: Uint8Array }> {
+    const config = this.requireUploadConfig();
+    const record = this.readUploadRecord(id);
+    if (!record) throw new FormAuthorityError(404, "upload_not_found", "The uploaded file was not found.");
+    if (record.ownerId !== principal.id) {
+      throw new FormAuthorityError(403, "forbidden", "You do not have access to this uploaded file.");
+    }
+    let data: Uint8Array;
+    if (config.directory) {
+      const paths = this.uploadPaths(id)!;
+      if (!fs.existsSync(paths.bytes)) throw new FormAuthorityError(404, "upload_not_found", "The uploaded file was not found.");
+      data = new Uint8Array(fs.readFileSync(paths.bytes));
+    } else {
+      const stored = this.memoryUploads.get(id);
+      if (!stored) throw new FormAuthorityError(404, "upload_not_found", "The uploaded file was not found.");
+      data = new Uint8Array(stored.data);
+    }
+    return {
+      metadata: { id: record.id, name: record.name, size: record.size, type: record.type },
+      data,
+    };
+  }
+
+  async deleteUpload(principal: Principal, id: string): Promise<void> {
+    const config = this.requireUploadConfig();
+    const record = this.readUploadRecord(id);
+    if (!record) throw new FormAuthorityError(404, "upload_not_found", "The uploaded file was not found.");
+    if (record.ownerId !== principal.id) {
+      throw new FormAuthorityError(403, "forbidden", "You do not have access to this uploaded file.");
+    }
+    if (config.directory) {
+      const paths = this.uploadPaths(id)!;
+      fs.rmSync(paths.bytes, { force: true });
+      fs.rmSync(paths.meta, { force: true });
+    } else {
+      this.memoryUploads.delete(id);
+    }
+  }
+
+  /** Verify that every referenced upload exists and belongs to the principal. */
+  private validateUploadChanges(
+    definition: FormDefinition,
+    principal: Principal,
+    changes: Record<string, unknown>,
+  ):
+    | { ok: true; changes: Record<string, unknown> }
+    | { ok: false; rejected: Array<{ fieldKey: string; code: string; message: string }> } {
+    const fields = new Map<string, FormField>();
+    for (const section of definition.sections) {
+      walkFormFields(section.fields, (field) => fields.set(field.key, field));
+    }
+    const rejected: Array<{ fieldKey: string; code: string; message: string }> = [];
+    const canonicaliseValue = (fieldKey: string, field: FormField, value: unknown): unknown => {
+      if (field.type === "repeater") {
+        if (!Array.isArray(value)) return value;
+        return value.map((entry) => {
+          if (!entry || typeof entry !== "object" || Array.isArray(entry)) return entry;
+          const next: Record<string, unknown> = { ...(entry as Record<string, unknown>) };
+          for (const [childKey, childValue] of Object.entries(next)) {
+            const child = fields.get(childKey);
+            if (!child) continue;
+            next[childKey] = canonicaliseValue(childKey, child, childValue);
+          }
+          return next;
+        });
+      }
+      if (field.type !== "file") return value;
+      if (!Array.isArray(value)) {
+        rejected.push({ fieldKey, code: "invalid_upload", message: `Invalid file reference for "${fieldKey}".` });
+        return value;
+      }
+      const output: FormFileValue[] = [];
+      for (const item of value) {
+        const id = item && typeof item === "object" && !Array.isArray(item) ? (item as { id?: unknown }).id : undefined;
+        if (typeof id !== "string" || id.trim() === "") {
+          rejected.push({ fieldKey, code: "invalid_upload", message: `Invalid file reference for "${fieldKey}".` });
+          return value;
+        }
+        const record = this.readUploadRecord(id.trim());
+        if (!record) {
+          rejected.push({ fieldKey, code: "invalid_upload", message: `File reference for "${fieldKey}" was not found.` });
+          return value;
+        }
+        if (record.ownerId !== principal.id) {
+          rejected.push({ fieldKey, code: "invalid_upload", message: `File reference for "${fieldKey}" is not owned by you.` });
+          return value;
+        }
+        output.push({ id: record.id, name: record.name, size: record.size, type: record.type });
+      }
+      return output;
+    };
+    const output: Record<string, unknown> = {};
+    for (const [fieldKey, value] of Object.entries(changes)) {
+      const field = fields.get(fieldKey);
+      output[fieldKey] = field ? canonicaliseValue(fieldKey, field, value) : value;
+    }
+    return rejected.length > 0 ? { ok: false, rejected } : { ok: true, changes: output };
   }
 
   private async authorize(
@@ -346,7 +623,17 @@ export class FormAuthorityService {
       throw new FormAuthorityError(400, "invalid_changes", "changes must be an object keyed by field key.");
     }
     const context = await this.contextFor(session, principal, published.definition);
-    const result = applyAuthoritativeInputs(session, published.definition, changes, context, this.now().toISOString());
+    const uploadCheck = this.validateUploadChanges(published.definition, principal, changes);
+    if (!uploadCheck.ok) {
+      throw new FormAuthorityError(
+        422,
+        "input_rejected",
+        "One or more inputs were rejected.",
+        { rejected: uploadCheck.rejected },
+        renderAuthoritativeView(session, published.definition, context),
+      );
+    }
+    const result = applyAuthoritativeInputs(session, published.definition, uploadCheck.changes, context, this.now().toISOString());
     if (result.ok) await this.saveSessionChecked(result.session, session.revision, principal, published);
     return result;
   }

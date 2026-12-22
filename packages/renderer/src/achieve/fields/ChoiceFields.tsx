@@ -2,11 +2,18 @@ import type { ChangeEvent } from "react";
 import type { AchieveFormEngine, ChoiceView, FieldView, RendererMode } from "@crownforms/core";
 import type { ControlProps } from "../types";
 import { OTHER_KEY_SUFFIX, OTHER_VALUE, cx, gdsInputWidth, sourceClass, stringValue } from "../helpers";
+import { fieldAutocomplete } from "../../form/a11y";
 import { FieldError, FieldLabel, FieldMessage, useFieldAria } from "./fieldParts";
 
 /* -------------------------------------------------------------------------- */
 /* Choice helpers                                                             */
 /* -------------------------------------------------------------------------- */
+
+function choiceName(field: FieldView): string {
+  const slash = field.key.lastIndexOf("/");
+  const scopePrefix = slash >= 0 ? field.key.slice(0, slash).replace(/[^A-Za-z0-9_-]+/g, "-") : "";
+  return `${field.dataName}-${scopePrefix || "root"}`;
+}
 
 function withOtherChoice(field: FieldView): { choices: ChoiceView[]; showOther: boolean } {
   const allowOther = field.props.allowOther === true || field.props.allowOther === "true";
@@ -22,10 +29,12 @@ function OtherConditional({
   field,
   engine,
   idPrefix,
+  aria,
 }: {
   field: FieldView;
   engine: AchieveFormEngine;
   idPrefix: string;
+  aria?: string;
 }) {
   const otherKey = `${field.key}${OTHER_KEY_SUFFIX}`;
   const value = stringValue(engine.getValue(otherKey));
@@ -39,10 +48,12 @@ function OtherConditional({
         <input
           className="govuk-input"
           id={inputId}
-          name={`${field.dataName}${OTHER_KEY_SUFFIX}`}
+          name={`${choiceName(field)}${OTHER_KEY_SUFFIX}`}
           type="text"
           value={value}
           readOnly={field.readOnly}
+          aria-describedby={aria}
+          aria-invalid={field.error ? true : undefined}
           onChange={(event) => engine.setValue(otherKey, event.currentTarget.value)}
           onBlur={() => engine.touch(field.key)}
         />
@@ -80,7 +91,7 @@ export function RadioField({ field, engine, mode }: ControlProps) {
   const inline = field.props.displayStyle === "horizontal";
   const legendHidden = field.props.labelPosition === "hideLabel";
   const aria = useFieldAria(field);
-  const name = field.dataName;
+  const name = choiceName(field);
 
   return (
     <div
@@ -112,7 +123,12 @@ export function RadioField({ field, engine, mode }: ControlProps) {
                   type="radio"
                   value={choice.value}
                   checked={checked}
-                  disabled={field.readOnly}
+                  disabled={field.readOnly || (choice as { disabled?: boolean }).disabled === true}
+                  aria-describedby={aria}
+                  aria-invalid={field.error ? true : undefined}
+                  {...(showOther && choice.value === OTHER_VALUE
+                    ? { "aria-controls": `${inputId}-conditional`, "aria-expanded": checked }
+                    : {})}
                   onChange={() => engine.setValue(field.key, choice.value, { touch: true })}
                   onBlur={() => engine.touch(field.key)}
                 />
@@ -120,7 +136,7 @@ export function RadioField({ field, engine, mode }: ControlProps) {
                   {choice.label}
                 </label>
                 {showOther && choice.value === OTHER_VALUE && checked ? (
-                  <OtherConditional field={field} engine={engine} idPrefix={inputId} />
+                  <OtherConditional field={field} engine={engine} idPrefix={inputId} aria={aria} />
                 ) : null}
               </div>
             );
@@ -177,7 +193,12 @@ export function CheckboxField({ field, engine, mode }: ControlProps) {
                   type="checkbox"
                   value={choice.value}
                   checked={checked}
-                  disabled={field.readOnly}
+                  disabled={field.readOnly || (choice as { disabled?: boolean }).disabled === true}
+                  aria-describedby={aria}
+                  aria-invalid={field.error ? true : undefined}
+                  {...(showOther && choice.value === OTHER_VALUE
+                    ? { "aria-controls": `${inputId}-conditional`, "aria-expanded": checked }
+                    : {})}
                   onChange={(event) => toggle(choice.value, event.currentTarget.checked)}
                   onBlur={() => engine.touch(field.key)}
                 />
@@ -185,7 +206,7 @@ export function CheckboxField({ field, engine, mode }: ControlProps) {
                   {choice.label}
                 </label>
                 {showOther && choice.value === OTHER_VALUE && checked ? (
-                  <OtherConditional field={field} engine={engine} idPrefix={inputId} />
+                  <OtherConditional field={field} engine={engine} idPrefix={inputId} aria={aria} />
                 ) : null}
               </div>
             );
@@ -197,7 +218,7 @@ export function CheckboxField({ field, engine, mode }: ControlProps) {
 }
 
 function nameForCheckbox(field: FieldView): string {
-  return field.dataName;
+  return choiceName(field);
 }
 
 function SingleCheckboxField({ field, engine, mode }: ControlProps) {
@@ -227,13 +248,14 @@ function SingleCheckboxField({ field, engine, mode }: ControlProps) {
             <input
               className="govuk-checkboxes__input"
               id={field.domId}
-              name={field.dataName}
+              name={choiceName(field)}
               type="checkbox"
               checked={checked}
               disabled={field.readOnly}
               onChange={(event) => engine.setValue(field.key, event.currentTarget.checked, { touch: true })}
               onBlur={() => engine.touch(field.key)}
               aria-describedby={aria}
+              aria-invalid={field.error ? true : undefined}
             />
             <label className="govuk-label govuk-checkboxes__label" htmlFor={field.domId}>
               {legendHidden ? field.label : (choice?.label ?? field.label)}
@@ -251,7 +273,11 @@ function SingleCheckboxField({ field, engine, mode }: ControlProps) {
 
 export function SelectField({ field, engine, mode }: ControlProps) {
   const multiple = field.props.allowMultiple === true || field.props.allowMultiple === "true";
+  const { choices, showOther } = withOtherChoice(field);
   const selectedValues = Array.isArray(field.value) ? field.value.map(String) : [];
+  const selected = multiple ? selectedValues : stringValue(field.value);
+  const otherSelected = showOther && (multiple ? selectedValues.includes(OTHER_VALUE) : selected === OTHER_VALUE);
+  const otherConditionalId = `${field.domId}-conditional`;
   const widthClass = gdsInputWidth(field.props.width);
   const placeholder = typeof field.props.selectLabel === "string" && field.props.selectLabel.trim() !== ""
     ? field.props.selectLabel
@@ -260,6 +286,12 @@ export function SelectField({ field, engine, mode }: ControlProps) {
   const compatInput = mode === "compatibility" ? sourceClass(field, "inputClass") : "";
   const outer = mode === "compatibility" ? sourceClass(field, "outerClass") : "";
   const showEmpty = !field.props.disableEmptyValue && !multiple;
+  const autoComplete = fieldAutocomplete(field, {
+    key: field.key,
+    name: field.dataName,
+    label: field.label,
+    type: field.type,
+  });
 
   const handleChange = (event: ChangeEvent<HTMLSelectElement>) => {
     if (multiple) {
@@ -288,23 +320,30 @@ export function SelectField({ field, engine, mode }: ControlProps) {
         id={field.domId}
         name={field.dataName}
         multiple={multiple || undefined}
-        value={multiple ? selectedValues : stringValue(field.value)}
+        value={multiple ? selectedValues : selected}
         onChange={handleChange}
         onBlur={() => engine.touch(field.key)}
         disabled={field.readOnly}
         aria-describedby={aria}
         aria-invalid={field.error ? true : undefined}
+        autoComplete={autoComplete}
+        {...(showOther ? { "aria-controls": otherConditionalId, "aria-expanded": otherSelected } : {})}
       >
         {showEmpty ? <option value="">{placeholder}</option> : null}
-        {!showEmpty && !multiple && !field.choices.some((choice) => choice.value === stringValue(field.value)) ? (
+        {!showEmpty && !multiple && !choices.some((choice) => choice.value === selected) ? (
           <option value="">{placeholder}</option>
         ) : null}
-        {field.choices.map((choice, index) => (
-          <option key={choice.value || `option-${index}`} value={choice.value}>
+        {choices.map((choice, index) => (
+          <option
+            key={choice.value || `option-${index}`}
+            value={choice.value}
+            disabled={(choice as { disabled?: boolean }).disabled === true}
+          >
             {choice.label}
           </option>
         ))}
       </select>
+      {otherSelected ? <OtherConditional field={field} engine={engine} idPrefix={field.domId} aria={aria} /> : null}
     </div>
   );
 }

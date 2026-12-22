@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Button,
   Caption1,
@@ -5,10 +6,18 @@ import {
   MessageBar,
   MessageBarBody,
   MessageBarTitle,
+  Switch,
+  Textarea,
 } from "@fluentui/react-components";
-import { AddRegular, DeleteRegular } from "@fluentui/react-icons";
+import {
+  AddRegular,
+  ArrowDownRegular,
+  ArrowUpRegular,
+  DeleteRegular,
+  DocumentAddRegular,
+} from "@fluentui/react-icons";
 import type { AchieveChoice } from "@crownforms/core";
-import { formatValue } from "./helpers";
+import { asBoolean, formatValue, moveChoice, parseBulkChoices, patchChoice } from "./helpers";
 import type { DesignerStyles } from "./styles";
 
 export function ChoiceEditor({
@@ -20,6 +29,23 @@ export function ChoiceEditor({
   styles: DesignerStyles;
   onChange: (next: AchieveChoice[]) => void;
 }) {
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkText, setBulkText] = useState("");
+  const [bulkError, setBulkError] = useState<string | null>(null);
+
+  const applyBulk = (mode: "append" | "replace"): void => {
+    const existingValues = mode === "append" ? choices.map((choice) => String(choice.value ?? "")) : [];
+    const parsed = parseBulkChoices(bulkText, existingValues);
+    if (parsed.length === 0) {
+      setBulkError("Enter at least one choice, one per line.");
+      return;
+    }
+    setBulkError(null);
+    onChange(mode === "append" ? [...choices, ...parsed] : parsed);
+    setBulkOpen(false);
+    setBulkText("");
+  };
+
   return (
     <>
       {choices.length > 0 ? (
@@ -34,29 +60,45 @@ export function ChoiceEditor({
               <Input
                 aria-label={`Choice ${index + 1} label`}
                 value={formatValue(choice.label)}
-                onChange={(_event, data) => {
-                  const next = choices.map((candidate, candidateIndex) =>
-                    candidateIndex === index ? { ...candidate, label: data.value } : candidate,
-                  );
-                  onChange(next);
-                }}
+                onChange={(_event, data) => onChange(patchChoice(choices, index, { label: data.value }))}
               />
               <Input
                 aria-label={`Choice ${index + 1} value`}
                 value={formatValue(choice.value)}
-                onChange={(_event, data) => {
-                  const next = choices.map((candidate, candidateIndex) =>
-                    candidateIndex === index ? { ...candidate, value: data.value } : candidate,
-                  );
-                  onChange(next);
-                }}
+                onChange={(_event, data) => onChange(patchChoice(choices, index, { value: data.value }))}
               />
-              <Button
-                appearance="subtle"
-                icon={<DeleteRegular />}
-                aria-label={`Delete choice ${index + 1}`}
-                onClick={() => onChange(choices.filter((_candidate, candidateIndex) => candidateIndex !== index))}
-              />
+              <div className={styles.choiceActions}>
+                <Switch
+                  label={`Choice ${index + 1} disabled`}
+                  checked={asBoolean(choice.disabled)}
+                  onChange={(_event, data) => onChange(patchChoice(choices, index, { disabled: data.checked }))}
+                />
+                <Button
+                  appearance="subtle"
+                  size="small"
+                  icon={<ArrowUpRegular />}
+                  aria-label={`Move choice ${index + 1} up`}
+                  title="Move up"
+                  disabled={index === 0}
+                  onClick={() => onChange(moveChoice(choices, index, -1))}
+                />
+                <Button
+                  appearance="subtle"
+                  size="small"
+                  icon={<ArrowDownRegular />}
+                  aria-label={`Move choice ${index + 1} down`}
+                  title="Move down"
+                  disabled={index === choices.length - 1}
+                  onClick={() => onChange(moveChoice(choices, index, 1))}
+                />
+                <Button
+                  appearance="subtle"
+                  size="small"
+                  icon={<DeleteRegular />}
+                  aria-label={`Delete choice ${index + 1}`}
+                  onClick={() => onChange(choices.filter((_candidate, candidateIndex) => candidateIndex !== index))}
+                />
+              </div>
             </div>
           ))}
         </div>
@@ -64,12 +106,12 @@ export function ChoiceEditor({
         <MessageBar intent="info">
           <MessageBarBody>
             <MessageBarTitle>No choices yet</MessageBarTitle>
-            Add the first choice, or connect this field to a lookup integration.
+            Add the first choice, paste a list, or connect this field to a lookup integration.
           </MessageBarBody>
         </MessageBar>
       )}
 
-      <div>
+      <div className={styles.switchRow}>
         <Button
           size="small"
           appearance="outline"
@@ -84,7 +126,64 @@ export function ChoiceEditor({
         >
           Add choice
         </Button>
+        <Button
+          size="small"
+          appearance="outline"
+          icon={<DocumentAddRegular />}
+          onClick={() => {
+            setBulkOpen((value) => !value);
+            setBulkError(null);
+          }}
+        >
+          Import choices
+        </Button>
       </div>
+
+      {bulkOpen ? (
+        <div className={styles.choiceBulkArea}>
+          <Caption1>
+            One choice per line. Use <code>label|value</code> or just a label to generate a stored value from it.
+          </Caption1>
+          <Textarea
+            aria-label="Bulk choices"
+            className={styles.advancedArea}
+            style={{ minHeight: 120 }}
+            resize="vertical"
+            placeholder={"Yes|yes\nNo|no\nNot sure"}
+            value={bulkText}
+            onChange={(_event, data) => {
+              setBulkText(data.value);
+              if (bulkError) setBulkError(null);
+            }}
+          />
+          {bulkError ? (
+            <MessageBar intent="error">
+              <MessageBarBody>
+                <MessageBarTitle>Could not import choices</MessageBarTitle>
+                {bulkError}
+              </MessageBarBody>
+            </MessageBar>
+          ) : null}
+          <div className={styles.switchRow}>
+            <Button size="small" appearance="primary" onClick={() => applyBulk("append")}>
+              Add pasted choices
+            </Button>
+            <Button size="small" appearance="outline" onClick={() => applyBulk("replace")}>
+              Replace choices
+            </Button>
+            <Button
+              size="small"
+              appearance="subtle"
+              onClick={() => {
+                setBulkOpen(false);
+                setBulkError(null);
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
+      ) : null}
     </>
   );
 }

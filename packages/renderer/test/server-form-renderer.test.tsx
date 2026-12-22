@@ -102,6 +102,40 @@ describe("ServerFormRenderer", () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
+  it("shows the coordinate hint and input mode for map fallback fields", async () => {
+    const mapDefinition: FormDefinition = {
+      format: "crownforms/form",
+      version: "1.0",
+      id: "map-form",
+      name: "map-form",
+      title: "Map form",
+      sections: [
+        {
+          id: "details",
+          title: "Details",
+          fields: [{ key: "location", type: "map", label: "Location" }],
+        },
+      ],
+      flow: {
+        start: "step-details",
+        stages: [
+          { id: "step-details", title: "Details", type: "form", sectionId: "details", next: "done" },
+          { id: "done", title: "Done", type: "confirmation" },
+        ],
+      },
+    };
+    const { service, client } = createTestStack();
+    await service.publishForm(mapDefinition, { version: "v1" });
+    render(<ServerFormRenderer client={client} formId="map-form" chrome={false} />);
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Details" })).toBeInTheDocument());
+    const input = screen.getByLabelText("Location");
+    expect(input).toHaveAttribute("placeholder", "latitude, longitude");
+    expect(input).toHaveAttribute("inputmode", "text");
+    const hint = screen.getByText("Enter coordinates as latitude, longitude (for example 53.0, -2.0).");
+    expect(hint).toHaveClass("govuk-hint");
+    expect(input.getAttribute("aria-describedby")).toContain(hint.getAttribute("id"));
+  });
+
   it("resumes an existing server session and exposes the public definition without rules", async () => {
     const { service, client } = createTestStack();
     await service.publishForm(definition, { version: "v1" });

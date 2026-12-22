@@ -42,6 +42,11 @@ async function importExample(page: Page, title: string): Promise<void> {
   await expect(page.getByText(new RegExp(`Imported ${escapeRegExp(title)}`))).toBeVisible();
 }
 
+async function openFormEditor(page: Page): Promise<void> {
+  await page.getByRole("tab", { name: "Form editor", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Show structure" })).toBeVisible();
+}
+
 async function openStructure(page: Page): Promise<Locator> {
   const tree = page.getByRole("tree", { name: "Form structure" });
   if ((await tree.count()) === 0) {
@@ -71,21 +76,26 @@ test.describe("CrownForms host admin and design", () => {
     await signIn(page);
   });
 
-  test("shows containers and forms in one tree grid, imports examples through a dialog and passes accessibility checks", async ({
+  test("shows containers and services in one tree grid, imports examples through a dialog and passes accessibility checks", async ({
     page,
   }) => {
     await page.goto("/admin/forms", { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { level: 1, name: "Forms & containers" })).toBeVisible();
-    const grid = page.getByRole("treegrid", { name: "Containers and forms" });
+    await expect(page.getByRole("heading", { level: 1, name: "Services & flows" })).toBeVisible();
+    const grid = page.getByRole("treegrid", { name: "Containers and services" });
     await expect(grid).toBeVisible();
     const sampleRow = grid.getByRole("row").filter({ hasText: "Request a new or replacement bin" }).first();
-    await expect(sampleRow.getByRole("link", { name: "Request a new or replacement bin" })).toBeVisible();
+    await expect(sampleRow.getByRole("link", { name: "Request a new or replacement bin", exact: true })).toBeVisible();
     await expect(sampleRow).toHaveAttribute("aria-level", "1");
+    await expect(sampleRow).toContainText("flow stage");
+    await expect(sampleRow.getByRole("link", { name: "View flow for Request a new or replacement bin" })).toBeVisible();
     await expect(sampleRow.getByRole("img", { name: "Signed-in users can complete" })).toBeVisible();
     await expect(sampleRow.getByRole("img", { name: "Anonymous users can complete" })).toHaveCount(0);
     await expect(sampleRow).not.toContainText("AF-Form-");
     await expect(sampleRow).not.toContainText("sections");
     await expect(page.getByRole("button", { name: "Publish JSON" })).toHaveCount(0);
+    await page.getByLabel("Filter services by flow").selectOption("multi-stage");
+    await expect(grid.getByRole("row").filter({ hasText: "Request a new or replacement bin" }).first()).toBeVisible();
+    await page.getByLabel("Filter services by flow").selectOption("all");
     expect(await seriousViolations(page)).toEqual([]);
 
     // Examples live in a dialog and are not previewed or published until imported.
@@ -96,16 +106,85 @@ test.describe("CrownForms host admin and design", () => {
     await dialog.getByLabel("Filter examples").fill("Blue Badge Application");
     await expect(dialog.getByRole("button", { name: /Blue Badge Application/ }).first()).toBeVisible();
     await dialog.getByRole("tab", { name: "Public URL" }).click();
-    await expect(dialog.getByLabel("Public AchieveForms page URL")).toBeVisible();
+    await expect(dialog.getByLabel("Public Service Designer page URL")).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
     await dialog.getByRole("button", { name: "Cancel" }).click();
     await expect(dialog).toHaveCount(0);
 
     await importExample(page, "Housing disrepair enquiry");
+    await openFormEditor(page);
     await page.getByRole("button", { name: "Show structure" }).click();
     await expect(page.getByRole("tree", { name: "Form structure" })).toBeVisible();
     await expect(page.getByRole("dialog", { name: "Form structure panel" })).toBeVisible();
     await page.getByRole("button", { name: "Close structure" }).click();
+    expect(await seriousViolations(page)).toEqual([]);
+  });
+
+  test("opens the flow editor first, navigates to the form editor from a step, and publishes flow edits", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/admin/forms", { waitUntil: "networkidle" });
+    const grid = page.getByRole("treegrid", { name: "Containers and services" });
+    const row = grid.getByRole("row").filter({ hasText: "Request a new or replacement bin" }).first();
+    await expect(row).toContainText("flow stage");
+    await expect(row.getByRole("link", { name: "View flow for Request a new or replacement bin" })).toBeVisible();
+    await row.getByRole("link", { name: "Request a new or replacement bin", exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/designer\?form=/);
+    const formId = new URL(page.url()).searchParams.get("form")!;
+
+    await expect(page.getByRole("tab", { name: "Flow", exact: true })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("heading", { level: 2, name: "Flow editor" })).toBeVisible();
+    const flowRegion = page.getByRole("region", { name: "Flow editor" });
+    await expect(flowRegion.getByTestId("flow-canvas")).toBeVisible();
+    const firstStep = flowRegion.getByRole("group", { name: /^Flow step 1:/ });
+    await expect(firstStep.getByRole("button", { name: /^Edit form for / })).toBeVisible();
+    await expect(firstStep.getByRole("button", { name: /^Edit step / })).toBeVisible();
+    await expect(firstStep.getByRole("button", { name: /^Add route after / })).toBeVisible();
+    await expect(firstStep.getByRole("button", { name: /^Add action to / })).toBeVisible();
+    expect(await seriousViolations(page)).toEqual([]);
+
+    // Edit form navigates from the flow step into the form editor, with a way back.
+    await firstStep.getByRole("button", { name: /^Edit form for / }).click();
+    await expect(page.getByRole("tab", { name: "Form editor", exact: true })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText(/Editing form for flow step:/)).toBeVisible();
+    await expect(page.getByTestId("live-preview")).toBeVisible();
+    await page.getByRole("button", { name: "Back to flow" }).click();
+    await expect(page.getByRole("tab", { name: "Flow", exact: true })).toHaveAttribute("aria-selected", "true");
+
+    // Add and edit a flow stage directly on the flow editor.
+    await flowRegion.getByRole("button", { name: "Add condition stage" }).click();
+    const inspector = page.getByRole("complementary", { name: "Flow inspector" });
+    await expect(inspector.getByRole("heading", { level: 2, name: "Condition" })).toBeVisible();
+    await inspector.getByLabel("Step title").fill("Eligibility check");
+    const stepCondition = inspector.getByRole("textbox", { name: "Step condition" });
+    await stepCondition.click();
+    await stepCondition.fill("true");
+    await expect(inspector.getByText("Valid expression")).toBeVisible();
+
+    await inspector.getByRole("button", { name: "Add route", exact: true }).click();
+    await expect(inspector.getByRole("group", { name: "Route 1" })).toBeVisible();
+    await inspector.getByRole("button", { name: "Add action", exact: true }).click();
+    const actionCard = inspector.getByRole("group", { name: "Flow action 1" });
+    await actionCard.getByLabel("Flow action 1 title").fill("Notify eligibility team");
+    await actionCard.getByLabel("Flow action 1 type").selectOption("email");
+    await actionCard.getByLabel("Flow action 1 recipient").fill("team@example.gov.uk");
+    const conditionStep = page.getByRole("group", { name: "Flow step 2: Eligibility check" });
+    await expect(conditionStep).toContainText("email");
+    expect(await seriousViolations(page)).toEqual([]);
+
+    // Publish the flow draft and confirm it is shown on the service Flow tab.
+    await page.getByRole("tab", { name: "Form details" }).click();
+    await page.getByLabel("New version label (optional)").fill("flow-edit");
+    await page.getByRole("button", { name: "Publish new version" }).click();
+    await expect(page).toHaveURL(new RegExp(`/admin/designer\\?form=${escapeRegExp(formId)}&published=flow-edit`));
+    await expect(page.getByText("Version flow-edit was published.")).toBeVisible();
+    await page.goto(`/admin/forms/${encodeURIComponent(formId)}?tab=flow`, { waitUntil: "networkidle" });
+    await expect(page.getByRole("tab", { name: /^Flow \(/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("heading", { level: 3, name: "Flow stages" })).toBeVisible();
+    const stages = page.getByRole("list", { name: "Flow stages" });
+    await expect(stages).toContainText("Eligibility check");
+    await expect(stages).toContainText("Notify eligibility team");
     expect(await seriousViolations(page)).toEqual([]);
   });
 
@@ -124,7 +203,7 @@ test.describe("CrownForms host admin and design", () => {
     const expandBoxCollapsed = await expandButton.boundingBox();
     expect(logoBox?.y ?? 999).toBeLessThan(expandBoxCollapsed?.y ?? 0);
     await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
-    const railLink = sidebar.getByRole("link", { name: "Forms & containers", exact: true });
+    const railLink = sidebar.getByRole("link", { name: "Services & flows", exact: true });
     await expect(railLink).toBeVisible();
     const railBox = await railLink.boundingBox();
     expect(railBox?.width ?? 999).toBeLessThan(80);
@@ -135,7 +214,7 @@ test.describe("CrownForms host admin and design", () => {
     await expect(page.locator(".cf-admin-shell")).not.toHaveClass(/cf-admin-shell--collapsed/);
     await expect(sidebar.getByRole("link", { name: "CrownForms admin overview" })).toBeVisible();
     await expect(sidebar.getByRole("button", { name: "Sign out" })).toBeVisible();
-    const expandedLink = sidebar.getByRole("link", { name: "Forms & containers", exact: true });
+    const expandedLink = sidebar.getByRole("link", { name: "Services & flows", exact: true });
     await expect
       .poll(async () => (await expandedLink.boundingBox())?.width ?? 0)
       .toBeGreaterThan(120);
@@ -236,9 +315,9 @@ test.describe("CrownForms host admin and design", () => {
       await new Promise<void>((resolve) => parentServer.close(() => resolve()));
     }
 
-    // Admin tree grid shows Embed instructions for each form.
+    // Admin tree grid shows Embed instructions for each service.
     await page.goto("/admin/forms", { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { level: 1, name: "Forms & containers" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Services & flows" })).toBeVisible();
     const row = page.getByRole("row").filter({ hasText: "Request a new or replacement bin" }).first();
     await row.getByRole("button", { name: /^Actions for / }).click();
     await page.getByRole("menuitem", { name: "Embed" }).click();
@@ -252,7 +331,7 @@ test.describe("CrownForms host admin and design", () => {
     await expect(dialog).toHaveCount(0);
   });
 
-  test("opens the designer by default and switches versions, embeds and moves forms from the tree grid", async ({ page }) => {
+  test("opens the flow editor by default and switches versions, embeds and moves services from the tree grid", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
 
     // Importing an example creates an unpublished form in the designer.
@@ -281,7 +360,7 @@ test.describe("CrownForms host admin and design", () => {
     await expect(versionHistory).toContainText("v1");
     const v1Row = versionHistory.getByRole("row").filter({ hasText: "v1" }).first();
     await v1Row.getByRole("button", { name: "Actions for version v1" }).click();
-    await page.getByRole("menuitem", { name: "Open in designer" }).click();
+    await page.getByRole("menuitem", { name: "Open in flow editor" }).click();
     await expect(page).toHaveURL(new RegExp(`/admin/designer\\?form=${newFormId}&version=v1`));
     await page.getByRole("tab", { name: "Form details" }).click();
     await expect(page.getByText("Editing v1 (older)")).toBeVisible();
@@ -292,11 +371,11 @@ test.describe("CrownForms host admin and design", () => {
     await page.getByRole("menuitem", { name: "Make current" }).click();
     await expect(page.getByText("Version v1 is now the current version for new sessions.")).toBeVisible();
 
-    // The combined tree grid opens the designer by default and has its own actions.
+    // The combined tree grid opens the flow editor by default and has its own actions.
     await page.goto("/admin/forms", { waitUntil: "networkidle" });
-    const grid = page.getByRole("treegrid", { name: "Containers and forms" });
+    const grid = page.getByRole("treegrid", { name: "Containers and services" });
     const importedRow = grid.getByRole("row").filter({ hasText: importedTitle }).first();
-    await expect(importedRow.getByRole("link", { name: importedTitle })).toBeVisible();
+    await expect(importedRow.getByRole("link", { name: importedTitle, exact: true })).toBeVisible();
     await importedRow.getByRole("button", { name: /^Actions for / }).click();
     await page.getByRole("menuitem", { name: "Versions" }).click();
     const gridVersionsDialog = page.getByRole("dialog");
@@ -349,8 +428,9 @@ test.describe("CrownForms host admin and design", () => {
     // Grid actions also open the designer and its access dialog.
     await page.goto("/admin/forms", { waitUntil: "networkidle" });
     const targetRow = page.getByRole("row").filter({ hasText: "Request a new or replacement bin" }).first();
-    await targetRow.getByRole("gridcell").nth(1).click();
+    await targetRow.getByRole("link", { name: "Request a new or replacement bin", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/designer\?form=/);
+    await expect(page.getByRole("tab", { name: "Flow", exact: true })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("tab", { name: "Access & settings" })).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
 
@@ -368,6 +448,7 @@ test.describe("CrownForms host admin and design", () => {
   test("edits an existing form with highlighted formulas, autocomplete and a visual expression builder", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await importExample(page, "Housing disrepair enquiry");
+    await openFormEditor(page);
 
     // The structure overlay exposes sections, fields and subform children.
     const structure = await openStructure(page);
@@ -419,7 +500,9 @@ test.describe("CrownForms host admin and design", () => {
 
     // Formula editor in the dialog: highlighted syntax, validation, live preview.
     const formula = conditionDialog.getByRole("textbox", { name: "Display condition formula", exact: true });
-    await expect(formula).toHaveValue('{contact} is \'yes\'');
+    const suggestionList = conditionDialog.getByRole("listbox", { name: "Completions" });
+    const contextHelp = conditionDialog.getByTestId("expression-context-help");
+    await expect(formula).toHaveText('{contact} is \'yes\'');
     await expect(conditionDialog.locator(".expr-token").first()).toHaveText("{contact}");
     await expect(conditionDialog.locator(".expr-keyword").first()).toHaveText("is");
     await expect(conditionDialog.locator(".expr-string").first()).toHaveText("'yes'");
@@ -428,19 +511,54 @@ test.describe("CrownForms host admin and design", () => {
 
     // Context-aware token autocomplete ranks path matches and inserts with Enter.
     await formula.click();
-    await formula.fill("{con");
-    const suggestionList = page.getByRole("listbox", { name: "Display condition suggestions" });
+    await formula.press("Control+a");
+    await formula.pressSequentially("{con");
     await expect(suggestionList).toBeVisible();
     await expect(suggestionList.getByRole("option").first()).toContainText("{contact}");
     await page.keyboard.press("Enter");
-    await expect(formula).toHaveValue("{contact}");
+    await expect(formula).toHaveText("{contact}");
     await page.keyboard.type(" is 'yes'");
-    await expect(formula).toHaveValue("{contact} is 'yes'");
+    await expect(formula).toHaveText("{contact} is 'yes'");
 
-    // Function autocomplete outside braces after an operator.
-    await formula.fill("{contact} is 'yes' a");
+    // Operator autocomplete after a completed value.
+    await formula.press("Control+a");
+    await formula.pressSequentially("{contact} is 'yes' a");
     await expect(suggestionList.getByRole("option").first()).toContainText("and");
     await page.keyboard.press("Escape");
+    await expect(suggestionList).toHaveCount(0);
+
+    // Function autocomplete shows the parameter list, inserts balanced
+    // brackets and continues straight into the first argument.
+    await formula.press("Control+a");
+    await formula.pressSequentially("{contact} is 'yes' and coun");
+    await expect(suggestionList.getByRole("option").first()).toContainText("count(");
+    await expect(suggestionList.getByRole("option").first()).toContainText("(value)");
+    const completionInfo = conditionDialog.locator(".cm-completionInfo");
+    await expect(completionInfo).toContainText("count(value)");
+    await expect(completionInfo).toContainText("Counts items");
+    await expect(completionInfo).toContainText("value");
+    await page.keyboard.press("Enter");
+    await expect(formula).toHaveText("{contact} is 'yes' and count()");
+    await expect(contextHelp).toContainText("count(value)");
+    await expect(contextHelp).toContainText("Argument 1 of 1");
+    await expect(suggestionList).toBeVisible();
+    await page.keyboard.type("{contact");
+    await expect(suggestionList.getByRole("option").first()).toContainText("{contact}");
+    await page.keyboard.press("Enter");
+    await expect(formula).toHaveText("{contact} is 'yes' and count({contact})");
+
+    // Moving the insertion point explains the field under the caret.
+    await formula.press("Home");
+    for (let index = 0; index < 4; index += 1) await page.keyboard.press("ArrowRight");
+    await expect(contextHelp).toContainText("{contact}");
+    await expect(contextHelp).toContainText(/Have you contacted you landlord\?/);
+
+    // Moving onto the function name shows its signature and parameters.
+    await formula.press("Home");
+    for (let index = 0; index < 25; index += 1) await page.keyboard.press("ArrowRight");
+    await expect(contextHelp).toContainText("count(value)");
+    await expect(contextHelp).toContainText("Signature");
+
     await formula.fill("{contact} is 'yes'");
 
     // Integrated formula help inserts tokens and functions at the caret.
@@ -511,7 +629,7 @@ test.describe("CrownForms host admin and design", () => {
     await expect(dialog.getByLabel("Generated expression")).toHaveValue(generated);
     // Switching back to formula mode keeps the builder's generated expression on the same draft.
     await conditionDialog.getByRole("tab", { name: "Formula editor" }).click();
-    await expect(formula).toHaveValue(generated);
+    await expect(formula).toHaveText(generated);
     await expect(conditionDialog.getByText("Valid expression")).toBeVisible();
     await expect(conditionDialog.locator(".expr-function").first()).toHaveText("count");
     await expect(conditionDialog.locator(".expr-function").nth(1)).toHaveText("startsWith");
@@ -554,6 +672,7 @@ test.describe("CrownForms host admin and design", () => {
   test("inspects the current preview form instance inside the designer preview panel", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await importExample(page, "Housing disrepair enquiry");
+    await openFormEditor(page);
     const preview = page.getByTestId("live-preview");
     await expect(preview).toBeVisible();
 
@@ -631,7 +750,7 @@ test.describe("CrownForms host admin and design", () => {
     await page.getByRole("tab", { name: "Form details" }).click();
     await page.getByLabel("Form / service name").fill("Blue badge renewal");
     await page.getByLabel("Description").fill("Order a replacement parking badge");
-    await page.getByRole("tab", { name: "Designer" }).click();
+    await page.getByRole("tab", { name: "Form editor", exact: true }).click();
 
     await selectInStructure(page, "", "Your name");
 
@@ -678,6 +797,7 @@ test.describe("CrownForms host admin and design", () => {
   test("moves sections in the designer and updates their order", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await importExample(page, "Housing disrepair enquiry");
+    await openFormEditor(page);
     await selectInStructure(page, "", "Enquiry details");
 
     const sectionName = page.getByLabel("Section name");
@@ -699,7 +819,7 @@ test.describe("CrownForms host admin and design", () => {
   test("works on a narrow mobile viewport without horizontal overflow", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/admin/forms", { waitUntil: "networkidle" });
-    await expect(page.getByRole("heading", { level: 1, name: "Forms & containers" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Services & flows" })).toBeVisible();
     const overflow = await page.evaluate(() => {
       const doc = document.documentElement;
       return doc.scrollWidth - doc.clientWidth;
@@ -707,13 +827,13 @@ test.describe("CrownForms host admin and design", () => {
     expect(overflow).toBeLessThanOrEqual(1);
   });
 
-  test("loads a live public AchieveForms definition into the designer from the import dialog", async ({ page }) => {
+  test("loads a live public Service Designer definition into the designer from the import dialog", async ({ page }) => {
     test.skip(!!process.env.CI, "Live public network retrieval is opt-in outside CI.");
     const liveUrl =
       "https://form.education.gov.uk/en/AchieveForms/?form_uri=sandbox-publish://AF-Process-9904102b-8833-4c1b-a77a-19c528d9f473/AF-Stage-4b8c5a2a-a2a6-42eb-b542-a07cc50bed83/definition.json&redirectlink=%2Fen&cancelRedirectLink=%2Fen&consentMessage=yes";
     const dialog = await openImportDialog(page);
     await dialog.getByRole("tab", { name: "Public URL" }).click();
-    await dialog.getByLabel("Public AchieveForms page URL").fill(liveUrl);
+    await dialog.getByLabel("Public Service Designer page URL").fill(liveUrl);
     await dialog.getByRole("button", { name: "Fetch and import" }).click();
     await expect(page).toHaveURL(/\/admin\/designer\?import=1$/, { timeout: 30_000 });
     await expect(page.getByRole("heading", { level: 1, name: /Accessibility statement for Achieve forms - form designer/ })).toBeVisible({

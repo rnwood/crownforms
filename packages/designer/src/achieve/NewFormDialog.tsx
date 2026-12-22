@@ -54,7 +54,7 @@ export function NewFormDialog({
               />
             </Field>
             <Caption1>
-              CrownForms creates a new AchieveForms definition with generated ids, a first section and a sample text
+              CrownForms creates a new Service Designer definition with generated ids, a first section and a sample text
               question. It is saved as a local draft immediately.
             </Caption1>
           </DialogContent>

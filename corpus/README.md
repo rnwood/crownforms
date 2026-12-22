@@ -2,9 +2,9 @@
 
 This directory holds the real public form definitions and converted examples used for compatibility testing.
 
-## Public AchieveForms forms
+## Public Service Designer forms
 
-`forms/` contains **17 complete public AchieveForms definition trees** retrieved on **22 December 2026**:
+`forms/` contains **17 complete public Service Designer definition trees** retrieved on **22 December 2026**:
 
 - **64 referenced subforms** (81 form models when root forms and referenced subforms are counted separately)
 - **148 sections**, **2,385 fields**, **19 distinct field types** and **1,033 conditional expressions**
@@ -40,11 +40,11 @@ The directory also holds definitions from other platforms (details and provenanc
 
 ### Converted examples
 
-`converted/` contains generated common-format JSON for all **28 forms** (17 AchieveForms, 2 GOSS, 4 Jadu, 5 Power Pages) and `converted/manifest.json` with field/formula/flow/action counts, warnings and SHA-256 hashes. Totals: 109 sections, 3,146 fields, 1,156 Crown Expression formulas, 140 flow stages, 72 actions, 77 conversion warnings, 0 formula compilation errors. Regenerate with `pnpm form:build`. Mapping details and limitations are in [`../docs/form-format.md`](../docs/form-format.md) and [`../docs/compatibility.md`](../docs/compatibility.md).
+`converted/` contains generated common-format JSON for all **28 forms** (17 Service Designer, 2 GOSS, 4 Jadu, 5 Power Pages) and `converted/manifest.json` with field/formula/flow/action counts, warnings and SHA-256 hashes. Totals: 109 sections, 3,146 fields, 1,156 Crown Expression formulas, 140 flow stages, 72 actions, 77 conversion warnings, 0 formula compilation errors. Regenerate with `pnpm form:build`. Mapping details and limitations are in [`../docs/form-format.md`](../docs/form-format.md) and [`../docs/compatibility.md`](../docs/compatibility.md).
 
 Source definitions are kept in their original formats; convert on load with `convertToForm` / `convertAllToForm` from `@crownforms/core`.
 
-## AchieveForms forms
+## Service Designer forms
 
 | Sample ID | Form | Source host | Referenced subforms | Fields |
 | --- | --- | --- | ---: | ---: |
@@ -70,6 +70,6 @@ The full source URL for each form is in `manifest.json` and `sources.json`.
 
 ## Provenance and licensing
 
-The AchieveForms definitions were publicly published by the named organisations for public use. They are included as test inputs with attribution so compatibility results are reproducible. They are **not** covered by any licence that may apply to the CrownForms codebase, and the repository's licensing position does not grant rights in third-party definitions. If a source organisation asks for a form to be removed, delete its `forms/<id>.tree.json`, remove its entry from `sources.json`, and regenerate the manifest and matrix.
+The Service Designer definitions were publicly published by the named organisations for public use. They are included as test inputs with attribution so compatibility results are reproducible. They are **not** covered by any licence that may apply to the CrownForms codebase, and the repository's licensing position does not grant rights in third-party definitions. If a source organisation asks for a form to be removed, delete its `forms/<id>.tree.json`, remove its entry from `sources.json`, and regenerate the manifest and matrix.
 
 Diagnostic baseline at capture: 12 malformed vendor default-value expressions (stray parentheses or a stray `days`/`workdays` suffix) are reported as non-fatal diagnostics and degrade to literal text. All 1,033 conditional expressions compile.

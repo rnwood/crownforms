@@ -5,10 +5,21 @@ import type {
   FormEngine,
   FormEngineOptions,
   FormField,
+  FormFileValue,
   FormSubmitPayload,
   ScriptProvider,
 } from "@crownforms/core";
 import type { GovUkPageProps } from "../layout/GovUkPage";
+
+/** Host-supplied upload adapter used by the library `FormRenderer`. */
+export interface FormUploadsAdapter {
+  /** Set false to display the unavailable hint instead of the control. */
+  enabled?: boolean;
+  /** Optional client-side size limit in bytes (server limits always apply too). */
+  maxBytes?: number;
+  upload(file: File): Promise<FormFileValue>;
+  remove?(file: FormFileValue): Promise<void> | void;
+}
 
 export interface FormSubmitContext {
   payload: FormSubmitPayload;
@@ -54,6 +65,10 @@ export interface FormRendererProps {
   autoRunScripts?: boolean;
   /** Opt-in implementations for exotic platform calls exposed as provider calls in plans. */
   scriptProviders?: Record<string, ScriptProvider>;
+  /** Upload endpoint adapter enabling `file` fields. */
+  uploads?: FormUploadsAdapter | null;
+  /** Alias for `uploads`. */
+  uploadAdapter?: FormUploadsAdapter | null;
 }
 
 /** DOM root carrying the bound `formApi` property. */

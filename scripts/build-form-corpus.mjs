@@ -1,5 +1,5 @@
 // Build form-format snapshots and a manifest from the checked-in vendor and
-// AchieveForms fixtures. Requires packages/core/dist (run the core build first).
+// Service Designer fixtures. Requires packages/core/dist (run the core build first).
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -88,7 +88,7 @@ function main() {
   const vendorSourceFor = (predicate) => vendorSources.sources.find(predicate);
   const achieveSources = achieveManifest.forms ?? [];
 
-  // AchieveForms corpus
+  // Service Designer corpus
   for (const file of fs.readdirSync(path.join(CORPUS, "forms")).filter((name) => name.endsWith(".tree.json")).sort()) {
     const rawPath = path.join(CORPUS, "forms", file);
     const buffer = fs.readFileSync(rawPath);

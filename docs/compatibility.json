@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T19:29:11.533Z",
+  "generatedAt": "2026-12-22T22:34:44.050Z",
   "corpusGeneratedAt": "2026-12-22T06:31:09.500Z",
   "convertedManifestGeneratedAt": "2026-12-22T11:50:18.988Z",
   "totals": {
@@ -167,21 +167,21 @@
     "behaviours": [
       {
         "id": "expressions",
-        "name": "AchieveForms expressions",
+        "name": "Service Designer expressions",
         "level": "supported",
-        "notes": "Tokenizer, parser and evaluator for tokens, and/or/not, comparisons, contains/icontains, matches, arithmetic and common functions. and/or share AchieveForms precedence."
+        "notes": "Tokenizer, parser and evaluator for tokens, and/or/not, comparisons including is not, contains/icontains, matches, in/notin/instring/inarray, arithmetic including date subtraction, date-unit postfix expressions, date/time tokens and all 67 documented Service Designer functions. and/or share Service Designer precedence; invalid conditions emit diagnostics instead of silent fallbacks."
       },
       {
         "id": "conditions",
         "name": "Conditional visibility, required, read-only and validation",
         "level": "supported",
-        "notes": "Evaluated reactively for fields and sections, including repeatable subform scopes."
+        "notes": "Evaluated reactively for fields and sections, including repeatable subform scopes and selectCondition-derived visibility."
       },
       {
         "id": "defaults",
         "name": "Default values and token substitution",
         "level": "supported",
-        "notes": "Literal defaults, expressions, {today}, {querystring:...} and host tokens; malformed vendor expressions degrade to literal text."
+        "notes": "Literal defaults, translated expression defaults/calculations recomputed when dependencies change, {today}/{now}, {querystring:...}, {#name} and host tokens; malformed vendor expressions degrade to literal text with diagnostics."
       },
       {
         "id": "validation",
@@ -211,7 +211,7 @@
         "id": "submission",
         "name": "Submission transport",
         "level": "adapter-required",
-        "notes": "The host receives an AchieveForms-shaped submission envelope. No data is sent anywhere unless the host supplies a submit handler."
+        "notes": "The host receives a Service Designer-shaped submission envelope. No data is sent anywhere unless the host supplies a submit handler."
       },
       {
         "id": "source-layout",

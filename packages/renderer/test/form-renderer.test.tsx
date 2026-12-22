@@ -212,6 +212,82 @@ describe("FormRenderer", () => {
     });
   });
 
+  it("keeps hidden labels accessible and scopes repeater radio/checkbox names", async () => {
+    const user = userEvent.setup();
+    const form: FormDefinition = {
+      format: "crownforms/form",
+      version: "1.0",
+      id: "hidden-label-repeater-test",
+      name: "Hidden label repeater test",
+      sections: [
+        {
+          id: "details",
+          title: "Your details",
+          fields: [
+            {
+              key: "secret",
+              type: "text",
+              label: "Secret label",
+              layout: { labelPosition: "hidden" },
+            },
+            {
+              key: "secret_select",
+              type: "select",
+              label: "Secret select",
+              layout: { labelPosition: "hidden" },
+              options: [{ value: "a", label: "A" }],
+            },
+            {
+              key: "items",
+              type: "repeater",
+              label: "Items",
+              minItems: 0,
+              addLabel: "Add item",
+              children: [
+                {
+                  key: "choice",
+                  type: "radio",
+                  label: "Choice",
+                  options: [
+                    { value: "a", label: "Alpha" },
+                    { value: "b", label: "Beta" },
+                  ],
+                },
+                {
+                  key: "flags",
+                  type: "checkboxes",
+                  label: "Flags",
+                  options: [
+                    { value: "1", label: "One" },
+                    { value: "2", label: "Two" },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const { container } = render(<FormRenderer form={form} chrome={false} />);
+    const secretLabel = screen.getByText("Secret label", { selector: "label" });
+    expect(secretLabel).toHaveClass("govuk-visually-hidden");
+    expect(screen.getByLabelText("Secret label")).toBeInTheDocument();
+    expect(screen.getByText("Secret select", { selector: "label" })).toHaveClass("govuk-visually-hidden");
+
+    await user.click(screen.getByRole("button", { name: "Add item" }));
+    await user.click(screen.getByRole("button", { name: "Add item" }));
+    const radios = Array.from(container.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+    expect(radios).toHaveLength(4);
+    expect(new Set(radios.map((input) => input.getAttribute("name"))).size).toBe(2);
+    const checkboxes = Array.from(container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    expect(checkboxes).toHaveLength(4);
+    expect(new Set(checkboxes.map((input) => input.getAttribute("name"))).size).toBe(2);
+
+    await user.click(radios[0]!);
+    expect(radios[0]).toBeChecked();
+    expect(radios[2]).not.toBeChecked();
+  });
+
   it("renders converted GOSS forms, including conditional options and fields", async () => {
     const user = userEvent.setup();
     const cchs = loadGossForm("CCHSONLINEASSESMENTV2");
@@ -392,7 +468,7 @@ describe("FormRenderer", () => {
     const html = renderToStaticMarkup(<FormRenderer form={form} chrome={false} />);
     expect(html).toContain("Your details");
     expect(html).toContain("Full Name");
-    expect(html).toContain("govuk-file-upload");
+    expect(html).toContain("File uploads are not available in this service");
     expect(html).not.toContain("govuk-header");
     const withChrome = renderToStaticMarkup(<FormRenderer form={form} page={{ serviceName: "Converted service" }} />);
     expect(withChrome).toContain("Converted service");

@@ -58,8 +58,8 @@ const NAV_GROUPS: NavGroupDef[] = [
     items: [
       {
         path: "/forms",
-        label: "Forms & containers",
-        icon: "forms",
+        label: "Services & flows",
+        icon: "flows",
         isActive: (route) =>
           route.startsWith("/forms") ||
           route.startsWith("/designer") ||

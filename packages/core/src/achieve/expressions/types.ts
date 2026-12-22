@@ -39,6 +39,8 @@ export class ExpressionSyntaxError extends Error {
 export interface ExpressionContext {
   /** Resolve a token path to a runtime value. */
   resolveToken: (path: string) => unknown;
+  /** Optional collection resolution for aggregate functions over repeatable subforms. */
+  resolveTokenCollection?: (path: string) => unknown;
   /** Optional date used by date/time functions. */
   now?: Date;
   /** Additional custom functions, keyed by lower-case name. */

@@ -1,13 +1,26 @@
-import type { ChangeEvent, Dispatch, ReactNode, SetStateAction } from "react";
+import { useState, type ChangeEvent, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import {
+  OTHER_CHOICE_VALUE,
   fieldDomId,
+  otherFieldKey,
   type FormApi,
   type FormEngine,
   type FormField,
+  type FormFileValue,
   type FormValidationError,
 } from "@crownforms/core";
 import { hasHtmlMarkup, sanitizeFormHtml } from "../achieve/sanitize";
-import { describedBy, readValue } from "./helpers";
+import {
+  FILE_UPLOADS_UNAVAILABLE_MESSAGE,
+  describedBy,
+  fileValues,
+  formatFileSize,
+  readValue,
+  shouldAllowMultipleFiles,
+  validateSelectedFile,
+} from "./helpers";
+import type { FormUploadsAdapter } from "./types";
+import { fieldAutocomplete } from "./a11y";
 
 export interface FormFieldRenderContext {
   engine: FormEngine;
@@ -19,6 +32,125 @@ export interface FormFieldRenderContext {
   setErrors: Dispatch<SetStateAction<FormValidationError[]>>;
   readOnly: (field: FormField, scope?: Record<string, unknown>) => boolean;
   fieldError: (key: string, fieldKey: string, scopePrefix?: string) => FormValidationError | undefined;
+  uploads?: FormUploadsAdapter | null;
+}
+
+function FileUploadControl({
+  field,
+  id,
+  name,
+  aria,
+  error,
+  fieldReadOnly,
+  uploads,
+  value,
+  onUpdate,
+}: {
+  field: FormField;
+  id: string;
+  name: string;
+  aria?: string;
+  error?: FormValidationError;
+  fieldReadOnly: boolean;
+  uploads?: FormUploadsAdapter | null;
+  value: unknown;
+  onUpdate: (next: FormFileValue[]) => void;
+}) {
+  const [uploading, setUploading] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const files = fileValues(value);
+  const enabled = Boolean(uploads && uploads.enabled !== false);
+  if (!enabled || !uploads) {
+    return <p className="govuk-hint cf-upload-unavailable">{FILE_UPLOADS_UNAVAILABLE_MESSAGE}</p>;
+  }
+  const multiple = shouldAllowMultipleFiles(field);
+  const accept = field.validation?.accept?.join(",");
+  const handleFiles = async (selected: File[]): Promise<void> => {
+    setLocalError(null);
+    if (selected.length === 0) return;
+    let existing = multiple ? files : [];
+    const nextFiles = [...existing];
+    for (const file of selected) {
+      const validation = validateSelectedFile(field, file, nextFiles.length, uploads.maxBytes);
+      if (validation) {
+        setLocalError(validation);
+        return;
+      }
+      setUploading(true);
+      try {
+        const uploaded = await uploads.upload(file);
+        nextFiles.push(uploaded);
+        existing = nextFiles;
+        onUpdate([...nextFiles]);
+      } catch (caught) {
+        setLocalError(caught instanceof Error ? caught.message : String(caught));
+        break;
+      } finally {
+        setUploading(false);
+      }
+    }
+  };
+  const remove = async (file: FormFileValue): Promise<void> => {
+    setLocalError(null);
+    try {
+      await uploads.remove?.(file);
+    } catch {
+      // Removing locally still lets the user choose another file.
+    }
+    onUpdate(files.filter((candidate) => candidate.id !== file.id));
+  };
+  return (
+    <div>
+      <input
+        key="control"
+        className={`govuk-file-upload${error || localError ? " govuk-file-upload--error" : ""}`}
+        id={id}
+        name={name}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        disabled={fieldReadOnly || uploading}
+        aria-describedby={[aria, uploading ? `${id}-upload-status` : "", localError ? `${id}-local-error` : ""].filter(Boolean).join(" ") || undefined}
+        aria-invalid={error || localError ? true : undefined}
+        onChange={(event: ChangeEvent<HTMLInputElement>) => {
+          const input = event.currentTarget;
+          const selected = Array.from(input.files ?? []);
+          void handleFiles(selected).finally(() => {
+            if (input) input.value = "";
+          });
+        }}
+      />
+      {uploading ? (
+        <p className="govuk-hint cf-upload-status" id={`${id}-upload-status`} role="status" aria-live="polite">
+          Uploading…
+        </p>
+      ) : null}
+      {localError ? (
+        <p className="govuk-error-message cf-upload-error" id={`${id}-local-error`} role="alert">
+          <span className="govuk-visually-hidden">Error:</span> {localError}
+        </p>
+      ) : null}
+      {files.length > 0 ? (
+        <ul className="govuk-list cf-upload-list govuk-!-margin-top-2">
+          {files.map((file) => (
+            <li key={file.id || file.name}>
+              <span>{file.name}</span>
+              {file.size ? <span className="govuk-hint govuk-!-display-inline"> ({formatFileSize(file.size)})</span> : null}{" "}
+              <button
+                type="button"
+                className="govuk-link cf-upload-remove"
+                disabled={fieldReadOnly || uploading}
+                aria-label={`Remove ${file.name}`}
+                onClick={() => void remove(file)}
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
 }
 
 export function renderFormField(
@@ -34,13 +166,16 @@ export function renderFormField(
     const fieldReadOnly = readOnly(field, scope);
     const value = engine.getValue(field.key, scope);
     const baseId = fieldDomId(field.key);
-    const id = scopePrefix ? `${baseId}-${scopePrefix.replace(/[^A-Za-z0-9]+/g, "-")}` : baseId;
+    const id = scopePrefix
+      ? `${baseId}-${scopePrefix.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "")}`
+      : baseId;
     const hint = engine.getFieldHint(field);
     const hintId = `${id}-hint`;
     const errorId = `${id}-error`;
     const aria = describedBy(id, hint, error?.message);
     const keySuffix = scopePrefix ?? "";
     const wrapperKey = `${field.key}${keySuffix ? `-${keySuffix}` : ""}`;
+    const scopedName = `${field.key}-${scopePrefix || "root"}`;
     const labelText = field.label || field.key;
     const hiddenLabel = field.layout?.labelPosition === "hidden";
     const hintNode = hint ? (
@@ -55,15 +190,65 @@ export function renderFormField(
     ) : null;
     const errorClass = error ? " govuk-form-group--error" : "";
     const inputErrorClass = error ? " govuk-input--error" : "";
+    const clearFieldErrors = (): void => {
+      if (errors.length === 0) return;
+      const expectedKey = scopePrefix ? `${scopePrefix}.${field.key}` : field.key;
+      setErrors((current) =>
+        current.filter((candidate) => !(candidate.key === expectedKey || (candidate.fieldKey === field.key && (scopePrefix ? candidate.path === scopePrefix : !candidate.path)))),
+      );
+    };
     const update = (next: unknown): void => {
       engine.setValue(field.key, next, scope);
-      if (errors.length > 0) {
-        const expectedKey = scopePrefix ? `${scopePrefix}.${field.key}` : field.key;
-        setErrors((current) =>
-          current.filter((candidate) => !(candidate.key === expectedKey || (candidate.fieldKey === field.key && (scopePrefix ? candidate.path === scopePrefix : !candidate.path)))),
-        );
-      }
+      clearFieldErrors();
     };
+    const otherKey = otherFieldKey(field.key);
+    const otherValue = field.allowOther ? readValue(engine.getValue(otherKey, scope)) : "";
+    const otherId = `${id}-other`;
+    const otherConditionalId = `${otherId}-conditional`;
+    const otherLabel = field.otherLabel?.trim() || "Other";
+    const extensionTexts = [
+      typeof field.extensions?.achieve === "object" && field.extensions.achieve
+        ? (field.extensions.achieve as Record<string, unknown>).type
+        : undefined,
+      typeof field.extensions?.goss === "object" && field.extensions.goss
+        ? (field.extensions.goss as Record<string, unknown>).inputType
+        : undefined,
+    ];
+    const isPassword =
+      field.layout?.displayStyle === "password" ||
+      extensionTexts.some((value) => value === "password");
+    const autocomplete = fieldAutocomplete(field, {
+      key: field.key,
+      label: labelText,
+      type: isPassword ? "password" : field.type,
+      password: isPassword,
+    });
+    const updateOther = (next: string): void => {
+      engine.setValue(otherKey, next, scope);
+      clearFieldErrors();
+    };
+    const otherInput = (
+      <div className="govuk-radios__conditional cf-other-conditional" id={otherConditionalId}>
+        <div className="govuk-form-group">
+          <label className="govuk-label" htmlFor={otherId}>
+            Enter {otherLabel.toLowerCase()} details
+          </label>
+          <input
+            className="govuk-input"
+            id={otherId}
+            name={`${scopedName}__other`}
+            type="text"
+            value={otherValue}
+            readOnly={fieldReadOnly}
+            disabled={fieldReadOnly}
+            aria-controls={id}
+            aria-describedby={aria}
+            aria-invalid={error ? true : undefined}
+            onChange={(event) => updateOther(event.currentTarget.value)}
+          />
+        </div>
+      </div>
+    );
     const textInputClass = `govuk-input${inputErrorClass}`;
     const choices = engine.getFieldChoices(field);
     const lookupStatus = field.lookup ? engine.getLookupStatus(field.key) : undefined;
@@ -153,13 +338,22 @@ export function renderFormField(
               </p>
             ) : null}
             {instances.map((instance, index) => (
-              <div className="cf-form-repeater__item" key={index} data-repeater-index={index}>
-                <h3 className="govuk-heading-s">{(field.label || "Item") + " " + (index + 1)}</h3>
+              <div
+                className="cf-form-repeater__item"
+                key={index}
+                data-repeater-index={index}
+                role="group"
+                aria-labelledby={`${id}-item-${index}-heading`}
+              >
+                <h3 className="govuk-heading-s" id={`${id}-item-${index}-heading`}>
+                  {(field.label || "Item") + " " + (index + 1)}
+                </h3>
                 {(field.children ?? []).map((child) => renderFormField(child, ctx, instance, `${field.key}[${index}]`, index))}
                 {canRemove ? (
                   <button
                     type="button"
                     className="govuk-button govuk-button--warning govuk-button--secondary govuk-!-margin-bottom-4"
+                    aria-describedby={`${id}-item-${index}-heading`}
                     onClick={() => engine.removeRepeaterItem(field.key, index)}
                   >
                     {field.removeLabel ?? "Remove"}
@@ -199,12 +393,15 @@ export function renderFormField(
       );
     }
 
-    const legend = hiddenLabel ? null : (
-      <legend className="govuk-fieldset__legend govuk-fieldset__legend--m">{labelText}</legend>
+    const legend = (
+      <legend className={`govuk-fieldset__legend govuk-fieldset__legend--m${hiddenLabel ? " govuk-visually-hidden" : ""}`}>
+        {labelText}
+      </legend>
     );
 
     if (field.type === "radio") {
       const selected = readValue(value);
+      const otherSelected = Boolean(field.allowOther) && selected === OTHER_CHOICE_VALUE;
       return (
         <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
           <fieldset className="govuk-fieldset" aria-describedby={aria}>
@@ -215,22 +412,26 @@ export function renderFormField(
             <div className="govuk-radios" data-module="govuk-radios">
               {choices.map((option, index) => {
                 const optionId = `${id}-${index}`;
+                const isOther = Boolean(field.allowOther) && option.value === OTHER_CHOICE_VALUE;
                 return (
                   <div className="govuk-radios__item" key={option.value}>
                     <input
                       className="govuk-radios__input"
                       id={optionId}
-                      name={field.key}
+                      name={scopedName}
                       type="radio"
                       value={option.value}
                       checked={selected === option.value}
                       disabled={fieldReadOnly || option.disabled}
                       aria-describedby={aria}
+                      aria-invalid={error ? true : undefined}
+                      {...(isOther ? { "aria-controls": otherConditionalId, "aria-expanded": otherSelected } : {})}
                       onChange={() => update(option.value)}
                     />
                     <label className="govuk-label govuk-radios__label" htmlFor={optionId}>
                       {option.label}
                     </label>
+                    {isOther && otherSelected ? otherInput : null}
                   </div>
                 );
               })}
@@ -240,8 +441,9 @@ export function renderFormField(
       );
     }
 
-    if (field.type === "checkboxes") {
+    if (field.type === "checkboxes" || (field.type === "checkbox" && field.allowOther)) {
       const selected = Array.isArray(value) ? value.map(String) : [];
+      const otherSelected = Boolean(field.allowOther) && selected.includes(OTHER_CHOICE_VALUE);
       return (
         <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
           <fieldset className="govuk-fieldset" aria-describedby={aria}>
@@ -252,17 +454,20 @@ export function renderFormField(
             <div className="govuk-checkboxes" data-module="govuk-checkboxes">
               {choices.map((option, index) => {
                 const optionId = `${id}-${index}`;
+                const isOther = Boolean(field.allowOther) && option.value === OTHER_CHOICE_VALUE;
                 return (
                   <div className="govuk-checkboxes__item" key={option.value}>
                     <input
                       className="govuk-checkboxes__input"
                       id={optionId}
-                      name={field.key}
+                      name={scopedName}
                       type="checkbox"
                       value={option.value}
                       checked={selected.includes(option.value)}
                       disabled={fieldReadOnly || option.disabled}
                       aria-describedby={aria}
+                      aria-invalid={error ? true : undefined}
+                      {...(isOther ? { "aria-controls": otherConditionalId, "aria-expanded": otherSelected } : {})}
                       onChange={(event) => {
                         const next = new Set(selected);
                         if (event.currentTarget.checked) next.add(option.value);
@@ -273,6 +478,7 @@ export function renderFormField(
                     <label className="govuk-label govuk-checkboxes__label" htmlFor={optionId}>
                       {option.label}
                     </label>
+                    {isOther && otherSelected ? otherInput : null}
                   </div>
                 );
               })}
@@ -291,14 +497,15 @@ export function renderFormField(
                 key="control"
                 className="govuk-checkboxes__input"
                 id={id}
-                name={field.key}
+                name={scopedName}
                 type="checkbox"
                 checked={value === true}
                 disabled={fieldReadOnly}
                 aria-describedby={aria}
+                aria-invalid={error ? true : undefined}
                 onChange={(event) => update(event.currentTarget.checked)}
               />
-              <label className="govuk-label govuk-checkboxes__label" htmlFor={id} key="label">
+              <label className={`govuk-label govuk-checkboxes__label${hiddenLabel ? " govuk-visually-hidden" : ""}`} htmlFor={id} key="label">
                 {labelText}
               </label>
               {hint ? (
@@ -319,13 +526,12 @@ export function renderFormField(
 
     if (field.type === "select") {
       const selected = field.multiple && Array.isArray(value) ? value.map(String) : readValue(value);
+      const otherSelected = Boolean(field.allowOther) && (Array.isArray(selected) ? selected.includes(OTHER_CHOICE_VALUE) : selected === OTHER_CHOICE_VALUE);
       return (
         <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
-          {hiddenLabel ? null : (
-            <label className="govuk-label" htmlFor={id} key="label">
-              {labelText}
-            </label>
-          )}
+          <label className={`govuk-label${hiddenLabel ? " govuk-visually-hidden" : ""}`} htmlFor={id} key="label">
+            {labelText}
+          </label>
           {hintNode}
           {errorNode}
           {lookupNode}
@@ -339,6 +545,8 @@ export function renderFormField(
             disabled={fieldReadOnly}
             aria-describedby={aria}
             aria-invalid={error ? true : undefined}
+            autoComplete={autocomplete}
+            {...(field.allowOther ? { "aria-controls": otherConditionalId, "aria-expanded": otherSelected } : {})}
             onChange={(event) => {
               if (field.multiple) update(Array.from(event.currentTarget.selectedOptions).map((option) => option.value));
               else update(event.currentTarget.value);
@@ -351,6 +559,7 @@ export function renderFormField(
               </option>
             ))}
           </select>
+          {otherSelected ? otherInput : null}
         </div>
       );
     }
@@ -358,11 +567,9 @@ export function renderFormField(
     if (field.type === "textarea" || field.type === "richText") {
       return (
         <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
-          {hiddenLabel ? null : (
-            <label className="govuk-label" htmlFor={id} key="label">
-              {labelText}
-            </label>
-          )}
+          <label className={`govuk-label${hiddenLabel ? " govuk-visually-hidden" : ""}`} htmlFor={id} key="label">
+            {labelText}
+          </label>
           {hintNode}
           {errorNode}
           <textarea
@@ -375,6 +582,7 @@ export function renderFormField(
             disabled={fieldReadOnly}
             aria-describedby={aria}
             aria-invalid={error ? true : undefined}
+            autoComplete={autocomplete}
             onChange={(event) => update(event.currentTarget.value)}
           />
         </div>
@@ -382,43 +590,38 @@ export function renderFormField(
     }
 
     if (field.type === "file") {
-      const files = Array.isArray(value) ? value : [];
       return (
         <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
-          {hiddenLabel ? null : (
-            <label className="govuk-label" htmlFor={id} key="label">
-              {labelText}
-            </label>
-          )}
+          <label className={`govuk-label${hiddenLabel ? " govuk-visually-hidden" : ""}`} htmlFor={id} key="label">
+            {labelText}
+          </label>
           {hintNode}
           {errorNode}
-          <input
-            key="control"
-            className={`govuk-file-upload${error ? " govuk-file-upload--error" : ""}`}
+          <p className="govuk-hint govuk-!-margin-bottom-2" id={`${id}-file-hint`}>
+            {field.validation?.maxFiles && field.validation.maxFiles > 1
+              ? `You can upload up to ${field.validation.maxFiles} files.`
+              : "Upload a file."}
+            {field.validation?.maxFileSizeMb ? ` Maximum size ${field.validation.maxFileSizeMb}MB.` : ""}
+          </p>
+          <FileUploadControl
+            field={field}
             id={id}
             name={field.key}
-            type="file"
-            accept={field.validation?.accept?.join(",")}
-            multiple={(field.validation?.maxFiles ?? 1) > 1}
-            disabled={fieldReadOnly}
-            aria-describedby={aria}
-            aria-invalid={error ? true : undefined}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => update(Array.from(event.currentTarget.files ?? []))}
+            aria={[aria, `${id}-file-hint`].filter(Boolean).join(" ") || undefined}
+            error={error}
+            fieldReadOnly={fieldReadOnly}
+            uploads={ctx.uploads}
+            value={value}
+            onUpdate={(next) => update(next)}
           />
-          {files.length > 0 ? (
-            <ul className="govuk-list govuk-list--bullet govuk-!-margin-top-2">
-              {files.map((file, index) => (
-                <li key={index}>{typeof file === "object" && file && "name" in file ? String((file as { name?: unknown }).name ?? "File") : String(file)}</li>
-              ))}
-            </ul>
-          ) : null}
         </div>
       );
     }
 
     // text, number, date, datetime, time, calculated, lookup, map and unknown
-    const inputType =
-      field.type === "date"
+    const inputType = isPassword
+      ? "password"
+      : field.type === "date"
         ? "date"
         : field.type === "datetime"
           ? "datetime-local"
@@ -435,11 +638,9 @@ export function renderFormField(
       field.type === "map" && !hint ? "Enter coordinates as latitude, longitude (for example 53.0, -2.0)." : hint;
     return (
       <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
-        {hiddenLabel ? null : (
-          <label className="govuk-label" htmlFor={id} key="label">
-            {labelText}
-          </label>
-        )}
+        <label className={`govuk-label${hiddenLabel ? " govuk-visually-hidden" : ""}`} htmlFor={id} key="label">
+          {labelText}
+        </label>
         {inputHint ? (
           <div className="govuk-hint" id={hintId} key="hint">
             {inputHint}
@@ -459,6 +660,7 @@ export function renderFormField(
           disabled={fieldReadOnly && !computed}
           aria-describedby={aria}
           aria-invalid={error ? true : undefined}
+          autoComplete={autocomplete}
           onChange={(event) => update(event.currentTarget.value)}
         />
       </div>

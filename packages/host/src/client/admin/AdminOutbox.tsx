@@ -125,7 +125,7 @@ export function AdminOutbox({ basePath }: { basePath: string }) {
     },
     {
       id: "action",
-      header: "Action",
+      header: "Flow action",
       render: (event) => (
         <>
           {event.action ? (

@@ -70,6 +70,81 @@ function decodeSegment(value: string): string {
   }
 }
 
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+async function parseUploadRequest(
+  request: Request,
+  maxBytes: number,
+): Promise<{ data: Uint8Array; name: string; type: string }> {
+  const contentType = request.headers.get("content-type") ?? "";
+  const contentLength = Number(request.headers.get("content-length") ?? "");
+  const isMultipart = /^multipart\/form-data/i.test(contentType);
+  if (Number.isFinite(contentLength) && contentLength > maxBytes + (isMultipart ? 256 * 1024 : 0)) {
+    throw new FormAuthorityError(413, "upload_too_large", "The file is larger than the maximum allowed size.");
+  }
+  if (isMultipart) {
+    let form: FormData;
+    try {
+      form = await request.formData();
+    } catch {
+      throw new FormAuthorityError(400, "invalid_multipart", "The multipart upload could not be read.");
+    }
+    const named = form.get("file");
+    let file: File | Blob | null = named && typeof named !== "string" ? named : null;
+    if (!file) {
+      for (const value of form.values()) {
+        if (typeof value !== "string") {
+          file = value;
+          break;
+        }
+      }
+    }
+    if (!file) throw new FormAuthorityError(400, "upload_missing_file", 'The upload must include a "file" part.');
+    if (typeof file.size === "number" && file.size > maxBytes) {
+      throw new FormAuthorityError(413, "upload_too_large", "The file is larger than the maximum allowed size.");
+    }
+    const nameField = form.get("name");
+    const typeField = form.get("type");
+    const fileName = typeof (file as File).name === "string" && (file as File).name.trim() !== "" ? (file as File).name : "file";
+    const name = typeof nameField === "string" && nameField.trim() !== "" ? nameField : fileName;
+    const type = typeof typeField === "string" && typeField.trim() !== "" ? typeField : file.type || "";
+    const data = new Uint8Array(await file.arrayBuffer());
+    if (data.byteLength > maxBytes) {
+      throw new FormAuthorityError(413, "upload_too_large", "The file is larger than the maximum allowed size.");
+    }
+    return { data, name, type };
+  }
+  const buffer = await request.arrayBuffer();
+  const data = new Uint8Array(buffer);
+  if (data.byteLength > maxBytes) {
+    throw new FormAuthorityError(413, "upload_too_large", "The file is larger than the maximum allowed size.");
+  }
+  const url = new URL(request.url);
+  const rawName =
+    request.headers.get("x-file-name") ??
+    url.searchParams.get("filename") ??
+    url.searchParams.get("name") ??
+    "file";
+  const rawType =
+    request.headers.get("x-file-type") ??
+    url.searchParams.get("type") ??
+    (request.headers.get("content-type") && !/^application\/x-www-form-urlencoded/i.test(contentType)
+      ? contentType
+      : "application/octet-stream");
+  return { data, name: safeDecode(rawName), type: rawType };
+}
+
+function contentDisposition(name: string): string {
+  const safe = name.replace(/[\\"\r\n]/g, "_");
+  return `attachment; filename="${safe.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(name)}`;
+}
+
 /**
  * Framework-neutral Fetch API handler for the authoritative form backend.
  * Mount `handler.fetch` in Node/edge/serverless environments; requests without
@@ -98,7 +173,33 @@ export function createFormAuthorityFetchHandler(
         }
         const method = request.method.toUpperCase();
 
-        let match = /^\/v1\/forms\/([^/]+)\/current$/.exec(pathname);
+        if (method === "POST" && (pathname === "/v1/uploads" || pathname === "/uploads")) {
+          const parsed = await parseUploadRequest(request, service.maxUploadBytes);
+          const metadata = await service.storeUpload(principal, parsed);
+          return jsonResponse(201, metadata, {
+            Location: `${basePath}/v1/uploads/${encodeURIComponent(metadata.id)}`,
+          });
+        }
+        let match = /^\/(?:v1\/)?uploads\/([^/]+)$/.exec(pathname);
+        if (match && method === "GET") {
+          const download = await service.getUpload(principal, decodeSegment(match[1]!));
+          return new Response(download.data as unknown as BodyInit, {
+            status: 200,
+            headers: {
+              "Content-Type": download.metadata.type || "application/octet-stream",
+              "Content-Length": String(download.data.byteLength),
+              "Content-Disposition": contentDisposition(download.metadata.name),
+              "Cache-Control": "private, no-store",
+              "X-Content-Type-Options": "nosniff",
+              "Content-Security-Policy": "sandbox",
+            },
+          });
+        }
+        if (match && method === "DELETE") {
+          await service.deleteUpload(principal, decodeSegment(match[1]!));
+          return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+        }
+        match = /^\/v1\/forms\/([^/]+)\/current$/.exec(pathname);
         if (match && method === "GET") {
           const definition = await service.getPublicDefinition(decodeSegment(match[1]!));
           return jsonResponse(200, definition);

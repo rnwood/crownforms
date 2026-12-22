@@ -135,9 +135,10 @@ describe("AchieveForms expression language", () => {
     expect(toComparableString(["a", "b"])).toBe("a,b");
   });
 
-  it("supports ternary conditional expressions", () => {
-    expect(evaluateExpression("1 = 1 ? 'yes' : 'no'", context())).toBe("yes");
-    expect(evaluateExpression("1 = 2 ? 'yes' : 'no'", context())).toBe("no");
+  it("rejects ternary conditional expressions (not part of the AchieveForms dialect)", () => {
+    const compiled = compileExpression("1 = 1 ? 'yes' : 'no'");
+    expect(compiled.ast).toBeNull();
+    expect(compiled.error?.message).toContain("Ternary");
   });
 
   it("returns syntax errors instead of throwing from compileExpression", () => {

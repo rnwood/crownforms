@@ -121,7 +121,7 @@ export function newTextField(label = "Your name", dataName = "yourName", index =
   };
 }
 
-/** Build a minimal, valid AchieveForms definition for a new form/service. */
+/** Build a minimal, valid Service Designer definition for a new form/service. */
 export function createBlankTree(name: string, description = ""): FormTree {
   const id = newAchieveId("AF-Form");
   const category = newAchieveId("AF-Category");

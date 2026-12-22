@@ -1,7 +1,7 @@
 import { Fragment, useId, useState, type ReactNode } from "react";
 import type { AchieveFormEngine, FieldView, RendererMode, SectionView } from "@crownforms/core";
 import type { AchieveFormProps, AchieveRenderMapContext, ControlProps } from "./types";
-import { TextControl, NumberControl } from "./fields/TextFields";
+import { TextControl, NumberControl, RangeControl } from "./fields/TextFields";
 import { CheckboxField, RadioField, SelectField } from "./fields/ChoiceFields";
 import { DateInputGroup, TimeInputGroup } from "./fields/DateFields";
 import { UploadField } from "./fields/UploadFields";
@@ -10,6 +10,7 @@ import {
   ContentField,
   LineField,
   MapFallbackField,
+  SpacerField,
   UnsupportedField,
 } from "./fields/ContentFields";
 import { SubformField } from "./fields/SubformField";
@@ -30,6 +31,15 @@ export function AchieveFieldRenderer(props: ControlProps) {
       return <TextControl {...props} textarea richText />;
     case "number":
       return <NumberControl {...props} />;
+    case "password":
+      return <TextControl {...props} password />;
+    case "range":
+      return <RangeControl {...props} />;
+    case "hidden":
+      // Hidden fields keep their engine value but render no control.
+      return null;
+    case "spacer":
+      return <SpacerField field={field} mode={mode} />;
     case "autoLookup":
       // Automatic lookups are engine plumbing, not a question shown to users.
       return null;

@@ -9,6 +9,7 @@ import { adminHref, navigate } from "../router";
 import { formatDateTime } from "../format";
 import { AdminModal } from "./AdminModal";
 import { DataTable, type DataTableColumn } from "./DataTable";
+import { structureSummary } from "./FormFlowPanel";
 import { RowActionsMenu } from "./GridActions";
 
 const useStyles = makeStyles({
@@ -92,12 +93,8 @@ export function FormVersionsDialog({
     { id: "published", header: "Published", render: (version) => formatDateTime(version.publishedAt) },
     {
       id: "structure",
-      header: "Structure",
-      render: (version) => (
-        <span className={styles.subtle}>
-          {version.sections} sections · {version.fields} fields · {version.stages} stages
-        </span>
-      ),
+      header: "Sections & flow",
+      render: (version) => <span className={styles.subtle}>{structureSummary(version)}</span>,
     },
     {
       id: "actions",
@@ -108,7 +105,7 @@ export function FormVersionsDialog({
           actions={[
             {
               id: "open",
-              label: "Open in designer",
+              label: "Open in flow editor",
               icon: <EditRegular />,
               onSelect: () => openVersion(version.version),
             },
@@ -168,7 +165,7 @@ export function FormVersionsDialog({
                 size="small"
                 onClick={onClose}
               >
-                Open form access &amp; detail page
+                Open service details
               </Button>
             </div>
           </>

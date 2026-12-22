@@ -16,8 +16,8 @@ import {
   ArrowLeftRegular,
   CheckmarkRegular,
   CodeRegular,
-  EditRegular,
   EyeRegular,
+  FlowchartRegular,
   HistoryRegular,
   InfoRegular,
   OpenRegular,
@@ -30,6 +30,7 @@ import { Link, adminHref, navigate, publicFormHref } from "../router";
 import { downloadJson, formatDateTime, prettyJson } from "../format";
 import { FormEmbedDialog } from "./FormEmbedDialog";
 import { FormAccessPanel } from "./FormAccessPanel";
+import { FormFlowPanel, structureSummary } from "./FormFlowPanel";
 import { DataTable, type DataTableColumn } from "./DataTable";
 import { RowActionsMenu } from "./GridActions";
 
@@ -59,7 +60,15 @@ const useStyles = makeStyles({
   mono: { fontFamily: tokens.fontFamilyMonospace, fontSize: tokens.fontSizeBase200 },
   subtle: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
   rowActions: { display: "flex", flexWrap: "wrap", gap: "6px" },
+  flowStack: { display: "flex", flexDirection: "column", rowGap: "12px" },
+  flowIntro: {
+    margin: 0,
+    color: tokens.colorNeutralForeground2,
+    fontSize: tokens.fontSizeBase300,
+  },
 });
+
+type DetailTab = "overview" | "flow" | "versions" | "json";
 
 export function AdminFormDetail({
   basePath,
@@ -72,7 +81,21 @@ export function AdminFormDetail({
 }) {
   const styles = useStyles();
   const [selectedVersion, setSelectedVersion] = useState<string | null>(() => searchParams.get("version"));
-  const [tab, setTab] = useState<"overview" | "versions" | "json">("overview");
+  const [tab, setTab] = useState<DetailTab>(() => {
+    const requested = searchParams.get("tab");
+    return requested === "flow" || requested === "versions" || requested === "json" ? requested : "overview";
+  });
+  const selectTab = (next: DetailTab): void => {
+    setTab(next);
+    try {
+      const url = new URL(window.location.href);
+      if (next === "overview") url.searchParams.delete("tab");
+      else url.searchParams.set("tab", next);
+      window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      // Ignore history failures; the tab still changes in the page.
+    }
+  };
   const [embedOpen, setEmbedOpen] = useState(() => searchParams.get("embed") === "1");
   const [notice, setNotice] = useState<string | null>(() => {
     const published = searchParams.get("published");
@@ -127,15 +150,15 @@ export function AdminFormDetail({
 
   const backLink = (
     <Link className={styles.back} href={adminHref(basePath, "/forms")}>
-      <ArrowLeftRegular /> Back to forms &amp; containers
+      <ArrowLeftRegular /> Back to services &amp; flows
     </Link>
   );
 
   if (loading && !data) {
     return (
       <div className="cf-admin-page">
-        <PageHeader title="Form details" back={backLink} />
-        <LoadingPanel label="Loading form details…" />
+        <PageHeader title="Service details" back={backLink} />
+        <LoadingPanel label="Loading service details…" />
       </div>
     );
   }
@@ -143,7 +166,7 @@ export function AdminFormDetail({
   if (error && !data) {
     return (
       <div className="cf-admin-page">
-        <PageHeader title="Form details" back={backLink} />
+        <PageHeader title="Service details" back={backLink} />
         <ErrorPanel message={error} onRetry={reload} />
       </div>
     );
@@ -151,6 +174,12 @@ export function AdminFormDetail({
 
   if (!data) return null;
   const { form, versions, definition } = data;
+  const selectedSummary = versions.find((version) => version.version === data.selectedVersion);
+  const flow = selectedSummary?.flow ?? form.flow;
+  const designerVersionQuery =
+    selectedVersion && selectedVersion !== form.currentVersion
+      ? `&version=${encodeURIComponent(selectedVersion)}`
+      : "";
 
   const columns: DataTableColumn<AdminFormVersionSummary>[] = [
     {
@@ -180,12 +209,8 @@ export function AdminFormDetail({
     },
     {
       id: "structure",
-      header: "Structure",
-      render: (version) => (
-        <span className={styles.subtle}>
-          {version.sections} sections · {version.fields} fields · {version.stages} stages · {version.actions} actions
-        </span>
-      ),
+      header: "Sections & flow",
+      render: (version) => <span className={styles.subtle}>{structureSummary(version)}</span>,
     },
     {
       id: "actions",
@@ -245,12 +270,12 @@ export function AdminFormDetail({
               as="a"
               href={adminHref(
                 basePath,
-                `/designer?form=${encodeURIComponent(form.id)}${selectedVersion && selectedVersion !== form.currentVersion ? `&version=${encodeURIComponent(selectedVersion)}` : ""}`,
+                `/designer?form=${encodeURIComponent(form.id)}${designerVersionQuery}`,
               )}
               appearance="primary"
-              icon={<EditRegular />}
+              icon={<FlowchartRegular />}
             >
-              Open in designer
+              Open flow editor
             </Button>
           </Toolbar>
         }
@@ -270,11 +295,14 @@ export function AdminFormDetail({
 
       <TabList
         selectedValue={tab}
-        onTabSelect={(_event, data) => setTab(data.value as "overview" | "versions" | "json")}
-        aria-label="Form detail sections"
+        onTabSelect={(_event, data) => selectTab(data.value as DetailTab)}
+        aria-label="Service detail sections"
       >
         <Tab value="overview" icon={<InfoRegular />}>
           Overview &amp; access
+        </Tab>
+        <Tab value="flow" icon={<FlowchartRegular />}>
+          Flow ({flow.stageCount})
         </Tab>
         <Tab value="versions" icon={<HistoryRegular />}>
           Versions ({versions.length})
@@ -306,9 +334,7 @@ export function AdminFormDetail({
               </KeyValue>
               <KeyValue label="Published">{formatDateTime(form.publishedAt)}</KeyValue>
               <KeyValue label="Versions">{form.versionCount}</KeyValue>
-              <KeyValue label="Structure">
-                {form.sections} sections · {form.fields} fields · {form.stages} stages
-              </KeyValue>
+              <KeyValue label="Sections & flow">{structureSummary(form)}</KeyValue>
             </dl>
           </Panel>
 
@@ -328,6 +354,43 @@ export function AdminFormDetail({
             </Panel>
           ) : null}
         </>
+      ) : null}
+
+      {tab === "flow" ? (
+        <Panel
+          title={`Flow — version ${data.selectedVersion}`}
+          description="The flow stages, routes and actions that run this service."
+          actions={
+            <>
+              {selectedVersion && selectedVersion !== form.currentVersion ? (
+                <Button appearance="subtle" size="small" onClick={() => viewVersion(null)}>
+                  View current
+                </Button>
+              ) : null}
+              <LinkButton
+                href={adminHref(basePath, `/designer?form=${encodeURIComponent(form.id)}${designerVersionQuery}`)}
+                appearance="primary"
+                icon={<FlowchartRegular />}
+              >
+                Open flow editor
+              </LinkButton>
+            </>
+          }
+        >
+          <div className={styles.flowStack}>
+            <p className={styles.flowIntro}>
+              The flow is the service people complete: its stages, routes and flow actions. Open the flow editor to change
+              steps, routes and actions; use Edit form on a form step to change its questions and conditions.
+            </p>
+            {selectedVersion && selectedVersion !== form.currentVersion ? (
+              <Notice intent="info">
+                Viewing the flow for superseded version {data.selectedVersion}. The current version is{" "}
+                {form.currentVersion}.
+              </Notice>
+            ) : null}
+            <FormFlowPanel flow={flow} />
+          </div>
+        </Panel>
       ) : null}
 
       {tab === "versions" ? (

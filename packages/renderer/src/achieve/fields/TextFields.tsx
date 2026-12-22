@@ -2,6 +2,7 @@ import type { ChangeEvent } from "react";
 import type { FieldView, AchieveFormEngine, RendererMode } from "@crownforms/core";
 import type { ControlProps } from "../types";
 import { countInfoId, cx, gdsInputWidth, inputModeForType, sourceClass, stringValue } from "../helpers";
+import { fieldAutocomplete } from "../../form/a11y";
 import { FieldError, FieldLabel, FieldMessage, useFieldAria } from "./fieldParts";
 
 /* -------------------------------------------------------------------------- */
@@ -14,12 +15,14 @@ export function TextControl({
   mode,
   textarea = false,
   richText = false,
+  password = false,
 }: {
   field: FieldView;
   engine: AchieveFormEngine;
   mode: RendererMode;
   textarea?: boolean;
   richText?: boolean;
+  password?: boolean;
 }) {
   const readOnly = field.readOnly || field.type === "autoLookup";
   const value = stringValue(field.value);
@@ -40,6 +43,13 @@ export function TextControl({
       : `You have ${Math.max(0, maxLength - value.length)} characters remaining`
     : null;
   const aria = useFieldAria(field, useCharacterCount && hasMaxLength ? countInfoId(field) : undefined);
+  const autoComplete = fieldAutocomplete(field, {
+    key: field.key,
+    name: field.dataName,
+    label: field.label,
+    type: password ? "password" : field.type,
+    password,
+  });
 
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     engine.setValue(field.key, event.currentTarget.value);
@@ -58,6 +68,7 @@ export function TextControl({
         readOnly={readOnly}
         aria-describedby={aria}
         aria-invalid={field.error ? true : undefined}
+        autoComplete={autoComplete}
         maxLength={hasMaxLength && !useCharacterCount ? maxLength : undefined}
       />
       {countText ? (
@@ -77,8 +88,8 @@ export function TextControl({
         className={cx("govuk-input", widthClass, errorClass, compatInput)}
         id={field.domId}
         name={field.dataName}
-        type="text"
-        inputMode={inputModeForType(field.type)}
+        type={password ? "password" : "text"}
+        inputMode={password ? undefined : inputModeForType(field.type)}
         value={value}
         onChange={handleChange}
         onBlur={() => engine.touch(field.key)}
@@ -86,7 +97,7 @@ export function TextControl({
         aria-describedby={aria}
         aria-invalid={field.error ? true : undefined}
         maxLength={hasMaxLength ? maxLength : undefined}
-        autoComplete="off"
+        autoComplete={autoComplete}
       />
       {suffix ? (
         <div className="govuk-input__suffix" aria-hidden="true">
@@ -125,4 +136,47 @@ export function TextControl({
 
 export function NumberControl(props: ControlProps) {
   return <TextControl {...props} />;
+}
+
+export function RangeControl({ field, engine, mode }: ControlProps) {
+  const min = field.props.minimum ?? field.props.minimumValue;
+  const max = field.props.maximum ?? field.props.maximumValue;
+  const step = field.props.stepValue ?? field.props.step;
+  const rawValue = stringValue(field.value);
+  const displayValue = rawValue !== "" ? rawValue : typeof min === "number" || typeof min === "string" ? String(min) : "";
+  const aria = useFieldAria(field);
+  return (
+    <div
+      className={cx(
+        "govuk-form-group",
+        field.error && "govuk-form-group--error",
+        mode === "compatibility" && sourceClass(field, "outerClass"),
+      )}
+      id={`${field.domId}-group`}
+    >
+      <FieldLabel field={field} htmlFor={field.domId} mode={mode} />
+      <FieldMessage field={field} />
+      <FieldError field={field} />
+      <div className="cf-range">
+        <input
+          className={cx("govuk-input cf-range__input", field.error && "govuk-input--error")}
+          id={field.domId}
+          name={field.dataName}
+          type="range"
+          min={min === undefined || min === null || min === "" ? undefined : String(min)}
+          max={max === undefined || max === null || max === "" ? undefined : String(max)}
+          step={step === undefined || step === null || step === "" ? undefined : String(step)}
+          value={displayValue}
+          disabled={field.readOnly}
+          aria-describedby={aria}
+          aria-invalid={field.error ? true : undefined}
+          onChange={(event) => engine.setValue(field.key, event.currentTarget.value, { touch: true })}
+          onBlur={() => engine.touch(field.key)}
+        />
+        <output className="cf-range__value" htmlFor={field.domId}>
+          {displayValue}
+        </output>
+      </div>
+    </div>
+  );
 }

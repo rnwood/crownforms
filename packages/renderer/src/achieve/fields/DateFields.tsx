@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AchieveFormEngine, FieldView, RendererMode } from "@crownforms/core";
 import { cx, sourceClass, stringValue } from "../helpers";
+import { fieldAutocomplete } from "../../form/a11y";
 import { FieldError, FieldLabel, FieldMessage, useFieldAria } from "./fieldParts";
 
 /* -------------------------------------------------------------------------- */
@@ -93,6 +94,13 @@ export function DateInputGroup({
   const aria = useFieldAria(field);
   const errorClass = field.error ? "govuk-input--error" : "";
   const legendHidden = field.props.labelPosition === "hideLabel";
+  const autoComplete = fieldAutocomplete(field, {
+    key: field.key,
+    name: field.dataName,
+    label: field.label,
+    type: field.type,
+  });
+  const dateAutoComplete = autoComplete === "bday" ? "bday" : undefined;
   return (
     <div
       className={cx(
@@ -122,6 +130,7 @@ export function DateInputGroup({
                 maxLength={2}
                 value={parts.day}
                 readOnly={field.readOnly}
+                autoComplete={dateAutoComplete ? `${dateAutoComplete}-day` : undefined}
                 aria-describedby={aria}
                 aria-invalid={field.error ? true : undefined}
                 onChange={(event) => update({ ...parts, day: event.currentTarget.value.replace(/\D/g, "").slice(0, 2) })}
@@ -144,6 +153,7 @@ export function DateInputGroup({
                 maxLength={2}
                 value={parts.month}
                 readOnly={field.readOnly}
+                autoComplete={dateAutoComplete ? `${dateAutoComplete}-month` : undefined}
                 aria-describedby={aria}
                 aria-invalid={field.error ? true : undefined}
                 onChange={(event) => update({ ...parts, month: event.currentTarget.value.replace(/\D/g, "").slice(0, 2) })}
@@ -166,6 +176,7 @@ export function DateInputGroup({
                 maxLength={4}
                 value={parts.year}
                 readOnly={field.readOnly}
+                autoComplete={dateAutoComplete ? `${dateAutoComplete}-year` : undefined}
                 aria-describedby={aria}
                 aria-invalid={field.error ? true : undefined}
                 onChange={(event) => update({ ...parts, year: event.currentTarget.value.replace(/\D/g, "").slice(0, 4) })}

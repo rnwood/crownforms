@@ -1,6 +1,6 @@
 import type { AchieveForm, FormTree } from "@crownforms/core";
 
-/** Parse an exported CrownForms tree or a raw AchieveForms definition from JSON text. */
+/** Parse an exported CrownForms tree or a raw Service Designer definition from JSON text. */
 export function parseImportedTree(text: string, fileName: string): FormTree {
   const parsed = JSON.parse(text) as Partial<FormTree> &
     Partial<AchieveForm> & { root?: AchieveForm; subforms?: Record<string, AchieveForm> };
@@ -11,7 +11,7 @@ export function parseImportedTree(text: string, fileName: string): FormTree {
     imported = { root: parsed as AchieveForm, subforms: parsed.subforms ?? {} };
   } else {
     throw new Error(
-      "The JSON file must be a CrownForms tree ({ root, subforms }) or an AchieveForms definition with formName and sections.",
+      "The JSON file must be a CrownForms tree ({ root, subforms }) or a Service Designer definition with formName and sections.",
     );
   }
   const name = imported.root.formName || fileName.replace(/\.json$/i, "");

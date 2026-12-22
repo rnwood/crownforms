@@ -1,6 +1,9 @@
 import type { DesignerNode } from "./designer-model";
 import { CHOICE_TYPES, CONTENT_TYPES } from "./constants";
 
+export * from "./authoring";
+export * from "./publish-helpers";
+
 export function nodeBadgeColor(node: DesignerNode): "brand" | "important" | "informative" {
   if (node.kind === "section") return "brand";
   if (node.kind === "subform") return "important";
@@ -39,8 +42,12 @@ export function findOwningSection(nodes: DesignerNode[], id: string, current: De
 export function blankPropsForType(type: string): Record<string, any> {
   if (CONTENT_TYPES.has(type)) return { content: "<p>Add your content here.</p>", label: type === "html" ? "HTML content" : "Static text" };
   if (type === "line") return { label: "Divider", width: "" };
+  if (type === "spacer") return { label: "Spacer", height: "24px" };
   if (type === "button") return { label: "Button", buttonText: "Continue", action: "" };
   if (type === "subform") return { label: "Subform", repeatable: false, buttonText: "Add another" };
+  if (type === "hidden") return { label: "Hidden field", hidden: true };
+  if (type === "password") return { label: "Password", helpText: "" };
+  if (type === "range") return { label: "Range", minimum: 0, maximum: 100, stepValue: 1 };
   if (CHOICE_TYPES.has(type)) {
     return {
       label: "New question",

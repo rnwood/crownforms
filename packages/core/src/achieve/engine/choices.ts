@@ -14,6 +14,9 @@ export function isEmptyValue(field: AchieveField, value: unknown): boolean {
 
 export function isSingleCheckbox(field: AchieveField): boolean {
   if (field.type !== "checkbox") return false;
+  // allowOther adds an "Other" option, so the field is a checkbox group even
+  // when the defined value list has a single choice (matching the renderer).
+  if (parseBooleanProp(field.props.allowOther)) return false;
   const choices = field.props.listOfValues;
   return Array.isArray(choices) && choices.length === 1;
 }
@@ -21,10 +24,16 @@ export function isSingleCheckbox(field: AchieveField): boolean {
 export function getChoices(field: AchieveField, lookupChoices?: AchieveChoice[]): ChoiceView[] {
   const source = lookupChoices && lookupChoices.length > 0 ? lookupChoices : field.props.listOfValues;
   if (!Array.isArray(source)) return [];
-  return source.map((choice) => ({
-    label: toComparableString(choice.label ?? choice.value ?? ""),
-    value: choice.value === null || choice.value === undefined ? "" : String(choice.value),
-  }));
+  return source.map((choice) => {
+    const rawDisabled = (choice as { disabled?: unknown }).disabled;
+    const disabled = rawDisabled === true || rawDisabled === "true" || rawDisabled === 1;
+    const view: ChoiceView & { disabled?: boolean } = {
+      label: toComparableString(choice.label ?? choice.value ?? ""),
+      value: choice.value === null || choice.value === undefined ? "" : String(choice.value),
+      ...(disabled ? { disabled: true } : {}),
+    };
+    return view;
+  });
 }
 
 export function getFieldDataName(field: AchieveField): string {
@@ -55,6 +64,8 @@ export function emptyValueFor(field: AchieveField): unknown {
     case "text":
     case "textarea":
     case "richText":
+    case "password":
+    case "range":
     case "radio":
     case "date":
     case "datetime":

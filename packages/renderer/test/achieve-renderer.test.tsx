@@ -514,3 +514,153 @@ describe("AchieveForm field rendering", () => {
     expect(screen.queryByText("Conditional section")).not.toBeInTheDocument();
   });
 });
+
+describe("AchieveForm renderer field type and scoping fixes", () => {
+  it("renders hidden, password, range and spacer fields explicitly", () => {
+    let engineRef: import("@crownforms/core").AchieveFormEngine | undefined;
+    const formTree = tree([
+      section("All fields", [
+        field("hidden", "hiddenValue", { label: "Hidden value", defaultValue: "kept", defaultType: "specific" }),
+        field("password", "secret", { label: "Password" }),
+        field("range", "volume", {
+          label: "Volume",
+          minimum: "0",
+          maximum: "10",
+          stepValue: "2",
+          defaultValue: "4",
+          defaultType: "specific",
+        }),
+        field("spacer", "gap", { label: "Spacer", height: "16" }),
+      ]),
+    ]);
+    const { container } = render(
+      <AchieveForm
+        tree={formTree}
+        chrome={false}
+        wizard={false}
+        showSummary={false}
+        onEngineCreated={(engine) => {
+          engineRef = engine;
+        }}
+      />,
+    );
+
+    // Hidden fields render no control but keep their engine value.
+    expect(screen.queryByLabelText("Hidden value")).toBeNull();
+    expect(engineRef?.getValue("hiddenValue")).toBe("kept");
+
+    const password = screen.getByLabelText("Password");
+    expect(password).toHaveAttribute("type", "password");
+    expect(password).toHaveAttribute("autocomplete", "new-password");
+
+    const range = screen.getByLabelText("Volume");
+    expect(range).toHaveAttribute("type", "range");
+    expect(range).toHaveAttribute("min", "0");
+    expect(range).toHaveAttribute("max", "10");
+    expect(range).toHaveAttribute("step", "2");
+    expect(range).toHaveValue("4");
+    expect(container.querySelector(".cf-range__value")?.textContent).toBe("4");
+    fireEvent.change(range, { target: { value: "8" } });
+    expect(container.querySelector(".cf-range__value")?.textContent).toBe("8");
+    expect(engineRef?.getValue("volume")).toBe("8");
+
+    const spacer = container.querySelector(".cf-spacer") as HTMLElement | null;
+    expect(spacer).not.toBeNull();
+    expect(spacer?.style.height).toBe("16px");
+  });
+
+  it("scopes radio and checkbox names across repeatable subform instances", async () => {
+    const user = userEvent.setup();
+    const itemForm = {
+      formName: "Item",
+      props: { id: "AF-Form-item" },
+      sections: [
+        section("Item", [
+          field("radio", "choice", {
+            label: "Choice",
+            listOfValues: [
+              { label: "Alpha", value: "a" },
+              { label: "Beta", value: "b" },
+            ],
+          }),
+          field("checkbox", "flags", {
+            label: "Flags",
+            listOfValues: [
+              { label: "One", value: "1" },
+              { label: "Two", value: "2" },
+            ],
+          }),
+        ]),
+      ],
+    };
+    const formTree = tree(
+      [
+        section("Items", [
+          field("subform", "items", {
+            label: "Items",
+            formId: "AF-Form-item",
+            repeatable: true,
+            minimumRepeats: "2",
+            maximumRepeats: "2",
+          }),
+        ]),
+      ],
+      { "AF-Form-item": itemForm },
+    );
+    const { container } = render(<AchieveForm tree={formTree} chrome={false} wizard={false} showSummary={false} />);
+
+    const radios = Array.from(container.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+    expect(radios).toHaveLength(4);
+    expect(new Set(radios.map((input) => input.getAttribute("name"))).size).toBe(2);
+    await user.click(radios[0]!);
+    expect(radios[0]).toBeChecked();
+    expect(radios[2]).not.toBeChecked();
+
+    const checkboxes = Array.from(container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    expect(checkboxes).toHaveLength(4);
+    expect(new Set(checkboxes.map((input) => input.getAttribute("name"))).size).toBe(2);
+  });
+
+  it("targets the rendered first radio input for single-choice radio errors", async () => {
+    const user = userEvent.setup();
+    const formTree = tree([
+      section("One", [
+        field("radio", "only", {
+          label: "Only choice",
+          mandatory: true,
+          mandatoryMessage: "Choose the option",
+          listOfValues: [{ label: "Yes", value: "yes" }],
+        }),
+      ]),
+    ]);
+    render(<AchieveForm tree={formTree} chrome={false} />);
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    const summary = await screen.findByRole("alert");
+    const link = within(summary).getByRole("link", { name: "Choose the option" });
+    const targetId = link.getAttribute("href")!.slice(1);
+    const target = document.getElementById(targetId);
+    expect(target).not.toBeNull();
+    expect(target?.getAttribute("type")).toBe("radio");
+    expect(targetId).toBe("cf-only-1");
+  });
+
+  it("treats a single checkbox with allowOther as a checkbox group", async () => {
+    const user = userEvent.setup();
+    const formTree = tree([
+      section("One", [
+        field("checkbox", "singleOther", {
+          label: "Single with other",
+          allowOther: true,
+          listOfValues: [{ label: "Only option", value: "only" }],
+        }),
+      ]),
+    ]);
+    render(<AchieveForm tree={formTree} chrome={false} wizard={false} />);
+    const option = await screen.findByRole("checkbox", { name: "Only option" });
+    const other = screen.getByRole("checkbox", { name: "Other" });
+    await user.click(option);
+    await user.click(other);
+    expect(option).toBeChecked();
+    expect(other).toBeChecked();
+  });
+});

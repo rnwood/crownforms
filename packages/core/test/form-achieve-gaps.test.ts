@@ -37,8 +37,8 @@ describe("AchieveForms expression gaps", () => {
       ["{date} + 2 WorkDays", "addWorkdays(date, 2)"],
       ["{date} + 1 workweek", "addWorkweeks(date, 1)"],
       ["{date} - (dateFormat({date}, dd) - 1) days", "addDays(date, -(formatDate(date, 'dd') - 1))"],
-      ["{date} + 7 days > {today}", "addDays(date, 7) > today"],
-      ["{today} + 2 workdays", "addWorkdays(today, 2)"],
+      ["{date} + 7 days > {today}", "addDays(date, 7) > today()"],
+      ["{today} + 2 workdays", "addWorkdays(today(), 2)"],
     ])("translates %s to %s without warnings", (source, expected) => {
       const result = translateAchieveExpression(source);
       expect(result.issues).toEqual([]);
@@ -60,8 +60,8 @@ describe("AchieveForms expression gaps", () => {
     });
 
     it("works in conditions and calculated-field formulas", () => {
-      expect(evaluateTranslated("{date} + 7 days > {today}", { date: "2026-12-20", today: "2026-12-26" })).toBe(true);
-      expect(evaluateTranslated("{date} + 7 days > {today}", { date: "2026-12-20", today: "2026-12-27" })).toBe(false);
+      expect(evaluateTranslated("{date} + 7 days > {today}", { date: "2026-12-20" })).toBe(true);
+      expect(evaluateTranslated("{date} + 7 days > {today}", { date: "2026-12-01" })).toBe(false);
       const formula = translate("{start} + 1 month");
       expect(evaluateCrownFormula(formula, context({ start: "2026-01-15" }))).toBe("2026-02-15");
       expect(evaluateCrownFormula("dateDiff(start, addDays(start, 7), 'days')", context({ start: "2026-12-22" }))).toBe(7);
@@ -108,7 +108,7 @@ describe("AchieveForms expression gaps", () => {
   describe("AchieveForms datediff and timediff translation", () => {
     it.each([
       ["datediff(d, {later}, {earlier})", "dateDiff(earlier, later, 'days')"],
-      ["datediff(fy, {today}, {dob})", "dateDiff(dob, today, 'fullYears')"],
+      ["datediff(fy, {today}, {dob})", "dateDiff(dob, today(), 'fullYears')"],
       ["datediff(fm, {a}, {b})", "dateDiff(b, a, 'fullMonths')"],
       ["datediff(m, {a}, {b})", "dateDiff(b, a, 'months')"],
       ["datediff(y, {a}, {b})", "dateDiff(b, a, 'years')"],

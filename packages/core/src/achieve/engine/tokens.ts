@@ -12,6 +12,7 @@ import type { FieldDescriptor } from "./types";
 export function expressionContext(host: EngineHost, scope: string): ExpressionContext {
   return {
     resolveToken: (path) => host.resolveToken(path, scope),
+    resolveTokenCollection: (path) => resolveTokenCollection(host, path),
     now: host.now,
     functions: {
       now: () => host.now.toISOString(),
@@ -214,6 +215,29 @@ export function applyTokenModifier(
     if (derived !== undefined) return derived;
   }
   return value;
+}
+
+/**
+ * Resolve a token path that descends into a repeatable subform as the list of
+ * values across every instance (used by aggregate functions such as `sum`).
+ */
+export function resolveTokenCollection(host: EngineHost, path: string): unknown {
+  let cleaned = path.trim();
+  if (cleaned.startsWith("#")) cleaned = cleaned.slice(1);
+  if (!cleaned) return undefined;
+  const colon = cleaned.indexOf(":");
+  const base = colon >= 0 ? cleaned.slice(0, colon).trim() : cleaned;
+  const modifier = colon >= 0 ? cleaned.slice(colon + 1).trim() : null;
+  const segments = base.split("/");
+  if (segments.length < 2) return undefined;
+  const rootDescriptor = host.findRootField(segments[0] ?? "");
+  if (!rootDescriptor || rootDescriptor.field.type !== "subform" || !host.isRepeatable(rootDescriptor)) {
+    return undefined;
+  }
+  const runtimeKey = host.runtimeKey(rootDescriptor, "");
+  const ids = host.instances[runtimeKey] ?? [];
+  const relativePath = `${segments.slice(1).join("/")}${modifier ? `:${modifier}` : ""}`;
+  return ids.map((id) => host.resolveToken(relativePath, `${runtimeKey}#${id}`));
 }
 
 export function resolveToken(host: EngineHost, path: string, scope = ""): unknown {

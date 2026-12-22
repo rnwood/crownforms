@@ -2,7 +2,7 @@
   "name": "crownforms",
   "version": "2.0.0-alpha.0",
   "private": true,
-  "description": "GDS-first forms platform with a common format, Crown Expression, AST script mapping, authoritative backend service, renderers and AchieveForms/GOSS/Jadu/Power Pages adapters.",
+  "description": "GDS-first forms platform with a common format, Crown Expression, AST script mapping, authoritative backend service, renderers and Service Designer/GOSS/Jadu/Power Pages adapters.",
   "license": "UNLICENSED",
   "packageManager": "pnpm@10.18.3",
   "engines": {
@@ -21,6 +21,7 @@
     "form:build": "pnpm --filter @crownforms/core build && node scripts/build-form-corpus.mjs",
     "corpus:refresh": "node scripts/refresh-corpus.mjs",
     "screenshots": "node packages/host/scripts/capture-host-screenshots.mjs",
+    "screenshots:expression": "node packages/host/scripts/capture-expression-screenshots.mjs",
     "demo:authority": "node scripts/run-authority-demo.mjs",
     "screenshots:host": "node packages/host/scripts/capture-host-screenshots.mjs"
   }

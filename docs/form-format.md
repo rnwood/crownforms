@@ -175,7 +175,11 @@ other listeners) and unknown event names may be used for host-defined events
 via `notify(event, payload)`. The API never executes vendor JavaScript; it is
 the scripting target that host adapters and translated vendor rules bind to.
 The per-platform [compatibility notes](compatibility.md) map vendor helper and
-client APIs onto these members.
+client APIs onto these members. For production services where users must not be
+able to bypass conditions, calculations or flow steps, use the
+[authoritative backend](authoritative-backend.md): `@crownforms/server` evaluates
+everything server-side and `ServerFormRenderer` renders only the returned view
+state.
 
 ### Vendor JavaScript and AST mapping
 

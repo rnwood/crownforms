@@ -115,8 +115,9 @@ See [`docs/designer.md`](docs/designer.md) for the AchieveForms designer and [`d
 ## Repository layout
 
 ```text
-packages/core       @crownforms/core      - AchieveForms runtime, common format, Crown Expression, converters, runtime engine, resolver, support registry
-packages/renderer   @crownforms/renderer  - GOV.UK components, page chrome, AchieveForms renderer and FormRenderer
+packages/core       @crownforms/core      - AchieveForms runtime, common format, Crown Expression, converters, script plans, FormEngine/FormApi and authority session logic
+packages/server     @crownforms/server    - authoritative backend service, HTTP handler, sessions, server lookups/actions/submissions
+packages/renderer   @crownforms/renderer  - GOV.UK components, page chrome, AchieveForms renderer, FormRenderer and ServerFormRenderer
 apps/playground     @crownforms/playground - landing, previews, state inspector, Fluent UI designer, React Flow flow designer
 corpus/             public AchieveForms definitions, platform examples (GOSS/Jadu/Power Pages), converted examples + manifests
 scripts/            refresh sample sources, convert the sample library, generate compatibility matrix, capture screenshots
@@ -196,10 +197,12 @@ The same API is available through the `onReady` prop, an `apiRef`, and the DOM `
 ## Verification
 
 ```sh
-pnpm test                    # core, formula-builder and renderer tests
+pnpm test                    # core, authoritative server, formula-builder and renderer tests
 pnpm test:corpus             # all public AchieveForms forms: expressions, subforms, instantiation, validation, values
 pnpm build && pnpm test:e2e  # browser journeys, converted imports, flow designer, visual builder, drafts, axe WCAG 2.2 AA scans
 ```
+
+For production forms where users must not bypass conditions, calculations or flow steps, see [`docs/authoritative-backend.md`](docs/authoritative-backend.md): run `@crownforms/server` as the authority and render with `ServerFormRenderer` plus `createFormAuthorityClient`.
 
 Automated evidence does not replace a manual accessibility and content audit before live use. [`docs/compatibility.md`](docs/compatibility.md) lists supported features and deliberate gaps for each source platform.
 

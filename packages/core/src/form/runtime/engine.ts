@@ -103,6 +103,18 @@ export interface FormFlowProgress {
   formStageIds: string[];
 }
 
+/** Serializable runtime state used by authoritative servers to persist sessions. */
+export interface FormEngineSnapshot {
+  values: Record<string, unknown>;
+  fieldOverrides: Array<[string, FormFieldOverrides]>;
+  sectionOverrides: Array<[string, boolean]>;
+  scriptErrors: Array<[string, Array<[string, string]>]>;
+  variables: Array<[string, unknown]>;
+  lookupChoices: Array<[string, FormChoice[]]>;
+  lookupStatus: Array<[string, "idle" | "loading" | "loaded" | "error"]>;
+  lookupErrors: Array<[string, string]>;
+}
+
 export type SectionScope = Record<string, unknown> | undefined;
 
 function cloneValue<T>(value: T): T {
@@ -180,6 +192,40 @@ export class FormEngine {
 
   getVersion(): number {
     return this.version;
+  }
+
+  /** Serialize runtime state (values, overrides, variables, script errors and lookups). */
+  exportSnapshot(): FormEngineSnapshot {
+    return {
+      values: cloneValue(this.values),
+      fieldOverrides: [...this.fieldOverrides.entries()].map(([key, value]) => [key, { ...value }]),
+      sectionOverrides: [...this.sectionOverrides.entries()],
+      scriptErrors: [...this.scriptErrors.entries()].map(([key, entries]) => [key, [...entries.entries()]]),
+      variables: [...this.variables.entries()].map(([name, value]) => [name, cloneValue(value)]),
+      lookupChoices: [...this.lookupChoices.entries()].map(([key, choices]) => [key, cloneValue(choices)]),
+      lookupStatus: [...this.lookupStatus.entries()],
+      lookupErrors: [...this.lookupErrors.entries()],
+    };
+  }
+
+  /** Restore a snapshot produced by `exportSnapshot`. Intended for trusted server/session rehydration. */
+  restoreSnapshot(snapshot: FormEngineSnapshot): void {
+    this.values = cloneValue(snapshot.values ?? {});
+    this.fieldOverrides.clear();
+    for (const [key, value] of snapshot.fieldOverrides ?? []) this.fieldOverrides.set(key, { ...value });
+    this.sectionOverrides.clear();
+    for (const [key, value] of snapshot.sectionOverrides ?? []) this.sectionOverrides.set(key, value);
+    this.scriptErrors.clear();
+    for (const [key, entries] of snapshot.scriptErrors ?? []) this.scriptErrors.set(key, new Map(entries));
+    this.variables.clear();
+    for (const [name, value] of snapshot.variables ?? []) this.variables.set(name, cloneValue(value));
+    this.lookupChoices.clear();
+    for (const [key, choices] of snapshot.lookupChoices ?? []) this.lookupChoices.set(key, cloneValue(choices));
+    this.lookupStatus.clear();
+    for (const [key, status] of snapshot.lookupStatus ?? []) this.lookupStatus.set(key, status);
+    this.lookupErrors.clear();
+    for (const [key, error] of snapshot.lookupErrors ?? []) this.lookupErrors.set(key, error);
+    this.emit();
   }
 
   subscribe(listener: () => void): () => void {

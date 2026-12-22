@@ -8,6 +8,8 @@ export type {
 } from "./achieve/types";
 export type { AchieveFormEngineType, FormSnapshot, LookupAdapter } from "./achieve/AchieveFormRenderer";
 export { FormRenderer, getFormApi } from "./form/FormRenderer";
+export { ServerFormRenderer } from "./server/ServerFormRenderer";
+export type { ServerFormRendererProps } from "./server/ServerFormRenderer";
 export type {
   FormRendererProps,
   FormRendererProps as FormProps,

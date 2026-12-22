@@ -13,6 +13,7 @@ platform's documentation is [compatibility.md](compatibility.md).
 | Package | Responsibility |
 | --- | --- |
 | `@crownforms/core` (`packages/core`) | AchieveForms types and runtime (`AchieveFormEngine`, expression engine), the common form/flow model, Crown Expression, converters (AchieveForms, GOSS iCM, Jadu XFP, Power Pages), reverse exporters, lookup adapter contract, public form resolver and the runtime support registry. No React dependency. |
+| `@crownforms/server` (`packages/server`) | Authoritative backend service: immutable form versions, server sessions/revisions, server-only rules/calculations/script plans, authenticated Fetch/Node handlers, lookup adapter, server actions and idempotent submissions. |
 | `@crownforms/renderer` (`packages/renderer`) | GOV.UK Frontend 6.6.0 React renderer: page chrome, GDS wizard, error summary, check-your-answers, confirmation, file/date/choice controls, HTML sanitising, AchieveForms renderer (GDS or compatibility layout) and `FormRenderer` for common-format forms and flows. Server-renderable. |
 | `@crownforms/playground` (`apps/playground`) | Landing page, previews (GDS, compatibility and converted), state inspectors, Fluent UI v9 AchieveForms designer, React Flow flow designer, local drafts and live public-form retrieval middleware. |
 
@@ -22,8 +23,9 @@ Supporting folders:
   packages, Power Pages ALM files, converted examples and manifests.
 - `scripts/` — refresh/sample scripts, `build-form-corpus.mjs`,
   `generate-matrix.mjs`, screenshot capture.
-- `docs/` — this file, `form-format.md`, `designer.md`, generated
-  `compatibility.md` / `compatibility.json` and screenshots.
+- `docs/` - this file, `form-format.md`, `authoritative-backend.md`,
+  `designer.md`, generated `compatibility.md` / `compatibility.json` and
+  screenshots.
 
 ## Source layout
 
@@ -37,9 +39,12 @@ packages/core/src/
     script/       Acorn AST parsing, FormApi script plans, mapper and safe plan executor
     adapters/     AchieveForms, GOSS, Jadu and Power Pages converters/exporters + format detection
   compatibility.ts  runtime support registry
+packages/server/src/
+  store / service / http / node   authoritative sessions, evaluation, API handler and Node listener
 packages/renderer/src/
   achieve/        AchieveForms renderer modules (fields, summary, submission, sanitising)
   form/           common-format FormRenderer, FormField, validation and FormApi host binding
+  server/         ServerFormRenderer for authoritative view state
   components/     GOV.UK components
   layout/         GOV.UK page chrome
 apps/playground/src/

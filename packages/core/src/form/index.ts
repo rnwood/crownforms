@@ -5,4 +5,5 @@ export * from "./runtime/engine";
 export * from "./runtime/api";
 export * from "./adapters";
 export * from "./analysis/warnings";
+export * from "./authority";
 export * from "./script";

@@ -2,7 +2,7 @@
   "name": "crownforms",
   "version": "2.0.0-alpha.0",
   "private": true,
-  "description": "GDS-first forms platform with a common model, Crown Expression and AchieveForms, GOSS and Jadu adapters.",
+  "description": "GDS-first forms platform with a common format, Crown Expression, AST script mapping, authoritative backend service, renderers and AchieveForms/GOSS/Jadu/Power Pages adapters.",
   "license": "UNLICENSED",
   "packageManager": "pnpm@10.18.3",
   "engines": {
@@ -10,10 +10,10 @@
   },
   "scripts": {
     "dev": "pnpm --filter @crownforms/playground dev",
-    "build": "pnpm --filter @crownforms/core build && pnpm --filter @crownforms/renderer build && pnpm --filter @crownforms/playground build",
+    "build": "pnpm --filter @crownforms/core build && pnpm --filter @crownforms/server build && pnpm --filter @crownforms/renderer build && pnpm --filter @crownforms/playground build",
     "preview": "pnpm --filter @crownforms/playground preview",
     "typecheck": "pnpm -r --if-present typecheck",
-    "test": "pnpm --filter @crownforms/core test && pnpm --filter @crownforms/renderer test && pnpm --filter @crownforms/playground test",
+    "test": "pnpm --filter @crownforms/core test && pnpm --filter @crownforms/server test && pnpm --filter @crownforms/renderer test && pnpm --filter @crownforms/playground test",
     "test:corpus": "pnpm --filter @crownforms/core test:corpus",
     "test:e2e": "pnpm --filter @crownforms/playground test:e2e",
     "test:all": "pnpm test && pnpm build && pnpm test:e2e",

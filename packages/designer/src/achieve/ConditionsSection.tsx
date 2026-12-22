@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "@fluentui/react-components";
 import { DeleteRegular, EditRegular } from "@fluentui/react-icons";
-import { ExpressionEditor } from "../ExpressionEditor";
+import { ExpressionEditor } from "../expression-editor/ExpressionEditor";
 import type { collectFormulaTokens } from "./designer-model";
 import type { DesignerStyles } from "./styles";
 

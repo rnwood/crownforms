@@ -2,7 +2,7 @@ import { Button } from "@fluentui/react-components";
 import { AddRegular, PlayRegular, SaveRegular } from "@fluentui/react-icons";
 import type { ChangeEvent, RefObject } from "react";
 import type { FormStageType } from "@crownforms/core";
-import { FluentSelect } from "../FluentSelect";
+import { FluentSelect } from "@crownforms/designer";
 import { ImportFileInput } from "./FlowDialogs";
 
 interface FlowToolbarProps {

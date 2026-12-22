@@ -8,6 +8,7 @@ import { AdminLayout } from "./AdminLayout";
 import { AdminLogin } from "./AdminLogin";
 import { AdminOverview } from "./AdminOverview";
 import { AdminForms } from "./AdminForms";
+import { AdminFormDesigner } from "./AdminFormDesigner";
 import { AdminPublishForm } from "./AdminPublishForm";
 import { AdminFormDetail } from "./AdminFormDetail";
 import { AdminSubmissions } from "./AdminSubmissions";
@@ -127,6 +128,8 @@ export function AdminApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
   let submissionDetailMatch: RegExpExecArray | null = null;
   if (routePath === "/") {
     content = <AdminOverview basePath={bootstrap.basePath} />;
+  } else if (routePath === "/designer") {
+    content = <AdminFormDesigner basePath={bootstrap.basePath} searchParams={search} />;
   } else if (routePath === "/forms") {
     content = <AdminForms basePath={bootstrap.basePath} />;
   } else if (routePath === "/forms/publish") {

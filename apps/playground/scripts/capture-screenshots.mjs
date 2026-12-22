@@ -123,9 +123,15 @@ await desktop.getByRole("tab", { name: /Logic & validation/ }).click();
 await desktop.waitForTimeout(250);
 await shot(desktop, "12-designer-logic.png", { fullPage: false });
 
-// Visual builder with function calls and a nested ANY group.
-await desktop.getByRole("button", { name: "Open visual builder for Display condition" }).click();
-const builder = desktop.getByRole("dialog");
+await desktop.getByRole("button", { name: "Edit Display condition" }).click();
+const conditionDialog = desktop.getByRole("dialog");
+await conditionDialog.getByRole("heading", { name: /Edit display condition/i }).waitFor();
+await desktop.waitForTimeout(250);
+await shot(desktop, "12b-designer-condition-dialog.png", { fullPage: false });
+
+// Inline visual builder with function calls and a nested ANY group.
+await conditionDialog.getByRole("button", { name: "Open visual builder for Display condition" }).click();
+const builder = conditionDialog.getByRole("region", { name: "Display condition visual builder" });
 const rootGroup = builder.getByTestId("builder-group").first();
 const firstRule = rootGroup.getByTestId("builder-condition").nth(0);
 await choose(desktop, firstRule, "Left operand identifier", /^Have you contacted you landlord\? — \{contact\}$/);
@@ -153,6 +159,8 @@ await builder.getByTestId("builder-scroll").evaluate((element) => {
 await desktop.waitForTimeout(350);
 await shot(desktop, "14-designer-visual-builder.png", { fullPage: false });
 await builder.getByRole("button", { name: "Cancel" }).click();
+await conditionDialog.getByRole("button", { name: "Cancel" }).click();
+await desktop.getByRole("dialog").waitFor({ state: "hidden" });
 
 await desktop.getByRole("tab", { name: "Choices" }).click();
 await desktop.waitForTimeout(200);

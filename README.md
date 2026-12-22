@@ -6,47 +6,103 @@ A GDS-first e-forms platform built on one **common form format**, one **expressi
 - **Converters:** AchieveForms JSON trees; GOSS iCM XML exports (including symbolic translation of JavaScript handlers and `updateFieldValue` assignments); Jadu XFP packages from both the real Jadu Library exports and the builder format, including ZIP archives; Power Pages ALM YAML for the classic/standard data model and the modern/enhanced-data-model layouts (simple and multistep forms, metadata, optional entity schema).
 - **Reverse export:** common-format forms can be exported as AchieveForms trees or as Power Pages packages in classic or modern layout (ZIP or files).
 - **Default rendering:** GOV.UK Design System / GOV.UK Frontend 6.6.0 — one-thing-per-page flow, GDS error summary, check-your-answers, confirmation panel and canonical components. `FormRenderer` renders converted forms and flows, including lookup-backed choices; the AchieveForms renderer keeps GDS and an opt-in **compatibility layout**.
-- **Designers:** a Fluent UI v9 workspace to inspect and edit AchieveForms definitions, and a **React Flow flow designer** for common-format services: tidy layered layout, separate handles for default and conditional routes, the syntax-highlighted Crown Expression editor for conditions/routes/field logic, field editing, local drafts, import/export, live preview and live form-state inspection in the preview panel.
-- **Default host:** `@crownforms/host` runs production-ready public forms with a SQLite authoritative store, built-in `ServerFormRenderer` UI, admin console with fake role login, outbox worker, retention, backups and CLI; the common engine and renderer packages remain optional for embedding into other contexts.
+- **Designers:** reusable `@crownforms/designer` workspace with a Fluent UI v9 AchieveForms form designer and a **React Flow flow designer** for common-format services: tidy layered layout, separate handles for default and conditional routes, the syntax-highlighted Crown Expression editor for conditions/routes/field logic, field editing, local drafts, import/export, live preview and live form-state inspection in the preview panel. The form designer is available in both the playground and the default host admin console.
+- **Default host:** `@crownforms/host` runs production-ready public forms with a SQLite authoritative store, built-in `ServerFormRenderer` UI, admin console with fake role login, integrated form designer, overview/forms/versions/submissions/outbox/sessions/maintenance screens, outbox worker, retention, backups and CLI; the common engine, renderer, designer and server packages remain optional for embedding into other contexts.
 - **Evidence:** a sample library of real public AchieveForms forms, GOSS iCM exports, Jadu Library exports and Power Pages ALM forms, verified by core, sample-library, renderer, host, accessibility and Playwright tests.
 
 > This repository is a re-imagining and extension of the original CrownForms proof of concept. Legacy code remains in git history (master through October 2022). **No open-source licence applies to this repository**; see [Licence](#licence).
 
 ## Screenshots
 
-| GDS preview of a real public form | Check your answers |
-| --- | --- |
-| ![Housing disrepair enquiry — GDS preview](docs/screenshots/03-gds-wizard-step-2.png) | ![Check your answers](docs/screenshots/06-gds-check-answers.png) |
+### Public forms and GOV.UK rendering
 
-| Designer with Fluent UI 9 | Expression editor and formula help |
+| GDS preview of a real public form | Wizard validation |
 | --- | --- |
-| ![Designer overview](docs/screenshots/10-designer-overview.png) | ![Expression editor](docs/screenshots/12-designer-logic.png) |
+| ![Housing disrepair enquiry - GDS preview](docs/screenshots/03-gds-wizard-step-2.png) | ![GDS wizard validation](docs/screenshots/04-gds-wizard-validation.png) |
 
-| Visual expression builder | New form in the designer |
+| Check your answers | Confirmation and live state |
 | --- | --- |
-| ![Visual expression builder](docs/screenshots/14-designer-visual-builder.png) | ![New form live preview](docs/screenshots/16-designer-new-form.png) |
+| ![Check your answers](docs/screenshots/06-gds-check-answers.png) | ![GDS confirmation](docs/screenshots/07-gds-confirmation.png) |
+
+| Compatibility layout | Mobile viewport |
+| --- | --- |
+| ![Compatibility layout](docs/screenshots/08-compatibility-form-004.png) | ![Mobile form](docs/screenshots/09-mobile-form-006.png) |
+
+### Designers
+
+| AchieveForms designer workspace | Field properties |
+| --- | --- |
+| ![Designer overview](docs/screenshots/10-designer-overview.png) | ![Designer field properties](docs/screenshots/11-designer-field.png) |
+
+| Compact conditions list | Focused condition edit dialog |
+| --- | --- |
+| ![Designer conditions list](docs/screenshots/12-designer-logic.png) | ![Condition edit dialog](docs/screenshots/12b-designer-condition-dialog.png) |
+
+| Inline visual expression builder | Choices editor |
+| --- | --- |
+| ![Visual expression builder](docs/screenshots/14-designer-visual-builder.png) | ![Choices editor](docs/screenshots/13-designer-choices.png) |
+
+| New form in the designer | React Flow designer for a new service |
+| --- | --- |
+| ![New form live preview](docs/screenshots/16-designer-new-form.png) | ![React Flow designer for a new service](docs/screenshots/24-flow-designer-new-service.png) |
+
+| Converted Power Pages multistep flow | Flow designer expression editor |
+| --- | --- |
+| ![React Flow flow designer for a converted Power Pages multistep form](docs/screenshots/21-flow-designer-powerpages.png) | ![Flow designer layout and Crown Expression editor](docs/screenshots/25-flow-designer-expression.png) |
+
+### Default host: public site and admin console
+
+| Server-authoritative public form | Server submission confirmation |
+| --- | --- |
+| ![Default host public form](docs/screenshots/27-host-public-form.png) | ![Default host confirmation](docs/screenshots/28-host-public-confirmation.png) |
+
+| Fake role login | Admin overview dashboard |
+| --- | --- |
+| ![Host admin login](docs/screenshots/29-host-admin-login.png) | ![Host admin overview](docs/screenshots/30-host-admin-overview.png) |
+
+| Form designer picker | Host admin form designer workspace |
+| --- | --- |
+| ![Host admin designer home](docs/screenshots/31-host-admin-designer-home.png) | ![Host admin form designer](docs/screenshots/32-host-admin-form-designer.png) |
+
+| Designer conditions in admin | Condition dialog in admin designer |
+| --- | --- |
+| ![Host admin designer conditions](docs/screenshots/33-host-admin-designer-conditions.png) | ![Host admin condition dialog](docs/screenshots/34-host-admin-designer-condition-dialog.png) |
+
+| Inline visual builder in admin designer | Forms and versions |
+| --- | --- |
+| ![Host admin visual builder](docs/screenshots/35-host-admin-designer-visual-builder.png) | ![Host admin forms](docs/screenshots/36-host-admin-forms.png) |
+
+| Form version history and definition JSON | Submissions |
+| --- | --- |
+| ![Host admin form versions](docs/screenshots/37-host-admin-form-versions.png) | ![Host admin submissions](docs/screenshots/38-host-admin-submissions.png) |
+
+| Submission detail | Outbox monitor |
+| --- | --- |
+| ![Host admin submission detail](docs/screenshots/39-host-admin-submission-detail.png) | ![Host admin outbox](docs/screenshots/40-host-admin-outbox.png) |
+
+| Sessions | Maintenance, backup and retention |
+| --- | --- |
+| ![Host admin sessions](docs/screenshots/41-host-admin-sessions.png) | ![Host admin maintenance](docs/screenshots/42-host-admin-maintenance.png) |
+
+### Converters and platform imports
 
 | Imports from other platforms | Converted Jadu Library form in the common renderer |
 | --- | --- |
 | ![Imports from other platforms](docs/screenshots/17-form-vendor-imports.png) | ![Converted Jadu form preview](docs/screenshots/18-form-jadu-preview.png) |
 
-| GOSS conditional fields derived from handlers | Confirmation |
+| GOSS conditional fields derived from handlers | Confirmation with submission payload |
 | --- | --- |
 | ![GOSS converted preview](docs/screenshots/19-form-goss-visibility.png) | ![Check answers and confirmation](docs/screenshots/20-form-confirmation.png) |
 
-| Converted Power Pages multistep flow in React Flow | Converted Power Pages form in the common renderer |
+| Converted Power Pages form in the common renderer | Power Pages condition branch (eligible step) |
 | --- | --- |
-| ![React Flow flow designer for a converted Power Pages multistep form](docs/screenshots/21-flow-designer-powerpages.png) | ![Converted Power Pages multistep form preview](docs/screenshots/22-form-powerpages-flow.png) |
+| ![Converted Power Pages multistep form preview](docs/screenshots/22-form-powerpages-flow.png) | ![Converted form after taking the Power Pages condition branch](docs/screenshots/23-form-powerpages-eligible-step.png) |
 
-| Power Pages condition branch (eligible step) | New service in the React Flow designer |
+| Landing page converted totals and imports | AchieveForms landing page |
 | --- | --- |
-| ![Converted form after taking the Power Pages condition branch](docs/screenshots/23-form-powerpages-eligible-step.png) | ![React Flow designer for a new service](docs/screenshots/24-flow-designer-new-service.png) |
+| ![Landing page converted totals and imports](docs/screenshots/26-landing-imports.png) | ![CrownForms playground landing page](docs/screenshots/01-landing.png) |
 
-| Flow designer condition with the expression editor | Modern Power Pages export option |
-| --- | --- |
-| ![Flow designer layout and Crown Expression editor](docs/screenshots/25-flow-designer-expression.png) | ![Landing page converted totals and imports](docs/screenshots/26-landing-imports.png) |
-
-More captures (validation, confirmation, compatibility layout, mobile) are in [`docs/screenshots`](docs/screenshots).
+Additional captures (wizard steps, field properties, designs and mobile layouts) are in [`docs/screenshots`](docs/screenshots). `pnpm screenshots` refreshes the playground captures; `pnpm screenshots:host` refreshes the default host/admin captures against a running host.
 
 ## Compatibility and documentation
 
@@ -94,6 +150,8 @@ pnpm test:e2e          # Playwright journeys + axe scans (run pnpm build first)
 pnpm form:build        # convert all source definitions into corpus/converted/ + manifest
 pnpm matrix            # regenerate docs/compatibility.md and docs/compatibility.json
 pnpm corpus:refresh    # re-fetch public AchieveForms definitions (network)
+pnpm screenshots       # capture playground screenshots (run pnpm build and preview first)
+pnpm screenshots:host  # capture default host public/admin screenshots (run the host first)
 ```
 
 ## Playground
@@ -114,15 +172,31 @@ pnpm corpus:refresh    # re-fetch public AchieveForms definitions (network)
 - Edit conditions in the expression editor with syntax highlighting, context-aware completion, live validation/result preview, formula help and an inline visual builder for nested ALL/ANY/NOT groups, function calls, calculations and operands - covering all 1,033 AchieveForms conditional expressions in the sample library. Conditions show a compact current-formula summary; editing and details open in a focused dialog.
 - Create a new form definition, keep local drafts, export JSON and import a form tree or single definition.
 
-See [`docs/designer.md`](docs/designer.md) for the AchieveForms designer and [`docs/form-format.md`](docs/form-format.md) for the React Flow flow designer.
+See [`docs/designer.md`](docs/designer.md) for the AchieveForms form designer and [`docs/form-format.md`](docs/form-format.md) for the React Flow flow designer.
+
+## Default host and admin console
+
+`@crownforms/host` is the runnable default host for common-format forms. It combines the authoritative `@crownforms/server` service with SQLite persistence, a built-in public `ServerFormRenderer` UI, an admin console and the shared `@crownforms/designer` form designer:
+
+```sh
+pnpm build
+pnpm host -- --database ./crownforms.sqlite --forms ./forms --port 3000
+```
+
+- **Public site:** `/` lists published forms; `/forms/<id>` renders the server-authoritative form through `ServerFormRenderer`. All conditions, calculations, validation, navigation, lookups and submissions are evaluated on the backend.
+- **Admin console:** `/admin` uses a fake role login for now (select **Administrator / admin**) and includes Overview, **Form designer**, Forms & versions, Submissions, Outbox, Sessions and Maintenance screens. Admins can open published forms in the visual form designer or start a blank form, edit sections, fields, choices and conditions, live-preview changes and publish new immutable versions; the designer's compact conditions list opens a focused editor dialog with formula help and inline visual builder. They can also inspect/copy/download version JSON, switch the current version, inspect submissions and raw payloads, retry failed outbox events, prune sessions, create SQLite backups and view system information.
+- **Security note:** the fake admin login and in-memory sessions are a development placeholder. Replace them with real authentication/authorisation before production, or disable the admin UI/API with `admin: false`. See [`docs/host.md`](docs/host.md) for configuration, deployment and security notes.
+
+The admin form designer edits an AchieveForms tree and converts it back to `crownforms/form` on publish. For existing forms with unchanged section counts, original section ids, custom flow stages and metadata are preserved; new forms and blank designs get a new flow. Full details, CLI options, API endpoints and limits are in [`docs/host.md`](docs/host.md).
 
 ## Repository layout
 
 ```text
 packages/core       @crownforms/core      - AchieveForms runtime, common format, Crown Expression, converters, script plans, FormEngine/FormApi and authority session logic
 packages/server     @crownforms/server    - authoritative backend service, HTTP handler, sessions, server lookups/actions/submissions, store contract and outbox types
-packages/host       @crownforms/host      - default host: SQLite store, built-in ServerFormRenderer UI, cookie/pluggable auth, outbox worker, retention, backups, CLI
 packages/renderer   @crownforms/renderer  - GOV.UK components, page chrome, AchieveForms renderer, FormRenderer and ServerFormRenderer
+packages/designer   @crownforms/designer  - reusable expression editor, Fluent UI AchieveForms form designer workspace, panels, preview and draft helpers
+packages/host       @crownforms/host      - default host: SQLite store, built-in public UI, admin console with fake role login and integrated form designer, outbox worker, retention, backups, CLI
 apps/playground     @crownforms/playground - landing, previews, state inspector, Fluent UI designer, React Flow flow designer
 corpus/             public AchieveForms definitions, platform examples (GOSS/Jadu/Power Pages), converted examples + manifests
 scripts/            refresh sample sources, convert the sample library, generate compatibility matrix, capture screenshots

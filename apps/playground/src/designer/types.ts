@@ -1,14 +1,7 @@
 import type { FormTree, RendererMode } from "@crownforms/core";
 import type { RemoteFormResult } from "../corpus";
 
-export type InspectorTab = "overview" | "logic" | "choices" | "json";
-export type DesignerView = "preview" | "designer";
-
-export interface DesignerNotice {
-  intent: "success" | "warning" | "error" | "info";
-  title: string;
-  body: string;
-}
+export type { DesignerNotice, DesignerView, InspectorTab } from "@crownforms/designer";
 
 export interface DesignerPageProps {
   slug: string;
@@ -19,6 +12,6 @@ export interface DesignerPageProps {
   onSelectCorpusForm: (slug: string) => void;
   onPreviewSavedDraft: (slug: string) => void;
   onModeChange: (mode: RendererMode) => void;
-  onViewChange: (view: DesignerView) => void;
+  onViewChange: (view: "preview" | "designer") => void;
   onExit: () => void;
 }

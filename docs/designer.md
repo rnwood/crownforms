@@ -49,6 +49,8 @@ In the AchieveForms designer the editor uses AchieveForms dialect (`{field}` tok
 
 Controls are labelled; the editor uses semantic form controls and the playground is covered by axe scans. Automated checks do not replace a manual accessibility audit.
 
+The default host admin console also embeds the same form designer at `/admin/designer` via `FormDesignerWorkspace` from `@crownforms/designer`; the playground and host therefore share the same structure/properties/conditions/preview implementation instead of duplicating it.
+
 ### Current limits
 
 - The AchieveForms designer edits AchieveForms definitions and formula syntax. Multi-stage services and flows are authored in the React Flow flow designer; other platform definitions convert to the common format and render there.

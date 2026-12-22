@@ -12,6 +12,12 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { path: "/", label: "Overview", icon: "overview", isActive: (route) => route === "/" },
+  {
+    path: "/designer",
+    label: "Form designer",
+    icon: "designer",
+    isActive: (route) => route.startsWith("/designer"),
+  },
   { path: "/forms", label: "Forms & versions", icon: "forms", isActive: (route) => route.startsWith("/forms") },
   {
     path: "/submissions",

@@ -21,7 +21,7 @@ import {
   type FormStage,
   type FormStageType,
 } from "@crownforms/core";
-import type { FluentSelectOption } from "../FluentSelect";
+import type { FluentSelectOption } from "@crownforms/designer";
 import { VENDOR_LABELS, loadForm, formIdFromSlug, formManifest } from "../corpus";
 import { FlowCanvas } from "./FlowCanvas";
 import { ImportErrorBanner, SavedDrafts } from "./FlowDialogs";

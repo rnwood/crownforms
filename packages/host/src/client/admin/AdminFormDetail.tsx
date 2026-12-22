@@ -120,6 +120,16 @@ export function AdminFormDetail({
               Open public form
               <Icon name="external" size={14} />
             </a>
+            <Link
+              className="cf-btn cf-btn--secondary"
+              href={adminHref(
+                basePath,
+                `/designer?form=${encodeURIComponent(form.id)}${selectedVersion && selectedVersion !== form.currentVersion ? `&version=${encodeURIComponent(selectedVersion)}` : ""}`,
+              )}
+            >
+              <Icon name="designer" size={15} />
+              Open in designer
+            </Link>
             <Link className="cf-btn cf-btn--primary" href={adminHref(basePath, "/forms/publish")}>
               <Icon name="plus" size={16} />
               Publish new version

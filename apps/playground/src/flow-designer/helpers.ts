@@ -8,7 +8,7 @@ import {
   type FormStageType,
 } from "@crownforms/core";
 import type { Edge, Node } from "@xyflow/react";
-import type { ExpressionEditorProps, FormulaToken } from "../ExpressionEditor";
+import type { ExpressionEditorProps, FormulaToken } from "@crownforms/designer";
 import { ensureFlowLayout } from "./layout";
 
 export interface StageNodeData extends Record<string, unknown> {

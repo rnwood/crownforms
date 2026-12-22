@@ -1,8 +1,8 @@
 import { Button, Input, Textarea } from "@fluentui/react-components";
 import { DeleteRegular } from "@fluentui/react-icons";
 import type { FormDefinition, FormRoute, FormStage } from "@crownforms/core";
-import { ExpressionEditor } from "../ExpressionEditor";
-import { FluentSelect, type FluentSelectOption } from "../FluentSelect";
+import { ExpressionEditor } from "@crownforms/designer";
+import { FluentSelect, type FluentSelectOption } from "@crownforms/designer";
 import { STAGE_TYPE_LABELS, type ExpressionSharedProps } from "./helpers";
 
 interface EdgeInspectorProps {

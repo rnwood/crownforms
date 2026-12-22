@@ -1,5 +1,5 @@
 import type { ChangeEvent, RefObject } from "react";
-import { FluentSelect, type FluentSelectOption } from "../FluentSelect";
+import { FluentSelect, type FluentSelectOption } from "@crownforms/designer";
 
 export function ImportFileInput({
   inputRef,

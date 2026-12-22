@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { compileExpression, type AchieveForm, type FormTree } from "@crownforms/core";
-import { nodeToExpression, parseFormulaForBuilder } from "../src/ExpressionEditor";
+import { nodeToExpression, parseFormulaForBuilder } from "@crownforms/designer";
 
 const CORPUS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../corpus");
 const manifest = JSON.parse(fs.readFileSync(path.join(CORPUS_DIR, "manifest.json"), "utf8")) as {

@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "pnpm --filter @crownforms/playground dev",
-    "build": "pnpm --filter @crownforms/core build && pnpm --filter @crownforms/server build && pnpm --filter @crownforms/renderer build && pnpm --filter @crownforms/host build && pnpm --filter @crownforms/playground build",
+    "build": "pnpm --filter @crownforms/core build && pnpm --filter @crownforms/server build && pnpm --filter @crownforms/renderer build && pnpm --filter @crownforms/designer build && pnpm --filter @crownforms/host build && pnpm --filter @crownforms/playground build",
     "preview": "pnpm --filter @crownforms/playground preview",
     "host": "node packages/host/dist/cli.js",
     "typecheck": "pnpm -r --if-present typecheck",
@@ -22,6 +22,7 @@
     "form:build": "pnpm --filter @crownforms/core build && node scripts/build-form-corpus.mjs",
     "corpus:refresh": "node scripts/refresh-corpus.mjs",
     "screenshots": "node apps/playground/scripts/capture-screenshots.mjs",
-    "demo:authority": "node scripts/run-authority-demo.mjs"
+    "demo:authority": "node scripts/run-authority-demo.mjs",
+    "screenshots:host": "node apps/playground/scripts/capture-host-screenshots.mjs"
   }
 }

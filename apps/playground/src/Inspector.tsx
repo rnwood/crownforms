@@ -1,1 +1,1 @@
-export { Inspector, type SubmittedRecord } from "./designer/Inspector";
+export { Inspector, type SubmittedRecord } from "@crownforms/designer";

@@ -25,9 +25,7 @@ import {
 } from "@fluentui/react-icons";
 import type { FormTree, RendererMode } from "@crownforms/core";
 import { hostLabel, manifest, type RemoteFormResult } from "../corpus";
-import { FluentSelect } from "../FluentSelect";
-import { draftSlug, type StoredDraft } from "./designer-store";
-import type { DesignerStyles } from "./styles";
+import { FluentSelect, draftSlug, type DesignerStyles, type StoredDraft } from "@crownforms/designer";
 
 export function DesignerHeader({
   slug,

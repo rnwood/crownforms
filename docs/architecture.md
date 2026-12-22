@@ -1,6 +1,6 @@
 # Architecture
 
-CrownForms is a pnpm/TypeScript monorepo with five workspace packages. It centres on a
+CrownForms is a pnpm/TypeScript monorepo with six workspace packages. It centres on a
 single common form/service format, Crown Expression, a general multi-stage flow
 model and converters that read other platforms' definitions on load or import.
 
@@ -15,7 +15,8 @@ platform's documentation is [compatibility.md](compatibility.md).
 | `@crownforms/core` (`packages/core`) | AchieveForms types and runtime (`AchieveFormEngine`, expression engine), the common form/flow model, Crown Expression, converters (AchieveForms, GOSS iCM, Jadu XFP, Power Pages), reverse exporters, lookup adapter contract, public form resolver and the runtime support registry. No React dependency. |
 | `@crownforms/server` (`packages/server`) | Authoritative backend service: immutable form versions, server sessions/revisions, server-only rules/calculations/script plans, authenticated Fetch/Node handlers, lookup adapter, server actions, idempotent submissions, optimistic concurrency, transactional submission/outbox extension and store contract. |
 | `@crownforms/host` (`packages/host`) | Default host: SQLite store (`node:sqlite`, WAL, migrations, `0600` file), built-in `ServerFormRenderer` browser UI, admin console with fake role login (admin), overview/forms/versions/submissions/outbox/sessions/maintenance screens, anonymous cookie or pluggable auth, outbox worker with retries, session retention cleanup, backups, health endpoint and CLI. |
-| `@crownforms/renderer` (`packages/renderer`) | GOV.UK Frontend 6.6.0 React renderer: page chrome, GDS wizard, error summary, check-your-answers, confirmation, file/date/choice controls, HTML sanitising, AchieveForms renderer (GDS or compatibility layout) and `FormRenderer` for common-format forms and flows. Server-renderable. |
+| `@crownforms/renderer` (`packages/renderer`) | GOV.UK Frontend 6.6.0 React renderer: page chrome, GDS wizard, error summary, check-your-answers, confirmation, file/date/choice controls, HTML sanitising, AchieveForms renderer (GDS or compatibility layout), `FormRenderer` for common-format forms and flows and `ServerFormRenderer` for authoritative view state. Server-renderable. |
+| `@crownforms/designer` (`packages/designer`) | Shared designer workspace and expression editor: Fluent UI v9 AchieveForms form designer (structure tree, node details, compact conditions list with focused edit dialog and inline visual expression builder, choices, JSON, live preview), controlled `FormDesignerWorkspace` for embedding (used by playground and admin console), local draft helpers and import/export. |
 | `@crownforms/playground` (`apps/playground`) | Landing page, previews (GDS, compatibility and converted), state inspectors, Fluent UI v9 AchieveForms designer, React Flow flow designer, local drafts and live public-form retrieval middleware. |
 
 Supporting folders:
@@ -50,6 +51,10 @@ packages/host/src/
   admin-types.ts          shared admin API response types
   client/                 built-in public UI + admin console, bundled to dist/client
   cli.ts                  crownforms-host CLI
+packages/designer/src/
+  achieve/                AchieveForms form designer panels, conditions list/dialog, workspace, model, drafts and styles
+  expression-editor/      Crown/Achieve expression editor, visual builder, highlighting, autocomplete and help
+  FluentSelect.tsx        shared Fluent UI menu-select
 packages/renderer/src/
   achieve/        AchieveForms renderer modules (fields, summary, submission, sanitising)
   form/           common-format FormRenderer, FormField, validation and FormApi host binding

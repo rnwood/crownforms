@@ -113,6 +113,7 @@ SQLite is the default for a single host process. Do not share the database file 
 
 - **Fake login / role selection** (`/admin/login`): choose a role (currently only **Administrator / admin**) and optionally a display name. Signing in sets an in-memory `HttpOnly`, `SameSite=Lax` admin session cookie (`crownforms_admin`, configurable TTL, `Secure` when served over HTTPS/forwarded HTTPS). Sign out clears the session.
 - **Overview**: published form count, submission count, draft/submitted sessions, outbox pending/processing/delivered/failed counts, database path/size, Node version and uptime.
+- **Form designer**: `/admin/designer` lists published forms with **Open in designer** (also available from Forms & versions) and **New blank form**. The embedded Fluent UI form designer (`@crownforms/designer` `FormDesignerWorkspace`) edits the AchieveForms representation of the definition with a structure tree, node properties, compact conditions list with focused edit dialog (autocomplete, syntax highlighting, validation/result preview, formula help and inline visual builder), choices, raw JSON and live preview. Import tree JSON, export tree JSON, reset, then **Publish new version** with an optional label. Publishing converts to `crownforms/form`; for existing forms with unchanged section count, original section ids, custom flow stages and metadata are preserved, and the user is taken to the new version's detail page. New forms accept a Form ID (or derive one from the name).
 - **Forms & versions**: list published forms with current version/hash/date and structure counts; inspect version history, view/copy/download the raw definition JSON for any version, preview the public form, publish a new immutable version from pasted/uploaded JSON (with optional label and validation errors), and make an older version current.
 - **Submissions**: filter by form, paginate, inspect confirmation, submitted field values and the full raw authoritative payload.
 - **Outbox**: filter by status with counts, inspect action payloads, process pending events immediately, and retry failed events.
@@ -146,7 +147,7 @@ The host serves a browser application built on `ServerFormRenderer`, `createForm
 
 - `/` — lists published forms with titles/descriptions and links to `/forms/<id>`.
 - `/forms/<id>` — creates a new server session for that form and renders only the authoritative view state; all conditions, calculations, validation, flow navigation, lookups and submission happen on the backend.
-- `/admin` (and deep links such as `/admin/forms`, `/admin/submissions`, `/admin/outbox`, `/admin/sessions`, `/admin/maintenance`) — admin console behind the fake role login.
+- `/admin` (and deep links such as `/admin/designer`, `/admin/forms`, `/admin/submissions`, `/admin/outbox`, `/admin/sessions`, `/admin/maintenance`) — admin console behind the fake role login, including the embedded form designer.
 - `/admin/api/...` — session, overview, forms/version publishing/activation, submissions, sessions, outbox and maintenance endpoints.
 - `/healthz` — `{ status: "ok", forms: <count> }`.
 - `/assets/host-client.js`, `/assets/host-client.css`, `/assets/fonts/*`, `/assets/images/*` — bundled UI, GOV.UK Frontend CSS/fonts/images.

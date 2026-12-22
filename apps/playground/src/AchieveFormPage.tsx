@@ -4,7 +4,7 @@ import { AchieveForm, GovUkPage } from "@crownforms/renderer";
 import { hostLabel, loadCorpusTree, manifest, type RemoteFormResult } from "./corpus";
 import { Inspector, type SubmittedRecord } from "./Inspector";
 import type { PlaygroundView } from "./App";
-import { cloneTree, getDraft, parseDraftSlug } from "./designer-store";
+import { cloneTree, getDraft, parseDraftSlug } from "@crownforms/designer";
 
 const DesignerPage = lazy(() => import("./DesignerPage").then((module) => ({ default: module.DesignerPage })));
 

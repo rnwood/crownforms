@@ -16,38 +16,39 @@ import {
   type AchieveSection,
   type FormTree,
 } from "@crownforms/core";
-import { CHOICE_TYPES } from "./constants";
 import {
+  CHOICE_TYPES,
+  NewFormDialog,
+  NodeDetailsPanel,
+  PreviewPanel,
+  StructurePanel,
+  blankPropsForType,
   buildDesignerModel,
+  cloneTree,
   collectBranchIds,
   collectFormulaTokens,
-  filterDesignerNodes,
-  type DesignerNode,
-} from "./designer-model";
-import {
-  cloneTree,
+  createNewFormDraft,
   deleteDraft,
+  downloadTreeJson,
   draftSlug,
+  filterDesignerNodes,
+  findOwningSection,
   getDraft,
   loadDrafts,
   newAchieveId,
   newSection,
   newTextField,
   parseDraftSlug,
+  parseImportedTree,
   saveDraft,
+  saveWorkingDraft,
+  updateFormInTree,
+  useDesignerStyles,
+  type DesignerNode,
   type StoredDraft,
-} from "./designer-store";
-import { DesignerHeader } from "./DesignerHeader";
-import { createNewFormDraft, saveWorkingDraft } from "./drafts";
-import { blankPropsForType, findOwningSection } from "./helpers";
-import { downloadTreeJson, parseImportedTree } from "./import-export";
-import { NewFormDialog } from "./NewFormDialog";
-import { NodeDetailsPanel } from "./NodeDetailsPanel";
-import { PreviewPanel } from "./PreviewPanel";
-import { StructurePanel } from "./StructurePanel";
-import { useDesignerStyles } from "./styles";
-import { updateFormInTree } from "./tree-mutations";
+} from "@crownforms/designer";
 import type { DesignerNotice, DesignerPageProps, InspectorTab } from "./types";
+import { DesignerHeader } from "./DesignerHeader";
 
 export function DesignerPage({
   slug,

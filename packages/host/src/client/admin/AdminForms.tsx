@@ -97,6 +97,12 @@ export function AdminForms({ basePath }: { basePath: string }) {
                         >
                           Manage
                         </Link>
+                        <Link
+                          className="cf-btn cf-btn--ghost cf-btn--small"
+                          href={adminHref(basePath, `/designer?form=${encodeURIComponent(form.id)}`)}
+                        >
+                          Design
+                        </Link>
                         <a
                           className="cf-btn cf-btn--ghost cf-btn--small"
                           href={publicFormHref(basePath, form.id)}

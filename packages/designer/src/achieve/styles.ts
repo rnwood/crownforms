@@ -356,6 +356,29 @@ export const useDesignerStyles = makeStyles({
     flexWrap: "wrap",
     rowGap: "6px",
   },
+  embeddedProvider: {
+    height: "100%",
+    minHeight: 0,
+    backgroundColor: tokens.colorNeutralBackground2,
+    color: tokens.colorNeutralForeground1,
+    fontFamily: tokens.fontFamilyBase,
+    display: "flex",
+    flexDirection: "column",
+  },
+  embeddedShell: {
+    display: "flex",
+    flexDirection: "column",
+    minHeight: 0,
+    flexGrow: 1,
+    height: "100%",
+  },
+  workspaceEmbedded: {
+    height: "calc(100vh - 330px)",
+    minHeight: "540px",
+    "@media (max-width: 1280px)": {
+      height: "auto",
+    },
+  },
 });
 
 export type DesignerStyles = ReturnType<typeof useDesignerStyles>;

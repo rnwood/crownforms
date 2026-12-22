@@ -1,0 +1,3656 @@
+{
+ "root": {
+  "formName": "One You Kent",
+  "formDescription": "",
+  "props": {
+   "id": "AF-Form-7ea9d684-1680-48e5-a1f2-a20a76abd8d8",
+   "category": "AF-Category-8a1487bd-7362-458b-97f5-c8cfdce1e5f7",
+   "saveSubmissionData": true,
+   "usePHPIntregration": false,
+   "serverSideLookupValidation": false,
+   "tags": "XICU930 Laura_Bush",
+   "navigateAwayWarning": "Are you sure you want to navigate away? All progress in this form will be lost.",
+   "navigateAwayWarn": true,
+   "validateOnInit": true,
+   "stopOnFailure": false,
+   "stickyError": false,
+   "showFormReference": false,
+   "mustBeValid": true,
+   "hideHeader": false,
+   "isPublished": false,
+   "isSubform": false,
+   "integrations": [],
+   "notes": false,
+   "submission": {
+    "message": "<h1><span style=\"font-size: 18pt;\">Well done, you have taken the first step towards making a positive lifestyle change.</span></h1>\n<p><span style=\"font-size: 11pt;\">Your One You Kent local team will be in contact with you to help you achieve your goals. </span><span style=\"font-size: 11pt;\">If you would like to save a copy of your form, please download it below.</span><span style=\"font-size: 11pt;\"></span></p>\n<h2><span style=\"font-size: 14pt;\">Let's keep in touch</span></h2>\n<div>\n<p class=\"xxmsonormal\"><span>Sign up for our <span style=\"text-decoration: underline;\"><a href=\"https://www.kent.gov.uk/about-the-council/how-the-council-works/residents-e-newsletter?utm_source=oneyou&amp;utm_medium=forms&amp;utm_id=newsletter\" target=\"_blank\" rel=\"noopener\"><strong>free email newsletter</strong></a></span> for the latest news, updates, and information from Kent County Council - straight to your inbox.</span></p>\n</div>\n<p><span style=\"font-size: 11pt;\"></span></p>",
+    "api": "/form/submit/",
+    "download": "Download PDF",
+    "cancel_redirect": "http://www.kent.gov.uk/social-care-and-health/health/one-you-kent",
+    "continue": "Continue",
+    "conditionInputs": "",
+    "showDownload": true,
+    "showMessage": true,
+    "serverSubmit": false,
+    "redirect": "http://www.kent.gov.uk/social-care-and-health/health/one-you-kent",
+    "condition": "1=1",
+    "printableIntegrationId": "59ca3dc041df7",
+    "newPaymentMethod": false
+   },
+   "save": {
+    "lim": "3f07ecf4-0dfa-11e2-b0b9-12313b03ed59",
+    "displayCondition": "",
+    "conditionInputs": "",
+    "redirect": null,
+    "allow": false,
+    "fromName": "",
+    "message": "",
+    "subject": "",
+    "mail": false,
+    "from": "",
+    "disableSaveNotify": false,
+    "inProgressMessage": "Saving Form, Please Wait...",
+    "confirmedMessage": "Your progress has been saved. You can continue filling out the form or exit the page as needed.",
+    "redirectConfirmedMessage": "Your progress has been saved.<br>You will be redirected to:<br><strong>_save_redirect_url_</strong>."
+   },
+   "hideSaveUrl": false,
+   "requireRecaptcha": false,
+   "recaptchaSubmitNotice": "Please complete the reCAPTCHA verification before submitting.",
+   "recaptchaVerificationFailed": "reCAPTCHA verification failed. Please try again.",
+   "recaptchaNotEnabled": "reCAPTCHA is not enabled for this site.",
+   "recaptchaNotConfigured": "reCAPTCHA is enabled but not fully configured."
+  },
+  "sections": [
+   {
+    "url": "Make-a-referral.html",
+    "id": "AF-Section-f96071b0-0526-49f8-aeba-0bfe36e1bbd5",
+    "props": {
+     "hideCancel": false,
+     "displayCondition": "1=2",
+     "validationInputs": "",
+     "validation": "",
+     "validationMessage": "This Section is Invalid",
+     "validationLookup": {
+      "enableLookup": false,
+      "lookupID": "",
+      "lookupName": "",
+      "lookupValidation": "",
+      "lookupOperator": ""
+     }
+    },
+    "name": "Make a referral",
+    "fields": [
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 10",
+       "dataName": "statictext10",
+       "displayName": "",
+       "content": "<p><span style=\"font-size: 12pt;\">This form is no longer being used - please use the link below instead:</span></p>\n<p><span style=\"text-decoration: underline; font-size: 12pt;\"><strong><a href=\"https://secure7.1s4h.co.uk/kent/selfreferral\" target=\"_blank\" rel=\"noopener\">Make a referral to One You Kent</a></strong></span></p>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": null
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-57c609b7-e4ee-4108-b15b-39ec88f1b867"
+     }
+    ]
+   },
+   {
+    "url": "Privacy-notice.html",
+    "id": "AF-Section-440c6596-6d2b-438e-b9b4-08d740fc37fd",
+    "props": {
+     "hideCancel": false,
+     "displayCondition": "1=2",
+     "validationInputs": "",
+     "validation": "",
+     "validationMessage": "This Section is Invalid",
+     "validationLookup": {
+      "enableLookup": false,
+      "lookupID": "",
+      "lookupName": "",
+      "lookupValidation": "",
+      "lookupOperator": ""
+     }
+    },
+    "name": "Privacy notice",
+    "fields": [
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 7",
+       "dataName": "statictext7",
+       "displayName": "",
+       "content": "<p><strong>After completing this form, you will be contacted by a One You Advisor.</strong></p>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": null
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-61a938f2-d360-4e6f-b041-04e442c7051c"
+     },
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 6",
+       "dataName": "statictext61",
+       "displayName": "",
+       "content": "<h2>Privacy notice</h2>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": null,
+       "readOnly": false
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-7feabe33-a9f0-4a2b-9513-71c1274099b2"
+     },
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 1",
+       "dataName": "statictext15",
+       "displayName": "",
+       "content": "<p>Please read<strong> <span style=\"text-decoration: underline;\"><a href=\"https://www.kent.gov.uk/about-the-council/information-and-data/access-to-information/gdpr-privacy-notices/adult-social-care-and-health/one-you-kent-privacy-notice\" target=\"_blank\" rel=\"noopener\">our privacy statement (opens in new window)</a> </span></strong>explaining how we will use and process your data.</p>\n<p>If you are happy to proceed, check the box that appears at the bottom of the page.</p>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": null,
+       "readOnly": false
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-6aa90936-56f0-40c2-9528-9d8e8bb6c854"
+     },
+     {
+      "type": "checkbox",
+      "props": {
+       "minimumChoices": "",
+       "maximumChoices": "",
+       "minimumChoicesMessage": "Please select at least _min_value_ choices",
+       "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+       "label": "I have read and accept the privacy notice.",
+       "dataName": "GDPR_consent",
+       "labelPosition": "hideLabel",
+       "defaultType": "specific",
+       "defaultValue": [],
+       "defaultValueText": null,
+       "listSource": "one-time-list",
+       "helpText": "",
+       "readOnly": false,
+       "allowOther": false,
+       "summaryField": false,
+       "lookup": null,
+       "lookupCondition": null,
+       "lookupButton": null,
+       "preventRunningOnInitialisation": null,
+       "noResultsMessage": null,
+       "tokenName": null,
+       "listOfValues": [
+        {
+         "label": "I have read and accept the privacy notice.",
+         "value": "I have read and accept the privacy notice."
+        }
+       ],
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "width": null,
+       "displayStyle": "vertical",
+       "styleAsButton": null,
+       "hideWhenBlank": null,
+       "hidden": null,
+       "displayCondition": "",
+       "selectCondition": null,
+       "weAdviseAgainstTheUseOfSelectConditions;PleaseUseDisplayConditionsInstead.": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "mandatoryMessage": "You must confirm that you have read and accepted the privacy notice."
+      },
+      "id": "AF-Field-8613bd70-1d0e-4685-bb6f-dad202847f15"
+     }
+    ]
+   },
+   {
+    "url": "How-can-we-help-you.html",
+    "id": "AF-Section-ed8546ef-0695-42fe-af43-8f4c09379566",
+    "props": {
+     "hideCancel": false,
+     "displayCondition": "1=2",
+     "validationInputs": "",
+     "validation": "",
+     "validationMessage": "This Section is Invalid",
+     "validationLookup": {
+      "enableLookup": false,
+      "lookupID": "",
+      "lookupName": "",
+      "lookupValidation": "",
+      "lookupOperator": ""
+     }
+    },
+    "name": "How can we help you",
+    "fields": [
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 14",
+       "dataName": "statictext14",
+       "displayName": "",
+       "content": "<p><span style=\"font-size: 12pt;\"><strong>After completing this form, you will be contacted by a One You Kent advisor.</strong></span></p>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": null
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-fb6dc882-d500-49d6-aea3-775a76f25fed"
+     },
+     {
+      "type": "radio",
+      "props": {
+       "label": "Please select:",
+       "dataName": "Self_or_referral_for_someone_else",
+       "labelPosition": "alignLeft",
+       "defaultType": "specific",
+       "defaultValue": "",
+       "defaultValueText": null,
+       "listSource": "one-time-list",
+       "helpText": "",
+       "readOnly": false,
+       "allowOther": false,
+       "summaryField": false,
+       "lookup": null,
+       "lookupCondition": null,
+       "lookupButton": null,
+       "preventRunningOnInitialisation": null,
+       "noResultsMessage": null,
+       "tokenName": null,
+       "listOfValues": [
+        {
+         "label": "I am completing this form for myself",
+         "value": "I am completing this form for myself"
+        },
+        {
+         "label": "I am completing this form on behalf of someone else",
+         "value": "I am completing this form on behalf of someone else"
+        }
+       ],
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "width": "",
+       "displayStyle": "vertical",
+       "styleAsButton": false,
+       "hideWhenBlank": false,
+       "hidden": false,
+       "displayCondition": "",
+       "selectCondition": "",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "mandatoryMessage": "This field is required"
+      },
+      "id": "AF-Field-cc07beb5-deec-4358-87da-d5f2eaa5ccc2"
+     },
+     {
+      "type": "radio",
+      "props": {
+       "label": "Has the person been informed of this referral?",
+       "dataName": "Has_the_person_been_informed_of_this_referral",
+       "labelPosition": "alignLeft",
+       "defaultType": "specific",
+       "defaultValue": "",
+       "defaultValueText": null,
+       "listSource": "one-time-list",
+       "helpText": "",
+       "readOnly": false,
+       "allowOther": false,
+       "summaryField": false,
+       "lookup": null,
+       "lookupCondition": null,
+       "lookupButton": null,
+       "preventRunningOnInitialisation": null,
+       "noResultsMessage": null,
+       "tokenName": null,
+       "listOfValues": [
+        {
+         "label": "Yes",
+         "value": "yes"
+        },
+        {
+         "label": "No",
+         "value": "no"
+        }
+       ],
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "width": "",
+       "displayStyle": "vertical",
+       "styleAsButton": false,
+       "hideWhenBlank": false,
+       "hidden": false,
+       "displayCondition": "{Self_or_referral_for_someone_else} icontains 'I am completing this form on behalf of someone else'",
+       "selectCondition": "",
+       "weAdviseAgainstTheUseOfSelectConditions;PleaseUseDisplayConditionsInstead.": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "mandatoryMessage": "This field is required"
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-52d5a570-add3-49b2-818f-88bd3b9232a3"
+     },
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 3",
+       "dataName": "statictext3",
+       "displayName": "",
+       "content": "<p><span style=\"font-size: 12pt; color: #ff0000;\"><strong>If you are completing this referral on behalf of someone else, you must have their explicit consent to do so.</strong></span></p>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": "{Has_the_person_been_informed_of_this_referral} icontains 'no'"
+      },
+      "conditionInputs": [
+       {
+        "element": "select",
+        "value": "Has_the_person_been_informed_of_this_referral",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "icontains",
+        "type": [
+         "_select"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "no",
+        "type": [
+         "list"
+        ]
+       }
+      ],
+      "id": "AF-Field-58ea464c-c988-4c6b-8df1-33159da9b92f"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Pronoun switch 1",
+       "dataName": "Pronoun_switch_1",
+       "labelPosition": "alignAbove",
+       "defaultValue": "if ({Self_or_referral_for_someone_else} = 'I am completing this form on behalf of someone else', 'someone', 'you')",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-b9e2b450-a181-48af-87d0-9dff583e77b8"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Pronoun switch 2",
+       "dataName": "Pronoun_switch_2",
+       "labelPosition": "alignAbove",
+       "defaultValue": "if ({Self_or_referral_for_someone_else} = 'I am completing this form on behalf of someone else', 'them', 'you')",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-2075d3f0-cebf-4e8d-9eaa-2ea2dba56d09"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Pronoun switch 3",
+       "dataName": "Pronoun_switch_3",
+       "labelPosition": "alignAbove",
+       "defaultValue": "if ({Self_or_referral_for_someone_else} = 'I am completing this form on behalf of someone else', 'they', 'you')",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-f8124ed8-707d-48d1-b3cb-0c3626e9ef0f"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Pronoun switch 4",
+       "dataName": "Pronoun_switch_4",
+       "labelPosition": "alignAbove",
+       "defaultValue": "if ({Self_or_referral_for_someone_else} = 'I am completing this form on behalf of someone else', 'their', 'your')",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-19eda9de-c869-417f-9d23-b0256d630157"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Pronoun switch 5",
+       "dataName": "Pronoun_switch_5",
+       "labelPosition": "alignAbove",
+       "defaultValue": "if ({Self_or_referral_for_someone_else} = 'I am completing this form on behalf of someone else', 'They', 'I')",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-26be0076-f698-4f65-be75-65639920dc04"
+     },
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 1",
+       "dataName": "statictext1",
+       "displayName": "",
+       "content": "<p><span>In order to support {Pronoun_switch_1} to make more positive lifestyle choices, we need to find out a little more about {Pronoun_switch_2}. This will help us determine what support we will be able to offer based on {Pronoun_switch_4} preferences.</span></p>\n<p></p>\n<h2>Where {Pronoun_switch_3} live</h2>\n<p></p>\n<p>If {Pronoun_switch_3} live in Medway please <span style=\"text-decoration: underline;\"><strong><a href=\"http://www.abettermedway.co.uk/default.aspx\" target=\"_blank\" rel=\"noopener\">contact your local Better Medway service</a></strong></span> to receive advice about healthy living.</p>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": "{Has_the_person_been_informed_of_this_referral} icontains 'yes' or {Self_or_referral_for_someone_else} icontains 'I am completing this form for myself'"
+      },
+      "id": "AF-Field-3f8f054d-6885-428d-9af2-712a72bcd383",
+      "conditionInputs": [
+       {
+        "element": "select",
+        "value": "Has_the_person_been_informed_of_this_referral",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "icontains",
+        "type": [
+         "_select"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "yes",
+        "type": [
+         "list"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "or",
+        "type": [
+         "logicalOperators"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "Self_or_referral_for_someone_else",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "icontains",
+        "type": [
+         "_select"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "I am completing this form for myself",
+        "type": [
+         "list"
+        ]
+       }
+      ]
+     },
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 2",
+       "dataName": "statictext2",
+       "displayName": "",
+       "content": "<p>Please enter {Pronoun_switch_4} postcode (or the postcode of the person requiring support) to be directed to {Pronoun_switch_4} local provider:</p>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": "{Has_the_person_been_informed_of_this_referral} icontains 'yes' or {Self_or_referral_for_someone_else} icontains 'I am completing this form for myself'"
+      },
+      "id": "AF-Field-85c940c5-a2b9-4ed0-a6b8-7ae8ecafea6c"
+     },
+     {
+      "type": "subform",
+      "props": {
+       "label": "What is your address?",
+       "dataName": "What_is_your_address_",
+       "labelPosition": "hideLabel",
+       "formName": "Old address lookup",
+       "form": "AF-Form-461573a9-27b0-4b7a-bb23-26a334b2d6fd",
+       "displayStyle": "summary",
+       "lookup": "",
+       "lookupCondition": "once",
+       "preventRunningOnInitialisation": false,
+       "lookupButton": null,
+       "noResultsMessage": "",
+       "hidden": false,
+       "readOnly": false,
+       "repeatable": false,
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "buttonText": "Add Record",
+       "popupTitle": "",
+       "totalColumn": null,
+       "tablePosition": "top",
+       "disableAdd": false,
+       "disableEdit": false,
+       "disableDelete": false,
+       "disableAddOnCalculations": false,
+       "displayCondition": "{Has_the_person_been_informed_of_this_referral} icontains 'yes' or {Self_or_referral_for_someone_else} icontains 'I am completing this form for myself'",
+       "mandatoryCondition": "",
+       "readonlyCondition": "",
+       "mandatory": true,
+       "minimumRepeats": "1",
+       "maximumRepeats": "",
+       "mandatoryMessage": "This field is required",
+       "minimumRepeatsMessage": "Not enough entries",
+       "maximumRepeatsMessage": "Too many entries",
+       "formId": "AF-Form-461573a9-27b0-4b7a-bb23-26a334b2d6fd"
+      },
+      "id": "AF-Field-f16ca180-dba9-49ca-ba60-83c7bd3ab04b"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "districtcalcuprn",
+       "dataName": "districtcalcuprn",
+       "labelPosition": "alignLeft",
+       "defaultValue": "{What_is_your_address_/UniquePropertyReferenceNumber}",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-97d82d60-802d-4168-bc2e-1cdbc5aab823"
+     },
+     {
+      "type": "autoLookup",
+      "props": {
+       "label": "autoLookup 1",
+       "dataName": "districtcheck",
+       "lookup": "5e8314e82f867",
+       "lookupCondition": "onDisplay",
+       "lookupButton": null,
+       "noResultsMessage": "",
+       "noRetryOnIntegrationFailure": false,
+       "preventRunningOnInitialisation": false,
+       "displayName": "",
+       "displayCondition": "{districtcalcuprn} isnt ''",
+       "readOnly": false,
+       "mandatory": false
+      },
+      "conditionInputs": [
+       {
+        "element": "select",
+        "value": "districtcalcuprn",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "isnt ''",
+        "type": [
+         "_core"
+        ]
+       }
+      ],
+      "id": "AF-Field-b2dcd91d-16dd-41e7-acee-529e1b798f10"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "District",
+       "dataName": "District",
+       "labelPosition": "alignLeft",
+       "defaultValue": "if ({What_is_your_address_/AdministrativeArea} = 'Medway', 'Medway', '')",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": true,
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "outputFormat": "normal",
+       "currencyPrefix": "",
+       "width": "",
+       "inputMask": "",
+       "inputMaskPlaceholder": "",
+       "lengthCount": false,
+       "hideWhenBlank": false,
+       "displayCondition": "",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "{District} != ''",
+       "validationMask": "",
+       "mandatoryMessage": "This service is only available to residents of Kent.",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "Message",
+       "validationMaskMessageValue": "Select..."
+      },
+      "id": "AF-Field-88bf4e7b-9c36-46c5-9864-1c04d8c6fc93"
+     },
+     {
+      "type": "select",
+      "props": {
+       "minimumChoices": "",
+       "maximumChoices": "",
+       "minimumChoicesMessage": "Please select at least _min_value_ choices",
+       "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+       "label": "We are unable to find {Pronoun_switch_4} district - please select it from the list",
+       "dataName": "districtmanual",
+       "labelPosition": "alignLeft",
+       "defaultType": "specific",
+       "defaultValue": null,
+       "defaultValueText": null,
+       "listSource": "one-time-list",
+       "helpText": "",
+       "readOnly": false,
+       "allowOther": false,
+       "summaryField": false,
+       "lookup": null,
+       "lookupCondition": null,
+       "lookupButton": null,
+       "preventRunningOnInitialisation": null,
+       "noResultsMessage": null,
+       "tokenName": null,
+       "listOfValues": [
+        {
+         "label": "Ashford",
+         "value": "Ashford"
+        },
+        {
+         "label": "Canterbury",
+         "value": "Canterbury"
+        },
+        {
+         "label": "Dartford",
+         "value": "Dartford"
+        },
+        {
+         "label": "Dover",
+         "value": "Dover"
+        },
+        {
+         "label": "Folkestone And Hythe",
+         "value": "Folkestone And Hythe"
+        },
+        {
+         "label": "Gravesham",
+         "value": "Gravesham"
+        },
+        {
+         "label": "Maidstone",
+         "value": "Maidstone"
+        },
+        {
+         "label": "Medway",
+         "value": "Medway"
+        },
+        {
+         "label": "Sevenoaks",
+         "value": "Swanley and Sevenoaks"
+        },
+        {
+         "label": "Swale",
+         "value": "Swale"
+        },
+        {
+         "label": "Thanet",
+         "value": "Thanet"
+        },
+        {
+         "label": "Tonbridge And Malling",
+         "value": "Tonbridge And Malling"
+        },
+        {
+         "label": "Tunbridge Wells",
+         "value": "Tunbridge Wells"
+        },
+        {
+         "label": "Other",
+         "value": "Other"
+        }
+       ],
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "width": "",
+       "selectLabel": "Select...",
+       "allowMultiple": false,
+       "enableFilter": false,
+       "hideWhenBlank": false,
+       "hidden": false,
+       "disableEmptyValue": false,
+       "displayCondition": "{District} is ''",
+       "selectCondition": "",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "mandatoryMessage": "Select district",
+       "separatedDateDefaultValue": {
+        "day": "",
+        "month": "",
+        "year": ""
+       }
+      },
+      "id": "AF-Field-0182e21a-8269-4dad-9400-de58d956ed92"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "District second calculation",
+       "dataName": "District_2",
+       "labelPosition": "alignLeft",
+       "defaultValue": "if ({District} = 'Ashford', 'Ashford', if ({District} = 'Canterbury', 'Canterbury', if ({District} = 'Dartford', 'Dartford', if ({District} = 'Dover', 'Dover', if ({District} = 'Folkestone And Hythe', 'Folkestone and Hythe', if ({District} = 'Gravesham', 'Gravesham', if ({District} = 'Maidstone', 'Maidstone', if ({District} = 'Swale', 'Swale', if ({District} = 'Sevenoaks', 'Swanley and Sevenoaks', if ({District} = 'Thanet', 'Thanet', if ({District} = 'Tonbridge And Malling', 'Tonbridge and Malling', if ({District} = 'Tunbridge Wells', 'Tunbridge Wells', ''))))))))))))",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-3dd4e90a-b62e-493e-89b1-f5899fbb5add"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "District formatted",
+       "dataName": "District_formatted",
+       "labelPosition": "alignLeft",
+       "defaultValue": "concat({District_2},{districtmanual})",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-b488764c-cda4-43d2-921d-e740cd2f564d"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Postcode in Kent?",
+       "dataName": "Kent_postcode",
+       "labelPosition": "alignLeft",
+       "defaultValue": "if ({District_formatted} = 'Ashford' or {District_formatted} = 'Canterbury' or {District_formatted} = 'Dartford' or {District_formatted} = 'Dover' or {District_formatted} = 'Folkestone and Hythe' or {District_formatted} = 'Gravesham' or {District_formatted} = 'Maidstone' or {District_formatted} = 'Tonbridge and Malling' or {District_formatted} = 'Swanley and Sevenoaks' or {District_formatted} = 'Swale' or {District_formatted} = 'Thanet' or {District_formatted} = 'Tunbridge Wells', 'yes', 'no')",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-6db5eedf-a041-418a-8a76-44bb2a37c7bc"
+     },
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 11",
+       "dataName": "statictext11",
+       "displayName": "",
+       "content": "<div><span style=\"font-size: 12pt;\"><strong>We are only able to provide assistance to people in the Kent area.</strong></span></div>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": "{Kent_postcode} contains 'no' and {districtcalcuprn} isnt ''"
+      },
+      "conditionInputs": [
+       {
+        "element": "select",
+        "value": "Kent_postcode",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "contains",
+        "type": [
+         "_core"
+        ]
+       },
+       {
+        "element": "text",
+        "value": "no",
+        "type": [
+         "literal"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "and",
+        "type": [
+         "logicalOperators"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "districtcalcuprn",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "isnt ''",
+        "type": [
+         "_core"
+        ]
+       }
+      ],
+      "id": "AF-Field-db33826d-c86e-41cd-8369-437084b2cde2"
+     },
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 5",
+       "dataName": "statictext5",
+       "displayName": "",
+       "content": "<h2>{Pronoun_switch_4} health</h2>\n<div><hr /></div>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": "{Kent_postcode} contains 'yes'"
+      },
+      "id": "AF-Field-41a2ab67-2a3a-4f1d-a71c-e2850bedb348",
+      "conditionInputs": [
+       {
+        "element": "select",
+        "value": "Kent_postcode",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "contains",
+        "type": [
+         "_core"
+        ]
+       },
+       {
+        "element": "text",
+        "value": "yes",
+        "type": [
+         "literal"
+        ]
+       }
+      ]
+     },
+     {
+      "type": "checkbox",
+      "props": {
+       "minimumChoices": "",
+       "maximumChoices": "",
+       "minimumChoicesMessage": "Please select at least _min_value_ choices",
+       "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+       "label": "Thinking about {Pronoun_switch_4} health and wellbeing. What would be the most important thing in {Pronoun_switch_4} life that {Pronoun_switch_3} would like to change? (you may select more than one)",
+       "dataName": "Important_TW_TM_SO_GV",
+       "labelPosition": "alignLeft",
+       "defaultType": "specific",
+       "defaultValue": null,
+       "defaultValueText": null,
+       "listSource": "one-time-list",
+       "helpText": "",
+       "readOnly": false,
+       "allowOther": false,
+       "summaryField": false,
+       "lookup": null,
+       "lookupCondition": null,
+       "lookupButton": null,
+       "preventRunningOnInitialisation": null,
+       "noResultsMessage": null,
+       "tokenName": null,
+       "listOfValues": [
+        {
+         "label": "Losing weight",
+         "value": "Losing weight"
+        },
+        {
+         "label": "Improving my diet",
+         "value": "Improving my diet"
+        },
+        {
+         "label": "Quitting smoking",
+         "value": "Quitting smoking"
+        },
+        {
+         "label": "Being more active",
+         "value": "Being more active"
+        },
+        {
+         "label": "Cutting down on drinking",
+         "value": "Cutting down on drinking"
+        },
+        {
+         "label": "General wellbeing",
+         "value": "General wellbeing"
+        }
+       ],
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "width": "",
+       "displayStyle": "vertical",
+       "styleAsButton": false,
+       "hideWhenBlank": false,
+       "hidden": false,
+       "displayCondition": "{Kent_postcode} contains 'yes'",
+       "selectCondition": "",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "mandatoryMessage": "This field is required"
+      },
+      "id": "AF-Field-329197a5-6b6d-4710-bf12-5cd54b227e58"
+     },
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 8",
+       "dataName": "statictext8",
+       "displayName": "",
+       "content": "<p>Please use the <span style=\"text-decoration: underline;\"><strong><a href=\"https://www.nhs.uk/live-well/healthy-weight/bmi-calculator/\" target=\"_blank\" rel=\"noopener\">BMI calculator</a></strong></span> to calculate your BMI (body mass index) and add it below.</p>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": "{Important_TW_TM_SO_GV} icontains 'Losing weight'"
+      },
+      "conditionInputs": [
+       {
+        "element": "select",
+        "value": "Important_TW_TM_SO_GV",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "icontains",
+        "type": [
+         "_select"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "Losing weight",
+        "type": [
+         "list"
+        ]
+       }
+      ],
+      "id": "AF-Field-73f3dfd0-3c52-4c7c-91e3-436f15f30b95"
+     },
+     {
+      "type": "number",
+      "props": {
+       "label": "Your BMI",
+       "dataName": "BMI",
+       "labelPosition": "hideLabel",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "prefix": null,
+       "suffix": null,
+       "width": null,
+       "decimalPlaces": null,
+       "numberToText": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Important_TW_TM_SO_GV} icontains 'Losing weight'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumValue": "",
+       "maximumValue": "",
+       "validationCondition": "",
+       "mandatoryMessage": "This field is required",
+       "minimumValueMessage": "Please input _min_value_ or more",
+       "maximumValueMessage": "Please input _max_value_ or less",
+       "validationConditionMessage": "This field is invalid"
+      },
+      "id": "AF-Field-282a0773-b06e-4ba7-8214-5cdc7e3c5fbc"
+     },
+     {
+      "type": "checkbox",
+      "props": {
+       "minimumChoices": null,
+       "maximumChoices": null,
+       "minimumChoicesMessage": "Please select at least _min_value_ choices",
+       "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+       "label": "Additional health conditions (please select any that apply)",
+       "dataName": "Additional_health_conditions",
+       "labelPosition": "alignLeft",
+       "defaultType": "specific",
+       "defaultValue": null,
+       "defaultValueText": null,
+       "listSource": "one-time-list",
+       "helpText": "",
+       "readOnly": false,
+       "allowOther": true,
+       "summaryField": false,
+       "lookup": null,
+       "lookupCondition": null,
+       "lookupButton": null,
+       "preventRunningOnInitialisation": null,
+       "noResultsMessage": null,
+       "tokenName": null,
+       "listOfValues": [
+        {
+         "label": "Anxiety",
+         "value": "Anxiety"
+        },
+        {
+         "label": "Arthritis",
+         "value": "Arthritis"
+        },
+        {
+         "label": "Atrial fibrillation",
+         "value": "Atrial fibrillation"
+        },
+        {
+         "label": "Asthma",
+         "value": "Asthma"
+        },
+        {
+         "label": "Chronic back pain",
+         "value": "Chronic back pain"
+        },
+        {
+         "label": "Chronic knee pain",
+         "value": "Chronic knee pain"
+        },
+        {
+         "label": "Chronic Obstructive Pulmonary Disease (COPD)",
+         "value": "Chronic Obstructive Pulmonary Disease (COPD)"
+        },
+        {
+         "label": "Coronary heart disease",
+         "value": "Coronary heart disease"
+        },
+        {
+         "label": "Depression",
+         "value": "Depression"
+        },
+        {
+         "label": "Diabetic retinopathy",
+         "value": "Diabetic retinopathy"
+        },
+        {
+         "label": "Fibromyalgia",
+         "value": "Fibromyalgia"
+        },
+        {
+         "label": "Gastroesophageal reflux disease",
+         "value": "Gastroesophageal reflux disease"
+        },
+        {
+         "label": "Heartburn",
+         "value": "Heartburn"
+        },
+        {
+         "label": "Hiatus hernia",
+         "value": "Hiatus hernia"
+        },
+        {
+         "label": "High cholesterol",
+         "value": "High cholesterol"
+        },
+        {
+         "label": "Hypertension (high blood pressure)",
+         "value": "Hypertension (high blood pressure)"
+        },
+        {
+         "label": "Hypothyroidism",
+         "value": "Hypothyroidism"
+        },
+        {
+         "label": "Irritable Bowel Syndrome (IBS)",
+         "value": "Irritable Bowel Syndrome (IBS)"
+        },
+        {
+         "label": "Limited Mobility",
+         "value": "Limited Mobility"
+        },
+        {
+         "label": "Lymphoedema",
+         "value": "Lymphoedema"
+        },
+        {
+         "label": "Migraines",
+         "value": "Migraines"
+        },
+        {
+         "label": "Non-alcoholic fatty liver disease",
+         "value": "Non-alcoholic fatty liver disease"
+        },
+        {
+         "label": "Obstructive sleep apnoea",
+         "value": "Obstructive sleep apnoea"
+        },
+        {
+         "label": "Osteoarthritis",
+         "value": "Osteoarthritis"
+        },
+        {
+         "label": "Peripheral neuropathy",
+         "value": "Peripheral neuropathy"
+        },
+        {
+         "label": "Polycystic ovarian syndrome",
+         "value": "Polycystic ovarian syndrome"
+        },
+        {
+         "label": "Previous cerebrovascular accident",
+         "value": "Previous cerebrovascular accident"
+        },
+        {
+         "label": "Previous myocardial infarction",
+         "value": "Previous myocardial infarction"
+        },
+        {
+         "label": "Type 2 diabetes mellitus",
+         "value": "Type 2 diabetes mellitus"
+        },
+        {
+         "label": "Vitamin D deficiency",
+         "value": "Vitamin D deficiency"
+        },
+        {
+         "label": "None",
+         "value": "None"
+        }
+       ],
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "width": null,
+       "displayStyle": "vertical",
+       "styleAsButton": null,
+       "hideWhenBlank": null,
+       "hidden": null,
+       "displayCondition": "{Important_TW_TM_SO_GV} icontains 'Losing weight'",
+       "selectCondition": null,
+       "weAdviseAgainstTheUseOfSelectConditions;PleaseUseDisplayConditionsInstead.": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "mandatoryMessage": "This field is required"
+      },
+      "conditionInputs": [
+       {
+        "element": "select",
+        "value": "Important_TW_TM_SO_GV",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "icontains",
+        "type": [
+         "_select"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "Losing weight",
+        "type": [
+         "list"
+        ]
+       }
+      ],
+      "id": "AF-Field-f33fd9bf-ed1a-46e7-8ebd-f5e61a7dfa68"
+     },
+     {
+      "type": "number",
+      "props": {
+       "label": "Health issues count",
+       "dataName": "Health_issues_count",
+       "labelPosition": "alignAbove",
+       "defaultValue": "count({Additional_health_conditions})",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "prefix": null,
+       "suffix": null,
+       "width": null,
+       "decimalPlaces": null,
+       "numberToText": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "minimumValue": "",
+       "maximumValue": "",
+       "validationCondition": "",
+       "mandatoryMessage": "This field is required",
+       "minimumValueMessage": "Please input _min_value_ or more",
+       "maximumValueMessage": "Please input _max_value_ or less",
+       "validationConditionMessage": "This field is invalid"
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-842ac377-d41a-4aae-9a22-5dc2bf905b16"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Primary issues calculation",
+       "dataName": "Primary_issues_calculation",
+       "labelPosition": "alignLeft",
+       "defaultValue": "if (({Important_TW_TM_SO_GV} icontains 'Losing weight') and ({Important_TW_TM_SO_GV} icontains 'Improving my diet' or {Important_TW_TM_SO_GV} icontains 'Quitting smoking' or {Important_TW_TM_SO_GV} icontains 'Being more active' or {Important_TW_TM_SO_GV} icontains 'Cutting down on drinking' or {Important_TW_TM_SO_GV} icontains 'General wellbeing'), 'yes', if (({Important_TW_TM_SO_GV} icontains 'Losing weight') and ({Important_TW_TM_SO_GV} noticontains 'Improving my diet' and {Important_TW_TM_SO_GV} noticontains 'Quitting smoking' and {Important_TW_TM_SO_GV} noticontains 'Being more active' and {Important_TW_TM_SO_GV} noticontains 'Cutting down on drinking' and {Important_TW_TM_SO_GV} noticontains 'General wellbeing'), 'no', 'not applicable'))",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": null,
+       "maximumLength": null,
+       "validationCondition": null,
+       "validationMask": null,
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid"
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-c52977a5-a75e-4bdc-bb02-52892e9fd7ff"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Tier 3 calculation",
+       "dataName": "Tier_3_calculation",
+       "labelPosition": "alignLeft",
+       "defaultValue": "if ({BMI} > '39' and {Health_issues_count} > '1' and {Primary_issues_calculation} contains 'no', 'yes', 'no')",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": null,
+       "maximumLength": null,
+       "validationCondition": null,
+       "validationMask": null,
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid"
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-c8b58f78-79fe-4016-a023-7517ecaa47db"
+     },
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 9",
+       "dataName": "statictext9",
+       "displayName": "",
+       "content": "<p><strong>The information you have entered suggests that you would be better suited to Tier 3 services, which can be accessed via referral from your GP.</strong></p>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": "{Tier_3_calculation} contains 'yes'"
+      },
+      "conditionInputs": [
+       {
+        "element": "select",
+        "value": "Tier_3_calculation",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "contains",
+        "type": [
+         "_core"
+        ]
+       },
+       {
+        "element": "text",
+        "value": "yes",
+        "type": [
+         "literal"
+        ]
+       }
+      ],
+      "id": "AF-Field-4a3c3c55-0110-43a8-b4d0-5e8bebd51948"
+     },
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 6",
+       "dataName": "statictext6",
+       "displayName": "",
+       "content": "<h2>About {Pronoun_switch_2}</h2>\n<div><hr /></div>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": "{Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'"
+      },
+      "id": "AF-Field-c99b90b8-0315-4a42-80ed-a15c8f3cf119"
+     },
+     {
+      "type": "radio",
+      "props": {
+       "label": "{Pronoun_switch_4} title",
+       "dataName": "title",
+       "labelPosition": "alignLeft",
+       "defaultType": "specific",
+       "defaultValue": "",
+       "defaultValueText": null,
+       "listSource": "one-time-list",
+       "helpText": "",
+       "readOnly": false,
+       "allowOther": false,
+       "summaryField": false,
+       "lookup": null,
+       "lookupCondition": null,
+       "lookupButton": null,
+       "preventRunningOnInitialisation": null,
+       "noResultsMessage": null,
+       "tokenName": null,
+       "listOfValues": [
+        {
+         "label": "Mr",
+         "value": "Mr"
+        },
+        {
+         "label": "Mrs",
+         "value": "Mrs"
+        },
+        {
+         "label": "Miss",
+         "value": "Miss"
+        },
+        {
+         "label": "Ms",
+         "value": "Ms"
+        },
+        {
+         "label": "Mx",
+         "value": "Mx"
+        }
+       ],
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "width": "",
+       "displayStyle": "vertical",
+       "styleAsButton": false,
+       "hideWhenBlank": false,
+       "hidden": false,
+       "displayCondition": "{Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "selectCondition": null,
+       "weAdviseAgainstTheUseOfSelectConditions;PleaseUseDisplayConditionsInstead.": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "mandatoryMessage": "This field is required"
+      },
+      "id": "AF-Field-63f20959-69e9-4915-9d6e-88af3d63c4d1"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "{Pronoun_switch_4} first name",
+       "dataName": "First_name",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": null,
+       "maximumLength": null,
+       "validationCondition": null,
+       "validationMask": null,
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid"
+      },
+      "id": "AF-Field-2d975b1d-fb39-428c-9e3d-4c2a836225cb"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "{Pronoun_switch_4} surname",
+       "dataName": "Surname",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": null,
+       "maximumLength": null,
+       "validationCondition": null,
+       "validationMask": null,
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid"
+      },
+      "id": "AF-Field-299e0c4b-3020-4282-b8c7-63f6c6edb59f"
+     },
+     {
+      "type": "radio",
+      "props": {
+       "label": "{Pronoun_switch_4} gender",
+       "dataName": "gender",
+       "labelPosition": "alignLeft",
+       "defaultType": "specific",
+       "defaultValue": "",
+       "defaultValueText": null,
+       "listSource": "one-time-list",
+       "helpText": "",
+       "readOnly": false,
+       "allowOther": true,
+       "summaryField": false,
+       "lookup": null,
+       "lookupCondition": null,
+       "lookupButton": null,
+       "preventRunningOnInitialisation": null,
+       "noResultsMessage": null,
+       "tokenName": null,
+       "listOfValues": [
+        {
+         "label": "Male",
+         "value": "Male"
+        },
+        {
+         "label": "Female",
+         "value": "Female"
+        },
+        {
+         "label": "Prefer not to say",
+         "value": "Prefer not to say"
+        }
+       ],
+       "displayName": true,
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "width": "",
+       "displayStyle": "vertical",
+       "styleAsButton": false,
+       "hideWhenBlank": false,
+       "hidden": false,
+       "displayCondition": "{Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "selectCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "mandatoryMessage": "This field is required"
+      },
+      "id": "AF-Field-704eeffc-58de-4e93-8f09-df363eaf67b1"
+     },
+     {
+      "type": "date",
+      "props": {
+       "label": "{Pronoun_switch_4} date of birth",
+       "dataName": "Date_of_birth",
+       "labelPosition": "alignLeft",
+       "defaultType": "specific",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "width": "",
+       "hideWhenBlank": false,
+       "displayAsSeparated": true,
+       "displayCondition": "{Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumValue": null,
+       "maximumValue": null,
+       "mandatoryMessage": "This field is required",
+       "minimumValueMessage": "Please input a date no earlier than _min_value_",
+       "maximumValueMessage": "Please input a date no later than _max_value_",
+       "dateFormatMessage": "Please input a date in the format _date_format_",
+       "dateFormat": "dd/MM/yyyy",
+       "separatedDateDefaultValue": {
+        "day": "",
+        "month": "",
+        "year": ""
+       }
+      },
+      "id": "AF-Field-93ca75ce-cfe0-42eb-9e71-b6b15de278d0"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Formatted date of birth",
+       "dataName": "DOB_formatted",
+       "labelPosition": "alignLeft",
+       "defaultValue": "dateFormat({Date_of_birth}, 'dd/MM/yyyy')",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-93c7f6fb-251e-4b97-b1cf-2ff45507b734"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Age",
+       "dataName": "Age",
+       "labelPosition": "alignLeft",
+       "defaultValue": "datediff(fy,{today},{Date_of_birth})",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "separatedDateDefaultValue": {
+        "day": "",
+        "month": "",
+        "year": ""
+       },
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-486e5ba7-ecb1-4b81-b80b-90712b3ee80d"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Date of birth calculation",
+       "dataName": "Date_of_birth_calculation",
+       "labelPosition": "alignLeft",
+       "defaultValue": "if ({Date_of_birth_calculation} > 18, 'Yes', 'No')",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "separatedDateDefaultValue": {
+        "day": "",
+        "month": "",
+        "year": ""
+       },
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-545ce188-d26a-44dd-a3d9-cfd826362186"
+     },
+     {
+      "type": "checkbox",
+      "props": {
+       "minimumChoices": null,
+       "maximumChoices": null,
+       "minimumChoicesMessage": "Please select at least _min_value_ choices",
+       "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+       "label": "{Pronoun_switch_5} consent to be contacted by a One You Kent advisor for the purposes of this referral in the following ways:",
+       "dataName": "Preferred_method_of_contact",
+       "labelPosition": "alignLeft",
+       "defaultType": "specific",
+       "defaultValue": null,
+       "defaultValueText": null,
+       "listSource": "one-time-list",
+       "helpText": "",
+       "readOnly": false,
+       "allowOther": false,
+       "summaryField": false,
+       "lookup": null,
+       "lookupCondition": null,
+       "lookupButton": null,
+       "preventRunningOnInitialisation": null,
+       "noResultsMessage": null,
+       "tokenName": null,
+       "listOfValues": [
+        {
+         "label": "Email",
+         "value": "Email"
+        },
+        {
+         "label": "Telephone",
+         "value": "Telephone"
+        },
+        {
+         "label": "Text",
+         "value": "Text"
+        }
+       ],
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "width": "",
+       "displayStyle": "vertical",
+       "styleAsButton": false,
+       "hideWhenBlank": false,
+       "hidden": false,
+       "displayCondition": "{Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "selectCondition": "",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "mandatoryMessage": "This field is required"
+      },
+      "id": "AF-Field-d6e30367-ca3c-426a-a69c-a4e4f756d5d2"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Email address",
+       "dataName": "Email_address",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "If we know {Pronoun_switch_4} email address we can send {Pronoun_switch_2} information about the services which we offer to help {Pronoun_switch_2} become healthy and adopt a healthy lifestyle. It will not be used for other marketing material or sent to any other third party.",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Preferred_method_of_contact} icontains 'Email'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "/^[-a-z0-9~!$%^&*#_=+}{\\'?]+(\\.[-a-z0-9~!$%^&*#_=+}{\\'?]+)*@[a-z0-9][-a-z0-9_]*(\\.[-a-z0-9_]+)(\\.[a-z0-9]+)*$/gim",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Email Address"
+      },
+      "id": "AF-Field-860444e2-c770-48d9-9196-404acfa192ae",
+      "conditionInputs": [
+       {
+        "element": "select",
+        "value": "Preferred_method_of_contact",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "icontains",
+        "type": [
+         "_select"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "Email",
+        "type": [
+         "list"
+        ]
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Confirm email address",
+       "dataName": "Confirm_email_client",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Preferred_method_of_contact} icontains 'Email'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "{Confirm_email_client} = {Email_address}",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "The email addresses do not match.",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-98ade71a-2370-41d2-9627-ef6353d6a042"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Telephone number",
+       "dataName": "Telephone_number",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "If we know {Pronoun_switch_4} phone number we can get in touch with {Pronoun_switch_2} to chat to {Pronoun_switch_2} about the local opportunities and services which we offer to help {Pronoun_switch_2} become healthy and adopt a healthy lifestyle. It will not be used for other marketing material or sent to any other third party.",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Preferred_method_of_contact} contains 'Telephone' or {Preferred_method_of_contact} contains 'Text'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "/^\\(?(?:(?:0(?:0|11)\\)?[\\s-]?\\(?|\\+)?44\\)?[\\s-]?\\(?(?:0\\)?[\\s-]?\\(?)?|0)(?:\\d{5}\\)?[\\s-]?\\d{4,5}|\\d{4}\\)?[\\s-]?(?:\\d{5}|\\d{3}[\\s-]?\\d{3})|\\d{3}\\)?[\\s-]?\\d{3}[\\s-]?\\d{3,4}|\\d{2}\\)?[\\s-]?\\d{4}[\\s-]?\\d{4}|8(?:00[\\s-]?11[\\s-]?11|45[\\s-]?46[\\s-]?4\\d))(?:(?:[\\s-]?(?:x|ext\\.?\\s?|\\#)\\d+)?)$/gim",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "UK Phones"
+      },
+      "id": "AF-Field-853b693d-9bd1-4494-95a2-a62d3ed2903e",
+      "conditionInputs": [
+       {
+        "element": "select",
+        "value": "Preferred_method_of_contact",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "contains",
+        "type": [
+         "_select"
+        ]
+       },
+       {
+        "element": "text",
+        "value": "Telephone",
+        "type": [
+         "literal"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "or",
+        "type": [
+         "logicalOperators"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "Preferred_method_of_contact",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "contains",
+        "type": [
+         "_select"
+        ]
+       },
+       {
+        "element": "text",
+        "value": "Text",
+        "type": [
+         "literal"
+        ]
+       }
+      ]
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "{Pronoun_switch_4} NHS number (if known)",
+       "dataName": "NHS_number",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "id": "AF-Field-12834f72-1694-4354-8f6b-51faed13c24b"
+     },
+     {
+      "type": "textarea",
+      "props": {
+       "label": "Reason for referral and any other information",
+       "dataName": "Additonal_comments",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "width": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Self_or_referral_for_someone_else} icontains 'I am completing this form for myself' and {Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": null,
+       "maximumLength": null,
+       "validationMask": null,
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_"
+      },
+      "id": "AF-Field-a6b30308-1520-41d0-b5b9-c37568eb6d21"
+     },
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 4",
+       "dataName": "statictext4",
+       "displayName": "",
+       "content": "<h2>Referrer details</h2>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": "{Has_the_person_been_informed_of_this_referral} icontains 'yes' and {Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'"
+      },
+      "id": "AF-Field-2f935f80-6c8a-491b-82f7-4534a4c15ed3"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Name of referrer",
+       "dataName": "Name_of_referrer",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Has_the_person_been_informed_of_this_referral} icontains 'yes' and {Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": null,
+       "maximumLength": null,
+       "validationCondition": null,
+       "validationMask": null,
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid"
+      },
+      "id": "AF-Field-3a4763ed-b65c-4321-87ed-2ccdac7ec86f"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Job title",
+       "dataName": "Job_title",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Has_the_person_been_informed_of_this_referral} icontains 'yes' and {Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": null,
+       "maximumLength": null,
+       "validationCondition": null,
+       "validationMask": null,
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid"
+      },
+      "id": "AF-Field-7eea9b7b-f183-45f3-8a3b-f7cc3cb0c024"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Organisation",
+       "dataName": "Organisation",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Has_the_person_been_informed_of_this_referral} icontains 'yes' and {Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": null,
+       "maximumLength": null,
+       "validationCondition": null,
+       "validationMask": null,
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid"
+      },
+      "id": "AF-Field-608f09ab-a643-4df4-bcff-5353ec32ed10"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Email address of referrer",
+       "dataName": "Referrer_email",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Has_the_person_been_informed_of_this_referral} icontains 'yes' and {Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": null,
+       "maximumLength": null,
+       "validationCondition": null,
+       "validationMask": null,
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid"
+      },
+      "id": "AF-Field-d8de0ef3-5b21-44b6-af90-ca6a7e23bd50"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Confirm email address",
+       "dataName": "Confirm_email_referrer",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Has_the_person_been_informed_of_this_referral} icontains 'yes' and {Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "{Confirm_email_referrer} = {Referrer_email}",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "The email addresses do not match.",
+       "validationMaskMessageValue": "Select..."
+      },
+      "id": "AF-Field-267716c0-efa3-492f-8e92-3a5112c2b852"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Contact phone number of referrer",
+       "dataName": "Contact_number_referrer",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Has_the_person_been_informed_of_this_referral} icontains 'yes' and {Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "/^\\(?(?:(?:0(?:0|11)\\)?[\\s-]?\\(?|\\+)?44\\)?[\\s-]?\\(?(?:0\\)?[\\s-]?\\(?)?|0)(?:\\d{5}\\)?[\\s-]?\\d{4,5}|\\d{4}\\)?[\\s-]?(?:\\d{5}|\\d{3}[\\s-]?\\d{3})|\\d{3}\\)?[\\s-]?\\d{3}[\\s-]?\\d{3,4}|\\d{2}\\)?[\\s-]?\\d{4}[\\s-]?\\d{4}|8(?:00[\\s-]?11[\\s-]?11|45[\\s-]?46[\\s-]?4\\d))(?:(?:[\\s-]?(?:x|ext\\.?\\s?|\\#)\\d+)?)$/gim",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "UK Phones"
+      },
+      "id": "AF-Field-17a4c7bc-1848-402a-9377-428146edbf38"
+     },
+     {
+      "type": "textarea",
+      "props": {
+       "label": "Comments, additional information and details of any relevant medical conditions",
+       "dataName": "Reason_for_referral",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "width": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": "{Has_the_person_been_informed_of_this_referral} icontains 'yes' and {Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": null,
+       "maximumLength": null,
+       "validationMask": null,
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_"
+      },
+      "id": "AF-Field-071f8495-dbf3-47bb-933e-cee00ce84cdb"
+     },
+     {
+      "type": "select",
+      "props": {
+       "minimumChoices": "",
+       "maximumChoices": "",
+       "minimumChoicesMessage": "Please select at least _min_value_ choices",
+       "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+       "label": "How did you find out about One You Kent?",
+       "dataName": "How_did_you_find_out_about_One_You_Kent",
+       "labelPosition": "alignLeft",
+       "defaultType": "specific",
+       "defaultValue": null,
+       "defaultValueText": null,
+       "listSource": "one-time-list",
+       "helpText": "",
+       "readOnly": false,
+       "allowOther": false,
+       "summaryField": false,
+       "lookup": null,
+       "lookupCondition": null,
+       "lookupButton": null,
+       "preventRunningOnInitialisation": null,
+       "noResultsMessage": null,
+       "tokenName": null,
+       "listOfValues": [
+        {
+         "label": "Print media, for example a poster, magazine or newspaper",
+         "value": "Print media, for example a poster, magazine or newspaper"
+        },
+        {
+         "label": "One You Kent social media",
+         "value": "One You Kent social media"
+        },
+        {
+         "label": "Local council social media",
+         "value": "Local council social media"
+        },
+        {
+         "label": "Health professional, for example a GP, nurse, or hospital",
+         "value": "Health professional, for example a GP, nurse, or hospital"
+        },
+        {
+         "label": "Word of mouth, for example a family member or friend",
+         "value": "Word of mouth, for example a family member or friend"
+        },
+        {
+         "label": "Internet search",
+         "value": "Internet search"
+        },
+        {
+         "label": "TV or radio advertising",
+         "value": "TV or radio advertising"
+        },
+        {
+         "label": "Heathy Workplace Programme",
+         "value": "Heathy Workplace Programme"
+        },
+        {
+         "label": "Other",
+         "value": "Other"
+        }
+       ],
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "width": "",
+       "selectLabel": "Select...",
+       "allowMultiple": false,
+       "enableFilter": false,
+       "hideWhenBlank": false,
+       "hidden": false,
+       "disableEmptyValue": false,
+       "displayCondition": "{Kent_postcode} contains 'yes' and {Tier_3_calculation} contains 'no'",
+       "selectCondition": null,
+       "weAdviseAgainstTheUseOfSelectConditions;PleaseUseDisplayConditionsInstead.": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "mandatoryMessage": "This field is required",
+       "separatedDateDefaultValue": {
+        "day": "",
+        "month": "",
+        "year": ""
+       }
+      },
+      "id": "AF-Field-801da8e5-9277-4201-aa3b-9ae9e74867d4"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Where else did you find out about One You Kent?",
+       "dataName": "other_marketing",
+       "labelPosition": "alignLeft",
+       "defaultValue": "",
+       "helpText": "",
+       "hidden": false,
+       "readOnly": false,
+       "summaryField": false,
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "outputFormat": "normal",
+       "currencyPrefix": "",
+       "width": "",
+       "inputMask": "",
+       "inputMaskPlaceholder": "",
+       "lengthCount": false,
+       "hideWhenBlank": false,
+       "displayCondition": "{How_did_you_find_out_about_One_You_Kent} is 'Other'",
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": null,
+       "maximumLength": null,
+       "validationCondition": null,
+       "validationMask": null,
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid"
+      },
+      "conditionInputs": [
+       {
+        "element": "select",
+        "value": "How_did_you_find_out_about_One_You_Kent",
+        "type": [
+         "fields"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "is",
+        "type": [
+         "_select"
+        ]
+       },
+       {
+        "element": "select",
+        "value": "Other",
+        "type": [
+         "list"
+        ]
+       }
+      ],
+      "id": "AF-Field-2dc62ac2-c1fe-49d2-ba24-c534aca6ee17"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Smoking calculation 1",
+       "dataName": "Smoking_calculation",
+       "labelPosition": "alignLeft",
+       "defaultValue": "if (({Important_TW_TM_SO_GV} contains 'Quitting smoking','yes', 'no'))",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-315b75a8-663f-4a9f-9e97-cb10aa4084b3"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Smoking calculation 2",
+       "dataName": "Smoking_calculation_2",
+       "labelPosition": "alignLeft",
+       "defaultValue": "if (({Important_TW_TM_SO_GV} contains 'Losing weight' or {Important_TW_TM_SO_GV} contains 'Improving my diet' or {Important_TW_TM_SO_GV} contains 'Being more active' or {Important_TW_TM_SO_GV} contains 'Cutting down on drinking' or {Important_TW_TM_SO_GV} contains 'General wellbeing', 'yes', 'no'))",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-ebc1dbcf-a174-4bf6-aaa8-56b9ec3d6bd6"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "District email",
+       "dataName": "District_email",
+       "labelPosition": "alignLeft",
+       "defaultValue": "if ({District_formatted} = 'Tunbridge Wells', 'twhealthteam@nhs.net', if ({District_formatted} = 'Gravesham', 'healthandwellbeing@gravesham.gov.uk', if ({District_formatted} = 'Dartford', 'oneyou@dartford.gov.uk', if ({District_formatted} = 'Swanley and Sevenoaks', 'sdc.healthylivingteam@nhs.net', if ({District_formatted} = 'Maidstone', 'oneyoukent@maidstone.gov.uk', if ({District_formatted} = 'Tonbridge and Malling', 'tmbchealthteam@nhs.net', 'kchft.hireferral@nhs.net'))))))",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "outputFormat": "normal",
+       "currencyPrefix": "",
+       "width": "",
+       "inputMask": "",
+       "inputMaskPlaceholder": "",
+       "lengthCount": false,
+       "hideWhenBlank": false,
+       "displayCondition": "",
+       "mandatoryCondition": "",
+       "readonlyCondition": "",
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "id": "AF-Field-72eb568a-b18a-470c-99d1-5c1446c15ae9"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Email calculation",
+       "dataName": "Email_calculation",
+       "labelPosition": "alignAbove",
+       "defaultValue": "if (({Smoking_calculation} contains 'yes' and {Smoking_calculation_2} contains 'yes' and {District_email} contains 'kchft.hireferral@nhs.net'), 'Email option 1', if (({Smoking_calculation} contains 'no' and {Smoking_calculation_2} contains 'yes' and {District_email} contains 'kchft.hireferral@nhs.net'), 'Email option 1', if (({Smoking_calculation} contains 'yes' and {Smoking_calculation_2} contains 'no'), 'Email option 1', if (({Smoking_calculation} contains 'yes' and {Smoking_calculation_2} contains 'yes' and {District_email} noticontains 'kchft.hireferral@nhs.net'), 'Email option 2', if (({Smoking_calculation} contains 'no' and {Smoking_calculation_2} contains 'yes' and {District_email} noticontains 'kchft.hireferral@nhs.net'), 'Email option 3')))))",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": true,
+       "minimumLength": null,
+       "maximumLength": null,
+       "validationCondition": null,
+       "validationMask": null,
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid"
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-a6c289bb-2737-4cb9-9ab0-c238819ccc43"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "District smoking email (not currently used)",
+       "dataName": "District_smoking_email",
+       "labelPosition": "alignLeft",
+       "defaultValue": "if ({District_formatted} = 'Tunbridge Wells', 'twhealthteam@nhs.net, kchft.hireferral@nhs.net', if ({District_formatted} = 'Gravesham', 'healthandwellbeing@gravesham.gov.uk, kchft.hireferral@nhs.net', if ({District_formatted} = 'Dartford', 'oneyou@dartford.gov.uk, kchft.hireferral@nhs.net', if ({District_formatted} = 'Swanley and Sevenoaks', 'sdc.healthylivingteam@nhs.net, kchft.hireferral@nhs.net', if ({District_formatted} = 'Tonbridge and Malling', 'tmbchealthteam@nhs.net, kchft.hireferral@nhs.net', 'kchft.hireferral@nhs.net')))))",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "outputFormat": "normal",
+       "currencyPrefix": "",
+       "width": "",
+       "inputMask": "",
+       "inputMaskPlaceholder": "",
+       "lengthCount": false,
+       "hideWhenBlank": false,
+       "displayCondition": "",
+       "mandatoryCondition": "",
+       "readonlyCondition": "",
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "id": "AF-Field-10a9ccbe-7228-42c7-ab0b-f9fbb0cef3ea"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "defaultemailto (not currently used)",
+       "dataName": "defaultemailto",
+       "labelPosition": "alignLeft",
+       "defaultValue": "if (({District_email} icontains 'kchft.hireferral@nhs.net'), {District_email}, if (({Important_TW_TM_SO_GV} noticontains 'Quitting smoking' and {District_email} noticontains 'kchft.hireferral@nhs.net'), {District_email}, if (({Important_TW_TM_SO_GV} icontains 'Quitting smoking' and {District_email} noticontains 'kchft.hireferral@nhs.net'), 'kchft.hireferral@nhs.net')))",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": "true",
+       "outerClass": "",
+       "labelClass": "",
+       "inputClass": "",
+       "outputFormat": "normal",
+       "currencyPrefix": "",
+       "width": "",
+       "inputMask": "",
+       "inputMaskPlaceholder": "",
+       "lengthCount": false,
+       "hideWhenBlank": false,
+       "displayCondition": "",
+       "mandatoryCondition": "",
+       "readonlyCondition": "",
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please input text of the format: _validation_mask_",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "id": "AF-Field-919dd802-69b9-431c-bcc1-98eab4489058"
+     },
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 13",
+       "dataName": "statictext13",
+       "displayName": "",
+       "content": "<h2><span style=\"font-size: 14pt;\">Note for form designers:</span></h2>\n<p><strong>Email option 1</strong> = One email to kchft.hireferral@nhs.net</p>\n<p></p>\n<p><strong>Email option 2</strong> = Two emails, one to kchft.hireferral@nhs.net and one to individual district email</p>\n<p></p>\n<p><strong>Email option 3</strong> = One email, to individual district email</p>",
+       "outerClass": "",
+       "width": "",
+       "showInSummary": false,
+       "displayCondition": "1=2"
+      },
+      "id": "AF-Field-deb0849a-18f5-4389-9cef-0a16698aa1b6"
+     }
+    ]
+   },
+   {
+    "url": "Tier-3-support.html",
+    "id": "AF-Section-b92c7a12-6a68-4171-94cd-cbd8b869c33d",
+    "props": {
+     "hideCancel": false,
+     "conditionInputs": [
+      {
+       "element": "select",
+       "value": "Primary_issues_calculation",
+       "type": [
+        "fields"
+       ]
+      },
+      {
+       "element": "select",
+       "value": "contains",
+       "type": [
+        "_core"
+       ]
+      },
+      {
+       "element": "text",
+       "value": "yes",
+       "type": [
+        "literal"
+       ]
+      }
+     ],
+     "displayCondition": "{Primary_issues_calculation} contains 'yes'",
+     "validationInputs": "",
+     "validation": "",
+     "validationMessage": "This Section is Invalid",
+     "validationLookup": {
+      "enableLookup": false,
+      "lookupID": "",
+      "lookupName": "",
+      "lookupValidation": "",
+      "lookupOperator": ""
+     }
+    },
+    "name": "Tier 3 support",
+    "fields": [
+     {
+      "type": "staticText",
+      "props": {
+       "label": "staticText 12",
+       "dataName": "statictext12",
+       "displayName": "",
+       "content": "<p><strong><span style=\"font-size: 12pt;\">The information you have entered suggests that {Pronoun_switch_3} would be better accessing Tier 3 services through {Pronoun_switch_4} GP for support with {Pronoun_switch_4} weight.</span></strong></p>\n<p><strong><span style=\"font-size: 12pt;\">Once you've submitted the form below, we will be in touch regarding {Pronoun_switch_4} other requests for support.</span></strong></p>",
+       "outerClass": null,
+       "width": null,
+       "showInSummary": null,
+       "displayCondition": null
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-63625970-5de5-4c59-9120-db490abab11e"
+     },
+     {
+      "type": "text",
+      "props": {
+       "label": "Tier 3 email address (if known)",
+       "dataName": "Tier_3_email",
+       "labelPosition": "alignLeft",
+       "defaultValue": "if ({Self_or_referral_for_someone_else} icontains 'I am completing this form for myself', {Email_address}, if ({Self_or_referral_for_someone_else} icontains 'I am completing this form on behalf of someone else', {Referrer_email})) ",
+       "helpText": "",
+       "hidden": true,
+       "readOnly": true,
+       "summaryField": false,
+       "displayName": true,
+       "outerClass": null,
+       "labelClass": null,
+       "inputClass": null,
+       "outputFormat": "normal",
+       "currencyPrefix": null,
+       "width": null,
+       "inputMask": null,
+       "inputMaskPlaceholder": null,
+       "lengthCount": null,
+       "hideWhenBlank": null,
+       "displayCondition": null,
+       "mandatoryCondition": null,
+       "readonlyCondition": null,
+       "mandatory": false,
+       "minimumLength": "",
+       "maximumLength": "",
+       "validationCondition": "",
+       "validationMask": "/^[-a-z0-9~!$%^&*#_=+}{\\'?]+(\\.[-a-z0-9~!$%^&*#_=+}{\\'?]+)*@[a-z0-9][-a-z0-9_]*(\\.[-a-z0-9_]+)(\\.[a-z0-9]+)*$/gim",
+       "mandatoryMessage": "This field is required",
+       "minimumLengthMessage": "Please input at least _min_value_ characters",
+       "maximumLengthMessage": "Please input no more than _max_value_ characters",
+       "validationMaskMessage": "Please enter a valid email address. ",
+       "validationConditionMessage": "This field is invalid",
+       "validationMaskMessageValue": "Select..."
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-dde946ea-a631-4f7e-82ca-7a391f90ecf6"
+     }
+    ]
+   }
+  ]
+ },
+ "subforms": {
+  "AF-Form-461573a9-27b0-4b7a-bb23-26a334b2d6fd": {
+   "formName": "Old address lookup",
+   "formDescription": "",
+   "props": {
+    "id": "AF-Form-461573a9-27b0-4b7a-bb23-26a334b2d6fd",
+    "category": "AF-Category-4413e5c5-695b-46bc-996d-244f4ce1c4f6",
+    "saveSubmissionData": true,
+    "usePHPIntregration": false,
+    "serverSideLookupValidation": false,
+    "tags": "",
+    "navigateAwayWarning": "Are you sure you want to navigate away? All progress in this form will be lost.",
+    "navigateAwayWarn": true,
+    "validateOnInit": true,
+    "stopOnFailure": false,
+    "stickyError": false,
+    "showFormReference": false,
+    "mustBeValid": true,
+    "hideHeader": false,
+    "isPublished": false,
+    "isSubform": false,
+    "integrations": [],
+    "notes": false,
+    "submission": {
+     "message": "<p>Your reference number is {summary_ref}.</p><p>Thank you for submitting {form_name}</p><p>{visiblesummary}</p>",
+     "api": "/form/submit/",
+     "download": "Download PDF",
+     "cancel_redirect": null,
+     "continue": "Continue",
+     "conditionInputs": "",
+     "showDownload": true,
+     "showMessage": true,
+     "serverSubmit": false,
+     "redirect": null,
+     "condition": "",
+     "printableIntegrationId": "",
+     "newPaymentMethod": false
+    },
+    "save": {
+     "lim": "3f07ecf4-0dfa-11e2-b0b9-12313b03ed59",
+     "displayCondition": "",
+     "conditionInputs": "",
+     "redirect": null,
+     "allow": false,
+     "fromName": "",
+     "message": "",
+     "subject": "",
+     "mail": false,
+     "from": "",
+     "disableSaveNotify": false
+    },
+    "hideSaveUrl": false,
+    "usePHPIntegrations": true
+   },
+   "sections": [
+    {
+     "url": "Section-1.html",
+     "id": "AF-Section-2fe1cfac-cd57-4c99-a9d9-620c4931db60",
+     "props": {
+      "hideCancel": false,
+      "conditionInputs": "",
+      "displayCondition": "",
+      "validationInputs": "",
+      "validation": "",
+      "validationMessage": "This Section is Invalid",
+      "validationLookup": {
+       "enableLookup": false,
+       "lookupID": "",
+       "lookupName": "",
+       "lookupValidation": "",
+       "lookupOperator": ""
+      }
+     },
+     "name": "Section 1",
+     "fields": [
+      {
+       "type": "text",
+       "props": {
+        "label": "Postcode",
+        "dataName": "PostCode",
+        "labelPosition": "alignLeft",
+        "defaultValue": "",
+        "helpText": "",
+        "hidden": false,
+        "readOnly": false,
+        "summaryField": true,
+        "displayName": true,
+        "outerClass": null,
+        "labelClass": null,
+        "inputClass": null,
+        "outputFormat": "normal",
+        "currencyPrefix": null,
+        "width": null,
+        "inputMask": null,
+        "inputMaskPlaceholder": null,
+        "lengthCount": null,
+        "hideWhenBlank": null,
+        "displayCondition": null,
+        "mandatoryCondition": null,
+        "readonlyCondition": null,
+        "mandatory": true,
+        "minimumLength": "",
+        "maximumLength": "",
+        "validationCondition": "",
+        "validationMask": "/^(GIR 0AA)|(((A[BL]|B[ABDHLNRSTX]?|C[ABFHMORTVW]|D[ADEGHLNTY]|E[HNX]?|F[KY]|G[LUY]?|H[ADGPRSUX]|I[GMPV]|JE|K[ATWY]|L[ADELNSU]?|M[EKL]?|N[EGNPRW]?|O[LX]|P[AEHLOR]|R[GHM]|S[AEGKLMNOPRSTY]?|T[ADFNQRSW]|UB|W[ADFNRSV]|YO|ZE)[1-9]?[0-9]|((E|N|NW|SE|SW|W)1|EC[1-4]|WC[12])[A-HJKMNPR-Y]|(SW|W)([2-9]|[1-9][0-9])|EC[1-9][0-9])\\s?[0-9][ABD-HJLNP-UW-Z]{2})$/gim",
+        "mandatoryMessage": "Enter a postcode",
+        "minimumLengthMessage": "Please input at least _min_value_ characters",
+        "maximumLengthMessage": "Please input no more than _max_value_ characters",
+        "validationMaskMessage": "Please input text of the format: _validation_mask_",
+        "validationConditionMessage": "This field is invalid",
+        "validationMaskMessageValue": "UK Postcode"
+       },
+       "conditionInputs": [],
+       "id": "AF-Field-c544b81b-6f72-411f-a7f2-2768bba417b2"
+      },
+      {
+       "type": "button",
+       "props": {
+        "label": "Look up address",
+        "dataName": "AddressLookupButton",
+        "labelPosition": "alignLeft",
+        "helpText": "",
+        "lookup": [
+         "595379a65f9b7",
+         "5cdac463eb013"
+        ],
+        "noResultsMessage": "Address not found",
+        "action": "",
+        "displayName": "true",
+        "outerClass": "",
+        "labelClass": "",
+        "inputClass": "",
+        "width": "",
+        "buttonText": "Look up address",
+        "displayCondition": "{integrationCheck} contains 'yes'"
+       },
+       "conditionInputs": [
+        {
+         "element": "select",
+         "value": "integrationCheck",
+         "type": [
+          "fields"
+         ]
+        },
+        {
+         "element": "select",
+         "value": "contains",
+         "type": [
+          "_core"
+         ]
+        },
+        {
+         "element": "text",
+         "value": "yes",
+         "type": [
+          "literal"
+         ]
+        }
+       ],
+       "id": "AF-Field-7124408e-d91e-4e98-87ba-c43b8ad7fe4a"
+      },
+      {
+       "type": "text",
+       "props": {
+        "label": "Address line 1",
+        "dataName": "SAON",
+        "labelPosition": "alignLeft",
+        "defaultValue": "",
+        "helpText": "",
+        "hidden": false,
+        "readOnly": false,
+        "summaryField": true,
+        "displayName": "true",
+        "outerClass": "",
+        "labelClass": "",
+        "inputClass": "",
+        "outputFormat": "normal",
+        "currencyPrefix": "",
+        "width": "",
+        "inputMask": "",
+        "inputMaskPlaceholder": "",
+        "lengthCount": false,
+        "hideWhenBlank": false,
+        "displayCondition": "",
+        "mandatoryCondition": "",
+        "readonlyCondition": "",
+        "mandatory": false,
+        "minimumLength": "",
+        "maximumLength": "",
+        "validationCondition": "",
+        "validationMask": "",
+        "mandatoryMessage": "This field is required",
+        "minimumLengthMessage": "Please input at least _min_value_ characters",
+        "maximumLengthMessage": "Please input no more than _max_value_ characters",
+        "validationMaskMessage": "Please input text of the format: _validation_mask_",
+        "validationConditionMessage": "This field is invalid",
+        "validationMaskMessageValue": "Select..."
+       },
+       "conditionInputs": [],
+       "id": "AF-Field-69adb573-7c5a-4b14-86de-0c36a7f6e6ab"
+      },
+      {
+       "type": "text",
+       "props": {
+        "label": "Address line 2",
+        "dataName": "PAON",
+        "labelPosition": "alignLeft",
+        "defaultValue": "",
+        "helpText": "",
+        "hidden": false,
+        "readOnly": false,
+        "summaryField": true,
+        "displayName": true,
+        "outerClass": null,
+        "labelClass": null,
+        "inputClass": null,
+        "outputFormat": "normal",
+        "currencyPrefix": null,
+        "width": null,
+        "inputMask": null,
+        "inputMaskPlaceholder": null,
+        "lengthCount": null,
+        "hideWhenBlank": null,
+        "displayCondition": null,
+        "mandatoryCondition": null,
+        "readonlyCondition": null,
+        "mandatory": true,
+        "minimumLength": null,
+        "maximumLength": null,
+        "validationCondition": null,
+        "validationMask": null,
+        "mandatoryMessage": "This field is required",
+        "minimumLengthMessage": "Please input at least _min_value_ characters",
+        "maximumLengthMessage": "Please input no more than _max_value_ characters",
+        "validationMaskMessage": "Please input text of the format: _validation_mask_",
+        "validationConditionMessage": "This field is invalid"
+       },
+       "conditionInputs": [],
+       "id": "AF-Field-e3ee75ba-0501-4c18-82c9-fc89210e1ac5"
+      },
+      {
+       "type": "text",
+       "props": {
+        "label": "Address line 3",
+        "dataName": "StreetDescription",
+        "labelPosition": "alignLeft",
+        "defaultValue": "",
+        "helpText": "",
+        "hidden": false,
+        "readOnly": false,
+        "summaryField": true,
+        "displayName": true,
+        "outerClass": null,
+        "labelClass": null,
+        "inputClass": null,
+        "outputFormat": "normal",
+        "currencyPrefix": null,
+        "width": null,
+        "inputMask": null,
+        "inputMaskPlaceholder": null,
+        "lengthCount": null,
+        "hideWhenBlank": null,
+        "displayCondition": null,
+        "mandatoryCondition": null,
+        "readonlyCondition": null,
+        "mandatory": false,
+        "minimumLength": "",
+        "maximumLength": "",
+        "validationCondition": "",
+        "validationMask": "",
+        "mandatoryMessage": "This field is required",
+        "minimumLengthMessage": "Please input at least _min_value_ characters",
+        "maximumLengthMessage": "Please input no more than _max_value_ characters",
+        "validationMaskMessage": "Please input text of the format: _validation_mask_",
+        "validationConditionMessage": "This field is invalid",
+        "validationMaskMessageValue": "Select..."
+       },
+       "conditionInputs": [],
+       "id": "AF-Field-406d079b-d0fe-41df-afb9-fc8d2df45c0b"
+      },
+      {
+       "type": "text",
+       "props": {
+        "label": "Address line 4",
+        "dataName": "UniqueStreetReferenceNumber",
+        "labelPosition": "alignLeft",
+        "defaultValue": "",
+        "helpText": "",
+        "hidden": true,
+        "readOnly": false,
+        "summaryField": false,
+        "displayName": "true",
+        "outerClass": "",
+        "labelClass": "",
+        "inputClass": "",
+        "outputFormat": "normal",
+        "currencyPrefix": "",
+        "width": "",
+        "inputMask": "",
+        "inputMaskPlaceholder": "",
+        "lengthCount": false,
+        "hideWhenBlank": false,
+        "displayCondition": "",
+        "mandatoryCondition": "",
+        "readonlyCondition": "",
+        "mandatory": false,
+        "minimumLength": "",
+        "maximumLength": "",
+        "validationCondition": "",
+        "validationMask": "",
+        "mandatoryMessage": "This field is required",
+        "minimumLengthMessage": "Please input at least _min_value_ characters",
+        "maximumLengthMessage": "Please input no more than _max_value_ characters",
+        "validationMaskMessage": "Please input text of the format: _validation_mask_",
+        "validationConditionMessage": "This field is invalid",
+        "validationMaskMessageValue": "Select..."
+       },
+       "conditionInputs": [],
+       "id": "AF-Field-aae7abee-1627-42ee-a53b-0d109823655a"
+      },
+      {
+       "type": "text",
+       "props": {
+        "label": "Address line 4",
+        "dataName": "Locality",
+        "labelPosition": "alignLeft",
+        "defaultValue": "",
+        "helpText": "",
+        "hidden": false,
+        "readOnly": false,
+        "summaryField": true,
+        "displayName": true,
+        "outerClass": null,
+        "labelClass": null,
+        "inputClass": null,
+        "outputFormat": "normal",
+        "currencyPrefix": null,
+        "width": null,
+        "inputMask": null,
+        "inputMaskPlaceholder": null,
+        "lengthCount": null,
+        "hideWhenBlank": null,
+        "displayCondition": null,
+        "mandatoryCondition": null,
+        "readonlyCondition": null,
+        "mandatory": false,
+        "minimumLength": "",
+        "maximumLength": "",
+        "validationCondition": "",
+        "validationMask": "",
+        "mandatoryMessage": "This field is required",
+        "minimumLengthMessage": "Please input at least _min_value_ characters",
+        "maximumLengthMessage": "Please input no more than _max_value_ characters",
+        "validationMaskMessage": "Please input text of the format: _validation_mask_",
+        "validationConditionMessage": "This field is invalid",
+        "validationMaskMessageValue": "Select..."
+       },
+       "conditionInputs": [],
+       "id": "AF-Field-fb2869f8-daf6-4ccf-9c2b-2d977c394787"
+      },
+      {
+       "type": "text",
+       "props": {
+        "label": "Town",
+        "dataName": "PostTown",
+        "labelPosition": "alignLeft",
+        "defaultValue": "",
+        "helpText": "",
+        "hidden": false,
+        "readOnly": false,
+        "summaryField": true,
+        "displayName": true,
+        "outerClass": null,
+        "labelClass": null,
+        "inputClass": null,
+        "outputFormat": "normal",
+        "currencyPrefix": null,
+        "width": null,
+        "inputMask": null,
+        "inputMaskPlaceholder": null,
+        "lengthCount": null,
+        "hideWhenBlank": null,
+        "displayCondition": null,
+        "mandatoryCondition": null,
+        "readonlyCondition": null,
+        "mandatory": false,
+        "minimumLength": "",
+        "maximumLength": "",
+        "validationCondition": "",
+        "validationMask": "",
+        "mandatoryMessage": "This field is required",
+        "minimumLengthMessage": "Please input at least _min_value_ characters",
+        "maximumLengthMessage": "Please input no more than _max_value_ characters",
+        "validationMaskMessage": "Please input text of the format: _validation_mask_",
+        "validationConditionMessage": "This field is invalid",
+        "validationMaskMessageValue": "Select..."
+       },
+       "conditionInputs": [],
+       "id": "AF-Field-60d82fdd-0968-44f5-9c33-c3a009aa7a61"
+      },
+      {
+       "type": "text",
+       "props": {
+        "label": "County",
+        "dataName": "AdministrativeArea",
+        "labelPosition": "alignLeft",
+        "defaultValue": "",
+        "helpText": "",
+        "hidden": false,
+        "readOnly": false,
+        "summaryField": true,
+        "displayName": true,
+        "outerClass": null,
+        "labelClass": null,
+        "inputClass": null,
+        "outputFormat": "normal",
+        "currencyPrefix": null,
+        "width": null,
+        "inputMask": null,
+        "inputMaskPlaceholder": null,
+        "lengthCount": null,
+        "hideWhenBlank": null,
+        "displayCondition": null,
+        "mandatoryCondition": null,
+        "readonlyCondition": null,
+        "mandatory": false,
+        "minimumLength": "",
+        "maximumLength": "",
+        "validationCondition": "",
+        "validationMask": "",
+        "mandatoryMessage": "This field is required",
+        "minimumLengthMessage": "Please input at least _min_value_ characters",
+        "maximumLengthMessage": "Please input no more than _max_value_ characters",
+        "validationMaskMessage": "Please input text of the format: _validation_mask_",
+        "validationConditionMessage": "This field is invalid",
+        "validationMaskMessageValue": "Select..."
+       },
+       "conditionInputs": [],
+       "id": "AF-Field-7be88cba-fb5b-469a-8562-1097e7762227"
+      },
+      {
+       "type": "text",
+       "props": {
+        "label": "uniquePropertyReferenceNumber",
+        "dataName": "UniquePropertyReferenceNumber",
+        "labelPosition": "alignLeft",
+        "defaultValue": "",
+        "helpText": "",
+        "hidden": true,
+        "readOnly": false,
+        "summaryField": false,
+        "displayName": true,
+        "outerClass": null,
+        "labelClass": null,
+        "inputClass": null,
+        "outputFormat": "normal",
+        "currencyPrefix": null,
+        "width": null,
+        "inputMask": null,
+        "inputMaskPlaceholder": null,
+        "lengthCount": null,
+        "hideWhenBlank": null,
+        "displayCondition": null,
+        "mandatoryCondition": null,
+        "readonlyCondition": null,
+        "mandatory": false,
+        "minimumLength": "",
+        "maximumLength": "",
+        "validationCondition": "",
+        "validationMask": "",
+        "mandatoryMessage": "This field is required",
+        "minimumLengthMessage": "Please input at least _min_value_ characters",
+        "maximumLengthMessage": "Please input no more than _max_value_ characters",
+        "validationMaskMessage": "Please input text of the format: _validation_mask_",
+        "validationConditionMessage": "This field is invalid",
+        "validationMaskMessageValue": "Select..."
+       },
+       "conditionInputs": [],
+       "id": "AF-Field-750f59ca-2dff-4026-bae7-7ae928be2d24"
+      },
+      {
+       "type": "text",
+       "props": {
+        "label": "integration check",
+        "dataName": "integrationCheck",
+        "labelPosition": "alignLeft",
+        "defaultValue": "{address_lookup_available}",
+        "helpText": "",
+        "hidden": true,
+        "readOnly": false,
+        "summaryField": false,
+        "displayName": true,
+        "outerClass": null,
+        "labelClass": null,
+        "inputClass": null,
+        "outputFormat": "normal",
+        "currencyPrefix": null,
+        "width": null,
+        "inputMask": null,
+        "inputMaskPlaceholder": null,
+        "lengthCount": null,
+        "hideWhenBlank": null,
+        "displayCondition": null,
+        "mandatoryCondition": null,
+        "readonlyCondition": null,
+        "mandatory": true,
+        "minimumLength": null,
+        "maximumLength": null,
+        "validationCondition": null,
+        "validationMask": null,
+        "mandatoryMessage": "This field is required",
+        "minimumLengthMessage": "Please input at least _min_value_ characters",
+        "maximumLengthMessage": "Please input no more than _max_value_ characters",
+        "validationMaskMessage": "Please input text of the format: _validation_mask_",
+        "validationConditionMessage": "This field is invalid"
+       },
+       "conditionInputs": [],
+       "id": "AF-Field-2e4ab288-0145-4b8c-9b85-3a8bd4452141"
+      },
+      {
+       "type": "text",
+       "props": {
+        "label": "buttonpressed",
+        "dataName": "buttonpressed",
+        "labelPosition": "alignAbove",
+        "defaultValue": "",
+        "helpText": "",
+        "hidden": true,
+        "readOnly": true,
+        "summaryField": false,
+        "displayName": true,
+        "outerClass": null,
+        "labelClass": null,
+        "inputClass": null,
+        "outputFormat": "normal",
+        "currencyPrefix": null,
+        "width": null,
+        "inputMask": null,
+        "inputMaskPlaceholder": null,
+        "lengthCount": null,
+        "hideWhenBlank": null,
+        "displayCondition": null,
+        "mandatoryCondition": null,
+        "readonlyCondition": null,
+        "mandatory": false,
+        "minimumLength": "",
+        "maximumLength": "",
+        "validationCondition": "",
+        "validationMask": "",
+        "mandatoryMessage": "This field is required",
+        "minimumLengthMessage": "Please input at least _min_value_ characters",
+        "maximumLengthMessage": "Please input no more than _max_value_ characters",
+        "validationMaskMessage": "Please input text of the format: _validation_mask_",
+        "validationConditionMessage": "This field is invalid",
+        "validationMaskMessageValue": "Select..."
+       },
+       "conditionInputs": [],
+       "id": "AF-Field-6b6a164b-ebcf-4a65-8099-f7c89845d970"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

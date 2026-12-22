@@ -66,11 +66,21 @@ pnpm corpus:refresh  # re-fetch public definitions (network)
 - Inspect sections, fields and loaded subform children in a filterable structure tree.
 - Edit section names, root form/service name and description, labels, data names, field types, help text, defaults, mandatory/read-only/hidden/summary flags, choices, lookup settings and subform references/repeat settings.
 - Add and delete fields/sections, move fields, add/delete choices.
-- Edit formulas with syntax highlighting, context-aware identifier/function/operator completion, live syntax and result validation, tabbed formula help and a recursive visual builder (nested ALL/ANY groups, function calls as operands, identifier/value operands, boolean `is true`/`is false` operators).
+- Edit existing formulas in a syntax-highlighted editor with context-aware identifier/function/operator completion, live syntax and result validation and tabbed formula help. Every one of the 1,033 conditional expressions in the corpus can be parsed into the recursive visual builder (shown here with a nested ANY group and function calls). The builder supports nested ALL/ANY/NOT groups, function calls as operands, condition operands, arithmetic calculations, boolean/negated operands and `is true`/`is false`/postfix operators, then regenerates valid AchieveForms syntax. See the [formula builder tests](apps/playground/test/formula-builder.test.ts).
 - Create a new form/service from a generated AchieveForms definition, save drafts in browser storage, reload them, export JSON and import trees or single definitions.
 - Live no-chrome preview updates from the working copy; previewing a dirty definition auto-saves a draft.
 
 See [`docs/designer.md`](docs/designer.md) for details and current limits.
+
+### Next platform milestone
+
+The current v2 branch is deliberately AchieveForms-compatible all the way through its authoring model. The next milestone moves CrownForms onto:
+
+- a **neutral, best-of-breed form definition format** as the canonical authoring/runtime model;
+- a **neutral formula language and runtime**, designed on its own merits rather than inheriting AchieveForms conventions (including its unusual `and`/`or` precedence);
+- **converters on load/import** for AchieveForms, Jadu Forms and GOSS iCM forms, so all three become adapters into the neutral model rather than dialects the runtime has to speak.
+
+Existing AchieveForms import/edit behaviour remains covered by the tests while that work lands.
 
 ## Repository layout
 

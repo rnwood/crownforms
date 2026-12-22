@@ -66,15 +66,24 @@ The **Visual builder** button opens a Fluent `Dialog` that parses the current fo
 
 Supported structure:
 
-- **Groups** with mode **All conditions (and)** or **Any condition (or)**. Groups can be nested arbitrarily via **Add nested group**; each nested group can be removed independently.
-- **Conditions** consisting of a left operand, an operator and a right operand.
+- **Groups** with mode **All conditions (and)**, **Any condition (or)** or **Negated (not)**. Groups can be nested arbitrarily via **Add nested group**; each nested group can be removed independently. Switching a group to Negated keeps its first child and wraps it in `not (...)`.
+- **Conditions** consisting of a left operand, an operator and (for non-boolean operators) a right operand.
 - **Operands** are typed:
-  - **Identifier** — selected from the available field/token identifiers (with searchable descriptions).
-  - **Value** — free text, number or `true`/`false`; text is quoted automatically.
-  - **Function call** - selected from the function catalog with typed arguments. Each argument is itself an operand, so calls can nest (for example `round(sum({price}, {fee}), 2)` or `if({subscribe}, {email}, '')`). `concat`/`sum`/`round`/`dateFormat`/`datediff` show optional arguments with add/remove controls; fixed-arity functions show the required arguments. Comparisons belong at the condition level (for example left operand `count({items})`, operator `>`, right operand `0`), not inside a function argument.
-- **Operators** include equality, containment/case-insensitive containment and negations, regex `matches`, numeric/date comparisons, plus **is true** (use a boolean function call directly, e.g. `startsWith({postcode}, 'CH')`) and **is false** (wraps the operand in `not (...)`).
+  - **Identifier** - selected from the available field/token identifiers (with searchable labels).
+  - **Value** - free text or numbers; quoted automatically.
+  - **Boolean literal** - `true` or `false`, emitted unquoted.
+  - **Function call** - selected from the function catalog with typed arguments. Each argument is itself an operand, so calls can nest (for example `round(sum({price}, {fee}), 2)` or `if({subscribe}, {email}, '')`). `concat`/`sum`/`round`/`dateFormat`/`datediff` show optional arguments with add/remove controls; fixed-arity functions show the required arguments. Comparisons belong at the condition level (for example left operand `count({items})`, operator `>`, right operand `0`), not inside a function argument. If a function argument needs a condition, switch that argument to **Condition**.
+  - **Condition** - an embedded comparison or nested group, enabling expressions such as `if({a} is 'x', 'yes', 'no')`.
+  - **Calculation** - arithmetic (`+`, `-`, `*`, `/`, `%`) over nested operands, for example `({amount} + '10') > '100'`.
+  - **Negated value** - a leading `!` over a nested operand, preserving vendor expressions such as `{x} is not ''`.
+- **Operators** include equality/inequality, containment and case-insensitive containment and negations, regex `matches`, membership (`in`/`notin`), numeric/date comparisons, **is true** (use a boolean function call or identifier directly, e.g. `startsWith({postcode}, 'CH')`), **is false** (negated boolean result) and AchieveForms postfix operators `hasnovaluelist`/`hasvaluelist`.
 
-The generated expression uses parentheses around multi-condition groups. Existing expressions are round-tripped where representable. If an existing formula uses unsupported syntax (for example arithmetic as a comparison operand or an unusual unary structure), the dialog shows a warning and starts with a blank condition; applying will replace the formula, while Cancel keeps it intact. The code editor remains the escape hatch for any formula.
+The builder parses existing formulas into its tree rather than treating them as plain text. The pure parser/renderer (`parseFormulaForBuilder` → `nodeToExpression`) is covered by `apps/playground/test/formula-builder.test.ts`, which:
+
+- round-trips hand-written examples covering groups, mixed `and`/`or`, negation, function calls, condition operands, calculations, membership, booleans and `is not`;
+- runs over **every conditional expression** across all corpus root forms and subforms (1,033 expressions) and verifies each one parses, regenerates valid syntax, compiles, and re-parses to a stable expression. The test asserts 100% coverage of the checked-in corpus.
+
+Generated syntax is canonical (for example `=` becomes `is`, values are quoted, group boundaries are parenthesised), so an existing formula may look different after applying even though its semantics are preserved. If a future formula uses syntax outside the supported grammar, the dialog warns, starts with a blank condition, and leaves the original untouched unless the user applies the replacement; the code editor remains the escape hatch.
 
 ## Drafts, import and export
 

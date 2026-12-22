@@ -190,12 +190,16 @@ const BUILDER_OPERATORS: Array<{ value: string; label: string; syntax: string }>
   { value: "notcontains", label: "does not contain", syntax: "notcontains" },
   { value: "noticontains", label: "does not contain (ignore case)", syntax: "noticontains" },
   { value: "matches", label: "matches pattern", syntax: "matches" },
+  { value: "in", label: "is one of (comma-separated values)", syntax: "in" },
+  { value: "notin", label: "is not one of (comma-separated values)", syntax: "notin" },
   { value: ">", label: "is greater than", syntax: ">" },
   { value: ">=", label: "is greater than or equal to", syntax: ">=" },
   { value: "<", label: "is less than", syntax: "<" },
   { value: "<=", label: "is less than or equal to", syntax: "<=" },
   { value: "isTrue", label: "is true (boolean function result)", syntax: "(no value)" },
   { value: "isFalse", label: "is false (negated boolean function result)", syntax: "not (...)" },
+  { value: "hasnovaluelist", label: "has no value list (empty value)", syntax: "hasnovaluelist" },
+  { value: "hasvaluelist", label: "has a value list (non-empty value)", syntax: "hasvaluelist" },
 ];
 
 const FUNCTION_ARITY: Record<string, { min: number; max: number }> = {
@@ -220,6 +224,7 @@ const FUNCTION_ARITY: Record<string, { min: number; max: number }> = {
 };
 
 const BOOLEAN_OPERATORS = new Set(["isTrue", "isFalse"]);
+const POSTFIX_OPERATORS = new Set(["hasnovaluelist", "hasvaluelist"]);
 
 const AST_TO_BUILDER_OPERATOR: Record<string, string> = {
   "===": "is",
@@ -230,6 +235,10 @@ const AST_TO_BUILDER_OPERATOR: Record<string, string> = {
   noticontains: "noticontains",
   matches: "matches",
   notmatches: "notmatches",
+  in: "in",
+  notin: "notin",
+  hasnovaluelist: "hasnovaluelist",
+  hasvaluelist: "hasvaluelist",
   ">": ">",
   ">=": ">=",
   "<": "<",
@@ -239,7 +248,11 @@ const AST_TO_BUILDER_OPERATOR: Record<string, string> = {
 export type BuilderOperand =
   | { kind: "identifier"; path: string }
   | { kind: "value"; value: string }
-  | { kind: "function"; name: string; args: BuilderOperand[] };
+  | { kind: "function"; name: string; args: BuilderOperand[] }
+  | { kind: "operation"; operator: "+" | "-" | "*" | "/" | "%"; left: BuilderOperand; right: BuilderOperand }
+  | { kind: "condition"; expression: BuilderNode }
+  | { kind: "negated"; operand: BuilderOperand }
+  | { kind: "boolean"; value: "true" | "false" };
 
 export interface BuilderCondition {
   id: number;
@@ -252,13 +265,13 @@ export interface BuilderCondition {
 export interface BuilderGroup {
   id: number;
   kind: "group";
-  mode: "all" | "any";
+  mode: "all" | "any" | "not";
   children: BuilderNode[];
 }
 
 export type BuilderNode = BuilderCondition | BuilderGroup;
 
-interface ParsedBuilder {
+export interface ParsedBuilder {
   root: BuilderGroup;
   supported: boolean;
 }
@@ -283,27 +296,51 @@ function defaultCondition(token?: string): BuilderCondition {
   };
 }
 
-function blankGroup(mode: "all" | "any" = "all", children: BuilderNode[] = []): BuilderGroup {
+function blankGroup(mode: "all" | "any" | "not" = "all", children: BuilderNode[] = []): BuilderGroup {
   return { id: nextBuilderId(), kind: "group", mode, children };
 }
 
-function flattenLogical(node: ExpressionNode, operator: string): ExpressionNode[] | null {
-  if (node.type === "logical") {
-    if (node.operator !== operator) return null;
-    const left = flattenLogical(node.left, operator);
-    const right = flattenLogical(node.right, operator);
-    if (!left || !right) return null;
-    return [...left, ...right];
+function flattenLogical(node: ExpressionNode, operator: string): ExpressionNode[] {
+  if (node.type === "logical" && node.operator === operator) {
+    return [...flattenLogical(node.left, operator), ...flattenLogical(node.right, operator)];
   }
+  // A nested group with the other logical operator stays as one child so its
+  // precedence is preserved when the tree is rendered back to source.
   return [node];
 }
 
 function operandFromNode(node: ExpressionNode): BuilderOperand | null {
   if (node.type === "token") return { kind: "identifier", path: node.path };
   if (node.type === "literal") {
+    if (typeof node.value === "boolean") return { kind: "boolean", value: node.value ? "true" : "false" };
     return { kind: "value", value: node.value === null || node.value === undefined ? "" : String(node.value) };
   }
   if (node.type === "identifier") return { kind: "identifier", path: node.name };
+  if (node.type === "unary" && node.operator === "-" && node.argument.type === "literal" && typeof node.argument.value === "number") {
+    return { kind: "value", value: String(-node.argument.value) };
+  }
+  if (node.type === "binary" && ["+", "-", "*", "/", "%"].includes(node.operator)) {
+    const left = operandFromNode(node.left);
+    const right = operandFromNode(node.right);
+    if (!left || !right) return null;
+    return { kind: "operation", operator: node.operator as "+" | "-" | "*" | "/" | "%", left, right };
+  }
+  if (node.type === "unary" && node.operator === "!") {
+    if (
+      node.argument.type === "logical" ||
+      node.argument.type === "binary" ||
+      (node.argument.type === "unary" && node.argument.operator === "!")
+    ) {
+      const expression = nodeToBuilder(node);
+      return expression ? { kind: "condition", expression } : null;
+    }
+    const inner = operandFromNode(node.argument);
+    return inner ? { kind: "negated", operand: inner } : null;
+  }
+  if (node.type === "logical" || node.type === "binary") {
+    const expression = nodeToBuilder(node);
+    return expression ? { kind: "condition", expression } : null;
+  }
   if (node.type === "call") {
     const args: BuilderOperand[] = [];
     for (const argument of node.arguments) {
@@ -317,12 +354,30 @@ function operandFromNode(node: ExpressionNode): BuilderOperand | null {
 }
 
 function conditionFromNode(node: ExpressionNode): BuilderCondition | null {
+  if (node.type === "token" || node.type === "identifier") {
+    const left = operandFromNode(node);
+    return left ? { id: nextBuilderId(), kind: "condition", left, operator: "isTrue", right: null } : null;
+  }
+  if (node.type === "literal") {
+    if (typeof node.value !== "boolean") return null;
+    return {
+      id: nextBuilderId(),
+      kind: "condition",
+      left: { kind: "boolean", value: node.value ? "true" : "false" },
+      operator: "isTrue",
+      right: null,
+    };
+  }
   if (node.type === "binary") {
     const operator = AST_TO_BUILDER_OPERATOR[node.operator];
     if (!operator || BOOLEAN_OPERATORS.has(operator)) return null;
     const left = operandFromNode(node.left);
+    if (!left) return null;
+    if (POSTFIX_OPERATORS.has(operator)) {
+      return { id: nextBuilderId(), kind: "condition", left, operator, right: null };
+    }
     const right = operandFromNode(node.right);
-    if (!left || !right) return null;
+    if (!right) return null;
     return { id: nextBuilderId(), kind: "condition", left, operator, right };
   }
   if (node.type === "call") {
@@ -337,23 +392,20 @@ function conditionFromNode(node: ExpressionNode): BuilderCondition | null {
 }
 
 function nodeToBuilder(node: ExpressionNode): BuilderNode | null {
+  if (node.type === "unary" && node.operator === "!") {
+    const inner = nodeToBuilder(node.argument);
+    return inner ? blankGroup("not", [inner]) : null;
+  }
   if (node.type === "logical") {
     const mode: "all" | "any" = node.operator === "&&" ? "all" : "any";
     const leaves = flattenLogical(node, node.operator);
-    if (leaves) {
-      const children: BuilderNode[] = [];
-      for (const leaf of leaves) {
-        const child = conditionFromNode(leaf);
-        if (!child) return null;
-        children.push(child);
-      }
-      return blankGroup(mode, children);
+    const children: BuilderNode[] = [];
+    for (const leaf of leaves) {
+      const child = leaf.type === "logical" ? nodeToBuilder(leaf) : conditionFromNode(leaf);
+      if (!child) return null;
+      children.push(child);
     }
-    // Mixed and/or: preserve each side as a nested group.
-    const left = nodeToBuilder(node.left);
-    const right = nodeToBuilder(node.right);
-    if (!left || !right) return null;
-    return blankGroup(mode, [left, right]);
+    return blankGroup(mode, children);
   }
   return conditionFromNode(node);
 }
@@ -376,6 +428,11 @@ function parseForBuilder(source: string, defaultToken?: string): ParsedBuilder {
   return { root: blankGroup("all", [converted]), supported: true };
 }
 
+/** Public wrapper used by the editor and by the formula-builder test suite. */
+export function parseFormulaForBuilder(source: string, defaultToken?: string): ParsedBuilder {
+  return parseForBuilder(source, defaultToken);
+}
+
 function quoteBuilderValue(value: string): string {
   return `'${value.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
 }
@@ -386,13 +443,27 @@ function operandToExpression(operand: BuilderOperand): string {
     return path ? `{${path}}` : "";
   }
   if (operand.kind === "value") return quoteBuilderValue(operand.value);
+  if (operand.kind === "operation") {
+    const left = operandToExpression(operand.left);
+    const right = operandToExpression(operand.right);
+    return left && right ? `(${left} ${operand.operator} ${right})` : "";
+  }
+  if (operand.kind === "condition") return nodeToExpression(operand.expression);
+  if (operand.kind === "boolean") return operand.value;
+  if (operand.kind === "negated") {
+    const inner = operandToExpression(operand.operand);
+    return inner ? `!(${inner})` : "";
+  }
   const args = operand.args.map(operandToExpression);
   return `${operand.name}(${args.join(", ")})`;
 }
 
 function isCompleteOperand(operand: BuilderOperand): boolean {
   if (operand.kind === "identifier") return operand.path.trim() !== "";
-  if (operand.kind === "value") return true;
+  if (operand.kind === "value" || operand.kind === "boolean") return true;
+  if (operand.kind === "operation") return isCompleteOperand(operand.left) && isCompleteOperand(operand.right) && Boolean(operandToExpression(operand.left)) && Boolean(operandToExpression(operand.right));
+  if (operand.kind === "condition") return nodeToExpression(operand.expression) !== "";
+  if (operand.kind === "negated") return isCompleteOperand(operand.operand) && Boolean(operandToExpression(operand.operand));
   return operand.args.length > 0 && operand.args.every(isCompleteOperand);
 }
 
@@ -401,6 +472,7 @@ function conditionToExpression(condition: BuilderCondition): string {
   if (!left || !isCompleteOperand(condition.left)) return "";
   if (condition.operator === "isTrue") return left;
   if (condition.operator === "isFalse") return `not (${left})`;
+  if (POSTFIX_OPERATORS.has(condition.operator)) return `${left} ${condition.operator}`;
   if (!condition.right || !isCompleteOperand(condition.right)) return "";
   const right = operandToExpression(condition.right);
   if (!right) return "";
@@ -410,6 +482,10 @@ function conditionToExpression(condition: BuilderCondition): string {
 /** Render a group tree as plain AchieveForms syntax, preserving nested groups. */
 export function nodeToExpression(node: BuilderNode): string {
   if (node.kind === "condition") return conditionToExpression(node);
+  if (node.mode === "not") {
+    const inner = node.children[0] ? nodeToExpression(node.children[0]) : "";
+    return inner ? `not (${inner})` : "";
+  }
   const parts = node.children.map(nodeToExpression).filter(Boolean);
   if (parts.length === 0) return "";
   if (parts.length === 1) return parts[0]!;
@@ -981,7 +1057,15 @@ function OperandEditor({
   const kindOptions: Array<{ value: BuilderOperand["kind"]; text: string }> = [
     { value: "identifier", text: "Identifier (field or token)" },
     { value: "value", text: "Value" },
-    ...(depth < 4 ? [{ value: "function" as const, text: "Function call" }] : []),
+    { value: "boolean", text: "Boolean literal (true / false)" },
+    ...(depth < 4
+      ? [
+          { value: "function" as const, text: "Function call" },
+          { value: "operation" as const, text: "Calculation" },
+          { value: "condition" as const, text: "Condition (comparison or group)" },
+          { value: "negated" as const, text: "Negated value (not)" },
+        ]
+      : []),
   ];
   const tokenOptions = tokens.map((token) => ({ value: token.path, text: `${token.label} — {${token.path}}` }));
   if (operand.kind === "identifier" && operand.path && !tokenOptions.some((option) => option.value === operand.path)) {
@@ -1003,6 +1087,19 @@ function OperandEditor({
       const name = "count";
       const arity = FUNCTION_ARITY[name] ?? { min: 1, max: 4 };
       onChange({ kind: "function", name, args: Array.from({ length: arity.min }, () => blankOperand()) });
+    } else if (kind === "operation") {
+      onChange({
+        kind: "operation",
+        operator: "+",
+        left: tokens[0] ? { kind: "identifier", path: tokens[0].path } : blankOperand(),
+        right: blankOperand(),
+      });
+    } else if (kind === "condition") {
+      onChange({ kind: "condition", expression: defaultCondition(tokens[0]?.path) });
+    } else if (kind === "boolean") {
+      onChange({ kind: "boolean", value: "true" });
+    } else if (kind === "negated") {
+      onChange({ kind: "negated", operand: blankOperand() });
     }
   };
 
@@ -1031,6 +1128,118 @@ function OperandEditor({
           placeholder="Text, number or true/false"
           onChange={(_event, data) => onChange({ kind: "value", value: data.value })}
         />
+      </div>
+    );
+  }
+
+  if (operand.kind === "boolean") {
+    return (
+      <div className={styles.operandBox}>
+        <FluentSelect ariaLabel={`${label} type`} value={operand.kind} options={kindOptions} onChange={(kind) => switchKind(kind as BuilderOperand["kind"])} />
+        <FluentSelect
+          ariaLabel={`${label} boolean`}
+          value={operand.value}
+          options={[
+            { value: "true", text: "true" },
+            { value: "false", text: "false" },
+          ]}
+          onChange={(value) => onChange({ kind: "boolean", value: value === "false" ? "false" : "true" })}
+        />
+      </div>
+    );
+  }
+
+  if (operand.kind === "negated") {
+    return (
+      <div className={styles.operandBox}>
+        <FluentSelect ariaLabel={`${label} type`} value={operand.kind} options={kindOptions} onChange={(kind) => switchKind(kind as BuilderOperand["kind"])} />
+        <div className={styles.argList}>
+          <span className={styles.argLabel}>Negated value (not)</span>
+          <OperandEditor
+            operand={operand.operand}
+            onChange={(inner) => onChange({ kind: "negated", operand: inner })}
+            tokens={tokens}
+            styles={styles}
+            label={`${label} negated value`}
+            depth={depth + 1}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (operand.kind === "condition") {
+    const resetCondition = () => onChange({ kind: "condition", expression: defaultCondition(tokens[0]?.path) });
+    return (
+      <div className={styles.operandBox}>
+        <FluentSelect ariaLabel={`${label} type`} value={operand.kind} options={kindOptions} onChange={(kind) => switchKind(kind as BuilderOperand["kind"])} />
+        <div className={styles.argList}>
+          {operand.expression.kind === "group" ? (
+            <GroupEditor
+              group={operand.expression}
+              depth={depth + 1}
+              root={false}
+              tokens={tokens}
+              styles={styles}
+              onChange={(expression) => onChange({ kind: "condition", expression })}
+              onRemove={resetCondition}
+            />
+          ) : (
+            <ConditionEditor
+              condition={operand.expression}
+              tokens={tokens}
+              styles={styles}
+              onChange={(expression) => onChange({ kind: "condition", expression })}
+              onRemove={resetCondition}
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (operand.kind === "operation") {
+    return (
+      <div className={styles.operandBox}>
+        <FluentSelect ariaLabel={`${label} type`} value={operand.kind} options={kindOptions} onChange={(kind) => switchKind(kind as BuilderOperand["kind"])} />
+        <FluentSelect
+          ariaLabel={`${label} calculation operator`}
+          value={operand.operator}
+          options={[
+            { value: "+", text: "+ add" },
+            { value: "-", text: "− subtract" },
+            { value: "*", text: "× multiply" },
+            { value: "/", text: "÷ divide" },
+            { value: "%", text: "modulo" },
+          ]}
+          onChange={(operator) =>
+            onChange({ ...operand, operator: operator as "+" | "-" | "*" | "/" | "%" })
+          }
+        />
+        <div className={styles.argList}>
+          <div className={styles.argRow}>
+            <span className={styles.argLabel}>Left value</span>
+            <OperandEditor
+              operand={operand.left}
+              onChange={(left) => onChange({ ...operand, left })}
+              tokens={tokens}
+              styles={styles}
+              label={`${label} left value`}
+              depth={depth + 1}
+            />
+          </div>
+          <div className={styles.argRow}>
+            <span className={styles.argLabel}>Right value</span>
+            <OperandEditor
+              operand={operand.right}
+              onChange={(right) => onChange({ ...operand, right })}
+              tokens={tokens}
+              styles={styles}
+              label={`${label} right value`}
+              depth={depth + 1}
+            />
+          </div>
+        </div>
       </div>
     );
   }
@@ -1121,6 +1330,7 @@ function ConditionEditor({
   styles: ReturnType<typeof useStyles>;
 }) {
   const booleanResult = BOOLEAN_OPERATORS.has(condition.operator);
+  const postfixResult = POSTFIX_OPERATORS.has(condition.operator);
   return (
     <div className={styles.conditionBox} data-testid="builder-condition">
       <OperandEditor
@@ -1141,13 +1351,15 @@ function ConditionEditor({
           onChange({
             ...condition,
             operator,
-            right: BOOLEAN_OPERATORS.has(operator) ? null : (condition.right ?? blankOperand()),
+            right: BOOLEAN_OPERATORS.has(operator) || POSTFIX_OPERATORS.has(operator) ? null : (condition.right ?? blankOperand()),
           })
         }
       />
-      {booleanResult ? (
+      {booleanResult || postfixResult ? (
         <Caption1 className={styles.builderHint}>
-          The function result itself is the condition. Use “is false” to wrap it in not (…).
+          {postfixResult
+            ? "This postfix operator tests whether the left operand is empty or non-empty."
+            : "The function result itself is the condition. Use “is false” to wrap it in not (…)."}
         </Caption1>
       ) : (
         <OperandEditor
@@ -1181,6 +1393,7 @@ function GroupEditor({
   styles: ReturnType<typeof useStyles>;
 }) {
   const firstToken = tokens[0]?.path;
+  const conditionChildren = group.mode === "not" ? group.children.slice(0, 1) : group.children;
   return (
     <div
       className={`${styles.groupBox} ${depth > 0 ? styles.groupBoxNested : ""}`}
@@ -1196,45 +1409,63 @@ function GroupEditor({
             options={[
               { value: "all", text: "All conditions (and)" },
               { value: "any", text: "Any condition (or)" },
+              { value: "not", text: "Negated (not)" },
             ]}
-            onChange={(mode) => onChange({ ...group, mode: mode as "all" | "any" })}
+            onChange={(mode) => {
+              const nextMode = mode as "all" | "any" | "not";
+              if (nextMode === "not") {
+                onChange({
+                  ...group,
+                  mode: "not",
+                  children: group.children.length > 0 ? [group.children[0]!] : [defaultCondition(firstToken)],
+                });
+              } else {
+                onChange({ ...group, mode: nextMode });
+              }
+            }}
           />
         </div>
-        <Button
-          size="small"
-          appearance="outline"
-          icon={<AddRegular />}
-          onClick={() => onChange({ ...group, children: [...group.children, defaultCondition(firstToken)] })}
-        >
-          Add condition
-        </Button>
-        <Button
-          size="small"
-          appearance="outline"
-          icon={<AddRegular />}
-          onClick={() =>
-            onChange({
-              ...group,
-              children: [
-                ...group.children,
-                blankGroup("all", [defaultCondition(firstToken)]),
-              ],
-            })
-          }
-        >
-          Add nested group
-        </Button>
+        {group.mode !== "not" ? (
+          <>
+            <Button
+              size="small"
+              appearance="outline"
+              icon={<AddRegular />}
+              onClick={() => onChange({ ...group, children: [...group.children, defaultCondition(firstToken)] })}
+            >
+              Add condition
+            </Button>
+            <Button
+              size="small"
+              appearance="outline"
+              icon={<AddRegular />}
+              onClick={() =>
+                onChange({
+                  ...group,
+                  children: [
+                    ...group.children,
+                    blankGroup("all", [defaultCondition(firstToken)]),
+                  ],
+                })
+              }
+            >
+              Add nested group
+            </Button>
+          </>
+        ) : (
+          <Caption1 className={styles.builderHint}>Negates the single condition or nested group below.</Caption1>
+        )}
         {!root && onRemove ? (
           <Button size="small" appearance="subtle" icon={<DeleteRegular />} onClick={onRemove}>
             Remove group
           </Button>
         ) : null}
       </div>
-      {group.children.length === 0 ? (
+      {conditionChildren.length === 0 ? (
         <span className={styles.groupEmpty}>No conditions yet. Use “Add condition” or “Add nested group”.</span>
       ) : (
         <div className={styles.groupChildren}>
-          {group.children.map((child) =>
+          {conditionChildren.map((child) =>
             child.kind === "group" ? (
               <GroupEditor
                 key={child.id}

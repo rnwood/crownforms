@@ -1,0 +1,95 @@
+{
+ "root": {
+  "formName": "Accessibility statement for Achieve forms",
+  "formDescription": "",
+  "props": {
+   "id": "AF-Form-907f7b14-fcd5-431b-b7a6-e3ce0a6d6ef2",
+   "category": "AF-Category-a4a50e3e-4583-48a6-a541-bfcecf56e48d",
+   "saveSubmissionData": true,
+   "usePHPIntegrations": true,
+   "serverSideLookupValidation": false,
+   "tags": "",
+   "navigateAwayWarning": "Are you sure you want to navigate away? All progress in this form will be lost.",
+   "navigateAwayWarn": true,
+   "validateOnInit": false,
+   "stopOnFailure": false,
+   "stickyError": false,
+   "showFormReference": false,
+   "mustBeValid": false,
+   "hideHeader": false,
+   "isSubform": false,
+   "integrations": [],
+   "notes": false,
+   "submission": {
+    "message": "<p>Your reference number is {summary_ref}.</p><p>Thank you for submitting {form_name}</p><p>{visiblesummary}</p>",
+    "api": "/form/submit/",
+    "download": "Download PDF",
+    "cancel_redirect": null,
+    "continue": "Continue",
+    "conditionInputs": "",
+    "showDownload": true,
+    "showMessage": true,
+    "serverSubmit": false,
+    "redirect": null,
+    "condition": "1=1",
+    "printableIntegrationId": "",
+    "newPaymentMethod": false
+   },
+   "save": {
+    "lim": "f8704b84-9af6-11e3-9196-22000a20014b",
+    "displayCondition": "",
+    "conditionInputs": "",
+    "redirect": null,
+    "allow": false,
+    "fromName": "",
+    "message": "",
+    "subject": "",
+    "mail": false,
+    "from": "",
+    "disableSaveNotify": false
+   },
+   "hideSaveUrl": false,
+   "usePHPIntregration": false
+  },
+  "sections": [
+   {
+    "url": "Section-1.html",
+    "id": "AF-Section-fc3e51e0-822b-44e1-bba0-c3dc955a75f3",
+    "props": {
+     "hideCancel": true,
+     "conditionInputs": "",
+     "displayCondition": "",
+     "validationInputs": "",
+     "validation": "",
+     "validationMessage": "This Section is Invalid",
+     "validationLookup": {
+      "enableLookup": false,
+      "lookupID": "",
+      "lookupName": "",
+      "lookupValidation": "",
+      "lookupOperator": ""
+     }
+    },
+    "name": "Section 1",
+    "fields": [
+     {
+      "type": "html",
+      "props": {
+       "label": "html 2",
+       "dataName": "html2",
+       "displayName": "",
+       "outerClass": "",
+       "width": "",
+       "showInSummary": false,
+       "content": "<p>This online form is run by the Department for Education (DfE) and is created using a platform called Achieve. We use Achieve to create and host several DfE forms, and this accessibility statement applies to all forms using that platform.</p>\n\n<p style=\"margin-top:5px; margin-bottom:5px;\">We want as many people as possible to be able to use this website. For example, it is possible to:</p> \n\n<ul>\n\t<li>change colours, contrast levels and fonts</li>\n\t<li>zoom in up to 300% without the text spilling off the screen</li>\n\t<li>navigate the website using just a keyboard</li>\n\t<li>navigate most of the website using speech recognition software</li>\n\t<li>listen to most of the website using a screen reader (including the most recent versions of JAWS and NVDA)</li>\n</ul>\n\n<p style=\"margin-top:5px;\"><a href=\"https://mcmw.abilitynet.org.uk/\" target=\"_top\">AbilityNet</a> has advice on making your device easier to use if you have a disability.</p>\n\n\n<h2 style=\"margin-top:25px; margin-bottom:15px;\">How accessible this website is</h2>\n\n<p>We know some parts of this website is not fully accessible.</p>\n\n<p style=\"margin-bottom:5px;\">When using speech recognition or a screen reader:</p>\n\n<ul>\n\t<li>radio buttons and check boxes are not always activated using standard voice commands</li>\n\t<li>not all radio buttons are standard HTML controls so are only accessible by using the MouseGrid</li>\n\t<li>remove file button can only be accessed using the MouseGrid</li>\n\t<li>some pages are difficult to navigate due to a lack of headers and not all controls are sequential</li>\n\t<li>users will be alerted to missing information, but the cursor focus will not always be in the correct place</li>\n\t<li>error messages for fields requiring input do not always include unique captions, which would be confusing for a screen reader user</li> \n</ul>\n\n<h2 style=\"margin-top:25px; margin-bottom:15px;\">Feedback and contact information</h2>\n\n<p style=\"margin-bottom:5px;\">You can email <a href=\"mailto:dci.accessibility@education.gov.uk\" target=\"_top\">dci.accessibility@education.gov.uk</a> if you need to contact us about this accessibility statement, for example:</p>\n\n<ul>\n\t<li>to request information on this website in a different format – we’ll consider your request and get back to you in 5 working days</li>\n\t<li>to report an accessibility problem not listed on this page</li>\n</ul>\n\n<h2 style=\"margin-top:25px; margin-bottom:15px;\">Enforcement procedure</h2>\n\n<p>The Equality and Human Rights Commission (EHRC) is responsible for enforcing the Public Sector Bodies (Websites and Mobile Applications) (No. 2) Accessibility Regulations 2018 (the ‘accessibility regulations’). If you’re not happy with how we respond to your complaint, <a href=\"https://www.equalityadvisoryservice.com/\" target=\"_top\">contact the Equality Advisory and Support Service (EASS)</a>.</p>\n\n<h2 style=\"margin-top:25px; margin-bottom:15px;\">Technical information about this website's accessibility</h2>\n\n<p>The Department for Education is committed to making its website accessible, in accordance with the Public Sector Bodies (Websites and Mobile Applications) (No. 2) Accessibility Regulations 2018.</p>\n\n<h2 style=\"margin-top:25px; margin-bottom:15px;\">Compliance status</h2>\n\n<p>This website is partially compliant with the <a href=\"https://www.w3.org/TR/WCAG22/\" target=\"_top\">Web Content Accessibility Guidelines (WCAG) 2.2</a> AA standard, due to the non-compliances listed under ‘Non-compliance with the accessibility regulations’.</p>\n\n<h2 style=\"margin-top:25px; margin-bottom:15px;\">Non-compliance with the accessibility regulations</h2>\n\n<p style=\"margin-bottom:5px;\">Some content hosted on our Achieve platform is not accessible for the following reasons. When using some screen readers and browsers to enter information:</p>\n\n<ul>\n\t<li>some links in the footer are missing alternative text so people using screen readers won't know what they are for – this fails WCAG 2.2AA success criterion 1.1.1 (perceivable – text alternatives) and 2.4.4 (navigable – link purpose)</li>\n\t<li>not all page content is contained within landmarks making it hard for users with screen readers or keyboard navigation to understand the page layout and find key sections - this fails WCAG 2.2AA success criterion 1.3.1 (adaptable – info and relationships)</li>\n\t<li>the correct reading sequence cannot be programmatically determined - this fails WCAG 2.2AA success criterion 1.3.2 (adaptable – meaningful sequence)</li>\n\t<li>the contrast between foreground text and background colours does not always meet the minimum ratio making the text more difficult to read for users with visual impairments - this fails WCAG 2.2AA success criterion 1.4.3 (distinguishable – contrast (minimum))</li>\n\t<li>the expand/collapse button doesn't work with the space or enter keys - this fails WCAG 2.2AA success criterion 2.1.1 (operable - keyboard)</li>  \n\t<li>the focus doesn't always follow a logical order (top to bottom or left to right) making it difficult for keyboard users to navigate these pages – this fails WCAG 2.2AA success criterion 2.4.3 (navigable - focus order)</li>\n\t<li>input errors are not clearly marked and described to the user - this fails WCAG 2.2AA success criterion 3.3.1 (input assistance – error identification)</li>\n\t<li>when the user makes an input error, suggestions for valid input do not provide sufficient information to help users correct the error - this fails WCAG 2.2AA success criterion 3.3.3 (input assistance – error suggestion)</li>\n\t<li>some pages are incorrectly announced by screen readers - this fails WCAG 2.2AA success criterion 4.1.2 (robust - name, role, value)</li>\n\t<li>dynamic changes to content on some pages are not conveyed to assistive technology so screen reader users will not be aware that they have opened a modal dialog - this fails WCAG 2.2AA success criterion 4.1.3 (robust – status messages)</li>\n</ul>\n\n<h2 style=\"margin-top:25px; margin-bottom:15px;\">How we're improving accessibility</h2>\n\n<p style=\"margin-bottom:5px;\">To improve accessibility across our Achieve forms we’re:</p> \n\n<ul>\n\t<li>working with our supplier to fix the Achieve platform accessibility issues</li>\n\t<li>reviewing issues monthly with our supplier</li>\n\t<li>planning to review this statement when accessibility issues are fixed by the supplier, new forms are published and no later than 30 April 2026</li>\n</ul>\n\n<h2 style=\"margin-top:25px; margin-bottom:15px;\">Preparation of this accessibility statement</h2>\n\n<p>This statement was prepared on 25 March 2020. It was last reviewed on 23 January 2026.</p>\n\n<p>This website was last tested in April 2025. The test was carried out by DfE.</p>\n\n<p style=\"margin-bottom:5px;\">Testing was carried out using:</p> \n\n<ul>\n\t<li>Dragon NaturallySpeaking 2023 which is a voice recognition (speech to text) program used by people who may have upper limb disorders or specific problems using their hands - it requires minimal user interface from a mouse or keyboard</li>\n\t<li>JAWS (2025), which is a screen reader (text to speech) program developed for users whose vision loss prevents them from seeing screen content or navigating with a mouse - JAWS provides speech and Braille output for the most popular computer applications</li>\n\t<li>NVDA (2024), which is a screen reader for users with sight loss or visual impairments</li>\n\t<li>Zoomtext (2025), which is a fully integrated magnification and reading program tailored for low-vision users - it enlarges and enhances everything on screen, echoes typing and essential program activity, and reads screen content</li>\n</ul>\n\n<p style=\"margin-top:10px; margin-bottom:5px;\">Testing was carried out considering the following disabilities:</p> \n\n<ul>\n\t<li>keyboard only user – a user who has a motor impairment that limits them to using only a keyboard to operate a computer</li> \n\t<li>voice activation user - a user who has a motor impairment that limits them to using only voice commands to operate a computer via assistive technology such as a microphone and dictation software</li>\n\t<li>screen reader user - a user who has a visual impairment that limits them to using accessibility software such as a screen reader to operate a computer via keyboard control and feedback via audible descriptions of visual elements</li>\n\t<li>low vision user - a user who has a visual impairment that limits their access to content presented at 100% magnification and utilises system controls, browser controls or accessibility software to increase screen magnification</li>\n\t<li>deaf or hard of hearing user - a user who has a hearing impairment that limits their access to audio content</li>\n\t<li>learning difficulties user - a user who has a learning disability that limits their access to content that is presented in a way that requires a high level of literacy</li>\n</ul>\n\n<h2 style=\"margin-top:25px; margin-bottom:15px;\">Testing methodology and browser compatibility</h2>\n\n<p style=\"margin-top:5px; margin-bottom:5px;\">Testing was undertaken:</p>\n\n<ul>\n\t<li>using 2 different screen reader packages as they often interact differently with a page</li>\n\t<li>using only keyboard commands and voice where applicable - a mouse or similar device was not used</li>\n\t<li>with consideration given to usability and neurodiversity</li>\n\t<li>in a structured way, often following a business process from beginning to end</li>\n</ul>\n\n<p style=\"margin-top:10px; margin-bottom:5px;\">Testing was undertaken with:</p>\n<ul>\n\t<li>the latest versions of Edge, Firefox, Chrome and Safari browsers</li>\n\t<li>Windows operating system</li>\n</ul>",
+       "displayCondition": null
+      },
+      "conditionInputs": [],
+      "id": "AF-Field-d664accc-9e10-4e0e-a330-cc077f466ba9"
+     }
+    ]
+   }
+  ]
+ },
+ "subforms": {}
+}

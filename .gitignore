@@ -1,9 +1,18 @@
-node_modules
-/ClientApp/pages/testform.json.ts
-/wwwroot/dist
-/ClientApp/dist
-/client/src/testform.json.ts
-.vs
-/crownforms/debug.log
-/crownforms/pages/api/form/TestForm.ts
-/crownforms/.initdb
+node_modules/
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+playwright-report/
+test-results/
+blob-report/
+.DS_Store
+*.local
+.env
+.env.*
+!.env.example
+
+# Local test and capture output
+playwright-report.json
+test-results.json
+*.tsbuildinfo

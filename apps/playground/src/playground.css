@@ -1,0 +1,122 @@
+/* Expression editor syntax colouring (layered under a transparent textarea). */
+.expr-token {
+  color: #0f548c;
+  background-color: #eff6fc;
+  border-radius: 2px;
+}
+
+.expr-string {
+  color: #0b6a0b;
+}
+
+.expr-number {
+  color: #8a3707;
+}
+
+.expr-keyword {
+  color: #7a1e8a;
+  font-weight: 600;
+}
+
+.expr-function {
+  color: #005a9e;
+  font-weight: 600;
+}
+
+.expr-operator {
+  color: #a4262c;
+}
+
+.expr-punctuation {
+  color: #605e5c;
+}
+
+/* Playground-only adjustments layered on top of the renderer support styles. */
+
+html {
+  background: #ffffff;
+}
+
+body {
+  margin: 0;
+  font-family: "GDS Transport", arial, sans-serif;
+}
+
+.cf-corpus-meta--block {
+  display: block;
+  margin-top: 3px;
+}
+
+.cf-corpus-table th.govuk-table__header {
+  font-weight: 700;
+}
+
+.cf-corpus-table .cf-tag-list {
+  margin-top: 6px;
+}
+
+.cf-type-tag {
+  font-size: 0.75rem;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  padding: 3px 6px;
+}
+
+.cf-table-scroll {
+  overflow-x: auto;
+}
+
+.cf-action-cell a {
+  display: block;
+  white-space: nowrap;
+}
+
+.cf-action-cell a + a {
+  margin-top: 6px;
+}
+
+.cf-side-panel {
+  background: #f3f2f1;
+  padding: 20px;
+  margin-bottom: 30px;
+}
+
+.cf-side-panel .govuk-heading-m {
+  margin-top: 0;
+}
+
+.cf-side-panel code,
+.cf-playground-bar code,
+.cf-inspector code {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.cf-playground-bar .govuk-grid-row {
+  margin-bottom: 0;
+}
+
+.cf-playground-bar .govuk-grid-column-one-third,
+.cf-playground-bar .govuk-grid-column-two-thirds {
+  margin-bottom: 10px;
+}
+
+.cf-inspector {
+  margin-top: 20px;
+  margin-bottom: 10px;
+}
+
+.cf-inspector .cf-code-block {
+  max-height: 22rem;
+}
+
+@media (max-width: 40.0525em) {
+  .cf-side-panel {
+    margin-top: 20px;
+  }
+
+  .cf-stat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

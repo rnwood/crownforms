@@ -1,0 +1,7 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["react", "react-dom", "vitest/globals", "@testing-library/jest-dom"]
+  },
+  "include": ["src", "test", "tsup.config.ts", "vitest.config.ts"]
+}

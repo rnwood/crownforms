@@ -1,0 +1,394 @@
+/*
+ * CrownForms renderer support styles.
+ * GOV.UK Frontend supplies all component and typography styling; this file
+ * only adds layout glue for the engine and source-layout compatibility mode.
+ */
+
+body {
+  margin: 0;
+}
+
+.cf-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.cf-page > .govuk-width-container {
+  flex: 1 0 auto;
+  box-sizing: border-box;
+}
+
+.cf-page > .govuk-template__footer {
+  flex-shrink: 0;
+}
+
+/* A slightly wider container used by the playground landing page. */
+.cf-width-wide {
+  max-width: 1200px;
+}
+
+.cf-link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #1d70b8;
+  text-decoration: underline;
+  text-decoration-thickness: max(1px, 0.0625rem);
+  text-underline-offset: 0.1em;
+  cursor: pointer;
+  font: inherit;
+}
+
+.cf-link-button:hover {
+  color: #003078;
+  text-decoration-thickness: max(3px, 0.1875rem, 0.12em);
+}
+
+.cf-link-button:focus {
+  outline: 3px solid transparent;
+  color: #0b0c0c;
+  background-color: #ffdd00;
+  box-shadow:
+    0 -2px #ffdd00,
+    0 4px #0b0c0c;
+  text-decoration: none;
+}
+
+.cf-form:focus {
+  outline: none;
+}
+
+.cf-form h1:focus {
+  outline: none;
+}
+
+/* Rich HTML sourced from AchieveForms definitions is rendered inside the GDS
+   typography scope. Normalise elements that the GDS reset does not cover. */
+.cf-rich-html {
+  color: #0b0c0c;
+  font-family: "GDS Transport", arial, sans-serif;
+  font-size: 1.1875rem;
+  line-height: 1.3157894737;
+  margin-bottom: 20px;
+}
+
+.cf-rich-html > :last-child {
+  margin-bottom: 0;
+}
+
+.cf-rich-html p,
+.cf-rich-html ul,
+.cf-rich-html ol,
+.cf-rich-html table {
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+.cf-rich-html h1,
+.cf-rich-html h2,
+.cf-rich-html h3,
+.cf-rich-html h4,
+.cf-rich-html h5,
+.cf-rich-html h6 {
+  color: #0b0c0c;
+  font-weight: 700;
+  margin-top: 30px;
+  margin-bottom: 15px;
+}
+
+.cf-rich-html h1 {
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.cf-rich-html h2 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.cf-rich-html h3 {
+  font-size: 1.1875rem;
+  line-height: 1.315;
+}
+
+.cf-rich-html h4,
+.cf-rich-html h5,
+.cf-rich-html h6 {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.cf-rich-html ul,
+.cf-rich-html ol {
+  padding-left: 20px;
+}
+
+.cf-rich-html li {
+  margin-bottom: 5px;
+}
+
+.cf-rich-html a {
+  color: #1d70b8;
+  text-decoration: underline;
+  text-decoration-thickness: max(1px, 0.0625rem);
+  text-underline-offset: 0.1em;
+}
+
+.cf-rich-html a:hover {
+  color: #003078;
+  text-decoration-thickness: max(3px, 0.1875rem, 0.12em);
+}
+
+.cf-rich-html a:focus {
+  outline: 3px solid transparent;
+  color: #0b0c0c;
+  background-color: #ffdd00;
+  box-shadow:
+    0 -2px #ffdd00,
+    0 4px #0b0c0c;
+  text-decoration: none;
+}
+
+.cf-rich-html img {
+  max-width: 100%;
+  height: auto;
+}
+
+.cf-rich-html table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.cf-rich-html th,
+.cf-rich-html td {
+  border-bottom: 1px solid #b1b4b6;
+  padding: 10px 20px 10px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cf-rich-html th {
+  font-weight: 700;
+}
+
+.cf-rich-html blockquote {
+  margin: 20px 0;
+  padding-left: 20px;
+  border-left: 10px solid #b1b4b6;
+}
+
+.cf-summary-section {
+  margin-bottom: 30px;
+}
+
+.cf-summary-value {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.cf-subform {
+  margin-bottom: 30px;
+}
+
+.cf-subform__heading {
+  margin-bottom: 15px;
+}
+
+.cf-repeat-instance {
+  border-left: 4px solid #b1b4b6;
+  padding-left: 20px;
+  margin-bottom: 20px;
+}
+
+.cf-repeat-instance__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.cf-repeat-instance__header h3 {
+  margin-bottom: 10px;
+}
+
+.cf-upload-list {
+  margin-bottom: 0;
+}
+
+.cf-upload-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cf-other-conditional .govuk-form-group {
+  margin-bottom: 10px;
+}
+
+.cf-section-progress {
+  color: #505a5f;
+}
+
+/* Source-layout compatibility mode. These rules deliberately use limited,
+   opt-in layout hooks only; source CSS is never loaded. */
+.cf-mode-compatibility .cf-compat-label-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 20px;
+}
+
+.cf-mode-compatibility .cf-compat-label-inline > .govuk-label,
+.cf-mode-compatibility .cf-compat-label-inline > .govuk-hint,
+.cf-mode-compatibility .cf-compat-label-inline > .govuk-error-message {
+  flex: 0 0 100%;
+}
+
+@media (min-width: 40.0625em) {
+  .cf-mode-compatibility .cf-compat-label-inline > .govuk-label {
+    flex: 0 0 16rem;
+    margin-bottom: 0;
+    padding-top: 5px;
+  }
+
+  .cf-mode-compatibility .cf-compat-label-inline > .govuk-hint,
+  .cf-mode-compatibility .cf-compat-label-inline > .govuk-error-message {
+    margin-left: calc(16rem + 20px);
+    flex-basis: calc(100% - 16rem - 20px);
+  }
+
+  .cf-mode-compatibility .cf-compat-label-inline > .govuk-input__wrapper,
+  .cf-mode-compatibility .cf-compat-label-inline > .govuk-input,
+  .cf-mode-compatibility .cf-compat-label-inline > .govuk-select,
+  .cf-mode-compatibility .cf-compat-label-inline > .govuk-character-count,
+  .cf-mode-compatibility .cf-compat-label-inline > .govuk-textarea {
+    flex: 1 1 320px;
+  }
+}
+
+.cf-compat-notice {
+  margin-bottom: 20px;
+}
+
+/* Playground-only helpers live here so the form renderer itself stays free of
+   app-specific layout code. */
+.cf-playground-bar {
+  background: #f3f2f1;
+  border: 1px solid #b1b4b6;
+  padding: 15px 20px;
+  margin: 15px 0 20px;
+}
+
+.cf-playground-bar h2 {
+  margin-bottom: 10px;
+}
+
+.cf-playground-bar .govuk-form-group {
+  margin-bottom: 10px;
+}
+
+.cf-code-block {
+  margin: 0;
+  padding: 15px;
+  background: #0b0c0c;
+  color: #ffffff;
+  overflow: auto;
+  max-height: 26rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cf-corpus-table td,
+.cf-corpus-table th {
+  vertical-align: top;
+}
+
+.cf-corpus-meta {
+  color: #505a5f;
+  font-size: 0.875rem;
+}
+
+.cf-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 15px;
+  margin: 20px 0 30px;
+}
+
+.cf-stat {
+  border-left: 6px solid #1d70b8;
+  background: #f3f2f1;
+  padding: 12px 15px;
+}
+
+.cf-stat__number {
+  display: block;
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.cf-stat__label {
+  display: block;
+  margin-top: 4px;
+  color: #505a5f;
+  font-size: 0.875rem;
+}
+
+.cf-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cf-tag-list .govuk-tag {
+  margin-bottom: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.cf-status-supported {
+  background: #00703c;
+  color: #ffffff;
+}
+
+.cf-status-adapter-required {
+  background: #1d70b8;
+  color: #ffffff;
+}
+
+.cf-status-partial {
+  background: #b58840;
+  color: #0b0c0c;
+}
+
+.cf-status-out-of-scope {
+  background: #505a5f;
+  color: #ffffff;
+}
+
+.cf-inspector pre {
+  margin-bottom: 15px;
+}
+
+.cf-visually-hidden-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

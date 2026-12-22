@@ -1,0 +1,24 @@
+{
+  "name": "crownforms",
+  "version": "2.0.0-alpha.0",
+  "private": true,
+  "description": "A GDS-first forms engine compatible with public Granicus AchieveForms definitions.",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@10.18.3",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @crownforms/playground dev",
+    "build": "pnpm --filter @crownforms/core build && pnpm --filter @crownforms/renderer build && pnpm --filter @crownforms/playground build",
+    "preview": "pnpm --filter @crownforms/playground preview",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm --filter @crownforms/core test && pnpm --filter @crownforms/renderer test && pnpm --filter @crownforms/playground test",
+    "test:corpus": "pnpm --filter @crownforms/core test:corpus",
+    "test:e2e": "pnpm --filter @crownforms/playground test:e2e",
+    "test:all": "pnpm test && pnpm build && pnpm test:e2e",
+    "matrix": "node scripts/generate-matrix.mjs",
+    "corpus:refresh": "node scripts/refresh-corpus.mjs",
+    "screenshots": "node apps/playground/scripts/capture-screenshots.mjs"
+  }
+}

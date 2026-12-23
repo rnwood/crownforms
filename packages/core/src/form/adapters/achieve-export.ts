@@ -474,6 +474,19 @@ const LOOKUP_HINT_KEYS = [
   "tokenName",
 ] as const;
 
+const CROWN_LOOKUP_KEYS = [
+  "displayField",
+  "valueField",
+  "trigger",
+  "inputs",
+  "inputModes",
+  "dependsOn",
+  "resultMapping",
+  "limit",
+  "cacheSeconds",
+  "noResultsMessage",
+] as const;
+
 function formFieldToAchieve(
   field: FormField,
   tree: FormTree,
@@ -484,6 +497,13 @@ function formFieldToAchieve(
   const achieveExt = isRecord(field.extensions?.achieve) ? field.extensions.achieve : {};
   const rawProps = isRecord(achieveExt.properties) ? cloneValue(achieveExt.properties) : {};
   const props: AchieveFieldProps = { ...rawProps };
+  const rawExpressionProps = Array.isArray(rawProps.crownExpressionProps) ? (rawProps.crownExpressionProps as unknown[]) : [];
+  const hadExpressionProps = Array.isArray(rawProps.crownExpressionProps);
+  const expressionProps = new Set<string>(rawExpressionProps.filter((key): key is string => typeof key === "string"));
+  const setExpressionProp = (key: string, enabled: boolean): void => {
+    if (enabled) expressionProps.add(key);
+    else expressionProps.delete(key);
+  };
   const sourcePath =
     typeof achieveExt.sourcePath === "string" && achieveExt.sourcePath.trim() !== ""
       ? achieveExt.sourcePath
@@ -515,7 +535,19 @@ function formFieldToAchieve(
     const condition = format(field.visibleWhen, "visibleWhen");
     if (condition !== undefined) props.displayCondition = condition;
   }
-  if (field.summary !== undefined) props.summaryField = field.summary;
+  if (field.summaryExpression !== undefined) {
+    const summaryCondition = format(field.summaryExpression, "summaryField");
+    if (summaryCondition !== undefined) {
+      props.summaryField = summaryCondition;
+      setExpressionProp("summaryField", true);
+    } else {
+      set("summaryField", field.summary);
+      setExpressionProp("summaryField", false);
+    }
+  } else {
+    set("summaryField", field.summary);
+    setExpressionProp("summaryField", false);
+  }
   if (field.hidden !== undefined) props.hidden = field.hidden;
   if (field.defaultValue !== undefined) props.defaultValue = cloneValue(field.defaultValue);
   if (field.placeholder !== undefined) props.inputMaskPlaceholder = field.placeholder;
@@ -533,9 +565,33 @@ function formFieldToAchieve(
     set("minimumLengthMessage", validation.minLengthMessage);
     set("maximumLength", validation.maxLength);
     set("maximumLengthMessage", validation.maxLengthMessage);
-    set("minimumValue", validation.min);
+    if (validation.minExpression !== undefined) {
+      const formattedMin = format(validation.minExpression, "minimumValue");
+      if (formattedMin !== undefined) {
+        props.minimumValue = formattedMin;
+        setExpressionProp("minimumValue", true);
+      } else {
+        set("minimumValue", validation.min);
+        setExpressionProp("minimumValue", false);
+      }
+    } else {
+      set("minimumValue", validation.min);
+      setExpressionProp("minimumValue", false);
+    }
     set("minimumValueMessage", validation.minMessage);
-    set("maximumValue", validation.max);
+    if (validation.maxExpression !== undefined) {
+      const formattedMax = format(validation.maxExpression, "maximumValue");
+      if (formattedMax !== undefined) {
+        props.maximumValue = formattedMax;
+        setExpressionProp("maximumValue", true);
+      } else {
+        set("maximumValue", validation.max);
+        setExpressionProp("maximumValue", false);
+      }
+    } else {
+      set("maximumValue", validation.max);
+      setExpressionProp("maximumValue", false);
+    }
     set("maximumValueMessage", validation.maxMessage);
     set("minimumChoices", validation.minSelected);
     set("minimumChoicesMessage", validation.minSelectedMessage);
@@ -635,6 +691,13 @@ function formFieldToAchieve(
       const value = achieveExt[key];
       if (value !== undefined && props[key] === undefined) props[key] = value as never;
     }
+    const crownLookup: Record<string, unknown> = {};
+    for (const key of CROWN_LOOKUP_KEYS) {
+      const value = field.lookup[key];
+      if (value !== undefined) crownLookup[key] = cloneValue(value);
+    }
+    if (Object.keys(crownLookup).length > 0) props.crownLookup = crownLookup;
+    else delete props.crownLookup;
   } else if (field.type === "lookup") {
     if (!originalType) type = "autoLookup";
     if (props.lookup === undefined && typeof achieveExt.lookup === "string") props.lookup = achieveExt.lookup;
@@ -646,15 +709,26 @@ function formFieldToAchieve(
 
   if (field.formula && (field.readOnly || field.type === "calculated" || field.type === "hidden")) {
     const formatted = format(field.formula, "formula");
-    if (formatted !== undefined) props.defaultValue = formatted;
-  } else if (field.defaultValueExpression && props.defaultValue === undefined) {
-    if (field.defaultValueExpression.trim() === "today()") {
-      props.defaultValue = "{today}";
-      if (props.defaultType === undefined) props.defaultType = "today";
-    } else {
-      const formatted = format(field.defaultValueExpression, "defaultValueExpression");
-      if (formatted !== undefined) props.defaultValue = formatted;
+    if (formatted !== undefined) {
+      props.defaultValue = formatted;
+      props.defaultType = "expression";
+      setExpressionProp("defaultValue", true);
     }
+  } else if (field.defaultValueExpression) {
+    if (field.defaultValueExpression.trim() === "today()") {
+      if (props.defaultValue === undefined) props.defaultValue = "{today}";
+      props.defaultType = "today";
+    } else {
+      if (props.defaultValue === undefined) {
+        const formatted = format(field.defaultValueExpression, "defaultValueExpression");
+        if (formatted !== undefined) props.defaultValue = formatted;
+      }
+      props.defaultType = rawProps.defaultType === "text" ? "text" : "expression";
+      setExpressionProp("defaultValue", true);
+    }
+  } else if (field.defaultValue !== undefined) {
+    if (props.defaultType !== "text") props.defaultType = "specific";
+    setExpressionProp("defaultValue", false);
   }
 
   if (field.type === "group" || field.type === "repeater") {
@@ -721,6 +795,9 @@ function formFieldToAchieve(
     else if (field.type === "repeater" && props.buttonText === undefined) props.buttonText = "Add";
   }
 
+  if (hadExpressionProps || expressionProps.size > 0) props.crownExpressionProps = [...expressionProps];
+  else delete props.crownExpressionProps;
+
   return { type, props } as AchieveField;
 }
 
@@ -734,6 +811,16 @@ function sectionToAchieve(
   const sectionExt = isRecord(section.extensions?.achieve) ? section.extensions.achieve : {};
   const rawProps = isRecord(sectionExt.properties) ? cloneValue(sectionExt.properties) : {};
   const props: AchieveSection["props"] = { ...rawProps };
+  const rawExpressionProps = Array.isArray(rawProps.crownExpressionProps) ? (rawProps.crownExpressionProps as unknown[]) : [];
+  const hadExpressionProps = Array.isArray(rawProps.crownExpressionProps);
+  const expressionProps = new Set<string>(rawExpressionProps.filter((key): key is string => typeof key === "string"));
+  const setExpressionProp = (key: string, enabled: boolean): void => {
+    if (enabled) expressionProps.add(key);
+    else expressionProps.delete(key);
+  };
+  const set = <K extends keyof typeof props>(key: K, value: (typeof props)[K] | undefined): void => {
+    if (value !== undefined) props[key] = value;
+  };
   const format = (source: string | undefined, property: string): string | undefined =>
     formatFormula(source, exportContext, [], `${section.id}.${property}`);
   if (section.visibleWhen !== undefined) {
@@ -744,7 +831,21 @@ function sectionToAchieve(
     const condition = format(section.validation, "validation");
     if (condition !== undefined) props.validation = condition;
   }
-  if (section.validationMessage !== undefined) props.validationMessage = section.validationMessage;
+  if (section.validationMessageExpression !== undefined) {
+    const messageCondition = format(section.validationMessageExpression, "validationMessage");
+    if (messageCondition !== undefined) {
+      props.validationMessage = messageCondition;
+      setExpressionProp("validationMessage", true);
+    } else {
+      set("validationMessage", section.validationMessage);
+      setExpressionProp("validationMessage", false);
+    }
+  } else {
+    set("validationMessage", section.validationMessage);
+    setExpressionProp("validationMessage", false);
+  }
+  if (hadExpressionProps || expressionProps.size > 0) props.crownExpressionProps = [...expressionProps];
+  else delete props.crownExpressionProps;
   return {
     name: section.title || section.id,
     ...(typeof sectionExt.id === "string" ? { id: sectionExt.id } : {}),

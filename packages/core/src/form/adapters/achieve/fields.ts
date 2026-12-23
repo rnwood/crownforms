@@ -22,6 +22,10 @@ function looksLikeAchieveDefaultExpression(source: string): boolean {
   return source.includes("{") || DEFAULT_EXPRESSION_FUNCTION_RE.test(source);
 }
 
+function isCrownExpressionProp(props: AchieveFieldProps, key: string): boolean {
+  return Array.isArray(props.crownExpressionProps) && props.crownExpressionProps.includes(key);
+}
+
 function cloneJsonValue<T>(value: T): T {
   if (value === null || typeof value !== "object") return value;
   try {
@@ -108,7 +112,13 @@ export function convertField(
   if (props.readOnly !== undefined && booleanProp(props.readOnly)) converted.readOnly = true;
   if (typeof props.helpText === "string" && props.helpText.trim() !== "") converted.hint = props.helpText;
   if (typeof props.inputMaskPlaceholder === "string" && props.inputMaskPlaceholder.trim() !== "") converted.placeholder = props.inputMaskPlaceholder;
-  if (booleanProp(props.summaryField) || booleanProp(props.showInSummary)) converted.summary = true;
+  if (isCrownExpressionProp(props, "summaryField")) {
+    const summaryExpression = condition(props.summaryField, ctx, localKeys, `${path.join(".")}.summaryField`);
+    if (summaryExpression) converted.summaryExpression = summaryExpression;
+    if (booleanProp(props.showInSummary)) converted.summary = true;
+  } else if (booleanProp(props.summaryField) || booleanProp(props.showInSummary)) {
+    converted.summary = true;
+  }
 
   const visibleWhen = condition(props.displayCondition, ctx, localKeys, `${path.join(".")}.displayCondition`);
   if (visibleWhen) converted.visibleWhen = visibleWhen;
@@ -121,6 +131,18 @@ export function convertField(
   if (typeof props.mandatoryMessage === "string" && props.mandatoryMessage.trim() !== "") converted.requiredMessage = props.mandatoryMessage;
 
   const validation = buildValidation(props);
+  if (validation?.minExpression !== undefined) {
+    const source = validation.minExpression;
+    const translated = condition(source, ctx, localKeys, `${path.join(".")}.minimumValue`);
+    if (translated !== undefined) validation.minExpression = translated;
+    else delete validation.minExpression;
+  }
+  if (validation?.maxExpression !== undefined) {
+    const source = validation.maxExpression;
+    const translated = condition(source, ctx, localKeys, `${path.join(".")}.maximumValue`);
+    if (translated !== undefined) validation.maxExpression = translated;
+    else delete validation.maxExpression;
+  }
   const validationCustom = condition(props.validationCondition, ctx, localKeys, `${path.join(".")}.validationCondition`);
   if (validationCustom) {
     converted.validation = { ...(validation ?? {}), custom: validationCustom };
@@ -130,6 +152,11 @@ export function convertField(
   }
 
   const defaultType = (textProp(props.defaultType) ?? "").trim().toLowerCase();
+  const explicitDefaultMode: "static" | "expression" | "legacy" = Array.isArray(props.crownExpressionProps)
+    ? props.crownExpressionProps.includes("defaultValue")
+      ? "expression"
+      : "static"
+    : "legacy";
   const rawDefaultValue = props.defaultValue;
   const rawDefaultValueText =
     typeof props.defaultValueText === "string" && props.defaultValueText.trim() !== "" ? props.defaultValueText : undefined;
@@ -159,6 +186,23 @@ export function convertField(
 
   if (defaultType === "today") {
     expressionDefault = "today()";
+  } else if (explicitDefaultMode === "static" || (explicitDefaultMode === "legacy" && defaultType === "specific")) {
+    if (rawDefaultValue !== undefined && rawDefaultValue !== null) {
+      literalDefault = cloneJsonValue(rawDefaultValue);
+      hasLiteralDefault = true;
+    }
+  } else if (explicitDefaultMode === "expression" || defaultType === "expression") {
+    const preferred =
+      typeof rawDefaultValueText === "string" && rawDefaultValueText !== ""
+        ? rawDefaultValueText
+        : typeof rawDefaultValue === "string" && rawDefaultValue !== ""
+          ? rawDefaultValue
+          : undefined;
+    if (preferred !== undefined) expressionFromSource(preferred);
+    else if (rawDefaultValue !== undefined && rawDefaultValue !== null) {
+      literalDefault = cloneJsonValue(rawDefaultValue);
+      hasLiteralDefault = true;
+    }
   } else if (defaultType === "text") {
     const preferred =
       rawDefaultValueText ?? (typeof rawDefaultValue === "string" && rawDefaultValue !== "" ? rawDefaultValue : undefined);
@@ -168,11 +212,6 @@ export function convertField(
         literalDefault = preferred;
         hasLiteralDefault = true;
       }
-    }
-  } else if (defaultType === "specific") {
-    if (rawDefaultValue !== undefined && rawDefaultValue !== null) {
-      literalDefault = cloneJsonValue(rawDefaultValue);
-      hasLiteralDefault = true;
     }
   } else if (typeof rawDefaultValue === "string" && looksLikeAchieveDefaultExpression(rawDefaultValue)) {
     expressionFromSource(rawDefaultValue);
@@ -431,7 +470,11 @@ export function convertField(
       const value = props[parameterKey];
       if (value !== undefined) parameters[parameterKey] = value;
     }
-    converted.lookup = { source: lookupSource, parameters };
+    const crownLookup =
+      props.crownLookup && typeof props.crownLookup === "object" && !Array.isArray(props.crownLookup)
+        ? (props.crownLookup as Record<string, unknown>)
+        : {};
+    converted.lookup = { ...crownLookup, source: lookupSource, parameters };
   }
   const previousAchieve = (converted.extensions?.achieve as Record<string, unknown> | undefined) ?? {};
   const achieveExtension: Record<string, unknown> = {
@@ -481,6 +524,11 @@ export function convertSection(section: AchieveSection, index: number, ctx: Conv
   if (visibleWhen) converted.visibleWhen = visibleWhen;
   const validation = condition(props.validation, ctx, localKeys, `${id}.validation`);
   if (validation) converted.validation = validation;
-  if (typeof props.validationMessage === "string" && props.validationMessage.trim() !== "") converted.validationMessage = props.validationMessage;
+  if (Array.isArray(props.crownExpressionProps) && props.crownExpressionProps.includes("validationMessage")) {
+    const messageExpression = condition(props.validationMessage, ctx, localKeys, `${id}.validationMessage`);
+    if (messageExpression) converted.validationMessageExpression = messageExpression;
+  } else if (typeof props.validationMessage === "string" && props.validationMessage.trim() !== "") {
+    converted.validationMessage = props.validationMessage;
+  }
   return converted;
 }

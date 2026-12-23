@@ -34,9 +34,10 @@
     "@crownforms/designer": "workspace:*",
     "@crownforms/renderer": "workspace:*",
     "@crownforms/server": "workspace:*",
+    "@faker-js/faker": "^10.6.0",
     "@fluentui/react-components": "9.75.3",
-    "@xyflow/react": "^13.1.0",
     "@fluentui/react-icons": "2.0.348",
+    "@xyflow/react": "^13.1.0",
     "govuk-frontend": "6.6.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

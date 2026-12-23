@@ -1,14 +1,15 @@
 import { Caption1, Field, Input, Subtitle2 } from "@fluentui/react-components";
 import type { AchieveField } from "@crownforms/core";
-import { FluentSelect } from "../FluentSelect";
 import { ConditionsSection } from "./ConditionsSection";
+import { LookupEditor } from "./LookupEditor";
+import type { DesignerLookupSourceOption, DesignerLookupTester } from "./types";
 import {
+  BOUND_PROPS,
   CHOICE_PROPS,
   CHOICE_TYPES,
   COMMON_TEXT_PROPS,
   CONDITION_FIELDS,
   LENGTH_PROPS,
-  LOOKUP_TRIGGERS,
   NUMBER_DATE_PROPS,
   SUBFORM_PROPS,
   TEXT_LIKE_TYPES,
@@ -16,7 +17,8 @@ import {
   type TextPropSpec,
 } from "./constants";
 import { collectFormulaTokens, type DesignerNode } from "./designer-model";
-import { formatValue } from "./helpers";
+import { expressionModePatch, formatValue, isExpressionProp } from "./helpers";
+import { ValueOrExpressionField } from "../expression-editor/ValueOrExpressionField";
 import type { DesignerStyles } from "./styles";
 
 export function LogicPanel({
@@ -24,6 +26,8 @@ export function LogicPanel({
   styles,
   formulaTokens,
   evaluateToken,
+  lookupSources,
+  onTestLookup,
   onFieldPatch,
   onSectionPatch,
 }: {
@@ -31,6 +35,8 @@ export function LogicPanel({
   styles: DesignerStyles;
   formulaTokens: ReturnType<typeof collectFormulaTokens>;
   evaluateToken: (path: string) => unknown;
+  lookupSources?: DesignerLookupSourceOption[];
+  onTestLookup?: DesignerLookupTester;
   onFieldPatch: (patch: Record<string, unknown>) => void;
   onSectionPatch: (patch: Record<string, unknown>) => void;
 }) {
@@ -44,6 +50,7 @@ export function LogicPanel({
   const type = field.type;
   const textProps: TextPropSpec[] = [...COMMON_TEXT_PROPS];
   if (TEXT_LIKE_TYPES.has(type)) textProps.push(...LENGTH_PROPS);
+  const boundProps = ["number", "date", "datetime", "time"].includes(type) ? BOUND_PROPS : [];
   if (["number", "date", "datetime", "time"].includes(type)) textProps.push(...NUMBER_DATE_PROPS);
   if (["date", "datetime"].includes(type)) textProps.push({ key: "dateFormatMessage", label: "Date format error message" });
   if (type === "time") textProps.push({ key: "timeFormatMessage", label: "Time format error message" });
@@ -54,8 +61,15 @@ export function LogicPanel({
   if (type === "upload") textProps.push(...UPLOAD_PROPS);
   if (type === "subform") textProps.push(...SUBFORM_PROPS);
 
-  const lookupTrigger = formatValue(props.lookupCondition);
-  const conditions = CONDITION_FIELDS.map((condition) => ({
+  // Required, read-only and visibility conditions are combined with their
+  // static switches in the Overview tab; only the custom validation rule stays
+  // as a standalone expression-only condition card.
+  const conditions = CONDITION_FIELDS.filter(
+    (condition) =>
+      condition.key !== "displayCondition" &&
+      condition.key !== "mandatoryCondition" &&
+      condition.key !== "readonlyCondition",
+  ).map((condition) => ({
     ...condition,
     value: formatValue(props[condition.key]),
   }));
@@ -83,35 +97,58 @@ export function LogicPanel({
         <div className={styles.logicSectionHeader}>
           <Subtitle2 id={`lookup-${node.id}`}>Lookup &amp; data source</Subtitle2>
           <Caption1 className={styles.logicSectionHint}>
-            Optional server lookup integration and trigger. Most fields can leave these blank.
+            Connect this field to a host lookup data source, map Crown Expression inputs and map selected row fields.
+            Most fields can leave these blank.
           </Caption1>
         </div>
-        <div className={styles.logicGrid}>
-          <Field label="Lookup integration id" hint="lookup">
-            <Input value={formatValue(props.lookup)} onChange={(_event, data) => onFieldPatch({ lookup: data.value })} />
-          </Field>
-          <Field label="Lookup trigger" hint="lookupCondition">
-            <FluentSelect
-              ariaLabel="Lookup trigger"
-              value={lookupTrigger || "Not set"}
-              options={LOOKUP_TRIGGERS.map((option) => ({ value: option || "Not set", text: option || "Not set" }))}
-              onChange={(selected) => onFieldPatch({ lookupCondition: selected === "Not set" ? "" : selected })}
-            />
-          </Field>
-          <Field label="List source" hint="listSource">
-            <Input value={formatValue(props.listSource)} onChange={(_event, data) => onFieldPatch({ listSource: data.value })} />
-          </Field>
-        </div>
+        <LookupEditor
+          node={node}
+          props={props}
+          styles={styles}
+          formulaTokens={formulaTokens}
+          evaluateToken={evaluateToken}
+          lookupSources={lookupSources}
+          onTestLookup={onTestLookup}
+          onFieldPatch={onFieldPatch}
+        />
       </section>
 
-      {textProps.length > 0 || type === "upload" ? (
+      {textProps.length > 0 || boundProps.length > 0 || type === "upload" ? (
         <section className={styles.logicSection} aria-labelledby={`validation-${node.id}`}>
           <div className={styles.logicSectionHeader}>
             <Subtitle2 id={`validation-${node.id}`}>Validation &amp; messages</Subtitle2>
             <Caption1 className={styles.logicSectionHint}>
-              Length, range, pattern and custom error messages for this field type.
+              Length, range, pattern and custom error messages for this field type. Bounds are static values by default;
+              use fx for an expression.
             </Caption1>
           </div>
+          {boundProps.length > 0 ? (
+            <div className={styles.logicGrid}>
+              {boundProps.map((spec) => {
+                const mode = isExpressionProp(props, spec.key) ? "expression" : "static";
+                return (
+                  <ValueOrExpressionField
+                    key={spec.key}
+                    label={spec.label}
+                    value={formatValue(props[spec.key])}
+                    mode={mode}
+                    onChange={(value) => onFieldPatch({ [spec.key]: value })}
+                    onModeChange={(nextMode, value) =>
+                      onFieldPatch({
+                        [spec.key]: value,
+                        ...expressionModePatch(props, spec.key, nextMode === "expression"),
+                      })
+                    }
+                    tokens={formulaTokens}
+                    evaluateToken={evaluateToken}
+                    dialect="achieve"
+                    compact
+                    hint={`${spec.key}. Static value by default; fx evaluates an expression against current form values.`}
+                  />
+                );
+              })}
+            </div>
+          ) : null}
           <div className={styles.logicGrid}>
             {textProps.map((spec) => (
               <Field key={spec.key} label={spec.label} hint={spec.key}>
@@ -194,12 +231,28 @@ function SectionLogic({
         <div className={styles.logicSectionHeader}>
           <Subtitle2 id={`section-messages-${node.id}`}>Messages</Subtitle2>
         </div>
-        <Field label="Section validation message">
-          <Input
-            value={formatValue(props.validationMessage)}
-            onChange={(_event, data) => onSectionPatch({ validationMessage: data.value })}
-          />
-        </Field>
+        <ValueOrExpressionField
+          label="Section validation message"
+          value={formatValue(props.validationMessage)}
+          mode={isExpressionProp(props, "validationMessage") ? "expression" : "static"}
+          onChange={(value) =>
+            onSectionPatch({
+              validationMessage: value,
+              ...expressionModePatch(props, "validationMessage", true),
+            })
+          }
+          onModeChange={(mode, value) =>
+            onSectionPatch({
+              validationMessage: value,
+              ...expressionModePatch(props, "validationMessage", mode === "expression"),
+            })
+          }
+          tokens={formulaTokens}
+          evaluateToken={evaluateToken}
+          dialect="achieve"
+          compact
+          hint="Static section error message. Use fx for a Service Designer expression returning the message text."
+        />
       </section>
     </div>
   );

@@ -50,7 +50,16 @@ import {
   reconcileFlowWithSections,
   reconcilePublishedDefinition,
 } from "@crownforms/designer";
-import type { AdminFormDetailResponse, AdminFormVersionSummary, AdminPublishResponse } from "../../admin-types";
+import type {
+  AdminActionConnector,
+  AdminActionConnectorListResponse,
+  AdminFormDetailResponse,
+  AdminFormVersionSummary,
+  AdminLookupSource,
+  AdminLookupSourceListResponse,
+  AdminLookupTestResponse,
+  AdminPublishResponse,
+} from "../../admin-types";
 import { adminApi, getErrorMessage } from "../api";
 import { useLoader } from "../hooks";
 import { ErrorPanel, LoadingPanel, Notice, PageHeader, Panel, StatusBadge } from "../components";
@@ -86,6 +95,70 @@ function readImportedTree(): DesignerImportPayload | null {
     // Ignore storage/parse failures and show the empty designer state.
   }
   return null;
+}
+
+function collectLookupReferences(tree: FormTree): string[] {
+  const refs = new Set<string>();
+  const scanField = (field: unknown): void => {
+    if (!field || typeof field !== "object") return;
+    const props = (field as { props?: Record<string, unknown> }).props;
+    if (!props) return;
+    const lookup = typeof props.lookup === "string" ? props.lookup.trim() : "";
+    if (lookup) refs.add(lookup);
+    else if (props.listSource === "lookup") refs.add("lookup");
+  };
+  const scanForm = (form: { sections?: Array<{ fields?: unknown[] }> } | undefined): void => {
+    for (const section of form?.sections ?? []) {
+      for (const field of section.fields ?? []) scanField(field);
+    }
+  };
+  scanForm(tree.root);
+  for (const subform of Object.values(tree.subforms ?? {})) scanForm(subform);
+  return [...refs];
+}
+
+function collectResourceWarnings(
+  tree: FormTree,
+  flow: FormFlow,
+  lookupSources: AdminLookupSource[] | undefined,
+  connectors: AdminActionConnector[] | undefined,
+): string[] {
+  if (!lookupSources || !connectors) return [];
+  const warnings: string[] = [];
+  for (const reference of collectLookupReferences(tree)) {
+    const source = lookupSources.find((candidate) => candidate.id === reference || candidate.aliases.includes(reference));
+    if (!source) {
+      warnings.push(
+        `Lookup "${reference}" is not mapped to a data source. Add or map it under Data sources so the field can load choices.`,
+      );
+    } else if (!source.enabled) {
+      warnings.push(`Lookup data source "${source.name}" is disabled. Enable it under Data sources before go-live.`);
+    }
+  }
+  for (const stage of flow.stages) {
+    for (const action of stage.actions ?? []) {
+      const reference = action.connector?.trim();
+      const external = ["email", "webhook", "database", "integration", "custom"].includes(action.type);
+      const label = action.title || action.id || action.type;
+      if (reference) {
+        const connector = connectors.find(
+          (candidate) => candidate.id === reference || candidate.aliases.includes(reference),
+        );
+        if (!connector) {
+          warnings.push(
+            `Flow action "${label}" in step "${stage.title || stage.id}" references missing connector "${reference}".`,
+          );
+        } else if (!connector.enabled) {
+          warnings.push(`Connector "${connector.name}" used by flow action "${label}" is disabled.`);
+        }
+      } else if (external) {
+        warnings.push(
+          `Flow action "${label}" in step "${stage.title || stage.id}" has no connector configured and will fail at runtime.`,
+        );
+      }
+    }
+  }
+  return warnings;
 }
 
 const useStyles = makeStyles({
@@ -354,6 +427,42 @@ function AdminDesignerEditor({
   const [activatingVersion, setActivatingVersion] = useState<string | null>(null);
   const [tab, setTab] = useState<DesignerTab>("flow");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { data: resourceCatalog } = useLoader(
+    () =>
+      Promise.all([
+        adminApi<AdminLookupSourceListResponse>(basePath, "/lookups")
+          .then((response) => response.sources)
+          .catch(() => [] as AdminLookupSource[]),
+        adminApi<AdminActionConnectorListResponse>(basePath, "/connectors")
+          .then((response) => response.connectors)
+          .catch(() => [] as AdminActionConnector[]),
+      ]).then(([lookupSources, connectors]) => ({ lookupSources, connectors })),
+    [basePath],
+  );
+  const lookupSources = useMemo(
+    () =>
+      (resourceCatalog?.lookupSources ?? []).map((source) => ({
+        id: source.id,
+        name: source.name,
+        type: source.type,
+        aliases: source.aliases,
+        enabled: source.enabled,
+      })),
+    [resourceCatalog?.lookupSources],
+  );
+  const connectors = resourceCatalog?.connectors ?? [];
+  const testLookup: Parameters<typeof FormDesignerWorkspace>[0]["onTestLookup"] = async (
+    source,
+    inputs,
+    lookup,
+  ) => {
+    const response = await adminApi<AdminLookupTestResponse>(
+      basePath,
+      `/lookups/${encodeURIComponent(source)}/test`,
+      { method: "POST", json: { inputs, lookup } },
+    );
+    return response.choices;
+  };
 
   useEffect(() => {
     if (!dirty) return;
@@ -385,6 +494,16 @@ function AdminDesignerEditor({
   const selectedFlowStage = effectiveFlow.stages.find((stage) => stage.id === flowSelectedStageId) ?? null;
   const liveExportIssues = useMemo(() => collectTreeExportIssues(tree), [tree]);
   const exportIssues = storedIssues ?? liveExportIssues;
+  const resourceWarnings = useMemo(
+    () =>
+      collectResourceWarnings(
+        tree,
+        effectiveFlow,
+        resourceCatalog?.lookupSources,
+        resourceCatalog?.connectors,
+      ),
+    [tree, effectiveFlow, resourceCatalog],
+  );
 
   const handleFlowChange = (next: FormFlow): void => {
     setFlowDraft(next);
@@ -530,18 +649,18 @@ function AdminDesignerEditor({
       setActionError(getErrorMessage(reason));
       return;
     }
+    if (publishIssues.some((issue) => issue.severity === "error")) {
+      setActionError(
+        `Cannot publish until these export errors are fixed:\n${publishIssues
+          .filter((issue) => issue.severity === "error")
+          .map(formatExportIssue)
+          .join("\n")}`,
+      );
+      return;
+    }
     if (publishIssues.length > 0) {
-      if (publishIssues.some((issue) => issue.severity === "error")) {
-        setActionError(
-          `Cannot publish until these export errors are fixed:\n${publishIssues
-            .filter((issue) => issue.severity === "error")
-            .map(formatExportIssue)
-            .join("\n")}`,
-        );
-        return;
-      }
       const preview = publishIssues.slice(0, 8).map(formatExportIssue).join("\n");
-      const more = publishIssues.length > 8 ? `\n… and ${publishIssues.length - 8} more.` : "";
+      const more = publishIssues.length > 8 ? `\n... and ${publishIssues.length - 8} more.` : "";
       const proceed = window.confirm(
         `Exporting this form reported ${publishIssues.length} warning${
           publishIssues.length === 1 ? "" : "s"
@@ -688,11 +807,28 @@ function AdminDesignerEditor({
           {actionError}
         </Notice>
       ) : null}
+      {resourceWarnings.length > 0 ? (
+        <MessageBar intent="warning" data-testid="designer-resource-warnings" style={{ marginTop: 8, flexShrink: 0 }}>
+          <MessageBarBody>
+            <MessageBarTitle>
+              Data source and connector warnings ({resourceWarnings.length})
+            </MessageBarTitle>
+            <ul className={styles.issueList}>
+              {resourceWarnings.map((warning, index) => (
+                <li key={`resource-warning-${index}`}>{warning}</li>
+              ))}
+            </ul>
+            <Text size={200}>
+              Review and add missing data sources or connectors under Build before go-live.
+            </Text>
+          </MessageBarBody>
+        </MessageBar>
+      ) : null}
       {exportIssues.length > 0 ? (
         <MessageBar
           intent={exportIssues.some((issue) => issue.severity === "error") ? "error" : "warning"}
           data-testid="designer-export-issues"
-          style={{ marginTop: 8 }}
+          style={{ marginTop: 8, flexShrink: 0 }}
         >
           <MessageBarBody>
             <MessageBarTitle>
@@ -743,6 +879,8 @@ function AdminDesignerEditor({
             flow={effectiveFlow}
             sections={flowSections}
             selectedStageId={flowSelectedStageId}
+            connectors={connectors}
+            basePath={basePath}
             onSelectStage={setFlowSelectedStageId}
             onChange={handleFlowChange}
             onEditForm={handleEditFormFromFlow}
@@ -771,6 +909,8 @@ function AdminDesignerEditor({
             <FormDesignerWorkspace
               tree={tree}
               initialSelectedNodeId={formFocusNodeId}
+              lookupSources={lookupSources}
+              onTestLookup={testLookup}
               onChange={(next) => {
                 setTree(next);
                 setStoredIssues(null);

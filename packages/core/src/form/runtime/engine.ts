@@ -40,6 +40,8 @@ export interface FormLookupRequest {
   lookup: NonNullable<FormField["lookup"]>;
   form: FormDefinition;
   values: Record<string, unknown>;
+  /** Evaluated Crown Expression inputs declared on `lookup.inputs`. */
+  inputs?: Record<string, unknown>;
   resolve: (path: string) => unknown;
 }
 
@@ -305,23 +307,50 @@ export class FormEngine {
     return this.lookupErrors.get(fieldKey);
   }
 
-  async loadFieldLookup(field: FormField): Promise<void> {
+  /**
+   * Stable signature of the values a lookup depends on (evaluated Crown
+   * Expression inputs plus any declared `dependsOn` fields). The renderer uses
+   * this to decide when an onChange lookup should be refreshed.
+   */
+  getLookupDependencyKey(field: FormField): string {
+    if (!field.lookup) return "";
+    const inputs: Record<string, unknown> = {};
+    for (const [name, value] of Object.entries(field.lookup.inputs ?? {})) {
+      inputs[name] = field.lookup.inputModes?.[name] === "expression" ? this.evaluateValue(value) : value;
+    }
+    const depends: Record<string, unknown> = {};
+    for (const key of field.lookup.dependsOn ?? []) depends[key] = this.getValue(key);
+    const inputModeKey = JSON.stringify(field.lookup.inputModes ?? {});
+    return JSON.stringify({ inputs, depends, inputModeKey });
+  }
+
+  async loadFieldLookup(field: FormField, options: { force?: boolean } = {}): Promise<void> {
     if (!field.lookup || !this.lookupAdapter) return;
     const status = this.getLookupStatus(field.key);
-    if (status === "loading" || status === "loaded") return;
+    if (!options.force && (status === "loading" || status === "loaded")) return;
     this.lookupStatus.set(field.key, "loading");
     this.lookupErrors.delete(field.key);
     this.emit();
     try {
+      const inputs: Record<string, unknown> = {};
+      for (const [name, value] of Object.entries(field.lookup.inputs ?? {})) {
+        inputs[name] =
+          field.lookup.inputModes?.[name] === "expression" ? this.evaluateValue(value) : value;
+      }
       const choices = await this.lookupAdapter({
         field,
         lookup: field.lookup,
         form: this.form,
         values: this.getValues(),
+        inputs,
         resolve: (path) => this.context().resolve(path),
       });
       this.lookupChoices.set(field.key, choices);
       this.lookupStatus.set(field.key, "loaded");
+      const selected = this.getValue(field.key);
+      if (selected !== undefined && selected !== null && selected !== "") {
+        this.applyLookupResultMapping(field, selected);
+      }
     } catch (error) {
       this.lookupErrors.set(field.key, error instanceof Error ? error.message : String(error));
       this.lookupStatus.set(field.key, "error");
@@ -474,17 +503,48 @@ export class FormEngine {
     return this.valueFromScope(scope, key).value;
   }
 
+  private applyLookupResultMapping(field: FormField, value: unknown): void {
+    const mapping = field.lookup?.resultMapping;
+    if (!mapping || value === undefined || value === null || value === "") return;
+    const choices = this.getFieldChoices(field);
+    if (choices.length === 0) return;
+    const selected = Array.isArray(value) ? value : [value];
+    const selectedStrings = selected.map((item) => String(item ?? ""));
+    const matched = choices.find(
+      (choice) => selectedStrings.includes(choice.value) || selectedStrings.includes(choice.label),
+    );
+    if (!matched) return;
+    for (const [target, source] of Object.entries(mapping)) {
+      if (!target || !source) continue;
+      let mapped: unknown;
+      if (source === "label" || source === "display") mapped = matched.label;
+      else if (source === "value") mapped = matched.value;
+      else mapped = matched.fields?.[source];
+      const targetField = this.fields.get(target);
+      if (targetField) {
+        this.values[target] = cloneValue(this.normalizeValue(targetField, mapped));
+      } else {
+        this.variables.set(target, cloneValue(mapped));
+      }
+    }
+  }
+
   setValue(key: string, value: unknown, scope?: SectionScope): void {
-    const normalized = this.normalizeValue(this.fields.get(key), value);
+    const field = this.fields.get(key);
+    const normalized = this.normalizeValue(field, value);
     if (scope) scope[key] = normalized;
     else this.values[key] = normalized;
+    if (field?.lookup) this.applyLookupResultMapping(field, normalized);
     this.emit();
   }
 
   /** Apply several top-level values with a single change notification. */
   setValues(patch: Record<string, unknown>): void {
     for (const [key, value] of Object.entries(patch)) {
-      this.values[key] = cloneValue(this.normalizeValue(this.fields.get(key), value));
+      const field = this.fields.get(key);
+      const normalized = this.normalizeValue(field, value);
+      this.values[key] = cloneValue(normalized);
+      if (field?.lookup) this.applyLookupResultMapping(field, normalized);
     }
     this.emit();
   }
@@ -584,6 +644,7 @@ export class FormEngine {
       if (instance !== undefined) return false;
       this.values[fieldKey] = cloneValue(normalized);
     }
+    if (field.lookup) this.applyLookupResultMapping(field, normalized);
     this.emit();
     return true;
   }
@@ -658,6 +719,24 @@ export class FormEngine {
           if (Object.prototype.hasOwnProperty.call(this.tokens, key)) return this.tokens[key];
           if (Object.prototype.hasOwnProperty.call(this.tokens, trimmed)) return this.tokens[trimmed];
           return undefined;
+        }
+        const modifierMatch = /^(.+?):(.+)$/.exec(trimmed);
+        if (modifierMatch) {
+          const basePath = modifierMatch[1]!;
+          const modifier = modifierMatch[2]!;
+          const field = this.fields.get(basePath);
+          if (field?.lookup || field?.options?.length) {
+            const value = resolve(basePath);
+            const choices = this.getFieldChoices(field);
+            const selected = Array.isArray(value) ? value[0] : value;
+            const choice = choices.find(
+              (option) => option.value === selected || option.value === String(selected ?? ""),
+            );
+            if (choice) {
+              if (modifier === "display" || modifier === "label") return choice.label;
+              if (choice.fields && modifier in choice.fields) return choice.fields[modifier];
+            }
+          }
         }
         const direct = resolve(trimmed);
         if (direct !== undefined) return direct;
@@ -1016,6 +1095,20 @@ export class FormEngine {
     return `Enter ${field.label || field.key}`;
   }
 
+  private evaluateValidationBound(expression: string | undefined, fallback: number | string | undefined, scope?: SectionScope): number | undefined {
+    if (typeof expression === "string" && expression.trim() !== "") {
+      const evaluated = this.evaluateValue(expression, scope);
+      if (evaluated !== null && evaluated !== undefined && evaluated !== "") {
+        const numeric = Number(evaluated);
+        if (Number.isFinite(numeric)) return numeric;
+      }
+      return undefined;
+    }
+    if (typeof fallback === "number" && Number.isFinite(fallback)) return fallback;
+    if (typeof fallback === "string" && fallback.trim() !== "" && Number.isFinite(Number(fallback))) return Number(fallback);
+    return undefined;
+  }
+
   private validateValue(field: FormField, value: unknown, scope?: SectionScope): string | null {
     if (field.type === "group" || field.type === "repeater") return null;
     if (["html", "static", "heading", "divider", "button", "hidden"].includes(field.type)) return null;
@@ -1055,14 +1148,16 @@ export class FormEngine {
     if (rules.maxLength !== undefined && text.length > rules.maxLength) {
       return rules.maxLengthMessage || `Enter no more than ${rules.maxLength} characters`;
     }
-    if (rules.min !== undefined || rules.max !== undefined) {
+    if (rules.min !== undefined || rules.max !== undefined || rules.minExpression !== undefined || rules.maxExpression !== undefined) {
       const numeric = Number(text);
       if (Number.isFinite(numeric)) {
-        if (rules.min !== undefined && Number.isFinite(Number(rules.min)) && numeric < Number(rules.min)) {
-          return rules.minMessage || `Enter a value of ${rules.min} or more`;
+        const min = this.evaluateValidationBound(rules.minExpression, rules.min, scope);
+        const max = this.evaluateValidationBound(rules.maxExpression, rules.max, scope);
+        if (min !== undefined && numeric < min) {
+          return rules.minMessage || `Enter a value of ${min} or more`;
         }
-        if (rules.max !== undefined && Number.isFinite(Number(rules.max)) && numeric > Number(rules.max)) {
-          return rules.maxMessage || `Enter a value of ${rules.max} or less`;
+        if (max !== undefined && numeric > max) {
+          return rules.maxMessage || `Enter a value of ${max} or less`;
         }
       }
     }
@@ -1309,10 +1404,17 @@ export class FormEngine {
       if (activeSectionIds && !activeSectionIds.has(section.id)) continue;
       if (!this.isSectionVisible(section)) continue;
       if (section.validation && !this.evaluateCondition(section.validation)) {
+        let sectionMessage = section.validationMessage || `Check ${section.title}`;
+        if (section.validationMessageExpression) {
+          const evaluated = this.evaluateValue(section.validationMessageExpression);
+          if (evaluated !== null && evaluated !== undefined && String(evaluated) !== "") {
+            sectionMessage = String(evaluated);
+          }
+        }
         errors.push({
           key: `section:${section.id}`,
           fieldKey: section.id,
-          message: section.validationMessage || `Check ${section.title}`,
+          message: sectionMessage,
           sectionId: section.id,
           sectionTitle: section.title,
           targetId: `form-section-${section.id}`,
@@ -1380,6 +1482,7 @@ export class FormEngine {
         return;
       }
       if (["html", "static", "heading", "divider", "button", "hidden"].includes(field.type)) return;
+      if (field.summaryExpression && !this.evaluateCondition(field.summaryExpression, scope)) return;
       const display = this.displayValue(field, scope);
       if (display === "") return;
       rows.push({

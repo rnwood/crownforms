@@ -244,6 +244,11 @@ export const useDesignerStyles = makeStyles({
     rowGap: "8px",
     alignItems: "center",
   },
+  switchStack: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "10px",
+  },
   issueList: {
     marginTop: 0,
     marginBottom: 0,
@@ -348,6 +353,42 @@ export const useDesignerStyles = makeStyles({
     columnGap: "12px",
     rowGap: "12px",
   },
+  lookupStack: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "10px",
+    minWidth: 0,
+  },
+  lookupRow: {
+    display: "flex",
+    alignItems: "flex-start",
+    columnGap: "8px",
+    rowGap: "6px",
+    flexWrap: "wrap",
+  },
+  lookupRowFields: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "8px",
+    flex: "1 1 220px",
+    minWidth: 0,
+  },
+  lookupTestPanel: {
+    display: "flex",
+    flexDirection: "column",
+    rowGap: "8px",
+    padding: "10px",
+    borderRadius: tokens.borderRadiusMedium,
+    border: `1px solid ${tokens.colorNeutralStroke2}`,
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  lookupTestList: {
+    margin: 0,
+    paddingLeft: "18px",
+    maxHeight: "180px",
+    overflowY: "auto",
+    fontSize: tokens.fontSizeBase200,
+  },
   conditionList: {
     display: "flex",
     flexDirection: "column",
@@ -373,6 +414,7 @@ export const useDesignerStyles = makeStyles({
   conditionCardHeader: {
     display: "flex",
     alignItems: "center",
+    justifyContent: "space-between",
     flexWrap: "wrap",
     columnGap: "8px",
     rowGap: "4px",

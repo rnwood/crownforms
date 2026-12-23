@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { countFormFields, type FormDefinition, type FormStage } from "@crownforms/core";
+import { countFormFields, type FormAction, type FormDefinition, type FormStage } from "@crownforms/core";
 import {
   FormAuthorityError,
   type FormAuthorityOutboxEvent,
@@ -9,6 +9,20 @@ import {
   type PublishedFormVersion,
 } from "@crownforms/server";
 import type { ExamplesCorpus } from "./examples-corpus";
+import { collectDefinitionLookupReferences } from "./lookup-usage";
+import {
+  HostResourceStore,
+  executeLookupSource,
+  normalizeAliases,
+  normalizeConfigObject,
+  normalizeResourceId,
+  validateActionConnectorConfig,
+  validateLookupSourceConfig,
+  type ActionConnectorRecord,
+  type ActionConnectorType,
+  type LookupSourceRecord,
+  type LookupSourceType,
+} from "./resources";
 import { AuthServiceError, type AuthService, type AuthUser } from "./auth-service";
 import { PERMISSIONS } from "./auth-permissions";
 import type {
@@ -18,7 +32,10 @@ import type {
   PermissionScopeType,
 } from "./auth-types";
 import type {
+  AdminActionConnector,
+  AdminActionConnectorListResponse,
   AdminBackupResponse,
+  AdminConnectorTestResponse,
   AdminFlowActionSummary,
   AdminFlowRouteSummary,
   AdminFlowStageSummary,
@@ -26,6 +43,9 @@ import type {
   AdminFormDetailResponse,
   AdminFormListItem,
   AdminFormVersionSummary,
+  AdminLookupSource,
+  AdminLookupSourceListResponse,
+  AdminLookupTestResponse,
   AdminOutboxActionSummary,
   AdminOutboxEventItem,
   AdminOutboxResponse,
@@ -70,6 +90,9 @@ export interface AdminApiDeps {
   pruneSessions: () => Promise<number>;
   createBackup: () => Promise<AdminBackupResponse>;
   examples?: ExamplesCorpus | null;
+  resources: HostResourceStore;
+  database: unknown;
+  actionExecutor: ReturnType<typeof import("./resources").createHostActionExecutor>;
   maxBodyBytes?: number;
   logger?: Pick<Console, "error">;
 }
@@ -177,6 +200,8 @@ function summarizeFlowStage(stage: FormStage): AdminFlowStageSummary {
     type: action.type,
     ...(action.title ? { title: action.title } : {}),
     ...(action.when ? { when: action.when } : {}),
+    ...(action.connector ? { connector: action.connector } : {}),
+    ...(action.phase ? { phase: action.phase } : {}),
   }));
   return {
     id: stage.id,
@@ -257,12 +282,193 @@ function actionSummaryFromData(data: unknown): AdminOutboxActionSummary | undefi
   if (typeof record.id === "string") summary.id = record.id;
   if (typeof record.type === "string") summary.type = record.type;
   if (typeof record.title === "string") summary.title = record.title;
+  if (typeof record.connector === "string") summary.connector = record.connector;
+  if (record.phase === "submit" || record.phase === "afterSubmit" || record.phase === "interactive") {
+    summary.phase = record.phase;
+  }
   return Object.keys(summary).length > 0 ? summary : undefined;
 }
 
 function toOutboxItem(event: FormAuthorityOutboxEvent): AdminOutboxEventItem {
   const action = actionSummaryFromData(event.data);
   return { ...event, ...(action ? { action } : {}) };
+}
+
+function collectLookupSourceReferences(definition: FormDefinition): string[] {
+  const sources: string[] = [];
+  const visit = (fields: NonNullable<FormDefinition["sections"][number]["fields"]>): void => {
+    for (const field of fields) {
+      if (field.lookup?.source) sources.push(field.lookup.source);
+      if (field.children?.length) visit(field.children);
+    }
+  };
+  for (const section of definition.sections ?? []) visit(section.fields ?? []);
+  return sources;
+}
+
+function collectFlowActions(definition: FormDefinition): Array<{ action: FormAction; stageTitle: string }> {
+  const result: Array<{ action: FormAction; stageTitle: string }> = [];
+  for (const stage of definition.flow?.stages ?? []) {
+    for (const action of stage.actions ?? []) result.push({ action, stageTitle: stage.title || stage.id });
+  }
+  return result;
+}
+
+function matchesResourceReference(reference: string, id: string, aliases: string[]): boolean {
+  return reference === id || aliases.includes(reference);
+}
+
+async function loadResourceUsage(deps: AdminApiDeps): Promise<{
+  forms: PublishedFormVersion[];
+  sources: Array<Omit<AdminLookupSource, "usedBy"> & { usedBy: string[] }>;
+  connectors: Array<Omit<AdminActionConnector, "usedBy"> & { usedBy: string[] }>;
+  unmappedAliases: string[];
+  unmappedLookups: AdminLookupSourceListResponse["unmappedLookups"];
+  unmappedConnectors: AdminActionConnectorListResponse["unmappedConnectors"];
+}> {
+  const forms = await deps.store.listCurrentFormVersions();
+  const rawSources = deps.resources.listLookupSources();
+  const rawConnectors = deps.resources.listActionConnectors();
+  const sources = rawSources.map((source) => {
+    const usedBy = forms
+      .filter((published) => collectLookupSourceReferences(published.definition).some((ref) => matchesResourceReference(ref, source.id, source.aliases)))
+      .map((published) => published.definition.title ?? published.definition.name ?? published.formId);
+    return { ...source, usedBy };
+  });
+  const connectors = rawConnectors.map((connector) => {
+    const usedBy = forms
+      .filter((published) =>
+        collectFlowActions(published.definition).some(({ action }) =>
+          Boolean(action.connector && matchesResourceReference(action.connector, connector.id, connector.aliases)),
+        ),
+      )
+      .map((published) => published.definition.title ?? published.definition.name ?? published.formId);
+    return { ...connector, usedBy };
+  });
+  const aliasSet = new Set<string>();
+  for (const source of rawSources) for (const alias of source.aliases) aliasSet.add(alias);
+  const unmappedAliases = new Set<string>();
+  const unmappedLookupMap = new Map<string, AdminLookupSourceListResponse["unmappedLookups"][number]>();
+  for (const published of forms) {
+    for (const reference of collectDefinitionLookupReferences(published.definition)) {
+      if (rawSources.some((source) => matchesResourceReference(reference.source, source.id, source.aliases))) continue;
+      unmappedAliases.add(reference.source);
+      if (!aliasSet.has(reference.source)) aliasSet.add(reference.source);
+      let entry = unmappedLookupMap.get(reference.source);
+      if (!entry) {
+        entry = {
+          source: reference.source,
+          forms: [],
+          fields: [],
+          propertyNames: [],
+        };
+        unmappedLookupMap.set(reference.source, entry);
+      }
+      for (const form of reference.forms) {
+        if (!entry.forms.includes(form)) entry.forms.push(form);
+      }
+      for (const field of reference.fields) {
+        if (
+          !entry.fields.some(
+            (candidate) =>
+              candidate.key === field.key &&
+              candidate.label === field.label &&
+              candidate.formTitle === field.formTitle,
+          )
+        ) {
+          entry.fields.push(field);
+        }
+      }
+      for (const propertyName of reference.propertyNames) {
+        if (!entry.propertyNames.includes(propertyName)) entry.propertyNames.push(propertyName);
+      }
+    }
+  }
+  const unmappedLookups = [...unmappedLookupMap.values()]
+    .map((entry) => ({
+      ...entry,
+      forms: [...entry.forms].sort((a, b) => a.localeCompare(b)),
+    }))
+    .sort((a, b) => a.source.localeCompare(b.source));
+  const unmappedConnectors: AdminActionConnectorListResponse["unmappedConnectors"] = [];
+  for (const published of forms) {
+    const formTitle = published.definition.title ?? published.definition.name ?? published.formId;
+    for (const { action } of collectFlowActions(published.definition)) {
+      const connector = action.connector?.trim() ?? "";
+      if (connector) {
+        if (!rawConnectors.some((candidate) => matchesResourceReference(connector, candidate.id, candidate.aliases))) {
+          unmappedConnectors.push({
+            formId: published.formId,
+            formTitle,
+            action: action.title ?? action.id ?? action.type,
+            connector,
+          });
+        }
+        continue;
+      }
+      if (["email", "webhook", "database", "integration", "custom"].includes(action.type)) {
+        unmappedConnectors.push({
+          formId: published.formId,
+          formTitle,
+          action: action.title ?? action.id ?? action.type,
+          connector: "(no connector)",
+        });
+      }
+    }
+  }
+  return { forms, sources, connectors, unmappedAliases: [...unmappedAliases].sort(), unmappedLookups, unmappedConnectors };
+}
+
+function toLookupSourceInput(body: Record<string, unknown>, id: string): Omit<LookupSourceRecord, "createdAt" | "updatedAt"> {
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (!name) throw new AdminApiError(400, "invalid_body", "A lookup source name is required.");
+  const typeRaw = typeof body.type === "string" ? body.type.trim() : "static";
+  if (!["static", "sqlite", "http"].includes(typeRaw)) {
+    throw new AdminApiError(400, "invalid_type", 'Lookup source type must be "static", "sqlite" or "http".');
+  }
+  const type = typeRaw as LookupSourceType;
+  const config = normalizeConfigObject(body.config);
+  try {
+    validateLookupSourceConfig(type, config);
+  } catch (error) {
+    throw new AdminApiError(400, "invalid_config", error instanceof Error ? error.message : String(error));
+  }
+  const description = typeof body.description === "string" && body.description.trim() ? body.description.trim() : undefined;
+  return {
+    id,
+    name,
+    ...(description ? { description } : {}),
+    type,
+    aliases: normalizeAliases(body.aliases),
+    config,
+    enabled: body.enabled !== false,
+  };
+}
+
+function toConnectorInput(body: Record<string, unknown>, id: string): Omit<ActionConnectorRecord, "createdAt" | "updatedAt"> {
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (!name) throw new AdminApiError(400, "invalid_body", "A connector name is required.");
+  const typeRaw = typeof body.type === "string" ? body.type.trim() : "http";
+  if (!["email", "http", "submit"].includes(typeRaw)) {
+    throw new AdminApiError(400, "invalid_type", 'Connector type must be "email", "http" or "submit".');
+  }
+  const type = typeRaw as ActionConnectorType;
+  const config = normalizeConfigObject(body.config);
+  try {
+    validateActionConnectorConfig(type, config);
+  } catch (error) {
+    throw new AdminApiError(400, "invalid_config", error instanceof Error ? error.message : String(error));
+  }
+  const description = typeof body.description === "string" && body.description.trim() ? body.description.trim() : undefined;
+  return {
+    id,
+    name,
+    ...(description ? { description } : {}),
+    type,
+    aliases: normalizeAliases(body.aliases),
+    config,
+    enabled: body.enabled !== false,
+  };
 }
 
 const VALID_SESSION_STATUSES = new Set(["draft", "submitted"]);
@@ -417,6 +623,203 @@ export function createAdminApiHandler(deps: AdminApiDeps): AdminApiHandler {
         uptimeSeconds: Math.max(0, Math.floor((deps.now().getTime() - deps.startedAt) / 1000)),
       };
       return jsonResponse(200, overview);
+    }
+
+    // ---- Lookup data sources and action connectors ----
+
+    if (method === "GET" && subPath === "/lookups") {
+      if (!deps.auth.can(user, "forms.read")) {
+        throw new AdminApiError(403, "forbidden", 'You need the "forms.read" permission to view data sources.');
+      }
+      const usage = await loadResourceUsage(deps);
+      const responseBody: AdminLookupSourceListResponse = {
+        sources: usage.sources,
+        unmappedAliases: usage.unmappedAliases,
+        unmappedLookups: usage.unmappedLookups,
+      };
+      return jsonResponse(200, responseBody);
+    }
+
+    let resourceMatch = /^\/lookups\/([^/]+)$/.exec(subPath);
+    if (resourceMatch && method === "GET") {
+      if (!deps.auth.can(user, "forms.read")) {
+        throw new AdminApiError(403, "forbidden", 'You need the "forms.read" permission to view data sources.');
+      }
+      const id = decodeSegment(resourceMatch[1]!);
+      const usage = await loadResourceUsage(deps);
+      const source = usage.sources.find((candidate) => candidate.id === id);
+      if (!source) throw new AdminApiError(404, "lookup_source_not_found", "The lookup data source was not found.");
+      return jsonResponse(200, { source });
+    }
+    if (resourceMatch && method === "PUT") {
+      requireGlobalPermission("data.manage");
+      const id = (() => {
+        try {
+          return normalizeResourceId(decodeSegment(resourceMatch![1]!));
+        } catch (error) {
+          throw new AdminApiError(400, "invalid_id", error instanceof Error ? error.message : String(error));
+        }
+      })();
+      const body = await readJsonBody(request, 1024 * 1024);
+      const input = toLookupSourceInput(body, id);
+      const saved = deps.resources.saveLookupSource(input, deps.now().toISOString());
+      const usage = await loadResourceUsage(deps);
+      const source = usage.sources.find((candidate) => candidate.id === saved.id) ?? { ...saved, usedBy: [] };
+      return jsonResponse(200, { source });
+    }
+    if (resourceMatch && method === "DELETE") {
+      requireGlobalPermission("data.manage");
+      const id = decodeSegment(resourceMatch[1]!);
+      const usage = await loadResourceUsage(deps);
+      const source = usage.sources.find((candidate) => candidate.id === id);
+      if (!source) throw new AdminApiError(404, "lookup_source_not_found", "The lookup data source was not found.");
+      if (source.usedBy.length > 0) {
+        throw new AdminApiError(
+          409,
+          "lookup_source_in_use",
+          `This data source is used by ${source.usedBy.length === 1 ? "a service" : `${source.usedBy.length} services`}: ${source.usedBy.join(", ")}.`,
+        );
+      }
+      deps.resources.deleteLookupSource(id);
+      return jsonResponse(200, { ok: true });
+    }
+    resourceMatch = /^\/lookups\/([^/]+)\/test$/.exec(subPath);
+    if (resourceMatch && method === "POST") {
+      requireGlobalPermission("data.manage");
+      const id = decodeSegment(resourceMatch[1]!);
+      const source = deps.resources.getLookupSource(id);
+      if (!source) throw new AdminApiError(404, "lookup_source_not_found", "The lookup data source was not found.");
+      if (!source.enabled) throw new AdminApiError(400, "lookup_source_disabled", "Enable the data source before testing it.");
+      const body = await readJsonBody(request, 256 * 1024);
+      const inputs =
+        body.inputs && typeof body.inputs === "object" && !Array.isArray(body.inputs)
+          ? (body.inputs as Record<string, unknown>)
+          : {};
+      const query =
+        body.query && typeof body.query === "object" && !Array.isArray(body.query)
+          ? (body.query as Record<string, unknown>)
+          : {};
+      const lookupOverride =
+        body.lookup && typeof body.lookup === "object" && !Array.isArray(body.lookup)
+          ? (body.lookup as Record<string, unknown>)
+          : undefined;
+      try {
+        const choices = await executeLookupSource(
+          source,
+          { ...(lookupOverride ? { lookup: lookupOverride } : {}), inputs, query },
+          { db: deps.database },
+        );
+        const responseBody: AdminLookupTestResponse = { choices };
+        return jsonResponse(200, responseBody);
+      } catch (error) {
+        throw new AdminApiError(502, "lookup_test_failed", error instanceof Error ? error.message : String(error));
+      }
+    }
+
+    if (method === "GET" && subPath === "/connectors") {
+      if (!deps.auth.can(user, "forms.read")) {
+        throw new AdminApiError(403, "forbidden", 'You need the "forms.read" permission to view action connectors.');
+      }
+      const usage = await loadResourceUsage(deps);
+      const responseBody: AdminActionConnectorListResponse = {
+        connectors: usage.connectors,
+        unmappedConnectors: usage.unmappedConnectors,
+      };
+      return jsonResponse(200, responseBody);
+    }
+    resourceMatch = /^\/connectors\/([^/]+)$/.exec(subPath);
+    if (resourceMatch && method === "GET") {
+      if (!deps.auth.can(user, "forms.read")) {
+        throw new AdminApiError(403, "forbidden", 'You need the "forms.read" permission to view action connectors.');
+      }
+      const id = decodeSegment(resourceMatch[1]!);
+      const usage = await loadResourceUsage(deps);
+      const connector = usage.connectors.find((candidate) => candidate.id === id);
+      if (!connector) throw new AdminApiError(404, "connector_not_found", "The action connector was not found.");
+      return jsonResponse(200, { connector });
+    }
+    if (resourceMatch && method === "PUT") {
+      requireGlobalPermission("integrations.manage");
+      const id = (() => {
+        try {
+          return normalizeResourceId(decodeSegment(resourceMatch![1]!));
+        } catch (error) {
+          throw new AdminApiError(400, "invalid_id", error instanceof Error ? error.message : String(error));
+        }
+      })();
+      const body = await readJsonBody(request, 1024 * 1024);
+      const input = toConnectorInput(body, id);
+      const saved = deps.resources.saveActionConnector(input, deps.now().toISOString());
+      const usage = await loadResourceUsage(deps);
+      const connector = usage.connectors.find((candidate) => candidate.id === saved.id) ?? { ...saved, usedBy: [] };
+      return jsonResponse(200, { connector });
+    }
+    if (resourceMatch && method === "DELETE") {
+      requireGlobalPermission("integrations.manage");
+      const id = decodeSegment(resourceMatch[1]!);
+      const usage = await loadResourceUsage(deps);
+      const connector = usage.connectors.find((candidate) => candidate.id === id);
+      if (!connector) throw new AdminApiError(404, "connector_not_found", "The action connector was not found.");
+      if (connector.usedBy.length > 0) {
+        throw new AdminApiError(
+          409,
+          "connector_in_use",
+          `This connector is used by ${connector.usedBy.length === 1 ? "a service" : `${connector.usedBy.length} services`}: ${connector.usedBy.join(", ")}.`,
+        );
+      }
+      deps.resources.deleteActionConnector(id);
+      return jsonResponse(200, { ok: true });
+    }
+    resourceMatch = /^\/connectors\/([^/]+)\/test$/.exec(subPath);
+    if (resourceMatch && method === "POST") {
+      requireGlobalPermission("integrations.manage");
+      const id = decodeSegment(resourceMatch[1]!);
+      const connector = deps.resources.getActionConnector(id);
+      if (!connector) throw new AdminApiError(404, "connector_not_found", "The action connector was not found.");
+      if (!connector.enabled) throw new AdminApiError(400, "connector_disabled", "Enable the connector before testing it.");
+      const body = await readJsonBody(request, 256 * 1024);
+      const rawAction =
+        body.action && typeof body.action === "object" && !Array.isArray(body.action)
+          ? (body.action as Record<string, unknown>)
+          : {};
+      const defaultType = connector.type === "email" ? "email" : connector.type === "submit" ? "integration" : "webhook";
+      const rawModes =
+        rawAction.valueModes && typeof rawAction.valueModes === "object" && !Array.isArray(rawAction.valueModes)
+          ? (rawAction.valueModes as Record<string, unknown>)
+          : {};
+      const valueModes: Record<string, "static" | "expression"> = {};
+      for (const [key, mode] of Object.entries(rawModes)) {
+        if (mode === "static" || mode === "expression") valueModes[key] = mode;
+      }
+      const action: FormAction = {
+        type: typeof rawAction.type === "string" && rawAction.type ? rawAction.type : defaultType,
+        ...(typeof rawAction.id === "string" ? { id: rawAction.id } : {}),
+        ...(typeof rawAction.title === "string" ? { title: rawAction.title } : {}),
+        connector: connector.id,
+        ...(connector.type === "submit" ? { phase: "submit" as const } : {}),
+        config:
+          rawAction.config && typeof rawAction.config === "object" && !Array.isArray(rawAction.config)
+            ? (rawAction.config as Record<string, unknown>)
+            : {},
+        ...(Object.keys(valueModes).length > 0 ? { valueModes } : {}),
+      };
+      const sample =
+        body.sample && typeof body.sample === "object" && !Array.isArray(body.sample)
+          ? (body.sample as Record<string, unknown>)
+          : {};
+      try {
+        const result = deps.actionExecutor.previewAction(connector, action, {
+          values:
+            sample.values && typeof sample.values === "object" && !Array.isArray(sample.values)
+              ? (sample.values as Record<string, unknown>)
+              : {},
+          ...(typeof sample.reference === "string" ? { reference: sample.reference } : {}),
+        });
+        const responseBody: AdminConnectorTestResponse = { preview: result.preview as Record<string, unknown> };
+        return jsonResponse(200, responseBody);
+      } catch (error) {
+        throw new AdminApiError(400, "connector_test_failed", error instanceof Error ? error.message : String(error));
+      }
     }
 
     // ---- Forms and versions ----

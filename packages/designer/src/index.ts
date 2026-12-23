@@ -4,6 +4,25 @@ export {
   nodeToExpression,
   parseFormulaForBuilder,
 } from "./expression-editor/ExpressionEditor";
+export {
+  ExpressionModeSplitButton,
+  type ExpressionModeSplitButtonProps,
+} from "./expression-editor/ExpressionModeSplitButton";
+export {
+  ValueOrExpressionField,
+  toExpressionLiteral,
+  unquoteExpression,
+  type PropertyValueMode,
+  type ValueOrExpressionFieldProps,
+} from "./expression-editor/ValueOrExpressionField";
+export {
+  SwitchOrExpressionField,
+  expressionToSwitchValue,
+  isSimpleSwitchExpression,
+  switchToExpressionValue,
+  type SwitchExpressionSemantics,
+  type SwitchOrExpressionFieldProps,
+} from "./expression-editor/SwitchOrExpressionField";
 export type {
   BuilderCondition,
   BuilderGroup,

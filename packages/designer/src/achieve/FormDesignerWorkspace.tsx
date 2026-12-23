@@ -37,7 +37,12 @@ import { StructurePanel } from "./StructurePanel";
 import { SubformDialog, type SubformDialogValues } from "./SubformDialog";
 import { useDesignerStyles } from "./styles";
 import { updateFormInTree } from "./tree-mutations";
-import type { DesignerNotice, InspectorTab } from "./types";
+import type {
+  DesignerLookupSourceOption,
+  DesignerLookupTester,
+  DesignerNotice,
+  InspectorTab,
+} from "./types";
 
 function slugifyForEngine(value: string): string {
   return (
@@ -128,6 +133,10 @@ export interface FormDesignerWorkspaceProps {
   embedded?: boolean;
   /** Optional structure node to select when the workspace mounts (for example from a flow step). */
   initialSelectedNodeId?: string;
+  /** Host lookup data sources available for field lookup configuration. */
+  lookupSources?: DesignerLookupSourceOption[];
+  /** Tests a lookup source with evaluated input values from the designer preview context. */
+  onTestLookup?: DesignerLookupTester;
 }
 
 /**
@@ -144,6 +153,8 @@ export function FormDesignerWorkspace({
   query = EMPTY_QUERY,
   embedded = false,
   initialSelectedNodeId,
+  lookupSources,
+  onTestLookup,
 }: FormDesignerWorkspaceProps) {
   const styles = useDesignerStyles();
   const [selectedId, setSelectedId] = useState(() => {
@@ -589,6 +600,8 @@ export function FormDesignerWorkspace({
               workingTree={tree}
               formulaTokens={formulaTokens}
               evaluateToken={evaluateToken}
+              lookupSources={lookupSources}
+              onTestLookup={onTestLookup}
               onRootFormChange={patchRootForm}
               onSubformMetaChange={patchSubformMeta}
               onCloneSubform={(formId) => setSubformDialog({ mode: "create", cloneFrom: formId })}

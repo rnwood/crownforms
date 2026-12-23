@@ -32,6 +32,8 @@ import { AdminMaintenance } from "./AdminMaintenance";
 import { AdminAccess } from "./AdminAccess";
 import { AdminPeople } from "./AdminPeople";
 import { AdminProviders } from "./AdminProviders";
+import { AdminDataSources } from "./AdminDataSources";
+import { AdminConnectors } from "./AdminConnectors";
 
 function decodeSegment(value: string): string {
   try {
@@ -215,6 +217,10 @@ export function AdminApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
         sessionId={decodeSegment(submissionDetailMatch[1]!)}
       />
     );
+  } else if (routePath === "/data-sources" || routePath === "/lookups") {
+    content = <AdminDataSources basePath={bootstrap.basePath} />;
+  } else if (routePath === "/connectors") {
+    content = <AdminConnectors basePath={bootstrap.basePath} />;
   } else if (routePath === "/outbox") {
     content = <AdminOutbox basePath={bootstrap.basePath} />;
   } else if (routePath === "/sessions") {

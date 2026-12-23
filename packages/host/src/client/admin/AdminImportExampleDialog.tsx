@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Button,
   Field,
@@ -11,11 +11,19 @@ import {
 } from "@fluentui/react-components";
 import { ArrowDownloadRegular, SearchRegular } from "@fluentui/react-icons";
 import { exportToAchieveTree, type FormTree } from "@crownforms/core";
-import { getErrorMessage } from "../api";
+import type { AdminLookupSourceListResponse } from "../../admin-types";
+import { adminApi, getErrorMessage } from "../api";
 import { useLoader } from "../hooks";
 import { ErrorPanel, LoadingPanel, Notice } from "../components";
 import { adminHref, navigate } from "../router";
+import { buildMockStaticSource } from "../../lookup-mock";
+import {
+  collectTreeLookupReferences,
+  createMockLookupDraft,
+  type MockLookupDraft,
+} from "../../lookup-usage";
 import { AdminModal } from "./AdminModal";
+import { includedMockDrafts, MockLookupSourcesEditor } from "./MockLookupSourcesEditor";
 import {
   DESIGNER_IMPORT_STORAGE_KEY,
   type DesignerImportPayload,
@@ -146,6 +154,20 @@ export function AdminImportExampleDialog({
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [url, setUrl] = useState("");
+  const [step, setStep] = useState<"choose" | "mock">("choose");
+  const [pendingImport, setPendingImport] = useState<{ tree: FormTree; source: string } | null>(null);
+  const [mockDrafts, setMockDrafts] = useState<MockLookupDraft[] | null>(null);
+  const [mockError, setMockError] = useState<string | null>(null);
+  const [mockSaving, setMockSaving] = useState(false);
+
+  useEffect(() => {
+    if (open) return;
+    setStep("choose");
+    setPendingImport(null);
+    setMockDrafts(null);
+    setMockError(null);
+    setMockSaving(false);
+  }, [open]);
 
   const samples = useMemo<SampleItem[]>(() => {
     if (!data) return [];
@@ -190,6 +212,38 @@ export function AdminImportExampleDialog({
     navigate(adminHref(basePath, "/designer?import=1"));
   };
 
+  const prepareImport = async (tree: FormTree, source: string): Promise<void> => {
+    let existingSources: AdminLookupSourceListResponse["sources"] = [];
+    try {
+      const lookupResponse = await adminApi<AdminLookupSourceListResponse>(basePath, "/lookups");
+      existingSources = lookupResponse.sources;
+    } catch {
+      // Mock source creation is optional; continue importing if the catalogue cannot be read.
+    }
+    const references = collectTreeLookupReferences(tree);
+    const unmapped = references.filter(
+      (reference) =>
+        !existingSources.some(
+          (existing) => existing.id === reference.source || existing.aliases.includes(reference.source),
+        ),
+    );
+    if (unmapped.length === 0) {
+      completeImport(tree, source);
+      return;
+    }
+    const existingIds = existingSources.map((existing) => existing.id);
+    const drafts = unmapped.map((reference) => {
+      const draft = createMockLookupDraft(reference, existingIds);
+      existingIds.push(draft.id);
+      return draft;
+    });
+    setDialogError(null);
+    setMockError(null);
+    setPendingImport({ tree, source });
+    setMockDrafts(drafts);
+    setStep("mock");
+  };
+
   const importSample = async (sample: SampleItem): Promise<void> => {
     if (busyKey) return;
     setBusyKey(sample.key);
@@ -203,11 +257,41 @@ export function AdminImportExampleDialog({
         tree = exportToAchieveTree(definition);
       }
       if (!tree?.root || !tree.subforms) throw new Error("The example did not contain a form definition.");
-      completeImport(tree, sample.title);
+      await prepareImport(tree, sample.title);
     } catch (reason: unknown) {
       setDialogError(getErrorMessage(reason));
     } finally {
       setBusyKey(null);
+    }
+  };
+
+  const skipMockSources = (): void => {
+    if (!pendingImport || mockSaving) return;
+    completeImport(pendingImport.tree, pendingImport.source);
+  };
+
+  const createMockSources = async (): Promise<void> => {
+    if (!pendingImport || !mockDrafts || mockSaving) return;
+    const selected = includedMockDrafts(mockDrafts);
+    if (selected.length === 0) {
+      skipMockSources();
+      return;
+    }
+    setMockSaving(true);
+    setMockError(null);
+    try {
+      for (const draft of selected) {
+        const input = buildMockStaticSource(draft);
+        await adminApi(basePath, `/lookups/${encodeURIComponent(input.id)}`, {
+          method: "PUT",
+          json: input,
+        });
+      }
+      setMockSaving(false);
+      completeImport(pendingImport.tree, pendingImport.source);
+    } catch (reason: unknown) {
+      setMockError(getErrorMessage(reason));
+      setMockSaving(false);
     }
   };
 
@@ -224,7 +308,7 @@ export function AdminImportExampleDialog({
     try {
       const result = await loadPublicExample(basePath, target);
       const tree: FormTree = { root: result.root, subforms: result.subforms };
-      completeImport(tree, hostLabel(target));
+      await prepareImport(tree, hostLabel(target));
     } catch (reason: unknown) {
       setDialogError(getErrorMessage(reason));
     } finally {
@@ -232,20 +316,51 @@ export function AdminImportExampleDialog({
     }
   };
 
+  const includedCount = mockDrafts ? includedMockDrafts(mockDrafts).length : 0;
+
   return (
     <AdminModal
       open={open}
-      title="Import an example"
-      subtitle="Choose a sample from the library or fetch a public Service Designer URL. The example opens in the designer as an unpublished form; it only becomes a live form when you publish it."
+      title={step === "mock" ? "Create mock data sources" : "Import an example"}
+      subtitle={
+        step === "mock"
+          ? "This imported form references lookups that are not mapped in this host yet. Review the generated mock properties and suggested types, then create static sources or skip."
+          : "Choose a sample from the library or fetch a public Service Designer URL. The example opens in the designer as an unpublished form; it only becomes a live form when you publish it."
+      }
       onClose={() => {
-        if (!busyKey) onClose();
+        if (step === "mock" ? !mockSaving : !busyKey) onClose();
       }}
       footer={
-        <Button appearance="secondary" onClick={onClose} disabled={busyKey !== null}>
-          Cancel
-        </Button>
+        step === "mock" ? (
+          <>
+            <Button appearance="secondary" onClick={skipMockSources} disabled={mockSaving}>
+              Skip for now
+            </Button>
+            <Button
+              appearance="primary"
+              onClick={() => void createMockSources()}
+              disabled={mockSaving || includedCount === 0}
+            >
+              {mockSaving ? "Creating." : "Create mock data sources"}
+            </Button>
+          </>
+        ) : (
+          <Button appearance="secondary" onClick={onClose} disabled={busyKey !== null}>
+            Cancel
+          </Button>
+        )
       }
     >
+      {step === "mock" && mockDrafts ? (
+        <div className={styles.stack}>
+          {mockError ? (
+            <Notice intent="error" onDismiss={() => setMockError(null)}>
+              {mockError}
+            </Notice>
+          ) : null}
+          <MockLookupSourcesEditor drafts={mockDrafts} onChange={setMockDrafts} disabled={mockSaving} />
+        </div>
+      ) : (
       <div className={styles.stack}>
         <TabList
           selectedValue={tab}
@@ -336,6 +451,7 @@ export function AdminImportExampleDialog({
           </form>
         )}
       </div>
+      )}
     </AdminModal>
   );
 }

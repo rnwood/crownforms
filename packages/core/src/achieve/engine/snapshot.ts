@@ -1,8 +1,8 @@
-import { interpolateString } from "../expressions";
+import { compileExpression, evaluateNode, interpolateString } from "../expressions";
 import type { AchieveField } from "../types";
 import { getChoices, getFieldLabel, getSectionTitle, valueForSummary } from "./choices";
 import type { EngineHost } from "./host";
-import { ANSWERABLE_EXCLUDED, domIdFor, parseBooleanProp } from "./model";
+import { ANSWERABLE_EXCLUDED, domIdFor, parseBooleanProp, propValueMode } from "./model";
 import type {
   FieldDescriptor,
   FieldView,
@@ -59,10 +59,27 @@ export function rebuild(host: EngineHost, runLookups: boolean): void {
           host.validationActive || host.submitAttempted || host.touched.has(sectionKey) || host.touched.has(sectionDescriptor.key);
         if (showSectionError) {
           if (!host.evaluate(sectionValidation, scope, true)) {
-            error = interpolateString(
-              sectionDescriptor.section.props?.validationMessage || "This section is invalid",
-              (path) => host.resolveToken(path, scope),
-            );
+            const sectionProps = sectionDescriptor.section.props ?? {};
+            const rawMessage =
+              typeof sectionProps.validationMessage === "string" ? sectionProps.validationMessage : "";
+            let evaluatedMessage: string | undefined;
+            if (
+              propValueMode(sectionProps, "validationMessage") === "expression" &&
+              rawMessage.trim() !== ""
+            ) {
+              const compiled = compileExpression(rawMessage);
+              if (compiled.ast) {
+                try {
+                  const value = evaluateNode(compiled.ast, host.expressionContext(scope));
+                  if (value !== undefined && value !== null && String(value) !== "") evaluatedMessage = String(value);
+                } catch {
+                  // fall back to static/token message below
+                }
+              }
+            }
+            error =
+              evaluatedMessage ??
+              interpolateString(rawMessage || "This section is invalid", (path) => host.resolveToken(path, scope));
             host.warnExpression(sectionValidation, sectionDescriptor.key);
           }
         }
@@ -81,9 +98,14 @@ export function rebuild(host: EngineHost, runLookups: boolean): void {
       };
     });
 
-  const collectSummary = (field: FieldView, labelPrefix: string): void => {
+  const collectSummary = (field: FieldView, labelPrefix: string, scope: string): void => {
     if (!field.visible || field.type === "subform" || field.instances) return;
-    const explicit = parseBooleanProp(field.props.summaryField) || parseBooleanProp(field.props.showInSummary);
+    const rawSummaryExpression = typeof field.props.summaryField === "string" ? field.props.summaryField.trim() : "";
+    const summaryIsExpression =
+      propValueMode(field.props, "summaryField") === "expression" && rawSummaryExpression !== "";
+    if (summaryIsExpression && !host.evaluate(rawSummaryExpression, scope, false)) return;
+    const explicit =
+      summaryIsExpression || parseBooleanProp(field.props.summaryField) || parseBooleanProp(field.props.showInSummary);
     const answerable = !ANSWERABLE_EXCLUDED.has(field.type);
     if (!explicit && !answerable) return;
     const label = labelPrefix ? `${labelPrefix} - ${field.label}` : field.label;
@@ -275,7 +297,7 @@ export function rebuild(host: EngineHost, runLookups: boolean): void {
       if (key in (host.values as object)) {
         // nothing; value already available
       }
-      collectSummary(view, labelPrefix);
+      collectSummary(view, labelPrefix, scope);
     }
     if (view.error) errors[key] = view.error;
     return view;

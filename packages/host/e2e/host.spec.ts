@@ -33,10 +33,23 @@ async function openImportDialog(page: Page) {
   return dialog;
 }
 
+async function skipMockSourcesIfShown(page: Page, dialog: Locator): Promise<void> {
+  const mockHeading = dialog.getByRole("heading", { name: "Create mock data sources" });
+  await Promise.race([
+    page.waitForURL(/\/admin\/designer\?import=1$/),
+    mockHeading.waitFor().catch(() => undefined),
+  ]);
+  if (!page.url().includes("/admin/designer")) {
+    await expect(mockHeading).toBeVisible();
+    await dialog.getByRole("button", { name: "Skip for now" }).click();
+  }
+}
+
 async function importExample(page: Page, title: string): Promise<void> {
   const dialog = await openImportDialog(page);
   await dialog.getByLabel("Filter examples").fill(title);
   await dialog.getByRole("listitem").filter({ hasText: title }).first().getByRole("button").click();
+  await skipMockSourcesIfShown(page, dialog);
   await expect(page).toHaveURL(/\/admin\/designer\?import=1$/);
   await expect(page.locator(".cf-admin-page > header").getByRole("heading", { level: 1, name: title })).toBeVisible();
   await expect(page.getByText(new RegExp(`Imported ${escapeRegExp(title)}`))).toBeVisible();
@@ -120,6 +133,69 @@ test.describe("CrownForms host admin and design", () => {
     expect(await seriousViolations(page)).toEqual([]);
   });
 
+  test("suggests editable mock static data sources on example import", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const dialog = await openImportDialog(page);
+    await dialog.getByLabel("Filter examples").fill("Request a new or replacement bin");
+    await dialog
+      .getByRole("listitem")
+      .filter({ hasText: "Request a new or replacement bin" })
+      .first()
+      .getByRole("button")
+      .click();
+    await expect(dialog.getByRole("heading", { name: "Create mock data sources" })).toBeVisible();
+    const card = dialog.locator('section[aria-label="Mock source 580f214c7f5b5"]');
+    await expect(card.getByLabel("Data source name for 580f214c7f5b5")).toHaveValue("Address lookup");
+    await expect(card.getByLabel("Property 1 name for 580f214c7f5b5")).toHaveValue("label");
+    await expect(card.getByLabel("Property 2 name for 580f214c7f5b5")).toHaveValue("value");
+    const typeSelect = card.getByLabel("Property 1 type for 580f214c7f5b5");
+    await expect(typeSelect).toHaveValue("address");
+    const preview = card.getByLabel("Mock data preview for 580f214c7f5b5");
+    const originalPreview = await preview.innerText();
+    await typeSelect.selectOption("email");
+    await expect(typeSelect).toHaveValue("email");
+    await expect.poll(async () => preview.innerText()).not.toBe(originalPreview);
+    expect(await seriousViolations(page)).toEqual([]);
+    await dialog.getByRole("button", { name: "Create mock data sources" }).click();
+    await expect(page).toHaveURL(/\/admin\/designer\?import=1$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Request a new or replacement bin" })).toBeVisible();
+    await page.goto("/admin/data-sources", { waitUntil: "networkidle" });
+    const table = page.getByRole("table", { name: "Lookup data sources" });
+    await expect(table).toContainText("Address lookup");
+    await expect(table).toContainText("580f214c7f5b5");
+    // Clean up generated sources so later tests see the imported aliases as unmapped.
+    await page.evaluate(async () => {
+      const response = await fetch("/admin/api/lookups");
+      const body = (await response.json()) as {
+        sources: Array<{
+          id: string;
+          name: string;
+          description?: string;
+          type: string;
+          enabled: boolean;
+          aliases: string[];
+          config: Record<string, unknown>;
+        }>;
+      };
+      for (const source of body.sources) {
+        if (!source.description?.startsWith("Generated mock static data for imported lookup")) continue;
+        await fetch(`/admin/api/lookups/${encodeURIComponent(source.id)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: source.name,
+            description: source.description,
+            type: source.type,
+            enabled: source.enabled,
+            aliases: [],
+            config: source.config,
+          }),
+        });
+        await fetch(`/admin/api/lookups/${encodeURIComponent(source.id)}`, { method: "DELETE" });
+      }
+    });
+  });
+
   test("opens the flow editor first, navigates to the form editor from a step, and publishes flow edits", async ({
     page,
   }) => {
@@ -168,7 +244,7 @@ test.describe("CrownForms host admin and design", () => {
     const actionCard = inspector.getByRole("group", { name: "Flow action 1" });
     await actionCard.getByLabel("Flow action 1 title").fill("Notify eligibility team");
     await actionCard.getByLabel("Flow action 1 type").selectOption("email");
-    await actionCard.getByLabel("Flow action 1 recipient").fill("team@example.gov.uk");
+    await actionCard.getByRole("textbox", { name: "Flow action 1 recipient", exact: true }).fill("team@example.gov.uk");
     const conditionStep = page.getByRole("group", { name: "Flow step 2: Eligibility check" });
     await expect(conditionStep).toContainText("email");
     expect(await seriousViolations(page)).toEqual([]);
@@ -465,44 +541,82 @@ test.describe("CrownForms host admin and design", () => {
     await expect(page.getByLabel("Data name", { exact: true })).toHaveValue("date");
     await expect(page.getByRole("button", { name: "Field type" })).toContainText("Date (date)");
 
-    // Conditions show only the current formula until the edit dialog is opened.
+    // Switches are combined with their conditions: Required is static, while
+    // Initially hidden is an fx display condition on the same property control.
+    await expect(page.getByRole("switch", { name: "Required (mandatory)" })).toBeChecked();
+    await expect(page.getByRole("button", { name: "Edit formula for Initially hidden with fx" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.getByRole("button", { name: "Revert Initially hidden to static value" })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Initially hidden formula", exact: true })).toHaveText(
+      "{contact} is 'yes'",
+    );
+    await page.getByRole("button", { name: "Use expression for Required (mandatory) with fx" }).click();
+    await expect(page.getByRole("switch", { name: "Required (mandatory)" })).toHaveCount(0);
+    await expect(page.getByRole("textbox", { name: "Required (mandatory) formula", exact: true })).toHaveText("true");
+    await expect(page.getByRole("button", { name: "Edit formula for Required (mandatory) with fx" })).toBeVisible();
+    await page.getByRole("button", { name: "Revert Required (mandatory) to static value" }).click();
+    await expect(page.getByRole("switch", { name: "Required (mandatory)" })).toBeChecked();
+    await expect(page.getByRole("button", { name: "Use expression for Include in summary with fx" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await page.getByRole("button", { name: "Use expression for Include in summary with fx" }).click();
+    await expect(page.getByRole("textbox", { name: "Include in summary formula", exact: true })).toHaveText("false");
+    await page.getByRole("button", { name: "Revert Include in summary to static value" }).click();
+    await expect(page.getByRole("switch", { name: "Include in summary" })).not.toBeChecked();
+
+    // Combined switch/fx properties live in Overview; Logic keeps only the custom validation rule.
     await page.getByRole("tab", { name: /Logic & validation/ }).click();
-    const conditionCard = page.locator('[data-condition-key="displayCondition"]');
-    await expect(conditionCard.getByText("Display condition", { exact: true })).toBeVisible();
-    await expect(conditionCard.getByLabel("Display condition current formula")).toHaveText("{contact} is 'yes'");
-    await expect(page.getByRole("textbox", { name: "Display condition formula", exact: true })).toHaveCount(0);
-    await expect(page.locator('[data-condition-key]')).toHaveCount(4);
+    const conditionCard = page.locator('[data-condition-key="validationCondition"]');
+    const conditionEmptyText =
+      "No custom validation condition formula. Leave empty to disable this rule.";
+    await expect(conditionCard.getByText("Custom validation condition", { exact: true })).toBeVisible();
+    await expect(conditionCard.getByText(conditionEmptyText, { exact: true })).toBeVisible();
+    await expect(conditionCard.getByRole("button", { name: "Edit Custom validation condition with fx" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await expect(page.getByRole("textbox", { name: "Custom validation condition formula", exact: true })).toHaveCount(0);
+    await expect(page.locator('[data-condition-key]')).toHaveCount(1);
 
     // Dialog edits are draft until applied; Cancel discards changes.
-    await page.getByRole("button", { name: "Edit Mandatory condition" }).click();
+    await page.getByRole("button", { name: "Edit Custom validation condition" }).click();
     const cancelDialog = page.getByRole("dialog");
-    await cancelDialog.getByRole("textbox", { name: "Mandatory condition formula", exact: true }).fill("{contact} is 'yes'");
+    await cancelDialog
+      .getByRole("textbox", { name: "Custom validation condition formula", exact: true })
+      .fill("{contact} is 'yes'");
     await cancelDialog.getByRole("button", { name: "Cancel" }).click();
     await expect(cancelDialog).toHaveCount(0);
-    await expect(page.locator('[data-condition-key="mandatoryCondition"]').getByText("Not set", { exact: true })).toBeVisible();
+    await expect(conditionCard.getByText(conditionEmptyText, { exact: true })).toBeVisible();
 
-    // A saved condition updates its card summary and can be removed in the dialog.
-    await page.getByRole("button", { name: "Edit Read-only condition" }).click();
+    // A saved condition updates its card summary; the X segment reverts it.
+    await page.getByRole("button", { name: "Edit Custom validation condition" }).click();
     const readOnlyDialog = page.getByRole("dialog");
-    await readOnlyDialog.getByRole("textbox", { name: "Read-only condition formula", exact: true }).fill("{contact} is 'no'");
+    await readOnlyDialog
+      .getByRole("textbox", { name: "Custom validation condition formula", exact: true })
+      .fill("{contact} is 'no'");
     await readOnlyDialog.getByRole("button", { name: "Apply condition" }).click();
-    const readOnlyCard = page.locator('[data-condition-key="readonlyCondition"]');
-    await expect(readOnlyCard.getByLabel("Read-only condition current formula")).toHaveText("{contact} is 'no'");
-    await page.getByRole("button", { name: "Edit Read-only condition" }).click();
-    const removeDialog = page.getByRole("dialog");
-    await removeDialog.getByRole("button", { name: "Remove condition" }).click();
-    await expect(removeDialog).toHaveCount(0);
-    await expect(readOnlyCard.getByText("Not set", { exact: true })).toBeVisible();
+    await expect(conditionCard.getByLabel("Custom validation condition current formula")).toHaveText("{contact} is 'no'");
+    await expect(conditionCard.getByRole("button", { name: "Edit Custom validation condition with fx" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await conditionCard.getByRole("button", { name: "Revert Custom validation condition to static value" }).click();
+    await expect(conditionCard.getByText(conditionEmptyText, { exact: true })).toBeVisible();
+    await expect(conditionCard.getByRole("button", { name: "Revert Custom validation condition to static value" })).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Edit Display condition" }).click();
+    await page.getByRole("button", { name: "Edit Custom validation condition" }).click();
     const conditionDialog = page.getByRole("dialog");
-    await expect(conditionDialog.getByRole("heading", { name: "Edit display condition" })).toBeVisible();
+    await expect(conditionDialog.getByRole("heading", { name: "Edit custom validation condition" })).toBeVisible();
 
     // Formula editor in the dialog: highlighted syntax, validation, live preview.
-    const formula = conditionDialog.getByRole("textbox", { name: "Display condition formula", exact: true });
+    const formula = conditionDialog.getByRole("textbox", { name: "Custom validation condition formula", exact: true });
     const suggestionList = conditionDialog.getByRole("listbox", { name: "Completions" });
     const contextHelp = conditionDialog.getByTestId("expression-context-help");
-    await expect(formula).toHaveText('{contact} is \'yes\'');
+    await formula.fill("{contact} is 'yes'");
+    await expect(formula).toHaveText("{contact} is 'yes'");
     await expect(conditionDialog.locator(".expr-token").first()).toHaveText("{contact}");
     await expect(conditionDialog.locator(".expr-keyword").first()).toHaveText("is");
     await expect(conditionDialog.locator(".expr-string").first()).toHaveText("'yes'");
@@ -562,7 +676,7 @@ test.describe("CrownForms host admin and design", () => {
     await formula.fill("{contact} is 'yes'");
 
     // Integrated formula help inserts tokens and functions at the caret.
-    const helpTabs = conditionDialog.getByRole("tablist", { name: "Display condition formula help" });
+    const helpTabs = conditionDialog.getByRole("tablist", { name: "Custom validation condition formula help" });
     await helpTabs.getByRole("tab", { name: "Functions" }).click();
     await expect(conditionDialog.getByText("if(condition, whenTrue, whenFalse)").first()).toBeVisible();
     await helpTabs.getByRole("tab", { name: "Fields & tokens" }).click();
@@ -571,7 +685,7 @@ test.describe("CrownForms host admin and design", () => {
     // Visual builder: switch modes inside the same condition dialog, edit an existing rule,
     // then add function operands and a nested ANY group inside the top-level ALL group.
     await conditionDialog.getByRole("tab", { name: "Visual builder" }).click();
-    const dialog = conditionDialog.getByRole("region", { name: "Display condition visual builder" });
+    const dialog = conditionDialog.getByRole("region", { name: "Custom validation condition visual builder" });
     await expect(dialog).toBeVisible();
     const rootGroup = dialog.getByTestId("builder-group").first();
     const firstCondition = rootGroup.getByTestId("builder-condition").nth(0);
@@ -638,8 +752,8 @@ test.describe("CrownForms host admin and design", () => {
     // Applying the dialog updates the simple formula summary on the condition card.
     await conditionDialog.getByRole("button", { name: "Apply condition" }).click();
     await expect(conditionDialog).toHaveCount(0);
-    await expect(conditionCard.getByLabel("Display condition current formula")).toHaveText(generated);
-    await expect(page.getByRole("textbox", { name: "Display condition formula", exact: true })).toHaveCount(0);
+    await expect(conditionCard.getByLabel("Custom validation condition current formula")).toHaveText(generated);
+    await expect(page.getByRole("textbox", { name: "Custom validation condition formula", exact: true })).toHaveCount(0);
 
     // JSON tab reflects the edited expression and remains read-only.
     await page.getByRole("tab", { name: "JSON" }).click();
@@ -825,6 +939,134 @@ test.describe("CrownForms host admin and design", () => {
       return doc.scrollWidth - doc.clientWidth;
     });
     expect(overflow).toBeLessThanOrEqual(1);
+  });
+
+  test("manages data sources, alias mapping and connectors, and configures lookup and flow action expressions", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/admin/data-sources", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { level: 1, name: "Data sources" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Unmapped imported lookups/ })).toBeVisible();
+    await page.getByRole("button", { name: "Create mock sources", exact: true }).click();
+    const mockDialog = page.getByRole("dialog");
+    await expect(mockDialog.getByRole("heading", { name: "Create mock static sources" })).toBeVisible();
+    await expect(mockDialog.getByRole("button", { name: "Create mock data sources" })).toBeVisible();
+    await mockDialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(mockDialog).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Add data source" }).click();
+    let dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Data source type").selectOption("static");
+    await dialog.getByLabel("Name", { exact: true }).fill("Offices");
+    await dialog.getByLabel("Data source ID (optional)").fill("offices");
+    await dialog
+      .getByLabel("Configuration (JSON)")
+      .fill(JSON.stringify({ rows: [{ label: "Bristol", value: "BRI", code: "BRI-001" }] }));
+    await dialog.getByRole("button", { name: "Save data source" }).click();
+    await expect(page.getByText('Saved data source "Offices".')).toBeVisible();
+    const sourcesTable = page.getByRole("table", { name: "Lookup data sources" });
+    await expect(sourcesTable.getByText("Offices", { exact: true })).toBeVisible();
+
+    // Map an unmapped imported lookup alias to the new data source.
+    const aliasCode = page.locator("code").filter({ hasText: /^580f214c7f5b5$/ }).first();
+    await expect(aliasCode).toBeVisible();
+    await aliasCode.locator("xpath=../..").getByRole("button", { name: "Map to existing" }).click();
+    dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Existing data source").selectOption("offices");
+    await dialog.getByRole("button", { name: "Map alias" }).click();
+    await expect(page.getByText('Mapped lookup "580f214c7f5b5" to data source "Offices".')).toBeVisible();
+    await expect(sourcesTable.getByText("580f214c7f5b5")).toBeVisible();
+
+    // Test the data source through the admin API.
+    await page.getByRole("button", { name: "Actions for Offices" }).click();
+    await page.getByRole("menuitem", { name: "Test data source" }).click();
+    dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Run test" }).click();
+    await expect(dialog.getByRole("list", { name: "Lookup test results" })).toContainText("BRI");
+    await expect(dialog.getByRole("list", { name: "Lookup test results" })).toContainText("Bristol");
+    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator("#root")).not.toHaveAttribute("aria-hidden", "true");
+    expect(await seriousViolations(page)).toEqual([]);
+
+    // Create an email connector and dry-run it.
+    await page.goto("/admin/connectors", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { level: 1, name: "Connectors" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Unmapped or unconfigured flow actions/ })).toBeVisible();
+    await page.getByRole("button", { name: "Add connector" }).click();
+    dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Connector type").selectOption("email");
+    await dialog.getByLabel("Name", { exact: true }).fill("Team email");
+    await dialog.getByLabel("Connector ID (optional)").fill("team-email");
+    await dialog
+      .getByLabel("Configuration (JSON)")
+      .fill(JSON.stringify({ host: "smtp.example.gov.uk", from: "forms@example.gov.uk" }));
+    await dialog.getByRole("button", { name: "Save connector" }).click();
+    await expect(page.getByText('Saved connector "Team email".')).toBeVisible();
+    const connectorsTable = page.getByRole("table", { name: "Action connectors" });
+    await expect(connectorsTable.getByText("Team email", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Actions for Team email" }).click();
+    await page.getByRole("menuitem", { name: "Dry-run connector" }).click();
+    dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Run dry-run" }).click();
+    await expect(dialog.locator("pre")).toContainText("forms@example.gov.uk");
+    await expect(dialog.locator("pre")).toContainText("Submitted by Alex Example");
+    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.locator("#root")).not.toHaveAttribute("aria-hidden", "true");
+    expect(await seriousViolations(page)).toEqual([]);
+
+    // Configure a field lookup and test it from the form editor.
+    await page.goto("/admin/forms", { waitUntil: "networkidle" });
+    const grid = page.getByRole("treegrid", { name: "Containers and services" });
+    const row = grid.getByRole("row").filter({ hasText: "Request a new or replacement bin" }).first();
+    await row.getByRole("link", { name: "Request a new or replacement bin", exact: true }).click();
+    await expect(page).toHaveURL(/\/admin\/designer\?form=/);
+    await page.getByRole("tab", { name: "Form editor", exact: true }).click();
+    await selectInStructure(page, "Address", "Address");
+    await page.getByRole("tab", { name: /Logic & validation/ }).click();
+    const dataSourceSelect = page.getByRole("button", { name: /^Lookup data source/ });
+    await expect(dataSourceSelect).toContainText("Offices (static)");
+    await dataSourceSelect.click();
+    await page.getByRole("menuitemradio", { name: /Offices \(static\)/ }).click();
+    await page.getByRole("button", { name: /^Lookup run policy/ }).click();
+    await page.getByRole("menuitemradio", { name: /When inputs change/ }).click();
+    await page.getByRole("button", { name: "Add lookup input" }).click();
+    await page.getByLabel("Input name 1").fill("code");
+    await page.getByRole("textbox", { name: "Lookup input 1", exact: true }).fill("BRI");
+    await page.getByRole("button", { name: "Add result mapping" }).click();
+    await page.getByLabel("Target field key 1").fill("officeRef");
+    await page.getByLabel("Row field 1").fill("code");
+    await page.getByRole("button", { name: "Test lookup with current values" }).click();
+    const results = page.getByRole("list", { name: "Lookup test results" });
+    await expect(results).toContainText("BRI");
+    await expect(results).toContainText("Bristol");
+    expect(await seriousViolations(page)).toEqual([]);
+
+    // Assign the email connector to a flow action and dry-run it with Crown Expressions.
+    await page.getByRole("tab", { name: "Flow", exact: true }).click();
+    const flowRegion = page.getByRole("region", { name: "Flow editor" });
+    const firstStep = flowRegion.getByRole("group", { name: /^Flow step 1:/ });
+    await firstStep.getByRole("button", { name: /^Add action to / }).click();
+    const inspector = page.getByRole("complementary", { name: "Flow inspector" });
+    const actionCard = inspector.getByRole("group", { name: "Flow action 1" });
+    await actionCard.getByLabel("Flow action 1 title").fill("Notify team");
+    await actionCard.getByLabel("Flow action 1 connector").selectOption("team-email");
+    await actionCard.getByRole("textbox", { name: "Flow action 1 recipients", exact: true }).fill("team@example.gov.uk");
+    await actionCard.getByRole("textbox", { name: "Flow action 1 body", exact: true }).fill("For PREVIEW-REF");
+    await actionCard.getByRole("button", { name: "Use expression for Flow action 1 subject" }).click();
+    await expect(actionCard.getByRole("button", { name: "Edit formula for Flow action 1 subject with fx" })).toBeVisible();
+    await expect(actionCard.getByRole("button", { name: "Revert Flow action 1 subject to static value" })).toBeVisible();
+    await actionCard
+      .getByRole("textbox", { name: "Flow action 1 subject formula", exact: true })
+      .fill("concat('New ', text(reference))");
+    await actionCard.getByRole("button", { name: "Dry-run action" }).click();
+    dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Run dry-run" }).click();
+    await expect(dialog.getByLabel("Dry-run preview")).toHaveValue(/team@example.gov.uk/);
+    await expect(dialog.getByLabel("Dry-run preview")).toHaveValue(/New PREVIEW-REF/);
+    await expect(dialog.getByLabel("Dry-run preview")).toHaveValue(/For PREVIEW-REF/);
   });
 
   test("loads a live public Service Designer definition into the designer from the import dialog", async ({ page }) => {

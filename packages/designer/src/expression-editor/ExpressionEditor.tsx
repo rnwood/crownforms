@@ -25,6 +25,7 @@ import {
 import { evaluateCrownFormula, evaluateExpression, type ExpressionNode } from "@crownforms/core";
 import { blankGroup, nodeToExpression, parseFormulaForBuilder } from "./builder";
 import { CodeEditor, type CodeEditorHandle } from "./CodeEditor";
+import { ExpressionModeSplitButton } from "./ExpressionModeSplitButton";
 import { arityFor, examplesFor, functionsFor, operatorsFor, tokenSyntax } from "./dialects";
 import { compileForDialect, cursorHelpAt, formatEvaluation } from "./parser";
 import { useStyles } from "./styles";
@@ -184,6 +185,8 @@ export function ExpressionEditor({
   onChange,
   tokens: tokenList,
   helpText,
+  placeholder,
+  hideLabel = false,
   evaluateToken,
   dialect = "achieve",
   builderMode = "dialog",
@@ -306,20 +309,30 @@ export function ExpressionEditor({
 
   return (
     <div className={styles.root}>
-      <div className={styles.labelRow}>
-        <span className={styles.label}>{label}</span>
-        {showVisualBuilder ? (
-          <Button
-            size="small"
-            appearance="subtle"
-            icon={<MathFormulaRegular />}
-            onClick={openBuilder}
-            aria-label={`Open visual builder for ${label}`}
-          >
-            Visual builder
-          </Button>
-        ) : null}
-      </div>
+      {hideLabel ? null : (
+        <div className={styles.labelRow}>
+          <span className={styles.label}>{label}</span>
+          <div className={styles.labelActions}>
+            <ExpressionModeSplitButton
+              label={label}
+              active
+              editLabel={`Edit formula for ${label} with fx`}
+              onEdit={() => editorRef.current?.focus()}
+            />
+            {showVisualBuilder ? (
+              <Button
+                size="small"
+                appearance="subtle"
+                icon={<MathFormulaRegular />}
+                onClick={openBuilder}
+                aria-label={`Open visual builder for ${label}`}
+              >
+                Visual builder
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      )}
 
       <div className={styles.editorWrap}>
         <CodeEditor
@@ -328,7 +341,7 @@ export function ExpressionEditor({
           label={label}
           dialect={dialect}
           tokens={tokenList}
-          placeholder={dialect === "crown" ? "status == 'open' and amount > 100" : "{field} is 'value'"}
+          placeholder={placeholder ?? (dialect === "crown" ? "status == 'open' and amount > 100" : "{field} is 'value'")}
           onChange={onChange}
           onCursorChange={setCursor}
         />

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  Badge,
   Button,
   Caption1,
   Dialog,
@@ -12,11 +11,12 @@ import {
   Tab,
   TabList,
 } from "@fluentui/react-components";
-import { DeleteRegular, EditRegular } from "@fluentui/react-icons";
+import { DeleteRegular } from "@fluentui/react-icons";
 import {
   ExpressionEditor,
   VisualExpressionBuilderPanel,
 } from "../expression-editor/ExpressionEditor";
+import { ExpressionModeSplitButton } from "../expression-editor/ExpressionModeSplitButton";
 import type { collectFormulaTokens } from "./designer-model";
 import type { DesignerStyles } from "./styles";
 
@@ -85,15 +85,13 @@ export function ConditionsSection({
             <div className={styles.conditionCardBody}>
               <div className={styles.conditionCardHeader}>
                 <span className={styles.conditionLabel}>{condition.label}</span>
-                {formula ? (
-                  <Badge appearance="tint" color="informative" size="small">
-                    Condition set
-                  </Badge>
-                ) : (
-                  <Badge appearance="outline" color="informative" size="small">
-                    Not set
-                  </Badge>
-                )}
+                <ExpressionModeSplitButton
+                  label={condition.label}
+                  active={Boolean(formula)}
+                  editLabel={`Edit ${condition.label} with fx`}
+                  onEdit={() => openEditor(condition)}
+                  onRevert={formula ? () => onChange(condition.key, "") : undefined}
+                />
               </div>
               {formula ? (
                 <pre className={styles.conditionFormula} aria-label={`${condition.label} current formula`} tabIndex={0}>
@@ -105,15 +103,6 @@ export function ConditionsSection({
                 </Caption1>
               )}
             </div>
-            <Button
-              size="small"
-              appearance="secondary"
-              icon={<EditRegular />}
-              aria-label={`Edit ${condition.label}`}
-              onClick={() => openEditor(condition)}
-            >
-              Edit
-            </Button>
           </div>
         );
       })}

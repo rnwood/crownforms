@@ -41,6 +41,20 @@ export const PERMISSIONS: readonly PermissionDefinition[] = [
     scopes: ["global", "container", "form"],
   },
   {
+    id: "data.manage",
+    label: "Manage lookup data sources",
+    group: "Build",
+    description: "Create, test, edit and delete host lookup data sources and legacy lookup mappings.",
+    scopes: ["global"],
+  },
+  {
+    id: "integrations.manage",
+    label: "Manage action connectors",
+    group: "Build",
+    description: "Create, test, edit and delete action connectors (email, HTTP webhooks and submit APIs).",
+    scopes: ["global"],
+  },
+  {
     id: "forms.complete",
     label: "Complete forms without signing in",
     group: "Build",

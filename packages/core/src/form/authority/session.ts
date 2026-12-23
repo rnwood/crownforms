@@ -261,8 +261,22 @@ function fieldErrorsFor(session: AuthoritativeSessionRecord, fieldKey: string): 
   return (session.errors ?? []).filter((error) => error.fieldKey === fieldKey).map((error) => error.message);
 }
 
+function lookupTriggerFor(field: FormField): "initial" | "onChange" | "manual" | "once" {
+  const explicit = field.lookup?.trigger;
+  if (explicit === "initial" || explicit === "onChange" || explicit === "manual" || explicit === "once") return explicit;
+  const legacy = field.lookup?.parameters?.lookupCondition;
+  if (legacy === "once") return "once";
+  if (legacy === "onButton") return "manual";
+  if (typeof legacy === "string" && legacy.trim() !== "") return "onChange";
+  return "initial";
+}
+
 function buildFieldView(field: FormField, engine: FormEngine, session: AuthoritativeSessionRecord, scope?: Record<string, unknown>): AuthoritativeFieldView {
   const visible = field.type === "hidden" ? false : engine.isFieldVisible(field, scope);
+  const legacyNoResults = field.lookup?.parameters?.noResultsMessage;
+  const noResultsMessage =
+    field.lookup?.noResultsMessage ??
+    (typeof legacyNoResults === "string" && legacyNoResults.trim() ? legacyNoResults : undefined);
   const base: AuthoritativeFieldView = {
     key: field.key,
     type: field.type,
@@ -272,7 +286,14 @@ function buildFieldView(field: FormField, engine: FormEngine, session: Authorita
     required: visible ? engine.isFieldRequired(field, scope) : false,
     readOnly: visible ? engine.isFieldReadOnly(field, scope) : false,
     errors: visible ? fieldErrorsFor(session, field.key) : [],
-    ...(field.lookup ? { lookup: true } : {}),
+    ...(field.lookup
+      ? {
+          lookup: true,
+          lookupTrigger: lookupTriggerFor(field),
+          lookupDependencyKey: engine.getLookupDependencyKey(field),
+          ...(noResultsMessage ? { lookupNoResultsMessage: noResultsMessage } : {}),
+        }
+      : {}),
     ...(field.placeholder ? { placeholder: field.placeholder } : {}),
     ...(field.layout ? { layout: { ...field.layout } } : {}),
   };

@@ -56,6 +56,8 @@ export interface AdminFlowActionSummary {
   type: string;
   title?: string;
   when?: string;
+  connector?: string;
+  phase?: "submit" | "afterSubmit" | "interactive";
 }
 
 export interface AdminFlowStageSummary {
@@ -172,6 +174,67 @@ export interface AdminOutboxActionSummary {
   id?: string;
   type?: string;
   title?: string;
+  connector?: string;
+  phase?: "submit" | "afterSubmit" | "interactive";
+}
+
+export interface AdminLookupSource {
+  id: string;
+  name: string;
+  description?: string;
+  type: "static" | "sqlite" | "http";
+  aliases: string[];
+  config: Record<string, unknown>;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+  usedBy: string[];
+}
+
+export interface AdminUnmappedLookupField {
+  key: string;
+  label: string;
+  type?: string;
+  formTitle?: string;
+}
+
+export interface AdminUnmappedLookup {
+  source: string;
+  forms: string[];
+  fields: AdminUnmappedLookupField[];
+  propertyNames: string[];
+}
+
+export interface AdminLookupSourceListResponse {
+  sources: AdminLookupSource[];
+  unmappedAliases: string[];
+  unmappedLookups: AdminUnmappedLookup[];
+}
+
+export interface AdminActionConnector {
+  id: string;
+  name: string;
+  description?: string;
+  type: "email" | "http" | "submit";
+  aliases: string[];
+  config: Record<string, unknown>;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+  usedBy: string[];
+}
+
+export interface AdminActionConnectorListResponse {
+  connectors: AdminActionConnector[];
+  unmappedConnectors: Array<{ formId: string; formTitle: string; action: string; connector: string }>;
+}
+
+export interface AdminLookupTestResponse {
+  choices: Array<{ label: string; value: string; disabled?: boolean; fields?: Record<string, unknown> }>;
+}
+
+export interface AdminConnectorTestResponse {
+  preview: Record<string, unknown>;
 }
 
 export interface AdminOutboxEventItem extends FormAuthorityOutboxEvent {

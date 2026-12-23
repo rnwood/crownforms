@@ -71,9 +71,12 @@ export const LENGTH_PROPS: TextPropSpec[] = [
   { key: "maximumLengthMessage", label: "Maximum length error message" },
 ];
 
+export const BOUND_PROPS: Array<{ key: string; label: string }> = [
+  { key: "minimumValue", label: "Minimum value" },
+  { key: "maximumValue", label: "Maximum value" },
+];
+
 export const NUMBER_DATE_PROPS: TextPropSpec[] = [
-  { key: "minimumValue", label: "Minimum value (number, token or expression)" },
-  { key: "maximumValue", label: "Maximum value (number, token or expression)" },
   { key: "minimumValueMessage", label: "Minimum value error message" },
   { key: "maximumValueMessage", label: "Maximum value error message" },
 ];

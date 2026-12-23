@@ -14,6 +14,10 @@ export function extractPattern(mask: unknown, customRegex: unknown): { pattern?:
   return { pattern: raw };
 }
 
+function isExpressionProp(props: AchieveFieldProps, key: string): boolean {
+  return Array.isArray(props.crownExpressionProps) && props.crownExpressionProps.includes(key);
+}
+
 export function buildValidation(props: AchieveFieldProps): FormValidation | undefined {
   const validation: FormValidation = {};
   const pattern = extractPattern(props.validationMask, props._custom_regex_);
@@ -34,15 +38,23 @@ export function buildValidation(props: AchieveFieldProps): FormValidation | unde
   }
   const min = props.minimumValue;
   const max = props.maximumValue;
-  if (typeof min === "string" && min.trim() !== "") {
-    validation.min = min;
+  const minText = typeof min === "string" ? min.trim() : "";
+  const maxText = typeof max === "string" ? max.trim() : "";
+  if (isExpressionProp(props, "minimumValue") && minText !== "") {
+    validation.minExpression = minText;
+    if (typeof props.minimumValueMessage === "string") validation.minMessage = props.minimumValueMessage;
+  } else if (minText !== "") {
+    validation.min = min as number | string;
     if (typeof props.minimumValueMessage === "string") validation.minMessage = props.minimumValueMessage;
   } else if (typeof min === "number") {
     validation.min = min;
     if (typeof props.minimumValueMessage === "string") validation.minMessage = props.minimumValueMessage;
   }
-  if (typeof max === "string" && max.trim() !== "") {
-    validation.max = max;
+  if (isExpressionProp(props, "maximumValue") && maxText !== "") {
+    validation.maxExpression = maxText;
+    if (typeof props.maximumValueMessage === "string") validation.maxMessage = props.maximumValueMessage;
+  } else if (maxText !== "") {
+    validation.max = max as number | string;
     if (typeof props.maximumValueMessage === "string") validation.maxMessage = props.maximumValueMessage;
   } else if (typeof max === "number") {
     validation.max = max;

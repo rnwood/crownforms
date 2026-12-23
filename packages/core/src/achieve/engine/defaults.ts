@@ -1,7 +1,7 @@
 import { compileExpression, evaluateNode, interpolateString, isBuiltinFunctionName } from "../expressions";
 import { canonicaliseChoiceValue, isSingleCheckbox, normalizeFieldValue } from "./choices";
 import type { EngineHost } from "./host";
-import { isoDateFromDate } from "./model";
+import { isoDateFromDate, propValueMode } from "./model";
 import type { FieldDescriptor } from "./types";
 
 export function looksLikeExpression(source: string): boolean {
@@ -28,12 +28,26 @@ export function computeDefaultValue(
     return undefined;
   }
   const defaultType = (props.defaultType || "").trim().toLowerCase();
+  const explicitMode = propValueMode(props, "defaultValue");
   let rawValue: unknown;
   let expressionSource: string | null = null;
   let malformedExpression = false;
 
   if (defaultType === "today") {
     rawValue = isoDateFromDate(host.now);
+  } else if (explicitMode === "static" || (explicitMode === "legacy" && defaultType === "specific")) {
+    rawValue = props.defaultValue ?? "";
+  } else if (explicitMode === "expression" || defaultType === "expression") {
+    const preferred =
+      typeof props.defaultValue === "string" && props.defaultValue !== ""
+        ? props.defaultValue
+        : typeof props.defaultValueText === "string"
+          ? props.defaultValueText
+          : typeof props.defaultValue === "string"
+            ? props.defaultValue
+            : null;
+    if (preferred !== null && preferred.trim() !== "") expressionSource = preferred;
+    else rawValue = props.defaultValue ?? "";
   } else if (defaultType === "text") {
     const preferred = typeof props.defaultValueText === "string" && props.defaultValueText.trim() !== ""
       ? props.defaultValueText
@@ -44,8 +58,6 @@ export function computeDefaultValue(
       if (host.looksLikeExpression(preferred)) expressionSource = preferred;
       else rawValue = preferred;
     }
-  } else if (defaultType === "specific") {
-    rawValue = props.defaultValue ?? "";
   } else {
     const textDefault = typeof props.defaultValueText === "string" && props.defaultValueText.trim() !== "" ? props.defaultValueText : null;
     const valueDefault = props.defaultValue;
@@ -66,7 +78,12 @@ export function computeDefaultValue(
       // for defaultValueText; for defaultValue we only use expressions that
       // contain tokens or function calls.
       const isPlainTextDefault =
-        !props.defaultValueText && defaultType !== "text" && compiled.tokens.length === 0 && compiled.functions.length === 0;
+        explicitMode !== "expression" &&
+        defaultType !== "expression" &&
+        !props.defaultValueText &&
+        defaultType !== "text" &&
+        compiled.tokens.length === 0 &&
+        compiled.functions.length === 0;
       if (isPlainTextDefault) {
         rawValue = expressionSource;
       } else {
@@ -104,7 +121,7 @@ export function computeDefaultValue(
   if (Array.isArray(rawValue)) {
     return normalizeFieldValue(field, [...rawValue]);
   }
-  if (typeof rawValue === "string" && rawValue.includes("{") && defaultType !== "specific" && !malformedExpression) {
+  if (typeof rawValue === "string" && rawValue.includes("{") && explicitMode !== "static" && defaultType !== "specific" && !malformedExpression) {
     rawValue = interpolateString(rawValue, (path) => host.resolveToken(path, scope));
   }
   const normalised = normalizeFieldValue(field, rawValue);

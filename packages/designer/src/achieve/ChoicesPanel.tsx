@@ -38,15 +38,12 @@ export function ChoicesPanel({
   if (!CHOICE_TYPES.has(field.type)) {
     return (
       <div className={styles.fieldStack}>
-        <Field label="Lookup integration id" hint="lookup">
-          <Input value={formatValue(props?.lookup)} onChange={(_event, data) => onFieldPatch({ lookup: data.value })} />
-        </Field>
         <MessageBar intent="info">
           <MessageBarBody>
             <MessageBarTitle>No static list of values</MessageBarTitle>
             {field.type === "autoLookup"
-              ? "Automatic lookup fields are populated by a lookup adapter at runtime. This field is not shown to citizens."
-              : "Only radio, checkbox and select fields have editable lists of values. For other field types use Logic & validation for lookup settings."}
+              ? "Automatic lookup fields are populated by a lookup data source at runtime. Configure the data source, inputs, run policy and result mapping on the Logic & validation tab."
+              : "Only radio, checkbox and select fields have editable lists of values. Configure lookup data sources on the Logic & validation tab."}
           </MessageBarBody>
         </MessageBar>
       </div>

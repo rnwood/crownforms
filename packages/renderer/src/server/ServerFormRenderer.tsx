@@ -273,7 +273,9 @@ export function ServerFormRenderer({
   const [errorMessageDismissed, setErrorMessageDismissed] = useState(false);
   const [lookupChoices, setLookupChoices] = useState<Record<string, FormChoice[]>>({});
   const [lookupErrors, setLookupErrors] = useState<Record<string, string>>({});
-  const requestedLookups = useRef(new Set<string>());
+  const [lookupLoading, setLookupLoading] = useState<Record<string, boolean>>({});
+  const [lookupLoaded, setLookupLoaded] = useState<Record<string, boolean>>({});
+  const requestedLookups = useRef(new Map<string, string>());
   const callbacksRef = useRef({ onReady, onResponse, onSubmitted });
   callbacksRef.current = { onReady, onResponse, onSubmitted };
   const submittedNotifiedRef = useRef(false);
@@ -391,30 +393,47 @@ export function ServerFormRenderer({
   const currentResponse = response;
   const view = currentResponse?.view;
 
-  // Load choices for visible lookup-backed fields from the authoritative backend.
+  const requestLookup = useCallback(
+    (sessionId: string, fieldKey: string): void => {
+      setLookupLoading((current) => ({ ...current, [fieldKey]: true }));
+      void client
+        .lookup(sessionId, fieldKey)
+        .then((result) => {
+          setLookupChoices((current) => ({ ...current, [fieldKey]: result.choices }));
+          setLookupErrors((current) => {
+            const next = { ...current };
+            delete next[fieldKey];
+            return next;
+          });
+          setLookupLoaded((current) => ({ ...current, [fieldKey]: true }));
+        })
+        .catch((error: unknown) => {
+          setLookupErrors((current) => ({ ...current, [fieldKey]: error instanceof Error ? error.message : String(error) }));
+        })
+        .finally(() => {
+          setLookupLoading((current) => ({ ...current, [fieldKey]: false }));
+        });
+    },
+    [client],
+  );
+
+  // Load choices for visible lookup-backed fields from the authoritative backend,
+  // respecting each field's run policy (initial, onChange, manual or once).
   useEffect(() => {
     if (!currentResponse || !view) return;
     const allFields = collectAllFields(view.sections.flatMap((section) => (section.visible ? section.fields : [])));
     for (const field of allFields) {
       if (!field.lookup) continue;
-      const key = `${currentResponse.view.sessionId}:${currentResponse.view.revision}:${field.key}`;
-      if (requestedLookups.current.has(key)) continue;
-      requestedLookups.current.add(key);
-      void client
-        .lookup(currentResponse.view.sessionId, field.key)
-        .then((result) => {
-          setLookupChoices((current) => ({ ...current, [field.key]: result.choices }));
-          setLookupErrors((current) => {
-            const next = { ...current };
-            delete next[field.key];
-            return next;
-          });
-        })
-        .catch((error: unknown) => {
-          setLookupErrors((current) => ({ ...current, [field.key]: error instanceof Error ? error.message : String(error) }));
-        });
+      const trigger = field.lookupTrigger ?? "initial";
+      if (trigger === "manual") continue;
+      const key = `${currentResponse.view.sessionId}:${field.key}`;
+      const signature =
+        trigger === "onChange" ? `onChange:${field.lookupDependencyKey ?? currentResponse.view.revision}` : trigger;
+      if (requestedLookups.current.get(key) === signature) continue;
+      requestedLookups.current.set(key, signature);
+      requestLookup(currentResponse.view.sessionId, field.key);
     }
-  }, [client, currentResponse, view]);
+  }, [currentResponse, requestLookup, view]);
 
   const applyChange = useCallback(
     (fieldKey: string, value: unknown, repeater?: RepeaterContext) => {
@@ -677,7 +696,54 @@ export function ServerFormRenderer({
         : field.value;
     const choices = field.lookup ? lookupChoices[field.key] ?? field.options ?? [] : field.options ?? [];
     const lookupError = field.lookup ? lookupErrors[field.key] : undefined;
-    const optionsNode = field.lookup && lookupError ? <p className="govuk-error-message">Could not load choices: {lookupError}</p> : null;
+    const lookupIsLoading = field.lookup ? Boolean(lookupLoading[field.key]) : false;
+    const lookupHasLoaded = field.lookup ? Boolean(lookupLoaded[field.key]) : false;
+    const manualLookup = field.lookup && field.lookupTrigger === "manual";
+    const optionsNode = field.lookup ? (
+      <>
+        {lookupError ? <p className="govuk-error-message">Could not load choices: {lookupError}</p> : null}
+        {manualLookup ? (
+          <div className="govuk-form-group">
+            <button
+              type="button"
+              className="govuk-button govuk-button--secondary govuk-!-margin-bottom-2"
+              id={`${id}-lookup-button`}
+              disabled={actionsBusy || lookupIsLoading}
+              onClick={() => {
+                const current = responseRef.current;
+                if (current) requestLookup(current.view.sessionId, field.key);
+              }}
+            >
+              {lookupIsLoading ? "Loading choices." : lookupError ? "Try loading choices again" : "Load choices"}
+            </button>
+          </div>
+        ) : null}
+        {lookupError && !manualLookup ? (
+          <div className="govuk-form-group">
+            <button
+              type="button"
+              className="govuk-button govuk-button--secondary govuk-!-margin-bottom-2"
+              id={`${id}-lookup-retry`}
+              disabled={actionsBusy || lookupIsLoading}
+              onClick={() => {
+                const current = responseRef.current;
+                if (current) requestLookup(current.view.sessionId, field.key);
+              }}
+            >
+              Try loading choices again
+            </button>
+          </div>
+        ) : null}
+        {lookupIsLoading ? (
+          <p className="govuk-hint" role="status">
+            Loading choices.
+          </p>
+        ) : null}
+        {!lookupError && !lookupIsLoading && choices.length === 0 && lookupHasLoaded ? (
+          <p className="govuk-hint">{field.lookupNoResultsMessage ?? "No matches found."}</p>
+        ) : null}
+      </>
+    ) : null;
     const update = (next: unknown): void => applyChange(field.key, next, repeater);
     const otherKey = otherFieldKey(field.key);
     const otherValue = Object.prototype.hasOwnProperty.call(localValues, otherKey)

@@ -69,10 +69,20 @@ group, repeater, map, button, lookup, unknown
 ```
 
 `group` and `repeater` fields contain nested `children`. A `lookup` descriptor is
-`{ source, displayField?, valueField?, parameters? }`; the host supplies a
-`FormLookupAdapter` that returns choices for it. Validation covers required
+`{ source, displayField?, valueField?, trigger?, inputs?, inputModes?, dependsOn?, resultMapping?, limit?, cacheSeconds?, noResultsMessage?, parameters? }`; the host supplies a
+`FormLookupAdapter` that returns choices for it. `FormChoice` items have `label` and `value`
+plus optional `disabled` and `fields` (the full rich row), so selected-row data can drive
+`resultMapping: { targetFieldOrVariable: "rowField" }` (use `"label"`/`"value"` for the
+choice itself) and `field:modifier` tokens. `inputs` maps input names to values: every
+input is a literal static value by default, and `inputModes[name] === "expression"` marks
+that input as a Crown Expression evaluated against current form values (the host editor
+shows a static control with an **fx** switch per input); `trigger` is `initial`, `onChange`,
+`manual` or `once`, and `cacheSeconds`/`limit` apply to host HTTP/static/SQLite sources.
+Imported Service Designer lookup/autoLookup fields keep their legacy `lookup`/`listSource`
+props and host-only editor settings round-trip under `props.crownLookup`. Validation covers required
 fields, patterns and flags (including regular-expression flags), length, numeric
-and date bounds, selected-choice counts, custom expressions and file
+and date bounds (`min`/`max` static values, or `minExpression`/`maxExpression` Crown
+Expressions), selected-choice counts, custom expressions and file
 count/size/type limits.
 
 Fields with `allowOther: true` (radio, checkboxes, select and single checkbox)
@@ -100,7 +110,8 @@ renderer shows that uploads are unavailable instead of a disabled input.
   aggregates: `sumBy(items, 'field')`, `avgBy`, `minBy`, `maxBy`, `countBy`,
   `joinBy`, `valuesBy`;
 - dynamic choices loaded through a lookup adapter with loading/loaded/error
-  status;
+  status, Crown Expression `inputs`, rich row `fields`, `resultMapping` updates
+  and `field:display` / `field:label` / `field:<rowField>` token resolution;
 - flow traversal: `getInitialFormStageId`, `getNextFormStageId`,
   `getPreviousFormStageId`, `getNextStageId`, `resolveFlowPath`,
   `getFlowProgress`, `getActiveFlowActions`;
@@ -278,9 +289,21 @@ A flow is `{ id?, name?, start, stages[], metadata? }`. Each stage has:
   Expression; omitted means the fallback route), `next` (stage id), optional
   `label`;
 - optional `next` (default next stage id; absent/null ends the flow);
-- optional `actions[]`. An action has `type`, `title`, optional `when` and
-  `config`. Action types include `message`, `redirect`, `email`, `webhook`,
-  `database`, `save`, `integration`, `setValue` and `custom`;
+- optional `actions[]`. An action has `type`, `title`, optional Crown Expression
+  `when`, optional host `connector` ID/alias, optional `phase` (`submit`,
+  `afterSubmit` or `interactive`) and `config`. Action types include `message`,
+  `redirect`, `email`, `webhook`, `database`, `save`, `integration`, `setValue`
+  and `custom`. Connector-backed action `config` properties use static values by
+  default: every value is sent as plain text (numbers stay numeric) unless the
+  matching entry in `action.valueModes` is `"expression"` (`to`, `cc`, `bcc`,
+  `replyTo`, `from`, `subject`, `body`, `html`, `path`, `method`, plus legacy
+  built-in `url`/`message` and individual `payloadFields.<key>` /
+  `queryFields.<key>` keys). Expression-marked values use Crown Expression and
+  are evaluated against submission values/tokens, so text concatenation uses
+  `concat(...)` (`+` is numeric addition). `bodyExpression` remains an
+  expression-only property for compatibility. Action `when` guards, stage/route
+  conditions and task/dry-run rules are always expression-only. Response mapping
+  values remain static JSON paths into the response, not formulas.
 - optional `config`, source extras and canvas `layout` (`{x, y}`).
 
 How routes resolve: routes are checked in order and the first matching `when`
@@ -292,7 +315,13 @@ active path.
 
 Actions are declarative data. The standalone runtime does **not** send email,
 call webhooks or write to databases itself; `onSubmit` receives the active
-actions in `payload.actions` so the host application can perform them.
+actions in `payload.actions` so the host application can perform them. The
+default host executes connector-backed actions: `phase: "submit"` actions run
+synchronously before confirmation and can override reference/message/redirect
+and merge tokens/values from a submit API response; other actions are queued in
+the durable outbox. Unconfigured external actions fail clearly instead of being
+silently delivered; built-in `message`/`redirect`/`save`/`setValue` actions are
+no-ops in the host executor.
 
 `FormRenderer` shows one visible form stage per page, keeps
 check-your-answers and back navigation working across skipped condition/action
@@ -427,6 +456,22 @@ display/label/query-string tokens are mapped to Crown Expression, including
 per-instance subform aliases and `{Subform} isnt ''` → `notEmpty(Subform)`.
 Complete raw source properties are retained under `extensions.achieve` so
 fields, sections, subforms and form settings can be re-exported losslessly.
+Host lookup editor settings (`props.crownLookup`: display/value fields,
+trigger, inputs, inputModes, resultMapping, limit, cacheSeconds, noResultsMessage) are kept
+alongside the Service Designer lookup props and re-exported unchanged. Service
+Designer properties marked in `props.crownExpressionProps` (validation bounds,
+default values, conditional summary `summaryField`, section `validationMessage`)
+are converted as Crown Expressions; unmarked values stay literal static text,
+while legacy trees without the metadata keep the existing heuristic. Reverse
+export writes the metadata back so expression bounds, defaults, summary
+conditions and section error messages stay explicit across a round-trip.
+Conditional summary expressions become `summaryExpression` on the common field
+and section message expressions become `validationMessageExpression`; the
+runtime evaluates both against current values. The authoring UI combines each field switch with
+its condition property: Required uses `mandatory` or `mandatoryCondition`, Read
+only uses `readOnly` or `readonlyCondition`, and Initially hidden uses `hidden`
+or a `displayCondition` (visible when true), with the switch/fx mode recorded in
+`props.crownExpressionProps`.
 
 Service Designer expressions are translated semantically: shared `and`/`or`
 precedence, string-coerced equality including the two-word `is not` operator,
@@ -643,9 +688,16 @@ Provenance and licences are recorded in `corpus/vendor/sources.json`,
   described in [compatibility.md](compatibility.md#power-pages); ordinary
   `pac pages download --modelVersion 2` also accepts the classic shape.
 - **Lookups and choices:** lookup data sources are supplied by the host through a
-  lookup adapter; no external service is called by the runtime.
+  lookup adapter; no external service is called by the runtime. The default host
+  catalogs static (`rows`), read-only SQLite (`SELECT`/`WITH` with `:name`
+  bindings) and SSRF-safe HTTP JSON sources in its `lookup_sources` table, maps
+  legacy Service Designer lookup IDs as aliases, and caches/timeouts HTTP lookups.
 - **Actions:** message/redirect/email/webhook/database/integration actions are
-  declarative payload data; the host performs them.
+  declarative payload data; the host performs them. The default host catalogs
+  SMTP email, HTTP and synchronous submit connectors in its `action_connectors`
+  table (with `env:VAR` secrets and outbound URL validation) and provides
+  dry-run previews, outbox visibility/retries and submit-phase response mapping.
+  The standalone runtime and renderer still only emit the actions to the host.
 - **Reverse export:** Service Designer, Power Pages (classic or modern), GOSS XML
   and Jadu builder-shape packages/ZIPs are implemented for their documented
   subsets. Some source-specific flow steps, platform integrations and

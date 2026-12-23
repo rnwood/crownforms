@@ -27,7 +27,6 @@ import {
   CodeRegular,
   DeleteRegular,
   EditRegular,
-  FlowchartRegular,
   FolderRegular,
   FormRegular,
   HistoryRegular,
@@ -177,15 +176,6 @@ const useStyles = makeStyles({
   },
   flowCell: {
     minWidth: "190px",
-  },
-  flowLink: {
-    display: "inline-block",
-    marginTop: "4px",
-    color: tokens.colorBrandForegroundLink,
-    fontSize: tokens.fontSizeBase300,
-    fontWeight: tokens.fontWeightSemibold,
-    textDecoration: "none",
-    ":hover": { textDecoration: "underline" },
   },
   accessIcons: {
     display: "inline-flex",
@@ -506,7 +496,7 @@ export function AdminBuildPage({
     <div className="cf-admin-page">
       <PageHeader
         title="Services & flows"
-        description="Each service is a form plus the flow of stages, routes and actions that runs it. Containers group services for scoped access. Select a service to open its flow editor; use View flow to inspect its flow or Edit form on a step to change its questions."
+        description="Each service is a form plus the flow of stages, routes and actions that runs it. Containers group services for scoped access. Select a service to open its flow editor, or use Edit form on a step to change its questions."
         actions={
           <Toolbar aria-label="Services and flows actions">
             <ToolbarButton icon={<ArrowClockwiseRegular />} onClick={reload} disabled={loading}>
@@ -526,8 +516,8 @@ export function AdminBuildPage({
       />
 
       <p className={styles.pageHint}>
-        Each service is a form plus its flow. Containers group services for scoped access; use the Flow column to open
-        the flow editor or filter services by flow shape.
+        Each service is a form plus its flow. Containers group services for scoped access; select a service to open its
+        flow editor or filter services by flow shape.
       </p>
 
       {notice ? (
@@ -998,12 +988,6 @@ function FormRow({
             <div className={styles.badges}>
               <FlowBadges flow={form.flow} />
             </div>
-            <Link
-              className={styles.flowLink}
-              href={adminHref(basePath, `/forms/${encodeURIComponent(form.id)}?tab=flow`)}
-            >
-              View flow<span className="cf-visually-hidden"> for {form.title}</span>
-            </Link>
           </>
         )}
       </TableCell>
@@ -1045,12 +1029,6 @@ function FormRow({
           label={form.title}
           actions={[
             { id: "design", label: "Open flow editor", icon: <EditRegular />, onSelect: onOpen },
-            {
-              id: "flow",
-              label: "View flow",
-              icon: <FlowchartRegular />,
-              onSelect: () => navigate(adminHref(basePath, `/forms/${encodeURIComponent(form.id)}?tab=flow`)),
-            },
             { id: "embed", label: "Embed", icon: <CodeRegular />, onSelect: onEmbed },
             { id: "versions", label: "Versions", icon: <HistoryRegular />, onSelect: onVersions },
             {

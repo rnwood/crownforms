@@ -87,7 +87,7 @@ test.describe("CrownForms host admin and design", () => {
     await expect(sampleRow.getByRole("link", { name: "Request a new or replacement bin", exact: true })).toBeVisible();
     await expect(sampleRow).toHaveAttribute("aria-level", "1");
     await expect(sampleRow).toContainText("flow stage");
-    await expect(sampleRow.getByRole("link", { name: "View flow for Request a new or replacement bin" })).toBeVisible();
+    await expect(sampleRow.getByRole("link", { name: /^View flow/ })).toHaveCount(0);
     await expect(sampleRow.getByRole("img", { name: "Signed-in users can complete" })).toBeVisible();
     await expect(sampleRow.getByRole("img", { name: "Anonymous users can complete" })).toHaveCount(0);
     await expect(sampleRow).not.toContainText("AF-Form-");
@@ -128,7 +128,7 @@ test.describe("CrownForms host admin and design", () => {
     const grid = page.getByRole("treegrid", { name: "Containers and services" });
     const row = grid.getByRole("row").filter({ hasText: "Request a new or replacement bin" }).first();
     await expect(row).toContainText("flow stage");
-    await expect(row.getByRole("link", { name: "View flow for Request a new or replacement bin" })).toBeVisible();
+    await expect(row.getByRole("link", { name: /^View flow/ })).toHaveCount(0);
     await row.getByRole("link", { name: "Request a new or replacement bin", exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/designer\?form=/);
     const formId = new URL(page.url()).searchParams.get("form")!;

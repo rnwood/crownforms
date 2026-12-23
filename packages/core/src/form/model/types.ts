@@ -46,6 +46,8 @@ export interface FormChoice {
   label: string;
   value: string;
   disabled?: boolean;
+  /** Additional columns returned by a rich lookup row (also exposed as field:modifier tokens). */
+  fields?: Record<string, unknown>;
 }
 
 /**
@@ -95,6 +97,9 @@ export interface FormValidation {
   maxLengthMessage?: string;
   min?: number | string;
   max?: number | string;
+  /** Crown Expression bounds; take precedence over static min/max numeric values. */
+  minExpression?: string;
+  maxExpression?: string;
   minMessage?: string;
   maxMessage?: string;
   minSelected?: number;
@@ -135,6 +140,8 @@ export interface FormField {
   /** Converted expression for a `calculated` field's value. */
   formula?: string;
   summary?: boolean;
+  /** Converted Crown Expression controlling whether the field is included in the summary when true. */
+  summaryExpression?: string;
   options?: FormChoice[];
   multiple?: boolean;
   allowOther?: boolean;
@@ -170,6 +177,22 @@ export interface FormLookup {
   valueField?: string;
   /** Optional filters/parameters passed through to the adapter. */
   parameters?: Record<string, unknown>;
+  /** When the host/client should request the lookup. */
+  trigger?: "initial" | "onChange" | "manual" | "once";
+  /** Lookup inputs evaluated against the current form values and passed to the source. Strings are static unless their mode is "expression". */
+  inputs?: Record<string, string>;
+  /** Per-input mode. Missing entries are treated as static values. */
+  inputModes?: Record<string, "static" | "expression">;
+  /** Field keys whose values affect the lookup result. */
+  dependsOn?: string[];
+  /** Map selected lookup row fields to form fields or variables: { target: "sourceField" }. */
+  resultMapping?: Record<string, string>;
+  /** Maximum number of choices to return. */
+  limit?: number;
+  /** Optional lookup-specific cache TTL override in seconds. */
+  cacheSeconds?: number;
+  /** Message to show when the source returns no choices. */
+  noResultsMessage?: string;
   [key: string]: unknown;
 }
 
@@ -182,6 +205,8 @@ export interface FormSection {
   /** Converted expression: section is valid while this is true. */
   validation?: string;
   validationMessage?: string;
+  /** Converted Crown Expression returning the section validation message when it fails. */
+  validationMessageExpression?: string;
   fields: FormField[];
   extensions?: Record<string, unknown>;
 }
@@ -226,7 +251,16 @@ export interface FormAction {
   title?: string;
   /** Optional Crown Expression guard for this action. */
   when?: string;
+  /** Optional host action connector ID (email/http/submit). */
+  connector?: string;
+  /** When this action runs relative to submission. Defaults to afterSubmit (or submit for submit connectors). */
+  phase?: "submit" | "afterSubmit" | "interactive";
   config?: Record<string, unknown>;
+  /**
+   * Per-config-field value mode. Config strings are static values unless a key
+   * (for example "subject" or "payloadFields.reference") is marked "expression".
+   */
+  valueModes?: Record<string, "static" | "expression">;
 }
 
 /**

@@ -8,8 +8,8 @@ A GDS-first e-forms platform built on one **common form format**, one **expressi
 - **Converters:** Service Designer JSON trees; GOSS iCM XML exports (including symbolic translation of JavaScript handlers and `updateFieldValue` assignments); Jadu XFP packages from both the real Jadu Library exports and the builder format, including ZIP archives; Power Pages ALM YAML for the classic/standard data model and the modern/enhanced-data-model layouts (simple and multistep forms, metadata, optional entity schema).
 - **Reverse export:** common-format forms can be exported as Service Designer trees or as Power Pages packages in classic or modern layout (ZIP or files).
 - **Default rendering:** GOV.UK Design System / GOV.UK Frontend 6.6.0 — one-thing-per-page flow, GDS error summary, check-your-answers, confirmation panel and canonical components. `FormRenderer` renders converted forms and flows, including lookup-backed choices; the Service Designer renderer keeps GDS and an opt-in **compatibility layout**.
-- **Designer and flow editor:** reusable `@crownforms/designer` workspace with a Fluent UI v9 Service Designer: a full-width live preview beside the selected item's inspector, a filterable floating structure tree, form/section/field editing, move fields and sections, the unified condition dialog with CodeMirror 6 syntax-highlighted Crown Expression editor and visual builder, choices editor, hidden-at-runtime preview markers, click-to-select and selected-item highlighting/scrolling. The default host opens each service on its **Flow** editor first: a React Flow (`@xyflow/react`) node canvas with draggable stages, connection handles, obvious Edit form / Edit step / Add route / Add action node buttons, a step inspector for routes, conditions and flow actions, auto-layout and Back to flow navigation; **Edit form** jumps from a form step into the form editor. Examples can be imported into it.
-- **Default host:** `@crownforms/host` runs production-ready public forms with a SQLite authoritative store, built-in `ServerFormRenderer` UI, configurable login and external identity providers, embeddable iframe/web-component forms, a Fluent UI v9 admin console with fake development login, a combined services-and-flows tree grid with flow columns/filters, example import dialog, flow editor first with the integrated form editor (embed, access, versions), built-in Global Admin / All Authenticated Users / Anonymous Users principals with additive top-level, container and form grants, explicit and implicit IdP team membership, identity provider management, submissions/outbox/sessions/maintenance screens, outbox worker, retention, backups and CLI; the common engine, renderer, designer and server packages remain optional for embedding into other contexts.
+- **Designer and flow editor:** reusable `@crownforms/designer` workspace with a Fluent UI v9 Service Designer: a full-width live preview beside the selected item's inspector, a filterable floating structure tree, form/section/field editing, move fields and sections, the unified condition dialog with CodeMirror 6 syntax-highlighted Crown Expression editor and visual builder, choices editor, host lookup editor (data source picker, run policy, static-or-`fx` input rows, result mapping, cache/no-results and test lookup), hidden-at-runtime preview markers, click-to-select and selected-item highlighting/scrolling. Every suitable property is a static value by default with a universal split formula control: the main **fx** segment enables/edits the existing expression editor (highlighted while active), and the adjacent **X** segment appears only while active to revert that property to static mode; expression-only properties use the same active **fx** segment with no extra badges. The default host opens each service on its **Flow** editor first: a React Flow (`@xyflow/react`) node canvas with draggable stages, connection handles, obvious Edit form / Edit step / Add route / Add action node buttons, a step inspector for routes, conditions and connector-backed flow actions (Email/HTTP/submit connector picker, phase, static-or-`fx` config and dry-run preview), auto-layout and Back to flow navigation; **Edit form** jumps from a form step into the form editor. Examples can be imported into it.
+- **Default host:** `@crownforms/host` runs production-ready public forms with a SQLite authoritative store, built-in `ServerFormRenderer` UI, configurable login and external identity providers, embeddable iframe/web-component forms, a Fluent UI v9 admin console with fake development login, a combined services-and-flows tree grid with flow columns/filters, example import dialog, flow editor first with the integrated form editor (embed, access, versions), host **Data sources** and **Connectors** catalogues (static/SQLite/HTTP lookups with rich rows, caching, SSRF protection, legacy alias mapping and generated mock static sources with editable per-property type suggestions using Faker; SMTP email, HTTP and synchronous submit action connectors with outbox execution, dry-run previews and guardrails), built-in Global Admin / All Authenticated Users / Anonymous Users principals with additive top-level, container and form grants, explicit and implicit IdP team membership, identity provider management, submissions/outbox/sessions/maintenance screens, outbox worker, retention, backups and CLI; the common engine, renderer, designer and server packages remain optional for embedding into other contexts.
 - **Evidence:** a sample library of real public Service Designer forms, GOSS iCM exports, Jadu Library exports and Power Pages ALM forms, verified by core, sample-library, renderer, host, accessibility and Playwright tests.
 
 > This repository is a re-imagining and extension of the original CrownForms proof of concept. Legacy code remains in git history (master through October 2022). **No open-source licence applies to this repository**; see [Licence](#licence).
@@ -42,9 +42,25 @@ The captures below are refreshed from the default host with `pnpm screenshots` (
 | --- | --- |
 | ![Collapsed host admin sidebar](docs/screenshots/31d-host-admin-sidebar-collapsed.png) | ![Import example dialog](docs/screenshots/31b-host-admin-import-example.png) |
 
+| Suggested mock data sources on example import |
+| --- |
+| ![Create mock data sources dialog](docs/screenshots/66-host-admin-import-mock-sources.png) |
+
 | Flow editor opens first | Flow editor step editor |
 | --- | --- |
 | ![Host admin flow editor](docs/screenshots/32a-host-admin-flow-editor.png) | ![Host admin flow step editor](docs/screenshots/32e-host-admin-flow-step-editor.png) |
+
+| Connector-backed flow action | Lookup field editor and test |
+| --- | --- |
+| ![Host admin flow action connector](docs/screenshots/54-host-admin-flow-action-connector.png) | ![Host admin lookup editor](docs/screenshots/55-host-admin-lookup-editor.png) |
+
+| Data sources and alias mapping | Data source test |
+| --- | --- |
+| ![Host admin data sources](docs/screenshots/52-host-admin-data-sources.png) | ![Host admin data source test](docs/screenshots/52b-host-admin-data-source-test.png) |
+
+| Action connectors | Connector dry-run |
+| --- | --- |
+| ![Host admin connectors](docs/screenshots/53-host-admin-connectors.png) | ![Host admin connector dry-run](docs/screenshots/53b-host-admin-connector-dry-run.png) |
 
 | Form editor and live preview | Structure overlay |
 | --- | --- |
@@ -57,6 +73,22 @@ The captures below are refreshed from the default host with `pnpm screenshots` (
 | Condition dialog | Visual expression builder |
 | --- | --- |
 | ![Host admin condition dialog](docs/screenshots/34-host-admin-designer-condition-dialog.png) | ![Host admin visual builder](docs/screenshots/35-host-admin-designer-visual-builder.png) |
+
+### Example forms end-to-end
+
+Imported examples exercised through the full admin and public journeys: generated mock lookup sources, public lookup selection, check your answers and confirmation.
+
+| Imported mock lookup sources | Generated mock values in the public form |
+| --- | --- |
+| ![Mock data sources for imported bin collection example](docs/screenshots/67-example-demo-bin-collection-mock-sources.png) | ![Bin collection public lookup with generated values](docs/screenshots/69-example-bin-collection-public-lookup.png) |
+
+| Check your answers | Confirmation |
+| --- | --- |
+| ![Bin collection check your answers](docs/screenshots/70-example-bin-collection-check-answers.png) | ![Bin collection confirmation](docs/screenshots/71-example-bin-collection-confirmation.png) |
+
+| Jadu Blue Badge public form | Blue Badge check your answers | Blue Badge confirmation |
+| --- | --- | --- |
+| ![Blue Badge public form](docs/screenshots/72-example-blue-badge-public.png) | ![Blue Badge check your answers](docs/screenshots/73-example-blue-badge-check-answers.png) | ![Blue Badge confirmation](docs/screenshots/74-example-blue-badge-confirmation.png) |
 
 ### Expression editor
 
@@ -97,6 +129,26 @@ Refreshed with `pnpm screenshots:expression` against a running host.
 | Outbox monitor | Sessions |
 | --- | --- |
 | ![Host admin outbox](docs/screenshots/40-host-admin-outbox.png) | ![Host admin sessions](docs/screenshots/41-host-admin-sessions.png) |
+
+### Static and `fx` property authoring
+
+Property controls are static values by default. Every formula-capable property uses the same split button: the main **fx** segment enables and edits the existing CodeMirror expression editor (highlighted while active), and the adjacent **X** segment appears only while active to revert that property to static mode. Expression-only properties use the same highlighted **fx** control with no duplicate badge. Required, Read only, Initially hidden and Include in summary each combine their static switch with a condition under the same control. Section validation messages and flow action config values (email fields, HTTP path/method, query/payload values, redirect URL/message) use the same split static/fx control.
+
+| Static text property | Static select property | Combined switch and fx controls |
+| --- | --- | --- |
+| ![Static text property](docs/screenshots/56-property-static-text.png) | ![Static select property](docs/screenshots/57-property-static-select.png) | ![Static switch properties](docs/screenshots/58-property-static-switches.png) |
+
+| Static text with fx button | Switched to fx expression |
+| --- | --- |
+| ![Static property with fx](docs/screenshots/59-property-static-with-fx.png) | ![Property in fx expression mode](docs/screenshots/60-property-fx-expression.png) |
+
+| Static and fx number/date bounds | Expression-only validation condition |
+| --- | --- |
+| ![Static and fx bounds](docs/screenshots/61-property-number-bound-static-and-fx.png) | ![Condition editor formula mode](docs/screenshots/63-property-condition-editor-fx.png) |
+
+| Lookup input static and fx rows | Flow action static and fx fields |
+| --- | --- |
+| ![Lookup inputs static and fx](docs/screenshots/64-property-lookup-inputs-static-and-fx.png) | ![Flow action static and fx](docs/screenshots/65-property-action-static-and-fx.png) |
 
 | Maintenance, backup and retention | |
 | --- | --- |
@@ -156,7 +208,8 @@ The default host consolidates building and browsing services into one **Services
 
 - **Single containers and services tree grid:** containers and services (forms) appear together in one tabular tree view with clear indentation for container rows and their services. Container rows expand and collapse; unassigned services sit at the top level. Each service row has a **Flow** column showing flow stage/route/action counts and **Multi-stage** / **Branching** badges, and the flow filter narrows the grid to all, multi-stage, branching, single-stage or no-flow services. Clicking a service row or its name opens its **flow editor first**; clicking a container row expands or collapses it. The Access column uses icons to show that signed-in users (All Authenticated Users) can complete the service and, when granted, that anonymous users (Anonymous Users) can also complete it. Each row has a **…** actions menu with the complete action list (the same pattern is used by every grid in the admin console).
 - **Service actions:** the grid row **…** menu provides **Open flow editor**, **Embed**, **Versions**, **Service details & access**, **Move to container** and **Open public form**. Services can also be dragged onto a container row to move them. Opening a service shows tabs with icons for **Flow** (first/default), **Form editor**, **Form details** (ID, name, description, version label, status and flow stage count), **Versions** (with flow counts), **Access & settings** and **Embed**; tab labels are compact and wrap when needed, and the header actions (Preview, Import JSON, Export tree, Reset, Publish new version) sit in one compact toolbar.
-- **Flow editor first (React Flow):** each flow stage is a draggable React Flow (`@xyflow/react`) node with its type, title, ID, section, condition, action badges and routes, plus obvious node actions: **Edit form** on form steps, **Edit step**, **Add route** and **Add action**. Handles and edges connect stages and conditional routes; the canvas has zoom/fit controls, a minimap and **Auto layout**. Selecting a node or connector opens the inspector for titles, Crown Expression conditions/guards, next/fallback stages, ordered routes and flow actions (including JSON configuration, and **Set as start** / **Delete step** on non-form steps). **Add condition/redirect/action stage** adds stages after the selected step. **Edit form** opens the **Form editor** tab at that step's section, and **Back to flow** returns with the step still selected. Publishing reconciles and saves the edited flow and form together.
+- **Flow editor first (React Flow):** each flow stage is a draggable React Flow (`@xyflow/react`) node with its type, title, ID, section, condition, action badges and routes, plus obvious node actions: **Edit form** on form steps, **Edit step**, **Add route** and **Add action**. Handles and edges connect stages and conditional routes; the canvas has zoom/fit controls, a minimap and **Auto layout**. Selecting a node or connector opens the inspector for titles, Crown Expression conditions/guards, next/fallback stages, ordered routes and flow actions (including JSON configuration, and **Set as start** / **Delete step** on non-form steps). **Add condition/redirect/action stage** adds stages after the selected step. Flow actions select a host connector (email, HTTP or synchronous submit) and phase, edit configuration with static values by default using the split **fx**/X formula control per formula-capable field, show missing/disabled connector warnings and offer a **Dry-run action** preview. **Edit form** opens the **Form editor** tab at that step's section, and **Back to flow** returns with the step still selected. Publishing reconciles and saves the edited flow and form together.
+- **Data sources and connectors:** **Data sources** (`/admin/data-sources`) manages static, read-only SQLite and HTTP JSON lookup catalogues with aliases, usage, unmapped imported-ID mapping and test panels. **Connectors** (`/admin/connectors`) manages SMTP email, HTTP and submit API connectors with usage, unmapped flow-action warnings and dry-run previews. Form fields choose and test lookup sources in the **Logic & validation** tab using static input values by default with the split **fx**/X formula control per input for the shared Crown Expression editor; public forms show rich-row results, trigger-aware loading and result-mapping updates.
 - **Container actions:** create, edit and delete containers, and manage container-scoped grants in the container permissions dialog. A container's **…** menu lists its complete actions.
 - **Examples import dialog:** **Import example** opens a dialog with the filterable sample library (Service Designer samples and converted GOSS/Jadu/Power Pages samples) and a **Public URL** tab for fetching a live Service Designer page. Selecting a sample or fetching a URL imports it into the flow editor as an unpublished new form; examples are not browsing/live routes and do not become live forms until published.
 - **Versions:** switching to an older version or making it current happens from the **Versions** tab in the editor and from each service row's actions menu. Published versions are immutable and sessions stay pinned to their original version.
@@ -185,7 +238,7 @@ pnpm host -- --database ./crownforms.sqlite --forms ./forms --port 3000
 - **Login and identity providers:** configure the fake development provider plus OpenID Connect, Google, Microsoft consumer, Microsoft Entra ID or Apple providers (multiple providers of any type are supported). Providers do not assign default roles. Provider settings live in the admin **Identity providers** screen, in `createCrownFormsHost({ auth: { providers } })`, or through `--auth-config <file>`. Public sign-in is at `/login` and `/auth/...`; admin sign-in is at `/admin/login`.
 - **Built-in principals and scoped grants:** permissions are additive and come from **Global Admin** (built-in team whose members implicitly have every permission at every scope), **All Authenticated Users** (built-in team containing every signed-in user, with no privileges by default) and **Anonymous Users** (built-in team for visitors who are not signed in), plus explicit grants to users and teams at **top level** (`global`), **container** scope or **form** scope. There are no editable roles. Permissions cover `admin.access`, `access.manage`, `forms.read/write/publish/complete`, `submissions.read/manage` and `operations.read/manage`.
 - **Teams and implicit IdP membership:** custom teams have explicit members and can optionally include users implicitly from selected identity providers, optionally requiring a matching role claim returned by the provider. Global Admin membership can be toggled per user or managed on the built-in team; configured Global Admin email addresses (`auth.globalAdminEmails` / `--auth-config` / `CROWN_FORMS_GLOBAL_ADMIN_EMAILS`) are added automatically on sign-in.
-- **Admin console:** `/admin` is a Fluent UI v9 admin experience using native components throughout — `NavDrawer`/`NavItem` grouped sidebar with a collapsible 56px icon rail, `Toolbar`, `Table`/tree grid, `Card`, `Dialog`, `Field`/`Input`/`Select`/`Checkbox`, `TabList`, `MessageBar` and `Menu` — with the v1 CrownForms crown logo. The desktop console uses one compact header (top bar only on mobile) with the signed-in user shown once; selecting a navigation item collapses an expanded sidebar. It includes Overview, **Services & flows** (combined tree grid with flow column/filter, examples import dialog, flow editor first and form editor), Submissions, Outbox, Sessions, **Permissions & access** (top-level grants and built-in principals), People & teams (users and teams with implicit IdP rules), Identity providers and Maintenance. Grid rows click through to their default action and expose the complete action list behind a **…** menu. Admins can publish immutable versions, inspect submissions and raw payloads, retry failed outbox events, prune sessions, create SQLite backups and view system information.
+- **Admin console:** `/admin` is a Fluent UI v9 admin experience using native components throughout — `NavDrawer`/`NavItem` grouped sidebar with a collapsible 56px icon rail, `Toolbar`, `Table`/tree grid, `Card`, `Dialog`, `Field`/`Input`/`Select`/`Checkbox`, `TabList`, `MessageBar` and `Menu` — with the v1 CrownForms crown logo. The desktop console uses one compact header (top bar only on mobile) with the signed-in user shown once; selecting a navigation item collapses an expanded sidebar. It includes Overview, **Services & flows** (combined tree grid with flow column/filter, examples import dialog, flow editor first and form editor), **Data sources**, **Connectors**, Submissions, Outbox, Sessions, **Permissions & access** (top-level grants and built-in principals), People & teams (users and teams with implicit IdP rules), Identity providers and Maintenance. Grid rows click through to their default action and expose the complete action list behind a **…** menu. Admins can publish immutable versions, inspect submissions and raw payloads, retry failed outbox events, prune sessions, create SQLite backups and view system information.
 - **Development hot reload:** `pnpm dev` builds the lower-level packages, watches the host server/client and designer sources, restarts the host on server changes and live-reloads open browser pages on client changes (via `/__dev/token`).
 - **Security note:** the fake login (admin Global Admin toggle and public fake provider) is a development placeholder. Configure real external identity providers, Global Admin email addresses and scoped grants before production, or disable the admin UI/API with `admin: false`. See [`docs/host.md`](docs/host.md) for configuration, provider setup, deployment and security notes.
 
@@ -198,7 +251,7 @@ packages/core       @crownforms/core      - Service Designer runtime, common for
 packages/server     @crownforms/server    - authoritative backend service, HTTP handler, sessions, server lookups/actions/submissions, store contract and outbox types
 packages/renderer   @crownforms/renderer  - GOV.UK components, page chrome, Service Designer renderer, FormRenderer and ServerFormRenderer
 packages/designer   @crownforms/designer  - reusable expression editor, Fluent UI Service Designer workspace, panels, preview and draft helpers
-packages/host       @crownforms/host      - default host: SQLite store, built-in public UI, built-in principals/teams/containers/providers, services & flows tree grid, flow editor first and form editor, examples import dialog, admin console, embedding, outbox worker, retention, backups, CLI and hot-reload dev script
+packages/host       @crownforms/host      - default host: SQLite store, built-in public UI, built-in principals/teams/containers/providers, services & flows tree grid, flow editor first and form editor, lookup/connector catalogues and runtime, examples import dialog, admin console, embedding, outbox worker, retention, backups, CLI and hot-reload dev script
 corpus/             public Service Designer definitions, platform examples (GOSS/Jadu/Power Pages), converted examples + manifests
 scripts/            refresh sample sources, convert the sample library, generate compatibility matrix
 docs/               architecture, format/adapters, designer guide, generated compatibility notes, screenshots

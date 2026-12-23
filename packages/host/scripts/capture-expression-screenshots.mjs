@@ -91,6 +91,8 @@ try {
     .first()
     .getByRole("button")
     .click();
+  await importDialog.getByRole("heading", { name: "Create mock data sources" }).waitFor();
+  await importDialog.getByRole("button", { name: "Skip for now" }).click();
   await page.locator(".cf-admin-page > header").getByRole("heading", { level: 1, name: "Housing disrepair enquiry" }).waitFor();
 
   // Services open on the flow editor first; switch to the form editor to edit conditions.
@@ -105,10 +107,10 @@ try {
   await page.getByRole("dialog", { name: "Form structure panel" }).waitFor({ state: "detached" });
 
   await page.getByRole("tab", { name: /Logic & validation/ }).click();
-  await page.getByRole("button", { name: "Edit Display condition" }).click();
+  await page.getByRole("button", { name: "Edit Custom validation condition" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("heading", { name: /Edit display condition/i }).waitFor();
-  const formula = dialog.getByRole("textbox", { name: "Display condition formula", exact: true });
+  await dialog.getByRole("heading", { name: /Edit custom validation condition/i }).waitFor();
+  const formula = dialog.getByRole("textbox", { name: "Custom validation condition formula", exact: true });
   const completions = dialog.getByRole("listbox", { name: "Completions" });
 
   // 1. Field path completion inside braces.

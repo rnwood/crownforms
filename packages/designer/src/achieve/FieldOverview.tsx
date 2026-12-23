@@ -2,12 +2,6 @@ import { useEffect, useState } from "react";
 import {
   Button,
   Caption1,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
   Field,
   Input,
   MessageBar,
@@ -16,32 +10,24 @@ import {
   Switch,
   Textarea,
 } from "@fluentui/react-components";
-import {
-  AddRegular,
-  ArrowDownRegular,
-  ArrowUpRegular,
-  CopyRegular,
-  DeleteRegular,
-  EditRegular,
-} from "@fluentui/react-icons";
+import { AddRegular, ArrowDownRegular, ArrowUpRegular, CopyRegular, DeleteRegular } from "@fluentui/react-icons";
 import type { AchieveForm } from "@crownforms/core";
-import {
-  CHOICE_TYPES,
-  CONTENT_TYPES,
-  DEFAULT_VALUE_TYPE_OPTIONS,
-  FIELD_TYPE_OPTIONS,
-  TEXT_LIKE_TYPES,
-  type DefaultValueTypeOption,
-} from "./constants";
+import { CHOICE_TYPES, CONTENT_TYPES, FIELD_TYPE_OPTIONS, TEXT_LIKE_TYPES } from "./constants";
 import { fieldTypeLabel, type DesignerNode } from "./designer-model";
 import { FluentSelect } from "../FluentSelect";
-import { ExpressionEditor } from "../expression-editor/ExpressionEditor";
+import {
+  SwitchOrExpressionField,
+  type SwitchExpressionSemantics,
+} from "../expression-editor/SwitchOrExpressionField";
+import { ValueOrExpressionField, type PropertyValueMode } from "../expression-editor/ValueOrExpressionField";
+import type { FormulaToken } from "../expression-editor/types";
 import {
   asBoolean,
   defaultTypeOption,
-  defaultTypeSwitchPatch,
-  defaultValuePatchForType,
+  expressionModePatch,
   formatValue,
+  isExpressionLikeValue,
+  isExpressionProp,
   supportsDefaultValue,
 } from "./helpers";
 import { AdvancedPropertiesEditor } from "./AdvancedPropertiesEditor";
@@ -73,7 +59,7 @@ export function FieldOverview({
   node: DesignerNode;
   subforms: Record<string, AchieveForm>;
   styles: DesignerStyles;
-  formulaTokens?: Parameters<typeof ExpressionEditor>[0]["tokens"];
+  formulaTokens?: FormulaToken[];
   evaluateToken?: (path: string) => unknown;
   onFieldPatch: (patch: Record<string, unknown>) => void;
   onFieldRename?: (newName: string) => void;
@@ -93,8 +79,6 @@ export function FieldOverview({
   const type = node.type ?? "text";
   const currentDataName = formatValue(props.dataName);
   const [dataNameDraft, setDataNameDraft] = useState(currentDataName);
-  const [expressionOpen, setExpressionOpen] = useState(false);
-  const [expressionDraft, setExpressionDraft] = useState("");
 
   useEffect(() => {
     setDataNameDraft(currentDataName);
@@ -113,19 +97,81 @@ export function FieldOverview({
   const formId = String(props.formId ?? "").trim();
   const linkedSubform = formId ? subforms[formId] : undefined;
   const defaultType = defaultTypeOption(props);
-  const activeDefaultValue =
+  const legacyDefaultValue =
     defaultType === "text"
-      ? formatValue(props.defaultValueText)
-      : formatValue(props.defaultValue);
+      ? formatValue(props.defaultValueText) || formatValue(props.defaultValue)
+      : formatValue(props.defaultValue) || formatValue(props.defaultValueText);
+  const rawDefaultType = typeof props.defaultType === "string" ? props.defaultType.trim().toLowerCase() : "";
+  const defaultMode: PropertyValueMode = Array.isArray(props.crownExpressionProps)
+    ? isExpressionProp(props, "defaultValue")
+      ? "expression"
+      : "static"
+    : rawDefaultType === "expression" ||
+        rawDefaultType === "today" ||
+        (rawDefaultType !== "specific" && isExpressionLikeValue(legacyDefaultValue))
+      ? "expression"
+      : "static";
+  const activeDefaultValue =
+    defaultMode === "expression" && defaultType === "today" && legacyDefaultValue === ""
+      ? "today()"
+      : legacyDefaultValue;
+  const combinedSwitches: Array<{
+    key: string;
+    conditionKey: string;
+    label: string;
+    semantics: SwitchExpressionSemantics;
+    hint: string;
+  }> = [
+    {
+      key: "mandatory",
+      conditionKey: "mandatoryCondition",
+      label: "Required (mandatory)",
+      semantics: "boolean",
+      hint: "Static switch makes the field always required. Use fx for a condition: the field is required when the expression is true.",
+    },
+    {
+      key: "readOnly",
+      conditionKey: "readonlyCondition",
+      label: "Read only",
+      semantics: "boolean",
+      hint: "Static switch makes the field always read-only. Use fx for a condition: the field is read-only when the expression is true.",
+    },
+    {
+      key: "hidden",
+      conditionKey: "displayCondition",
+      label: "Initially hidden",
+      semantics: "visibleWhen",
+      hint: "Static switch hides the field. Use fx for a display condition: the field is shown when the expression is true.",
+    },
+  ];
 
-  const openExpressionEditor = (): void => {
-    setExpressionDraft(formatValue(props.defaultValue) || formatValue(props.defaultValueText));
-    setExpressionOpen(true);
+  const writeSwitchMode = (
+    spec: (typeof combinedSwitches)[number],
+    mode: PropertyValueMode,
+    next: { checked: boolean; expression: string },
+  ): void => {
+    onFieldPatch(
+      mode === "expression"
+        ? {
+            [spec.key]: false,
+            [spec.conditionKey]: next.expression,
+            ...expressionModePatch(props, spec.key, true),
+          }
+        : {
+            [spec.key]: next.checked,
+            [spec.conditionKey]: "",
+            ...expressionModePatch(props, spec.key, false),
+          },
+    );
   };
 
-  const applyExpression = (): void => {
-    onFieldPatch(defaultValuePatchForType("expression", expressionDraft));
-    setExpressionOpen(false);
+  const writeDefaultValue = (mode: PropertyValueMode, value: string): void => {
+    const crownExpressionProps = expressionModePatch(props, "defaultValue", mode === "expression").crownExpressionProps;
+    onFieldPatch(
+      mode === "expression"
+        ? { defaultType: "expression", defaultValue: value, crownExpressionProps }
+        : { defaultType: "specific", defaultValue: value, defaultValueText: "", crownExpressionProps },
+    );
   };
 
   return (
@@ -205,26 +251,87 @@ export function FieldOverview({
       )}
 
       {node.kind !== "subform" ? (
-        <div className={styles.switchRow}>
-          <Switch
-            label="Required (mandatory)"
-            checked={asBoolean(props.mandatory)}
-            onChange={(_event, data) => onFieldPatch({ mandatory: data.checked })}
-          />
-          <Switch
-            label="Read only"
-            checked={asBoolean(props.readOnly)}
-            onChange={(_event, data) => onFieldPatch({ readOnly: data.checked })}
-          />
-          <Switch
-            label="Initially hidden"
-            checked={asBoolean(props.hidden)}
-            onChange={(_event, data) => onFieldPatch({ hidden: data.checked })}
-          />
-          <Switch
+        <div className={styles.switchStack}>
+          {combinedSwitches.map((spec) => {
+            const checked = asBoolean(props[spec.key]);
+            const conditionValue = formatValue(props[spec.conditionKey]);
+            const mode: PropertyValueMode =
+              isExpressionProp(props, spec.key) || (!checked && conditionValue.trim() !== "")
+                ? "expression"
+                : "static";
+            return (
+              <SwitchOrExpressionField
+                key={spec.key}
+                label={spec.label}
+                checked={checked}
+                mode={mode}
+                value={conditionValue}
+                tokens={formulaTokens ?? []}
+                evaluateToken={evaluateToken}
+                dialect="achieve"
+                semantics={spec.semantics}
+                hint={spec.hint}
+                compact
+                onCheckedChange={(nextChecked) =>
+                  writeSwitchMode(spec, "static", { checked: nextChecked, expression: "" })
+                }
+                onExpressionChange={(expression) =>
+                  writeSwitchMode(spec, "expression", { checked: false, expression })
+                }
+                onModeChange={(nextMode, next) => writeSwitchMode(spec, nextMode, next)}
+              />
+            );
+          })}
+          <SwitchOrExpressionField
             label="Include in summary"
             checked={asBoolean(props.summaryField)}
-            onChange={(_event, data) => onFieldPatch({ summaryField: data.checked })}
+            mode={
+              isExpressionProp(props, "summaryField") ||
+              (typeof props.summaryField === "string" &&
+                props.summaryField.trim() !== "" &&
+                !/^(true|false)$/i.test(props.summaryField.trim()))
+                ? "expression"
+                : "static"
+            }
+            value={
+              isExpressionProp(props, "summaryField") ||
+              (typeof props.summaryField === "string" &&
+                props.summaryField.trim() !== "" &&
+                !/^(true|false)$/i.test(props.summaryField.trim()))
+                ? formatValue(props.summaryField)
+                : ""
+            }
+            tokens={formulaTokens ?? []}
+            evaluateToken={evaluateToken}
+            dialect="achieve"
+            semantics="boolean"
+            hint="Static switch includes this field in check-your-answers. Use fx for a condition: included when the expression is true."
+            compact
+            onCheckedChange={(nextChecked) =>
+              onFieldPatch({
+                summaryField: nextChecked,
+                ...expressionModePatch(props, "summaryField", false),
+              })
+            }
+            onExpressionChange={(expression) =>
+              onFieldPatch({
+                summaryField: expression,
+                ...expressionModePatch(props, "summaryField", true),
+              })
+            }
+            onModeChange={(nextMode, next) =>
+              onFieldPatch(
+                nextMode === "expression"
+                  ? {
+                      summaryField: next.expression,
+                      ...expressionModePatch(props, "summaryField", true),
+                    }
+                  : {
+                      summaryField: next.checked,
+                      ...expressionModePatch(props, "summaryField", false),
+                    },
+              )
+            }
           />
         </div>
       ) : null}
@@ -339,58 +446,19 @@ export function FieldOverview({
 
       {supportsDefaultValue(type) && node.kind !== "subform" ? (
         <section className={styles.advancedSection} aria-label="Default value">
-          <Field label="Default value type" hint="defaultType">
-            <FluentSelect
-              ariaLabel="Default value type"
-              value={defaultType}
-              options={DEFAULT_VALUE_TYPE_OPTIONS.map((option) => ({
-                value: option.value,
-                text: option.text,
-                description: option.description,
-              }))}
-              onChange={(nextType) =>
-                onFieldPatch(defaultTypeSwitchPatch(props, nextType as DefaultValueTypeOption))
-              }
-            />
-          </Field>
-          {defaultType === "specific" ? (
-            <Field label="Default value" hint="defaultValue">
-              <Input
-                value={formatValue(props.defaultValue)}
-                onChange={(_event, data) => onFieldPatch({ defaultValue: data.value })}
-              />
-            </Field>
-          ) : null}
-          {defaultType === "text" ? (
-            <Field label="Default value text" hint="defaultValueText">
-              <Input
-                value={formatValue(props.defaultValueText)}
-                onChange={(_event, data) => onFieldPatch({ defaultValueText: data.value })}
-              />
-            </Field>
-          ) : null}
-          {defaultType === "today" ? (
-            <Caption1>Defaults to today&apos;s date at runtime (today()).</Caption1>
-          ) : null}
-          {defaultType === "expression" ? (
-            <>
-              <Field label="Default value expression" hint="Service Designer expression, for example {otherField} or today()">
-                <div className={styles.switchRow}>
-                  <Input
-                    style={{ flexGrow: 1, minWidth: 160 }}
-                    value={activeDefaultValue}
-                    onChange={(_event, data) => onFieldPatch({ defaultValue: data.value })}
-                  />
-                  <Button size="small" appearance="outline" icon={<EditRegular />} onClick={openExpressionEditor}>
-                    Edit default expression
-                  </Button>
-                </div>
-              </Field>
-              <Caption1>
-                Open the expression editor for validation, field-token completion and help.
-              </Caption1>
-            </>
-          ) : null}
+          <ValueOrExpressionField
+            label="Default value"
+            value={activeDefaultValue}
+            mode={defaultMode}
+            onChange={(value) => writeDefaultValue(defaultMode, value)}
+            onModeChange={writeDefaultValue}
+            tokens={formulaTokens ?? []}
+            evaluateToken={evaluateToken}
+            dialect="achieve"
+            compact
+            hint="Static value used when the field first appears. Use fx for an expression, for example {otherField} or today()."
+            helpText="Static value used when the field first appears. Use fx for an expression, for example {otherField} or today()."
+          />
         </section>
       ) : null}
 
@@ -524,36 +592,6 @@ export function FieldOverview({
         </Button>
       </div>
 
-      <Dialog open={expressionOpen} onOpenChange={(_event, data) => setExpressionOpen(data.open)}>
-        <DialogSurface className={styles.conditionDialogSurface}>
-          <DialogBody>
-            <DialogTitle>Edit default value expression</DialogTitle>
-            <DialogContent className={styles.conditionDialogContent}>
-              <Caption1 className={styles.conditionDialogHelp}>
-                Enter an Service Designer expression. Field references use curly braces, for example {"{otherField}"} or{" "}
-                {"{subform/field}"}.
-              </Caption1>
-              <ExpressionEditor
-                label="Default value expression"
-                value={expressionDraft}
-                onChange={setExpressionDraft}
-                tokens={formulaTokens ?? []}
-                evaluateToken={evaluateToken}
-                dialect="achieve"
-                showVisualBuilder={false}
-              />
-            </DialogContent>
-            <DialogActions>
-              <Button appearance="secondary" onClick={() => setExpressionOpen(false)}>
-                Cancel
-              </Button>
-              <Button appearance="primary" onClick={applyExpression}>
-                Apply expression
-              </Button>
-            </DialogActions>
-          </DialogBody>
-        </DialogSurface>
-      </Dialog>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
 import { Badge, Button } from "@fluentui/react-components";
 import { AddRegular, FlowchartRegular } from "@fluentui/react-icons";
 import type { FormFlow, FormSection, FormStage } from "@crownforms/core";
+import type { AdminActionConnector } from "../../admin-types";
 import {
   addFlowAction,
   addFlowRoute,
@@ -37,6 +38,9 @@ export interface FlowEditorProps {
   /** Converted form sections, used for expression tokens and form-step context. */
   sections: FormSection[];
   selectedStageId: string | null;
+  /** Host action connectors available to flow actions. */
+  connectors?: AdminActionConnector[];
+  basePath: string;
   onSelectStage: (stageId: string | null) => void;
   onChange: (flow: FormFlow) => void;
   onEditForm: (sectionId: string, stageId: string) => void;
@@ -46,6 +50,8 @@ export function FlowEditor({
   flow,
   sections,
   selectedStageId,
+  connectors = [],
+  basePath,
   onSelectStage,
   onChange,
   onEditForm,
@@ -280,6 +286,8 @@ export function FlowEditor({
               flow={flow}
               stage={selectedStage}
               tokens={tokens}
+              connectors={connectors}
+              basePath={basePath}
               onChange={onChange}
               onSelectStage={onSelectStage}
               onEditForm={onEditForm}

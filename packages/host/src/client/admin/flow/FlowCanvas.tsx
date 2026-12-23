@@ -53,7 +53,7 @@ export function FlowCanvas({
         onNodeDragStop={(_event, node) => onNodeDragStop(node)}
         fitView
         fitViewOptions={{ padding: 0.18 }}
-        minZoom={0.2}
+        minZoom={0.65}
         maxZoom={1.5}
         deleteKeyCode={null}
         defaultEdgeOptions={{

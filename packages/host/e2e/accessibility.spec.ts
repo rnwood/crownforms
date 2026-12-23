@@ -238,6 +238,8 @@ test.describe("public accessibility defaults", () => {
     const importDialog = page.getByRole("dialog");
     await importDialog.getByLabel("Filter examples").fill("Housing disrepair enquiry");
     await importDialog.getByRole("listitem").filter({ hasText: "Housing disrepair enquiry" }).first().getByRole("button").click();
+    await expect(importDialog.getByRole("heading", { name: "Create mock data sources" })).toBeVisible();
+    await importDialog.getByRole("button", { name: "Skip for now" }).click();
     await expect(page).toHaveURL(/\/admin\/designer\?import=1$/);
     await expect(page.locator(".cf-admin-page > header").getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByRole("tab", { name: "Flow", exact: true })).toHaveAttribute("aria-selected", "true");
@@ -250,10 +252,12 @@ test.describe("public accessibility defaults", () => {
     await page.getByLabel("Filter structure").fill("What date?");
     await structure.getByText("What date?", { exact: true }).click();
     await page.getByRole("tab", { name: /Logic & validation/ }).click();
-    await page.getByRole("button", { name: "Edit Display condition" }).click();
+    await page.getByRole("button", { name: "Edit Custom validation condition" }).click();
     const conditionDialog = page.getByRole("dialog");
-    await expect(conditionDialog.getByRole("heading", { name: "Edit display condition" })).toBeVisible();
-    await expect(conditionDialog.getByRole("textbox", { name: "Display condition formula", exact: true })).toBeVisible();
+    await expect(conditionDialog.getByRole("heading", { name: "Edit custom validation condition" })).toBeVisible();
+    await expect(
+      conditionDialog.getByRole("textbox", { name: "Custom validation condition formula", exact: true }),
+    ).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
     await conditionDialog.getByRole("button", { name: "Cancel" }).click();
     await expect(conditionDialog).toHaveCount(0);

@@ -12,6 +12,10 @@ export interface ExpressionEditorProps {
   onChange: (value: string) => void;
   tokens: FormulaToken[];
   helpText?: string;
+  /** Placeholder shown when the expression is empty. */
+  placeholder?: string;
+  /** Hide the built-in label row when a host wrapper provides its own label and fx toggle. */
+  hideLabel?: boolean;
   /** Which expression language the editor reads and writes. Defaults to Service Designer syntax. */
   dialect?: ExpressionDialect;
   /** Resolve tokens against live form state and show the current result. */

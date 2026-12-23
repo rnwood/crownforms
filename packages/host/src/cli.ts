@@ -105,11 +105,6 @@ async function main(): Promise<void> {
         }
       : {}),
     ...(values["no-outbox"] ? { outbox: false as const } : {}),
-    onAction: async (action, context) => {
-      console.log(
-        `[crownforms] action ${action.type}${action.id ? ` (${action.id})` : ""} for session ${context.session.id}`,
-      );
-    },
     service: {
       onSubmit: async (context) => {
         console.log(`[crownforms] submission for session ${context.session.id} from ${context.principal.id}`);

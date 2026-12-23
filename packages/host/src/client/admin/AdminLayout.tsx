@@ -66,6 +66,18 @@ const NAV_GROUPS: NavGroupDef[] = [
           route.startsWith("/containers") ||
           route.startsWith("/examples"),
       },
+      {
+        path: "/data-sources",
+        label: "Data sources",
+        icon: "datasources",
+        isActive: (route) => route.startsWith("/data-sources") || route.startsWith("/lookups"),
+      },
+      {
+        path: "/connectors",
+        label: "Connectors",
+        icon: "connectors",
+        isActive: (route) => route.startsWith("/connectors"),
+      },
     ],
   },
   {

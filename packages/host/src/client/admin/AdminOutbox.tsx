@@ -4,6 +4,7 @@ import {
   AccordionHeader,
   AccordionItem,
   AccordionPanel,
+  Badge,
   Button,
   Text,
   Toolbar,
@@ -13,7 +14,11 @@ import {
   tokens,
 } from "@fluentui/react-components";
 import { ArrowClockwiseRegular, ArrowSyncRegular, PlayRegular } from "@fluentui/react-icons";
-import type { AdminOutboxEventItem, AdminOutboxResponse } from "../../admin-types";
+import type {
+  AdminActionConnectorListResponse,
+  AdminOutboxEventItem,
+  AdminOutboxResponse,
+} from "../../admin-types";
 import { adminApi, getErrorMessage } from "../api";
 import { useLoader } from "../hooks";
 import { EmptyState, ErrorPanel, JsonBlock, LoadingPanel, Notice, PageHeader, Panel, StatusBadge } from "../components";
@@ -49,6 +54,17 @@ export function AdminOutbox({ basePath }: { basePath: string }) {
     () => adminApi<AdminOutboxResponse>(basePath, `/outbox${status ? `?status=${encodeURIComponent(status)}` : ""}`),
     [basePath, status],
   );
+  const { data: connectorCatalog } = useLoader<AdminActionConnectorListResponse>(
+    () => adminApi<AdminActionConnectorListResponse>(basePath, "/connectors").catch(() => ({ connectors: [], unmappedConnectors: [] })),
+    [basePath],
+  );
+  const connectorName = (reference: string | undefined): string | undefined => {
+    if (!reference) return undefined;
+    const match = connectorCatalog?.connectors.find(
+      (connector) => connector.id === reference || connector.aliases.includes(reference),
+    );
+    return match ? `${match.name} (${match.type})` : reference;
+  };
 
   const selectStatus = (next: string): void => {
     setStatus(next);
@@ -134,7 +150,22 @@ export function AdminOutbox({ basePath }: { basePath: string }) {
                 {event.action.title || event.action.type || event.action.id || event.type}
               </div>
               <div className={styles.subtle}>
-                {[event.action.type, event.action.id].filter(Boolean).join(" · ") || event.type}
+                {[event.action.type, event.action.id].filter(Boolean).join(" / ") || event.type}
+              </div>
+              <div className={styles.subtle}>
+                {event.action.connector
+                  ? `Connector: ${connectorName(event.action.connector)}`
+                  : "No connector"}
+                {event.action.phase ? ` - Phase: ${event.action.phase}` : ""}
+              </div>
+              <div>
+                <Badge appearance="outline" size="small">
+                  {event.action.phase === "submit"
+                    ? "Submit (synchronous)"
+                    : event.action.phase === "interactive"
+                      ? "Interactive"
+                      : "After submit"}
+                </Badge>
               </div>
             </>
           ) : (

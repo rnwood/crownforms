@@ -451,7 +451,7 @@ export function patchFlowAction(
   flow: FormFlow,
   stageId: string,
   actionIndex: number,
-  patch: Partial<Pick<FormAction, "type" | "title" | "when" | "config">>,
+  patch: Partial<Pick<FormAction, "type" | "title" | "when" | "connector" | "phase" | "config" | "valueModes">>,
 ): FormFlow {
   const next = structuredClone(flow);
   const stage = next.stages.find((candidate) => candidate.id === stageId);

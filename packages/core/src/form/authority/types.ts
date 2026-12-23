@@ -42,6 +42,10 @@ export interface AuthoritativeFieldView {
   errors: string[];
   /** True when the field's choices come from a server lookup endpoint. */
   lookup?: boolean;
+  /** Safe lookup execution hints for the renderer (no source or input expressions). */
+  lookupTrigger?: "initial" | "onChange" | "manual" | "once";
+  lookupDependencyKey?: string;
+  lookupNoResultsMessage?: string;
   options?: FormChoice[];
   multiple?: boolean;
   allowOther?: boolean;

@@ -1,7 +1,7 @@
 import { compileExpression, evaluateNode, interpolateString, toComparableString } from "../expressions";
 import { isEmptyValue } from "./choices";
 import type { EngineHost } from "./host";
-import { isValidDateInput, parseNonNegativeInt, regexFromMask, toFiniteNumber } from "./model";
+import { isValidDateInput, parseNonNegativeInt, propValueMode, regexFromMask, toFiniteNumber, type PropertyValueMode } from "./model";
 import type { ChoiceView, FieldDescriptor, FieldView, ValidationError } from "./types";
 
 export function evaluateSelectCondition(host: EngineHost, source: string, scope: string): boolean {
@@ -109,18 +109,20 @@ export function validateField(
   if (type === "number") {
     const numeric = typeof value === "number" ? value : toFiniteNumber(value);
     if (numeric !== null) {
-      const min = host.evaluateBound(props.minimumValue, scope);
-      const max = host.evaluateBound(props.maximumValue, scope);
+      const minMode = propValueMode(props, "minimumValue");
+      const maxMode = propValueMode(props, "maximumValue");
+      const min = evaluateBound(host, props.minimumValue, scope, minMode);
+      const max = evaluateBound(host, props.maximumValue, scope, maxMode);
       if (min !== undefined && numeric < min) {
         return interpolate(props.minimumValueMessage || "The value must be _min_value_ or more", "The value must be _min_value_ or more").replaceAll(
           "_min_value_",
-          toComparableString(host.evaluatedBoundLabel(props.minimumValue, scope)),
+          toComparableString(evaluatedBoundLabel(host, props.minimumValue, scope, minMode)),
         );
       }
       if (max !== undefined && numeric > max) {
         return interpolate(props.maximumValueMessage || "The value must be _max_value_ or less", "The value must be _max_value_ or less").replaceAll(
           "_max_value_",
-          toComparableString(host.evaluatedBoundLabel(props.maximumValue, scope)),
+          toComparableString(evaluatedBoundLabel(host, props.maximumValue, scope, maxMode)),
         );
       }
     }
@@ -134,21 +136,23 @@ export function validateField(
         type === "datetime" ? "Enter a valid date and time" : "Enter a valid date",
       );
     }
-    const comparable = host.comparableDate(value, type);
-    const min = host.evaluateComparableBound(props.minimumValue, scope, type);
-    const max = host.evaluateComparableBound(props.maximumValue, scope, type);
+    const comparable = comparableDate(value, type);
+    const minMode = propValueMode(props, "minimumValue");
+    const maxMode = propValueMode(props, "maximumValue");
+    const min = evaluateComparableBound(host, props.minimumValue, scope, type, minMode);
+    const max = evaluateComparableBound(host, props.maximumValue, scope, type, maxMode);
     if (comparable !== null) {
       if (min !== null && comparable < min) {
         return interpolate(
           props.minimumValueMessage || "Enter a date on or after _min_value_",
           "Enter a date on or after _min_value_",
-        ).replaceAll("_min_value_", toComparableString(host.evaluatedBoundLabel(props.minimumValue, scope)));
+        ).replaceAll("_min_value_", toComparableString(evaluatedBoundLabel(host, props.minimumValue, scope, minMode)));
       }
       if (max !== null && comparable > max) {
         return interpolate(
           props.maximumValueMessage || "Enter a date on or before _max_value_",
           "Enter a date on or before _max_value_",
-        ).replaceAll("_max_value_", toComparableString(host.evaluatedBoundLabel(props.maximumValue, scope)));
+        ).replaceAll("_max_value_", toComparableString(evaluatedBoundLabel(host, props.maximumValue, scope, maxMode)));
       }
     }
   }
@@ -221,13 +225,14 @@ export function validateField(
   return undefined;
 }
 
-export function evaluateBound(host: EngineHost, value: unknown, scope: string): number | undefined {
+export function evaluateBound(host: EngineHost, value: unknown, scope: string, mode: PropertyValueMode = "legacy"): number | undefined {
   if (value === null || value === undefined || value === "") return undefined;
   if (typeof value === "number") return Number.isFinite(value) ? value : undefined;
   if (typeof value !== "string") return undefined;
   const trimmed = value.trim();
   if (trimmed === "") return undefined;
-  if (host.looksLikeExpression(trimmed)) {
+  const evaluate = mode === "expression" || (mode === "legacy" && host.looksLikeExpression(trimmed));
+  if (evaluate) {
     const compiled = compileExpression(trimmed);
     if (compiled.ast) {
       try {
@@ -235,9 +240,10 @@ export function evaluateBound(host: EngineHost, value: unknown, scope: string): 
         const numeric = toFiniteNumber(evaluated);
         if (numeric !== null) return numeric;
       } catch {
-        // fall through
+        // fall through to literal parsing for legacy values
       }
     }
+    if (mode === "expression") return undefined;
   }
   return toFiniteNumber(trimmed) ?? undefined;
 }
@@ -257,30 +263,44 @@ export function comparableDate(value: unknown, type: string): number | null {
   return null;
 }
 
-export function evaluateComparableBound(host: EngineHost, value: unknown, scope: string, type: string): number | null {
+export function evaluateComparableBound(
+  host: EngineHost,
+  value: unknown,
+  scope: string,
+  type: string,
+  mode: PropertyValueMode = "legacy",
+): number | null {
   if (value === null || value === undefined || value === "") return null;
-  if (typeof value !== "string") return host.comparableDate(value, type);
+  if (typeof value !== "string") return comparableDate(value, type);
   const trimmed = value.trim();
   if (trimmed === "") return null;
-  if (trimmed.includes("{") || trimmed.includes("(")) {
+  const evaluate = mode === "expression" || (mode === "legacy" && (trimmed.includes("{") || trimmed.includes("(")));
+  if (evaluate) {
     const compiled = compileExpression(trimmed);
     if (compiled.ast) {
       try {
         const evaluated = evaluateNode(compiled.ast, host.expressionContext(scope));
-        const comparable = host.comparableDate(evaluated, type);
+        const comparable = comparableDate(evaluated, type);
         if (comparable !== null) return comparable;
       } catch {
-        // fall through to literal parsing
+        // fall through to literal parsing for legacy values
       }
     }
+    if (mode === "expression") return null;
   }
-  return host.comparableDate(trimmed, type);
+  return comparableDate(trimmed, type);
 }
 
-export function evaluatedBoundLabel(host: EngineHost, value: unknown, scope: string): unknown {
+export function evaluatedBoundLabel(
+  host: EngineHost,
+  value: unknown,
+  scope: string,
+  mode: PropertyValueMode = "legacy",
+): unknown {
   if (typeof value !== "string") return value;
   const trimmed = value.trim();
-  if (trimmed.includes("{") || trimmed.includes("(")) {
+  const evaluate = mode === "expression" || (mode === "legacy" && (trimmed.includes("{") || trimmed.includes("(")));
+  if (evaluate) {
     const compiled = compileExpression(trimmed);
     if (compiled.ast) {
       try {

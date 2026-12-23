@@ -26,7 +26,7 @@ import { FieldOverview } from "./FieldOverview";
 import { LogicPanel } from "./LogicPanel";
 import { SectionOverview } from "./SectionOverview";
 import type { DesignerStyles } from "./styles";
-import type { InspectorTab } from "./types";
+import type { DesignerLookupSourceOption, DesignerLookupTester, InspectorTab } from "./types";
 
 export function NodeDetailsPanel({
   selectedNode,
@@ -35,6 +35,8 @@ export function NodeDetailsPanel({
   workingTree,
   formulaTokens,
   evaluateToken,
+  lookupSources,
+  onTestLookup,
   onRootFormChange,
   onSubformMetaChange,
   onCloneSubform,
@@ -63,6 +65,8 @@ export function NodeDetailsPanel({
   workingTree: FormTree;
   formulaTokens: ReturnType<typeof collectFormulaTokens>;
   evaluateToken: (path: string) => unknown;
+  lookupSources?: DesignerLookupSourceOption[];
+  onTestLookup?: DesignerLookupTester;
   onRootFormChange: (patch: { formName?: string; formDescription?: string }) => void;
   onSubformMetaChange?: (formId: string, patch: { formName?: string; formDescription?: string }) => void;
   onCloneSubform?: (formId: string) => void;
@@ -221,6 +225,8 @@ export function NodeDetailsPanel({
                 styles={styles}
                 formulaTokens={formulaTokens}
                 evaluateToken={evaluateToken}
+                lookupSources={lookupSources}
+                onTestLookup={onTestLookup}
                 onFieldPatch={onFieldPatch}
                 onSectionPatch={onSectionPatch}
               />

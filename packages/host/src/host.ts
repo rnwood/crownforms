@@ -26,6 +26,11 @@ import type { IdentityProviderInput } from "./auth-types";
 import type { PublicAuthInfo } from "./auth-types";
 import { createExamplesCorpus } from "./examples-corpus";
 import type { AdminBackupResponse } from "./admin-types";
+import {
+  HostResourceStore,
+  createHostActionExecutor,
+  createHostLookupAdapter,
+} from "./resources";
 
 export interface CrownFormsOutboxOptions {
   autoStart?: boolean;
@@ -84,6 +89,8 @@ export interface CrownFormsHostOptions {
   service?: Omit<FormAuthorityServiceOptions, "store" | "actionMode" | "onAction" | "uploads">;
   /** Flow action handler (inline when outbox is disabled, otherwise called by the worker). */
   onAction?: FormAuthorityServiceOptions["onAction"];
+  /** Optional fetch implementation for host HTTP lookups and action connectors (tests/proxies). */
+  resources?: { fetch?: typeof fetch };
   /** Durable action outbox worker; false runs actions inline with no queue. */
   outbox?: CrownFormsOutboxOptions | false;
   /** Session retention cleanup; false disables automatic pruning. */
@@ -121,6 +128,7 @@ export interface CrownFormsListenResult {
 
 export interface CrownFormsHost {
   readonly store: SqliteFormAuthorityStore;
+  readonly resources: HostResourceStore;
   readonly service: FormAuthorityService;
   readonly auth: AuthService;
   /** Authority Fetch handler (mount in your own framework or call from nodeHandler). */
@@ -405,6 +413,7 @@ export function createCrownFormsHost(options: CrownFormsHostOptions): CrownForms
     );
   const store = new SqliteFormAuthorityStore({ filename: options.databasePath, ...options.sqlite });
   if (!isAuthoritativeHostStore(store)) throw new Error("The default host requires a store with submission and outbox support.");
+  const resources = new HostResourceStore(store.database);
 
   const outboxEnabled = options.outbox !== false;
   const outboxOptions = outboxEnabled
@@ -475,13 +484,22 @@ export function createCrownFormsHost(options: CrownFormsHostOptions): CrownForms
                 ),
               }),
         };
+  const actionExecutor = createHostActionExecutor({
+    resources,
+    fetchImpl: options.resources?.fetch,
+    onAction: options.onAction,
+  });
   const service = new FormAuthorityService({
     ...serviceOptions,
+    lookupAdapter:
+      serviceOptions.lookupAdapter ??
+      createHostLookupAdapter({ resources, db: store.database, fetchImpl: options.resources?.fetch }),
     onSubmit:
       serviceOptions.onSubmit ??
       ((context) =>
         context.definition.submission?.message ? { message: context.definition.submission.message } : undefined),
-    onAction: options.onAction,
+    submitActions: actionExecutor.executeSubmitActions,
+    onAction: actionExecutor.executeAction,
     store,
     actionMode: outboxEnabled ? "outbox" : "inline",
     uploads: uploadOptions,
@@ -1113,12 +1131,16 @@ export function createCrownFormsHost(options: CrownFormsHostOptions): CrownForms
       pruneSessions,
       createBackup,
       examples: examplesCorpus,
+      resources,
+      database: store.database,
+      actionExecutor,
       logger,
     });
   }
 
   const host: CrownFormsHost = {
     store,
+    resources,
     service,
     auth,
     handler: authorityHandler,

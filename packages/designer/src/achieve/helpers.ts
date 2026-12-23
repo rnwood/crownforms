@@ -27,6 +27,36 @@ export function asBoolean(value: unknown): boolean {
   return value === true || value === "true";
 }
 
+export function expressionPropsOf(props: Record<string, unknown> | undefined): string[] {
+  const raw = props?.crownExpressionProps;
+  return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
+}
+
+export function isExpressionProp(props: Record<string, unknown> | undefined, key: string): boolean {
+  return expressionPropsOf(props).includes(key);
+}
+
+export function expressionModePatch(
+  props: Record<string, unknown> | undefined,
+  key: string,
+  enabled: boolean,
+): { crownExpressionProps: string[] } {
+  const current = expressionPropsOf(props);
+  const next = enabled ? [...new Set([...current, key])] : current.filter((item) => item !== key);
+  return { crownExpressionProps: next };
+}
+
+/** Heuristic used only to migrate legacy default values into expression mode. */
+export function isExpressionLikeValue(value: unknown): boolean {
+  if (typeof value !== "string") return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (trimmed.includes("{")) return true;
+  return /^(?:if|count|dayname|startswith|endswith|trim|upperstr|lowerstr|replaceall|replace|concat|sum|round|floor|ceil|abs|min|max|length|dateformat|datediff|substr|substring|today|now)\s*\(/i.test(
+    trimmed,
+  );
+}
+
 export function findOwningSection(nodes: DesignerNode[], id: string, current: DesignerNode | null = null): DesignerNode | null {
   for (const node of nodes) {
     if (node.id === id) return node.kind === "section" ? node : current;

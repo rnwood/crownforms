@@ -14,6 +14,12 @@ export const useStyles = makeStyles({
     columnGap: "8px",
     flexWrap: "wrap",
   },
+  labelActions: {
+    display: "inline-flex",
+    alignItems: "center",
+    columnGap: "6px",
+    flexWrap: "wrap",
+  },
   label: {
     fontSize: tokens.fontSizeBase300,
     fontWeight: tokens.fontWeightSemibold,

@@ -148,8 +148,12 @@ export interface AchieveFieldProps {
   maximumChoicesMessage?: string | null;
   tokenName?: string | null;
 
+  /** Property keys whose stored value is an expression (fx) rather than a static value. */
+  crownExpressionProps?: string[];
   // Lookups and buttons
   lookup?: string | null;
+  /** CrownForms host lookup editor settings stored alongside Service Designer lookup props. */
+  crownLookup?: Record<string, unknown> | null;
   lookupCondition?: string | null;
   lookupButton?: string | null;
   noResultsMessage?: string | null;
@@ -244,6 +248,8 @@ export interface AchieveSectionProps {
   validationInputs?: unknown;
   conditionInputs?: unknown;
   validationLookup?: Record<string, unknown>;
+  /** Field/section property keys whose stored value is an expression rather than static text. */
+  crownExpressionProps?: string[];
   [key: string]: unknown;
 }
 

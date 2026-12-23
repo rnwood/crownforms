@@ -136,6 +136,105 @@ describe("ServerFormRenderer", () => {
     expect(input.getAttribute("aria-describedby")).toContain(hint.getAttribute("id"));
   });
 
+  it("runs lookup triggers, rich result mapping and manual load buttons against the authoritative backend", async () => {
+    const user = userEvent.setup();
+    const lookupAdapter = vi.fn(
+      async ({
+        lookup,
+        inputs,
+      }: {
+        lookup: { source?: string };
+        inputs?: Record<string, unknown>;
+        field: { key: string };
+      }) => {
+      if (lookup.source === "offices" && inputs?.code === "BS1") {
+        return [
+          {
+            label: "Bristol Office",
+            value: "BRI",
+            fields: { code: "BRI-001", region: "South West" },
+          },
+        ];
+      }
+      return [];
+    });
+    const service = new FormAuthorityService({
+      store: new MemoryFormAuthorityStore(),
+      now: () => new Date("2026-12-22T12:00:00.000Z"),
+      lookupAdapter,
+    });
+    const handler = createFormAuthorityFetchHandler(service, {
+      principal: (request) => ({ id: request.headers.get("x-user") ?? "" }),
+    });
+    const fetchImpl: typeof fetch = async (input, init) => {
+      const headers = new Headers(init?.headers);
+      headers.set("x-user", "alice");
+      return handler.fetch(
+        new Request(typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url, {
+          method: init?.method,
+          headers,
+          ...(init?.body !== undefined ? { body: init.body } : {}),
+        }),
+      );
+    };
+    const client = createFormAuthorityClient({ baseUrl: "https://api.test", fetch: fetchImpl });
+    const lookupDefinition: FormDefinition = {
+      format: "crownforms/form",
+      version: "1.0",
+      id: "lookup-form",
+      name: "lookup-form",
+      title: "Lookup form",
+      sections: [
+        {
+          id: "details",
+          title: "Details",
+          fields: [
+            { key: "postcode", type: "text", label: "Postcode" },
+            {
+              key: "office",
+              type: "select",
+              label: "Office",
+              lookup: {
+                source: "offices",
+                trigger: "onChange",
+                inputs: { code: "postcode" },
+                inputModes: { code: "expression" },
+                resultMapping: { officeRef: "code" },
+                noResultsMessage: "No matching offices",
+              },
+              options: [],
+            },
+            { key: "officeRef", type: "text", label: "Office reference" },
+            {
+              key: "manualOffice",
+              type: "select",
+              label: "Manual office",
+              lookup: { source: "offices", trigger: "manual" },
+              options: [],
+            },
+          ],
+        },
+      ],
+    };
+    await service.publishForm(lookupDefinition, { version: "v1" });
+    render(<ServerFormRenderer client={client} formId="lookup-form" chrome={false} />);
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Details" })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("No matching offices")).toBeInTheDocument());
+    // The manual lookup only runs when its button is pressed.
+    const lookupCallsBeforeManual = lookupAdapter.mock.calls.length;
+    expect(lookupAdapter.mock.calls.every(([request]) => request.field.key !== "manualOffice")).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Load choices" }));
+    await waitFor(() => expect(lookupAdapter.mock.calls.length).toBeGreaterThan(lookupCallsBeforeManual));
+
+    await user.type(screen.getByLabelText("Postcode"), "BS1");
+    await waitFor(() => expect(screen.getByRole("combobox", { name: "Office" })).toContainElement(
+      screen.getByRole("option", { name: "Bristol Office" }),
+    ));
+    expect(lookupAdapter.mock.calls.some(([request]) => request.inputs?.code === "BS1")).toBe(true);
+    await user.selectOptions(screen.getByLabelText("Office"), "BRI");
+    await waitFor(() => expect(screen.getByLabelText("Office reference")).toHaveValue("BRI-001"));
+  });
+
   it("resumes an existing server session and exposes the public definition without rules", async () => {
     const { service, client } = createTestStack();
     await service.publishForm(definition, { version: "v1" });

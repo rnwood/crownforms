@@ -70,6 +70,15 @@ export interface FormAuthoritySubmitContext extends FormAuthorityActionContext {
   view: AuthoritativeViewState;
 }
 
+export interface FormAuthoritySubmitActionResult {
+  /** Extra server-side tokens exposed on the submitted payload (and available to confirmation handlers). */
+  tokens?: Record<string, unknown>;
+  /** Values merged into the submitted payload values (for example from a submit API response). */
+  values?: Record<string, unknown>;
+  /** Confirmation overrides such as a reference returned by a synchronous submit connector. */
+  confirmation?: Partial<AuthoritativeConfirmation>;
+}
+
 export interface FormAuthorityLookupContext extends FormLookupRequest {
   session: AuthoritativeSessionRecord;
   principal: Principal;
@@ -117,8 +126,17 @@ export interface FormAuthorityServiceOptions {
   onSubmit?: (
     context: FormAuthoritySubmitContext,
   ) => Promise<Partial<AuthoritativeConfirmation> | void> | Partial<AuthoritativeConfirmation> | void;
-  /** Server-side action executor for active flow actions (email, webhook, database, etc.). */
+  /** Server-side action executor for active post-submission flow actions (email, webhook, database, etc.). */
   onAction?: (action: FormAction, context: FormAuthoritySubmitContext) => Promise<void> | void;
+  /**
+   * Executes synchronous submit-phase actions (for example a submit API connector)
+   * before confirmation. The returned tokens/values/confirmation override the
+   * submitted payload and confirmation.
+   */
+  submitActions?: (
+    actions: FormAction[],
+    context: FormAuthoritySubmitContext,
+  ) => Promise<FormAuthoritySubmitActionResult | void> | FormAuthoritySubmitActionResult | void;
   /** Server clock. */
   now?: () => Date;
   idGenerator?: () => string;
@@ -703,7 +721,7 @@ export class FormAuthorityService {
       throw new FormAuthorityError(403, "field_hidden", `Field "${fieldKey}" is not visible in the current form state.`);
     }
     if (!adapter) throw new FormAuthorityError(503, "lookup_unavailable", "No lookup adapter is configured.");
-    await engine.loadFieldLookup(field);
+    await engine.loadFieldLookup(field, { force: true });
     const nextSession: AuthoritativeSessionRecord = {
       ...session,
       engineState: engine.exportSnapshot(),
@@ -768,22 +786,49 @@ export class FormAuthorityService {
       view: evaluation.view,
     };
     const actions = payload.actions ?? [];
+    const submitPhaseActions = actions.filter((action) => action.phase === "submit");
+    const postSubmitActions = actions.filter((action) => action.phase !== "submit");
     const outboxMode = this.options.actionMode === "outbox";
+    let submitResult: FormAuthoritySubmitActionResult | void = undefined;
+    if (submitPhaseActions.length > 0) {
+      if (this.options.submitActions) {
+        submitResult = await this.options.submitActions(submitPhaseActions, submitContext);
+      } else if (!outboxMode && this.options.onAction) {
+        for (const action of submitPhaseActions) {
+          await this.options.onAction(action, submitContext);
+        }
+      } else {
+        throw new FormAuthorityError(
+          502,
+          "submit_action_unavailable",
+          "No handler is configured for synchronous submit actions.",
+        );
+      }
+    }
     if (!outboxMode) {
-      for (const action of actions) {
+      for (const action of postSubmitActions) {
         if (this.options.onAction) await this.options.onAction(action, submitContext);
       }
     }
     let outcome: Partial<AuthoritativeConfirmation> | void = undefined;
     if (this.options.onSubmit) outcome = await this.options.onSubmit(submitContext);
     const confirmation: AuthoritativeConfirmation = {
+      ...(submitResult?.confirmation ?? {}),
       ...(outcome ?? {}),
       reference:
         typeof outcome?.reference === "string" && outcome.reference.trim() !== ""
           ? outcome.reference
-          : defaultReference(),
+          : typeof submitResult?.confirmation?.reference === "string" &&
+              submitResult.confirmation.reference.trim() !== ""
+            ? submitResult.confirmation.reference
+            : defaultReference(),
     };
-    const submittedPayload: FormSubmitPayload = { ...payload, reference: confirmation.reference };
+    const submittedPayload: FormSubmitPayload = {
+      ...payload,
+      ...(submitResult?.values ? { values: { ...payload.values, ...submitResult.values } } : {}),
+      ...(submitResult?.tokens ? { tokens: { ...payload.tokens, ...submitResult.tokens } } : {}),
+      reference: confirmation.reference,
+    };
     const submitted: AuthoritativeSessionRecord = {
       ...session,
       revision: session.revision + 1,
@@ -809,7 +854,7 @@ export class FormAuthorityService {
       submittedAt: now,
     };
     const outboxEvents: FormAuthorityOutboxEventInput[] = outboxMode
-      ? actions.map((action) => ({
+      ? postSubmitActions.map((action) => ({
           type: "action",
           sessionId: session.id,
           data: { action, payload: submittedPayload },
@@ -844,7 +889,9 @@ export class FormAuthorityService {
    */
   async dispatchOutboxEvent(event: FormAuthorityOutboxEvent): Promise<void> {
     if (event.type !== "action") return;
-    if (!this.options.onAction) return;
+    if (!this.options.onAction) {
+      throw new Error("No action handler is configured for outbox actions.");
+    }
     const data = event.data as { action?: FormAction; payload?: FormSubmitPayload } | null | undefined;
     if (!data?.action) throw new Error(`Outbox event "${event.id}" has no action.`);
     const session = await this.store.getSession(event.sessionId);

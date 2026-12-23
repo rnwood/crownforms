@@ -1,5 +1,14 @@
 import { toComparableString } from "../expressions";
 
+export type PropertyValueMode = "static" | "expression" | "legacy";
+
+/** Read the explicit static/fx mode stored on Service Designer props. */
+export function propValueMode(props: Record<string, unknown> | undefined, key: string): PropertyValueMode {
+  const raw = props?.crownExpressionProps;
+  if (!Array.isArray(raw)) return "legacy";
+  return raw.some((item) => item === key) ? "expression" : "static";
+}
+
 export const VALIDATION_MASK_RE = /^\/([\s\S]*)\/([a-z]*)$/;
 export const TOKEN_RE = /\{([^{}]+)\}/g;
 export const ANSWERABLE_EXCLUDED = new Set(["html", "staticText", "line", "button", "subform", "autoLookup"]);

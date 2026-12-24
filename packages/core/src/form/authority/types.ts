@@ -35,6 +35,8 @@ export interface AuthoritativeFieldView {
   content?: string;
   description?: string;
   placeholder?: string;
+  dateFormat?: string;
+  timeFormat?: string;
   visible: boolean;
   required: boolean;
   readOnly: boolean;
@@ -59,6 +61,22 @@ export interface AuthoritativeFieldView {
   minItems?: number;
   maxItems?: number;
   layout?: { width?: string; labelPosition?: string; displayStyle?: string; rows?: number; columns?: number };
+  range?: { min: number; max: number; step: number; showValue: boolean; suffix: string };
+  rating?: { min: number; max: number; icon: "star" | "heart" | "number"; labels: string[] };
+  matrix?: { rows: FormChoice[]; columns: FormChoice[]; multiple: boolean };
+  address?: { fields: Array<{ key: string; label: string; placeholder?: string; required?: boolean; autocomplete?: string }>; lookup?: boolean };
+  signature?: { height?: number; penColor?: string; backgroundColor?: string };
+  /** Native accessible map picker configuration. */
+  map?: { center: { lat: number; lng: number }; zoom: number; height: number; step: number; geocodeLabel?: string };
+  /** Rich-text presentation configuration; `editor: "wysiwyg"` renders the formatting toolbar. */
+  richText?: {
+    editor: "plain" | "wysiwyg";
+    toolbar: Array<"bold" | "italic" | "underline" | "bulletList" | "numberList" | "clear">;
+    maxLength?: number;
+    sanitize: boolean;
+  };
+  payment?: { provider?: string; amount?: number | string; currency?: string; description?: string; testMode?: boolean };
+  image?: { multiple?: boolean; camera?: boolean; accept?: string; maxBytes?: number };
   /** Repeater instances with their own field-view tree. */
   instances?: Array<{ index: number; fields: AuthoritativeFieldView[] }>;
   /** Group children (or repeater children as a schema hint). */
@@ -149,6 +167,8 @@ export interface PublicFormDefinition {
   title?: string;
   description?: string;
   submission?: FormDefinition["submission"];
+  i18n?: FormDefinition["i18n"];
+  translations?: FormDefinition["translations"];
   sections: FormDefinition["sections"];
   flow?: FormDefinition["flow"];
 }
@@ -175,6 +195,25 @@ export interface AuthoritativeDefinitionResponse {
   hash: string;
 }
 
+/** Offline-captured submission synced later through the idempotent endpoint. */
+export interface AuthoritativeOfflineSubmissionInput {
+  /** Client-generated idempotency key; retries with the same key replay the result. */
+  clientSubmissionId: string;
+  /** Complete visible values captured on the device (including upload metadata). */
+  values: Record<string, unknown>;
+  /** Form version the offline draft was completed against; stale versions conflict. */
+  formVersion?: string;
+  definitionHash?: string;
+  /** ISO timestamp of when the submission was queued on the device. */
+  queuedAt?: string;
+  deviceId?: string;
+}
+
+export interface AuthoritativeOfflineSubmissionResponse extends AuthoritativeSessionResponse {
+  /** True when the server returned the previously committed result for the same id. */
+  replayed?: boolean;
+}
+
 /** Untrusted frontend client contract for the authoritative backend. */
 export interface FormAuthorityClient {
   getDefinition(formId: string, version?: string): Promise<AuthoritativeDefinitionResponse>;
@@ -193,4 +232,9 @@ export interface FormAuthorityClient {
   ): Promise<AuthoritativeSessionResponse>;
   lookup(sessionId: string, fieldKey: string, query?: Record<string, unknown>): Promise<AuthoritativeLookupResponse>;
   submit(sessionId: string, revision: number, idempotencyKey?: string): Promise<AuthoritativeSessionResponse>;
+  /** Submit a complete offline-captured payload; optional for custom clients. */
+  submitOffline?(
+    formId: string,
+    input: AuthoritativeOfflineSubmissionInput,
+  ): Promise<AuthoritativeOfflineSubmissionResponse>;
 }

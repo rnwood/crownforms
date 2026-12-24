@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrownForms screenshot gallery</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f3f2f1; color: #0b0c0c; }
+  header { background: #0b0c0c; color: #fff; padding: 24px clamp(16px, 4vw, 48px); }
+  header h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 32px); }
+  header p { margin: 0; max-width: 960px; color: #d0d0d0; line-height: 1.5; }
+  .meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+  .meta span { background: #1d70b8; color: #fff; padding: 3px 9px; border-radius: 999px; }
+  .toolbar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px clamp(16px, 4vw, 48px); background: #fff; border-bottom: 1px solid #b1b4b6; }
+  .toolbar input { flex: 1 1 260px; max-width: 520px; padding: 8px 10px; border: 2px solid #0b0c0c; border-radius: 4px; font: inherit; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  nav a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid #b1b4b6; border-radius: 999px; color: #1d70b8; text-decoration: none; font-size: 13px; background: #fff; }
+  nav a span { background: #eef2f6; color: #0b0c0c; border-radius: 999px; padding: 0 6px; }
+  nav a:hover { background: #e8f1f8; }
+  main { padding: 20px clamp(16px, 4vw, 48px) 64px; display: grid; gap: 36px; }
+  .group-head h2 { margin: 0 0 4px; font-size: 24px; }
+  .group-head p { margin: 0 0 14px; color: #505a5f; max-width: 980px; line-height: 1.5; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 20px; align-items: start; }
+  .card { background: #fff; border: 1px solid #b1b4b6; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .shot { position: relative; background: #e5e7eb; border-bottom: 1px solid #d0d0d0; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .hotspot { position: absolute; display: block; border: 3px solid #ffdd00; border-radius: 4px; box-shadow: 0 0 0 2px rgba(11,12,12,.75), inset 0 0 0 1px rgba(11,12,12,.35); background: rgba(255,221,0,.08); }
+  .hotspot b { position: absolute; top: -12px; left: -12px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #0b0c0c; color: #ffdd00; font-size: 13px; border: 2px solid #ffdd00; }
+  .card-body { padding: 14px 16px 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .focus { margin: 0 0 8px; color: #0b0c0c; line-height: 1.45; font-size: 14px; }
+  .legend { margin: 6px 0 10px; padding-left: 22px; color: #505a5f; font-size: 13px; line-height: 1.45; display: grid; gap: 3px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+  .tag { font-size: 11px; background: #eef2f6; color: #1d3c57; border: 1px solid #cfd8e1; border-radius: 999px; padding: 2px 7px; }
+  .file { margin: 8px 0 0; color: #6b7280; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; }
+  .empty { display: none; padding: 32px; background: #fff; border: 1px solid #b1b4b6; border-radius: 8px; }
+  body.no-results .empty { display: block; }
+  footer { padding: 18px clamp(16px, 4vw, 48px); border-top: 1px solid #b1b4b6; color: #505a5f; font-size: 13px; }
+  code { background: #eef2f6; padding: 1px 4px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CrownForms screenshot gallery</h1>
+  <p>User-facing captures for the form editor, default host admin, public journeys, presentation/theming and security features. Yellow numbered frames highlight the areas of interest in each capture. Generated from <code>manifest.json</code>; edit the manifest and run <code>pnpm docs:gallery</code>.</p>
+  <div class="meta"><span>78 captures</span><span>4 feature groups</span><span>18 highlighted hotspots</span><span>updated 2026-12-24</span></div>
+</header>
+<div class="toolbar">
+  <input id="filter" type="search" placeholder="Filter captures by feature, title, tag or filename..." aria-label="Filter screenshots">
+  <nav aria-label="Feature groups"><a href="#public">Public forms, GDS rendering and case journeys <span>10</span></a><a href="#presentation">Presentation, theming, confirmation templates and white-label <span>4</span></a><a href="#designer">Form editor, flow editor and authoring tools <span>33</span></a><a href="#host">Host administration, operations and security <span>31</span></a></nav>
+</div>
+<main>
+  <section id="public" class="group" data-group="public">
+  <div class="group-head">
+    <h2>Public forms, GDS rendering and case journeys</h2>
+    <p>Server-authoritative public journeys rendered through ServerFormRenderer: GDS form steps, check-your-answers, confirmation, lookup-backed examples and case tracking.</p>
+  </div>
+  <div class="grid">
+    <article class="card" data-group="public" data-search="public form (gds default) gov.uk chrome, form heading, fields and hints, continue action and save and come back later. 27-host-public-form.png serverformrenderer gds default public forms save and resume">
+  <div class="shot">
+    <img src="27-host-public-form.png" alt="Public form (GDS default)" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Public form (GDS default)</h3>
+    <p class="focus"><strong>Area of interest:</strong> GOV.UK chrome, form heading, fields and hints, Continue action and Save and come back later.</p>
+    
+    <div class="tags"><span class="tag">ServerFormRenderer</span><span class="tag">GDS default</span><span class="tag">public forms</span><span class="tag">save and resume</span></div>
+    <p class="file">27-host-public-form.png</p>
+  </div>
+</article>
+    <article class="card" data-group="public" data-search="check your answers read-only summary rows before submission. 28b-host-public-check-answers.png check answers summary">
+  <div class="shot">
+    <img src="28b-host-public-check-answers.png" alt="Check your answers" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Check your answers</h3>
+    <p class="focus"><strong>Area of interest:</strong> Read-only summary rows before submission.</p>
+    
+    <div class="tags"><span class="tag">check answers</span><span class="tag">summary</span></div>
+    <p class="file">28b-host-public-check-answers.png</p>
+  </div>
+</article>
+    <article class="card" data-group="public" data-search="default confirmation page gds confirmation panel, reference number and submission message. 28-host-public-confirmation.png confirmation reference number">
+  <div class="shot">
+    <img src="28-host-public-confirmation.png" alt="Default confirmation page" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Default confirmation page</h3>
+    <p class="focus"><strong>Area of interest:</strong> GDS confirmation panel, reference number and submission message.</p>
+    
+    <div class="tags"><span class="tag">confirmation</span><span class="tag">reference number</span></div>
+    <p class="file">28-host-public-confirmation.png</p>
+  </div>
+</article>
+    <article class="card" data-group="public" data-search="imported example: public start converted example form start step. 68-example-bin-collection-public-start.png imported examples gds rendering">
+  <div class="shot">
+    <img src="68-example-bin-collection-public-start.png" alt="Imported example: public start" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Imported example: public start</h3>
+    <p class="focus"><strong>Area of interest:</strong> Converted example form start step.</p>
+    
+    <div class="tags"><span class="tag">imported examples</span><span class="tag">GDS rendering</span></div>
+    <p class="file">68-example-bin-collection-public-start.png</p>
+  </div>
+</article>
+    <article class="card" data-group="public" data-search="lookup-backed public field lookup values generated from mock data sources. 69-example-bin-collection-public-lookup.png lookups mock data sources">
+  <div class="shot">
+    <img src="69-example-bin-collection-public-lookup.png" alt="Lookup-backed public field" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Lookup-backed public field</h3>
+    <p class="focus"><strong>Area of interest:</strong> Lookup values generated from mock data sources.</p>
+    
+    <div class="tags"><span class="tag">lookups</span><span class="tag">mock data sources</span></div>
+    <p class="file">69-example-bin-collection-public-lookup.png</p>
+  </div>
+</article>
+    <article class="card" data-group="public" data-search="imported example: check answers summary of lookup-backed answers. 70-example-bin-collection-check-answers.png check answers lookups">
+  <div class="shot">
+    <img src="70-example-bin-collection-check-answers.png" alt="Imported example: check answers" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Imported example: check answers</h3>
+    <p class="focus"><strong>Area of interest:</strong> Summary of lookup-backed answers.</p>
+    
+    <div class="tags"><span class="tag">check answers</span><span class="tag">lookups</span></div>
+    <p class="file">70-example-bin-collection-check-answers.png</p>
+  </div>
+</article>
+    <article class="card" data-group="public" data-search="imported example: confirmation completion panel for the imported example. 71-example-bin-collection-confirmation.png confirmation imported examples">
+  <div class="shot">
+    <img src="71-example-bin-collection-confirmation.png" alt="Imported example: confirmation" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Imported example: confirmation</h3>
+    <p class="focus"><strong>Area of interest:</strong> Completion panel for the imported example.</p>
+    
+    <div class="tags"><span class="tag">confirmation</span><span class="tag">imported examples</span></div>
+    <p class="file">71-example-bin-collection-confirmation.png</p>
+  </div>
+</article>
+    <article class="card" data-group="public" data-search="jadu blue badge public form converted jadu form rendered in the public host. 72-example-blue-badge-public.png jadu import public forms">
+  <div class="shot">
+    <img src="72-example-blue-badge-public.png" alt="Jadu Blue Badge public form" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Jadu Blue Badge public form</h3>
+    <p class="focus"><strong>Area of interest:</strong> Converted Jadu form rendered in the public host.</p>
+    
+    <div class="tags"><span class="tag">Jadu import</span><span class="tag">public forms</span></div>
+    <p class="file">72-example-blue-badge-public.png</p>
+  </div>
+</article>
+    <article class="card" data-group="public" data-search="blue badge check your answers converted sections and summary rows. 73-example-blue-badge-check-answers.png jadu import summary">
+  <div class="shot">
+    <img src="73-example-blue-badge-check-answers.png" alt="Blue Badge check your answers" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Blue Badge check your answers</h3>
+    <p class="focus"><strong>Area of interest:</strong> Converted sections and summary rows.</p>
+    
+    <div class="tags"><span class="tag">Jadu import</span><span class="tag">summary</span></div>
+    <p class="file">73-example-blue-badge-check-answers.png</p>
+  </div>
+</article>
+    <article class="card" data-group="public" data-search="blue badge confirmation completed journey confirmation. 74-example-blue-badge-confirmation.png jadu import confirmation">
+  <div class="shot">
+    <img src="74-example-blue-badge-confirmation.png" alt="Blue Badge confirmation" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Blue Badge confirmation</h3>
+    <p class="focus"><strong>Area of interest:</strong> Completed journey confirmation.</p>
+    
+    <div class="tags"><span class="tag">Jadu import</span><span class="tag">confirmation</span></div>
+    <p class="file">74-example-blue-badge-confirmation.png</p>
+  </div>
+</article>
+  </div>
+</section>
+<section id="presentation" class="group" data-group="presentation">
+  <div class="group-head">
+    <h2>Presentation, theming, confirmation templates and white-label</h2>
+    <p>Flexible GDS-default theming, optional non-GDS/white-label shell, custom confirmation page templates, accessible map fields and WYSIWYG rich text. Captured with `pnpm screenshots:guide`.</p>
+  </div>
+  <div class="grid">
+    <article class="card" data-group="presentation" data-search="admin themes: white-label renderer style theme editing dialog with the renderer style selector set to white label / non-gds, alongside header style, placeholders and branding tokens. 80-admin-themes-white-label-renderer.png flexible theming rendererstyle white-label theme placeholders">
+  <div class="shot">
+    <img src="80-admin-themes-white-label-renderer.png" alt="Admin Themes: white-label renderer style" loading="lazy">
+    <span class="hotspot" style="left:42.6%;top:73.4%;width:14.3%;height:2%" title="Renderer style: GDS or white-label"><b>1</b></span><span class="hotspot" style="left:27.5%;top:19.2%;width:45.2%;height:29.5%" title="Placeholders and brand text"><b>2</b></span>
+  </div>
+  <div class="card-body">
+    <h3>Admin Themes: white-label renderer style</h3>
+    <p class="focus"><strong>Area of interest:</strong> Theme editing dialog with the Renderer style selector set to White label / non-GDS, alongside header style, placeholders and branding tokens.</p>
+    <ol class="legend"><li>Renderer style: GDS or white-label</li><li>Placeholders and brand text</li></ol>
+    <div class="tags"><span class="tag">flexible theming</span><span class="tag">rendererStyle</span><span class="tag">white-label</span><span class="tag">theme placeholders</span></div>
+    <p class="file">80-admin-themes-white-label-renderer.png</p>
+  </div>
+</article>
+    <article class="card" data-group="presentation" data-search="designer: confirmation page template editor form details tab with the validated json confirmation page template (title, reference label, panel style, messages, sections, next steps, actions and footer). 81-admin-designer-confirmation-template.png confirmation page template form designer form details">
+  <div class="shot">
+    <img src="81-admin-designer-confirmation-template.png" alt="Designer: confirmation page template editor" loading="lazy">
+    <span class="hotspot" style="left:79.6%;top:14.8%;width:19.2%;height:14.5%" title="Confirmation template JSON"><b>1</b></span>
+  </div>
+  <div class="card-body">
+    <h3>Designer: confirmation page template editor</h3>
+    <p class="focus"><strong>Area of interest:</strong> Form details tab with the validated JSON confirmation page template (title, reference label, panel style, messages, sections, next steps, actions and footer).</p>
+    <ol class="legend"><li>Confirmation template JSON</li></ol>
+    <div class="tags"><span class="tag">confirmation page template</span><span class="tag">form designer</span><span class="tag">form details</span></div>
+    <p class="file">81-admin-designer-confirmation-template.png</p>
+  </div>
+</article>
+    <article class="card" data-group="presentation" data-search="white-label custom confirmation page neutral white-label shell with a plain confirmation panel, reference label, case reference and track your case link, templated messages, sections, next steps, primary/secondary actions and footer placeholders. 82-public-white-label-custom-confirmation.png white-label renderer confirmation template placeholders case status portal">
+  <div class="shot">
+    <img src="82-public-white-label-custom-confirmation.png" alt="White-label custom confirmation page" loading="lazy">
+    <span class="hotspot" style="left:17.4%;top:7.4%;width:64.8%;height:13.6%" title="Templated title and reference panel"><b>1</b></span><span class="hotspot" style="left:17.4%;top:22.5%;width:64.8%;height:30.5%" title="Case details, messages, body and sections"><b>2</b></span><span class="hotspot" style="left:17.4%;top:60.6%;width:36%;height:4.9%" title="Configured actions"><b>3</b></span><span class="hotspot" style="left:17.4%;top:66.8%;width:35%;height:2.8%" title="Footer with reference/year placeholders"><b>4</b></span>
+  </div>
+  <div class="card-body">
+    <h3>White-label custom confirmation page</h3>
+    <p class="focus"><strong>Area of interest:</strong> Neutral white-label shell with a plain confirmation panel, reference label, case reference and Track your case link, templated messages, sections, next steps, primary/secondary actions and footer placeholders.</p>
+    <ol class="legend"><li>Templated title and reference panel</li><li>Case details, messages, body and sections</li><li>Configured actions</li><li>Footer with reference/year placeholders</li></ol>
+    <div class="tags"><span class="tag">white-label renderer</span><span class="tag">confirmation template</span><span class="tag">placeholders</span><span class="tag">case status portal</span></div>
+    <p class="file">82-public-white-label-custom-confirmation.png</p>
+  </div>
+</article>
+    <article class="card" data-group="presentation" data-search="accessible map field and wysiwyg rich text native keyboard/pointer map picker with coordinates and geocode fallback, plus the sanitised wysiwyg editor with formatting toolbar and live preview, in the white-label theme. 83-public-map-rich-text-white-label.png map field geocode adapter fallback wysiwyg rich text white-label">
+  <div class="shot">
+    <img src="83-public-map-rich-text-white-label.png" alt="Accessible map field and WYSIWYG rich text" loading="lazy">
+    <span class="hotspot" style="left:17.6%;top:29%;width:44.6%;height:14.6%" title="Map picker"><b>1</b></span><span class="hotspot" style="left:17.6%;top:66.8%;width:65.3%;height:24.4%" title="Formatting toolbar, editor and preview"><b>2</b></span>
+  </div>
+  <div class="card-body">
+    <h3>Accessible map field and WYSIWYG rich text</h3>
+    <p class="focus"><strong>Area of interest:</strong> Native keyboard/pointer map picker with coordinates and geocode fallback, plus the sanitised WYSIWYG editor with formatting toolbar and live preview, in the white-label theme.</p>
+    <ol class="legend"><li>Map picker</li><li>Formatting toolbar, editor and preview</li></ol>
+    <div class="tags"><span class="tag">map field</span><span class="tag">geocode adapter fallback</span><span class="tag">WYSIWYG rich text</span><span class="tag">white-label</span></div>
+    <p class="file">83-public-map-rich-text-white-label.png</p>
+  </div>
+</article>
+  </div>
+</section>
+<section id="designer" class="group" data-group="designer">
+  <div class="group-head">
+    <h2>Form editor, flow editor and authoring tools</h2>
+    <p>Services &amp; flows list, designer tabs, flow editor, conditions and visual expression builder, lookup/action editors, static/fx property authoring and operator-only expression fields.</p>
+  </div>
+  <div class="grid">
+    <article class="card" data-group="designer" data-search="import example dialog importing bundled examples into the editor. 31b-host-admin-import-example.png import examples designer">
+  <div class="shot">
+    <img src="31b-host-admin-import-example.png" alt="Import example dialog" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Import example dialog</h3>
+    <p class="focus"><strong>Area of interest:</strong> Importing bundled examples into the editor.</p>
+    
+    <div class="tags"><span class="tag">import examples</span><span class="tag">designer</span></div>
+    <p class="file">31b-host-admin-import-example.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="suggested mock data sources generating lookup sources while importing an example. 66-host-admin-import-mock-sources.png imports mock lookups">
+  <div class="shot">
+    <img src="66-host-admin-import-mock-sources.png" alt="Suggested mock data sources" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Suggested mock data sources</h3>
+    <p class="focus"><strong>Area of interest:</strong> Generating lookup sources while importing an example.</p>
+    
+    <div class="tags"><span class="tag">imports</span><span class="tag">mock lookups</span></div>
+    <p class="file">66-host-admin-import-mock-sources.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="form editor and live preview visual form tree, property inspector and live preview. 32-host-admin-form-designer.png form editor live preview">
+  <div class="shot">
+    <img src="32-host-admin-form-designer.png" alt="Form editor and live preview" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Form editor and live preview</h3>
+    <p class="focus"><strong>Area of interest:</strong> Visual form tree, property inspector and live preview.</p>
+    
+    <div class="tags"><span class="tag">form editor</span><span class="tag">live preview</span></div>
+    <p class="file">32-host-admin-form-designer.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="flow editor opens first stage canvas for multi-step services. 32a-host-admin-flow-editor.png flow editor">
+  <div class="shot">
+    <img src="32a-host-admin-flow-editor.png" alt="Flow editor opens first" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Flow editor opens first</h3>
+    <p class="focus"><strong>Area of interest:</strong> Stage canvas for multi-step services.</p>
+    
+    <div class="tags"><span class="tag">flow editor</span></div>
+    <p class="file">32a-host-admin-flow-editor.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="flow step inspector editing stage titles, sections and transitions. 32e-host-admin-flow-step-editor.png flow editor stages">
+  <div class="shot">
+    <img src="32e-host-admin-flow-step-editor.png" alt="Flow step inspector" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Flow step inspector</h3>
+    <p class="focus"><strong>Area of interest:</strong> Editing stage titles, sections and transitions.</p>
+    
+    <div class="tags"><span class="tag">flow editor</span><span class="tag">stages</span></div>
+    <p class="file">32e-host-admin-flow-step-editor.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="connector-backed flow action action configuration on a flow stage. 54-host-admin-flow-action-connector.png flow actions connectors">
+  <div class="shot">
+    <img src="54-host-admin-flow-action-connector.png" alt="Connector-backed flow action" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Connector-backed flow action</h3>
+    <p class="focus"><strong>Area of interest:</strong> Action configuration on a flow stage.</p>
+    
+    <div class="tags"><span class="tag">flow actions</span><span class="tag">connectors</span></div>
+    <p class="file">54-host-admin-flow-action-connector.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="lookup field editor and test lookup mapping and test results in the designer. 55-host-admin-lookup-editor.png lookup fields lookup editor">
+  <div class="shot">
+    <img src="55-host-admin-lookup-editor.png" alt="Lookup field editor and test" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Lookup field editor and test</h3>
+    <p class="focus"><strong>Area of interest:</strong> Lookup mapping and test results in the designer.</p>
+    
+    <div class="tags"><span class="tag">lookup fields</span><span class="tag">lookup editor</span></div>
+    <p class="file">55-host-admin-lookup-editor.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="selected field highlighted tree selection synced with preview scroll/highlight. 32b-host-admin-form-designer-field.png form editor selection">
+  <div class="shot">
+    <img src="32b-host-admin-form-designer-field.png" alt="Selected field highlighted" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Selected field highlighted</h3>
+    <p class="focus"><strong>Area of interest:</strong> Tree selection synced with preview scroll/highlight.</p>
+    
+    <div class="tags"><span class="tag">form editor</span><span class="tag">selection</span></div>
+    <p class="file">32b-host-admin-form-designer-field.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="structure overlay section and field structure shown over the preview. 32c-host-admin-designer-structure.png form editor structure overlay">
+  <div class="shot">
+    <img src="32c-host-admin-designer-structure.png" alt="Structure overlay" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Structure overlay</h3>
+    <p class="focus"><strong>Area of interest:</strong> Section and field structure shown over the preview.</p>
+    
+    <div class="tags"><span class="tag">form editor</span><span class="tag">structure overlay</span></div>
+    <p class="file">32c-host-admin-designer-structure.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="conditions summary visible condition expressions on the selected field. 33-host-admin-designer-conditions.png conditions validation">
+  <div class="shot">
+    <img src="33-host-admin-designer-conditions.png" alt="Conditions summary" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Conditions summary</h3>
+    <p class="focus"><strong>Area of interest:</strong> Visible condition expressions on the selected field.</p>
+    
+    <div class="tags"><span class="tag">conditions</span><span class="tag">validation</span></div>
+    <p class="file">33-host-admin-designer-conditions.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="condition dialog guided condition builder. 34-host-admin-designer-condition-dialog.png conditions validation">
+  <div class="shot">
+    <img src="34-host-admin-designer-condition-dialog.png" alt="Condition dialog" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Condition dialog</h3>
+    <p class="focus"><strong>Area of interest:</strong> Guided condition builder.</p>
+    
+    <div class="tags"><span class="tag">conditions</span><span class="tag">validation</span></div>
+    <p class="file">34-host-admin-designer-condition-dialog.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="visual expression builder building crown expression formulas without leaving the property panel. 35-host-admin-designer-visual-builder.png crown expression visual builder">
+  <div class="shot">
+    <img src="35-host-admin-designer-visual-builder.png" alt="Visual expression builder" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Visual expression builder</h3>
+    <p class="focus"><strong>Area of interest:</strong> Building Crown Expression formulas without leaving the property panel.</p>
+    
+    <div class="tags"><span class="tag">Crown Expression</span><span class="tag">visual builder</span></div>
+    <p class="file">35-host-admin-designer-visual-builder.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="form details tab form identity, description and publish metadata. 37-host-admin-form-details.png form details publishing">
+  <div class="shot">
+    <img src="37-host-admin-form-details.png" alt="Form details tab" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Form details tab</h3>
+    <p class="focus"><strong>Area of interest:</strong> Form identity, description and publish metadata.</p>
+    
+    <div class="tags"><span class="tag">form details</span><span class="tag">publishing</span></div>
+    <p class="file">37-host-admin-form-details.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="versions tab published versions and activation controls. 37d-host-admin-form-versions.png versions publishing">
+  <div class="shot">
+    <img src="37d-host-admin-form-versions.png" alt="Versions tab" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Versions tab</h3>
+    <p class="focus"><strong>Area of interest:</strong> Published versions and activation controls.</p>
+    
+    <div class="tags"><span class="tag">versions</span><span class="tag">publishing</span></div>
+    <p class="file">37d-host-admin-form-versions.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="embed tab embed snippet and web-component configuration. 37b-host-admin-designer-embed.png embed web component">
+  <div class="shot">
+    <img src="37b-host-admin-designer-embed.png" alt="Embed tab" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Embed tab</h3>
+    <p class="focus"><strong>Area of interest:</strong> Embed snippet and web-component configuration.</p>
+    
+    <div class="tags"><span class="tag">embed</span><span class="tag">web component</span></div>
+    <p class="file">37b-host-admin-designer-embed.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="access &amp; settings tab service theme, placeholders, container and access settings. 37c-host-admin-designer-access.png access settings theme assignment containers">
+  <div class="shot">
+    <img src="37c-host-admin-designer-access.png" alt="Access &amp; settings tab" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Access &amp; settings tab</h3>
+    <p class="focus"><strong>Area of interest:</strong> Service theme, placeholders, container and access settings.</p>
+    
+    <div class="tags"><span class="tag">access settings</span><span class="tag">theme assignment</span><span class="tag">containers</span></div>
+    <p class="file">37c-host-admin-designer-access.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="expression field completion field path autocomplete in the expression editor. 46-expression-field-completion.png crown expression editor completion">
+  <div class="shot">
+    <img src="46-expression-field-completion.png" alt="Expression field completion" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Expression field completion</h3>
+    <p class="focus"><strong>Area of interest:</strong> Field path autocomplete in the expression editor.</p>
+    
+    <div class="tags"><span class="tag">Crown Expression</span><span class="tag">editor completion</span></div>
+    <p class="file">46-expression-field-completion.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="expression function completion built-in function autocomplete. 47-expression-function-completion.png crown expression functions">
+  <div class="shot">
+    <img src="47-expression-function-completion.png" alt="Expression function completion" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Expression function completion</h3>
+    <p class="focus"><strong>Area of interest:</strong> Built-in function autocomplete.</p>
+    
+    <div class="tags"><span class="tag">Crown Expression</span><span class="tag">functions</span></div>
+    <p class="file">47-expression-function-completion.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="expression signature help function argument hints. 48-expression-signature-help.png crown expression signature help">
+  <div class="shot">
+    <img src="48-expression-signature-help.png" alt="Expression signature help" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Expression signature help</h3>
+    <p class="focus"><strong>Area of interest:</strong> Function argument hints.</p>
+    
+    <div class="tags"><span class="tag">Crown Expression</span><span class="tag">signature help</span></div>
+    <p class="file">48-expression-signature-help.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="expression caret help diagnostics and help at the caret. 49-expression-caret-help.png crown expression diagnostics">
+  <div class="shot">
+    <img src="49-expression-caret-help.png" alt="Expression caret help" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Expression caret help</h3>
+    <p class="focus"><strong>Area of interest:</strong> Diagnostics and help at the caret.</p>
+    
+    <div class="tags"><span class="tag">Crown Expression</span><span class="tag">diagnostics</span></div>
+    <p class="file">49-expression-caret-help.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="operator completion operator suggestions while typing. 50-expression-operator-completion.png crown expression operators">
+  <div class="shot">
+    <img src="50-expression-operator-completion.png" alt="Operator completion" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Operator completion</h3>
+    <p class="focus"><strong>Area of interest:</strong> Operator suggestions while typing.</p>
+    
+    <div class="tags"><span class="tag">Crown Expression</span><span class="tag">operators</span></div>
+    <p class="file">50-expression-operator-completion.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="field caret help type and field information at the caret. 51-expression-field-caret-help.png crown expression field help">
+  <div class="shot">
+    <img src="51-expression-field-caret-help.png" alt="Field caret help" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Field caret help</h3>
+    <p class="focus"><strong>Area of interest:</strong> Type and field information at the caret.</p>
+    
+    <div class="tags"><span class="tag">Crown Expression</span><span class="tag">field help</span></div>
+    <p class="file">51-expression-field-caret-help.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="static text property default plain property value before switching to expression mode. 56-property-static-text.png static/fx properties">
+  <div class="shot">
+    <img src="56-property-static-text.png" alt="Static text property" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Static text property</h3>
+    <p class="focus"><strong>Area of interest:</strong> Default plain property value before switching to expression mode.</p>
+    
+    <div class="tags"><span class="tag">static/fx properties</span></div>
+    <p class="file">56-property-static-text.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="static select property plain select control for static values. 57-property-static-select.png static/fx properties">
+  <div class="shot">
+    <img src="57-property-static-select.png" alt="Static select property" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Static select property</h3>
+    <p class="focus"><strong>Area of interest:</strong> Plain select control for static values.</p>
+    
+    <div class="tags"><span class="tag">static/fx properties</span></div>
+    <p class="file">57-property-static-select.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="combined switch and fx controls static switch values with expression toggle. 58-property-static-switches.png static/fx properties conditions">
+  <div class="shot">
+    <img src="58-property-static-switches.png" alt="Combined switch and fx controls" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Combined switch and fx controls</h3>
+    <p class="focus"><strong>Area of interest:</strong> Static switch values with expression toggle.</p>
+    
+    <div class="tags"><span class="tag">static/fx properties</span><span class="tag">conditions</span></div>
+    <p class="file">58-property-static-switches.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="static value with fx button split static/fx control in static mode. 59-property-static-with-fx.png static/fx properties">
+  <div class="shot">
+    <img src="59-property-static-with-fx.png" alt="Static value with fx button" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Static value with fx button</h3>
+    <p class="focus"><strong>Area of interest:</strong> Split static/fx control in static mode.</p>
+    
+    <div class="tags"><span class="tag">static/fx properties</span></div>
+    <p class="file">59-property-static-with-fx.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="property in fx expression mode highlighted fx mode with expression editor. 60-property-fx-expression.png static/fx properties crown expression">
+  <div class="shot">
+    <img src="60-property-fx-expression.png" alt="Property in fx expression mode" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Property in fx expression mode</h3>
+    <p class="focus"><strong>Area of interest:</strong> Highlighted fx mode with expression editor.</p>
+    
+    <div class="tags"><span class="tag">static/fx properties</span><span class="tag">Crown Expression</span></div>
+    <p class="file">60-property-fx-expression.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="static and fx number bounds number validation bounds in both modes. 61-property-number-bound-static-and-fx.png validation static/fx properties">
+  <div class="shot">
+    <img src="61-property-number-bound-static-and-fx.png" alt="Static and fx number bounds" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Static and fx number bounds</h3>
+    <p class="focus"><strong>Area of interest:</strong> Number validation bounds in both modes.</p>
+    
+    <div class="tags"><span class="tag">validation</span><span class="tag">static/fx properties</span></div>
+    <p class="file">61-property-number-bound-static-and-fx.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="condition-only property expression-only condition control. 62-property-condition-fx-only.png conditions crown expression">
+  <div class="shot">
+    <img src="62-property-condition-fx-only.png" alt="Condition-only property" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Condition-only property</h3>
+    <p class="focus"><strong>Area of interest:</strong> Expression-only condition control.</p>
+    
+    <div class="tags"><span class="tag">conditions</span><span class="tag">Crown Expression</span></div>
+    <p class="file">62-property-condition-fx-only.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="condition editor formula mode editing a condition as a crown expression. 63-property-condition-editor-fx.png conditions crown expression">
+  <div class="shot">
+    <img src="63-property-condition-editor-fx.png" alt="Condition editor formula mode" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Condition editor formula mode</h3>
+    <p class="focus"><strong>Area of interest:</strong> Editing a condition as a Crown Expression.</p>
+    
+    <div class="tags"><span class="tag">conditions</span><span class="tag">Crown Expression</span></div>
+    <p class="file">63-property-condition-editor-fx.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="lookup inputs static and fx static or expression-driven lookup arguments. 64-property-lookup-inputs-static-and-fx.png lookups static/fx properties">
+  <div class="shot">
+    <img src="64-property-lookup-inputs-static-and-fx.png" alt="Lookup inputs static and fx" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Lookup inputs static and fx</h3>
+    <p class="focus"><strong>Area of interest:</strong> Static or expression-driven lookup arguments.</p>
+    
+    <div class="tags"><span class="tag">lookups</span><span class="tag">static/fx properties</span></div>
+    <p class="file">64-property-lookup-inputs-static-and-fx.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="flow action static and fx fields static or expression values in action config. 65-property-action-static-and-fx.png flow actions static/fx properties">
+  <div class="shot">
+    <img src="65-property-action-static-and-fx.png" alt="Flow action static and fx fields" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Flow action static and fx fields</h3>
+    <p class="focus"><strong>Area of interest:</strong> Static or expression values in action config.</p>
+    
+    <div class="tags"><span class="tag">flow actions</span><span class="tag">static/fx properties</span></div>
+    <p class="file">65-property-action-static-and-fx.png</p>
+  </div>
+</article>
+    <article class="card" data-group="designer" data-search="designer: contact form 7 import with preserved conversion issues form editor after importing a contact form 7 .txt template: the notice reports the detected format and 3 conversion issues (quiz, recaptcha and an unknown shortcode), while the supported fields render in live preview. 91-guide-designer-import-contact-form7-issues.png importers contact form 7 conversion issues form editor live preview">
+  <div class="shot">
+    <img src="91-guide-designer-import-contact-form7-issues.png" alt="Designer: Contact Form 7 import with preserved conversion issues" loading="lazy">
+    <span class="hotspot" style="left:17%;top:7.1%;width:80.9%;height:4.5%" title="Import notice with conversion issue count"><b>1</b></span>
+  </div>
+  <div class="card-body">
+    <h3>Designer: Contact Form 7 import with preserved conversion issues</h3>
+    <p class="focus"><strong>Area of interest:</strong> Form editor after importing a Contact Form 7 .txt template: the notice reports the detected format and 3 conversion issues (quiz, reCAPTCHA and an unknown shortcode), while the supported fields render in live preview.</p>
+    <ol class="legend"><li>Import notice with conversion issue count</li></ol>
+    <div class="tags"><span class="tag">importers</span><span class="tag">Contact Form 7</span><span class="tag">conversion issues</span><span class="tag">form editor</span><span class="tag">live preview</span></div>
+    <p class="file">91-guide-designer-import-contact-form7-issues.png</p>
+  </div>
+</article>
+  </div>
+</section>
+<section id="host" class="group" data-group="host">
+  <div class="group-head">
+    <h2>Host administration, operations and security</h2>
+    <p>Default host admin console: authentication, services, submissions, outbox, sessions, maintenance, permissions, identity, data sources, connectors, cases, analytics, event subscriptions, PII/audit, MFA and process/flow operations.</p>
+  </div>
+  <div class="grid">
+    <article class="card" data-group="host" data-search="admin sign-in fake development sign-in or configured identity provider. 29-host-admin-login.png admin login">
+  <div class="shot">
+    <img src="29-host-admin-login.png" alt="Admin sign-in" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Admin sign-in</h3>
+    <p class="focus"><strong>Area of interest:</strong> Fake development sign-in or configured identity provider.</p>
+    
+    <div class="tags"><span class="tag">admin login</span></div>
+    <p class="file">29-host-admin-login.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="admin overview operational summary cards and navigation. 30-host-admin-overview.png overview admin console">
+  <div class="shot">
+    <img src="30-host-admin-overview.png" alt="Admin overview" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Admin overview</h3>
+    <p class="focus"><strong>Area of interest:</strong> Operational summary cards and navigation.</p>
+    
+    <div class="tags"><span class="tag">overview</span><span class="tag">admin console</span></div>
+    <p class="file">30-host-admin-overview.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="services &amp; flows tree grid forms, groups/containers, status and actions. 31-host-admin-forms-containers.png services containers groups">
+  <div class="shot">
+    <img src="31-host-admin-forms-containers.png" alt="Services &amp; flows tree grid" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Services &amp; flows tree grid</h3>
+    <p class="focus"><strong>Area of interest:</strong> Forms, groups/containers, status and actions.</p>
+    
+    <div class="tags"><span class="tag">services</span><span class="tag">containers</span><span class="tag">groups</span></div>
+    <p class="file">31-host-admin-forms-containers.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="row actions menu publish, edit, duplicate, move and related row actions. 31c-host-admin-row-actions.png services row actions">
+  <div class="shot">
+    <img src="31c-host-admin-row-actions.png" alt="Row actions menu" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Row actions menu</h3>
+    <p class="focus"><strong>Area of interest:</strong> Publish, edit, duplicate, move and related row actions.</p>
+    
+    <div class="tags"><span class="tag">services</span><span class="tag">row actions</span></div>
+    <p class="file">31c-host-admin-row-actions.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="collapsed navigation rail compact icon rail with tooltips. 31d-host-admin-sidebar-collapsed.png admin navigation">
+  <div class="shot">
+    <img src="31d-host-admin-sidebar-collapsed.png" alt="Collapsed navigation rail" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Collapsed navigation rail</h3>
+    <p class="focus"><strong>Area of interest:</strong> Compact icon rail with tooltips.</p>
+    
+    <div class="tags"><span class="tag">admin navigation</span></div>
+    <p class="file">31d-host-admin-sidebar-collapsed.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="submissions list searchable, permission-scoped submission records. 38-host-admin-submissions.png submissions">
+  <div class="shot">
+    <img src="38-host-admin-submissions.png" alt="Submissions list" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Submissions list</h3>
+    <p class="focus"><strong>Area of interest:</strong> Searchable, permission-scoped submission records.</p>
+    
+    <div class="tags"><span class="tag">submissions</span></div>
+    <p class="file">38-host-admin-submissions.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="submission detail answers, attachment links, summary/pdf actions and audit metadata. 39-host-admin-submission-detail.png submissions printable summary pdf summary">
+  <div class="shot">
+    <img src="39-host-admin-submission-detail.png" alt="Submission detail" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Submission detail</h3>
+    <p class="focus"><strong>Area of interest:</strong> Answers, attachment links, summary/PDF actions and audit metadata.</p>
+    
+    <div class="tags"><span class="tag">submissions</span><span class="tag">printable summary</span><span class="tag">PDF summary</span></div>
+    <p class="file">39-host-admin-submission-detail.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="outbox monitor pending/processing/failed action events with retry. 40-host-admin-outbox.png outbox actions">
+  <div class="shot">
+    <img src="40-host-admin-outbox.png" alt="Outbox monitor" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Outbox monitor</h3>
+    <p class="focus"><strong>Area of interest:</strong> Pending/processing/failed action events with retry.</p>
+    
+    <div class="tags"><span class="tag">outbox</span><span class="tag">actions</span></div>
+    <p class="file">40-host-admin-outbox.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="sessions monitor draft and submitted sessions. 41-host-admin-sessions.png sessions save and resume">
+  <div class="shot">
+    <img src="41-host-admin-sessions.png" alt="Sessions monitor" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Sessions monitor</h3>
+    <p class="focus"><strong>Area of interest:</strong> Draft and submitted sessions.</p>
+    
+    <div class="tags"><span class="tag">sessions</span><span class="tag">save and resume</span></div>
+    <p class="file">41-host-admin-sessions.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="maintenance: backup and retention backups, session retention, outbox processing and exports. 42-host-admin-maintenance.png maintenance backups retention">
+  <div class="shot">
+    <img src="42-host-admin-maintenance.png" alt="Maintenance: backup and retention" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Maintenance: backup and retention</h3>
+    <p class="focus"><strong>Area of interest:</strong> Backups, session retention, outbox processing and exports.</p>
+    
+    <div class="tags"><span class="tag">maintenance</span><span class="tag">backups</span><span class="tag">retention</span></div>
+    <p class="file">42-host-admin-maintenance.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="permissions &amp; access scoped grants for users, teams and anonymous access. 43-host-admin-permissions.png permissions access control">
+  <div class="shot">
+    <img src="43-host-admin-permissions.png" alt="Permissions &amp; access" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Permissions &amp; access</h3>
+    <p class="focus"><strong>Area of interest:</strong> Scoped grants for users, teams and anonymous access.</p>
+    
+    <div class="tags"><span class="tag">permissions</span><span class="tag">access control</span></div>
+    <p class="file">43-host-admin-permissions.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="people &amp; teams staff directory and team membership. 44-host-admin-people-teams.png people teams">
+  <div class="shot">
+    <img src="44-host-admin-people-teams.png" alt="People &amp; teams" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>People &amp; teams</h3>
+    <p class="focus"><strong>Area of interest:</strong> Staff directory and team membership.</p>
+    
+    <div class="tags"><span class="tag">people</span><span class="tag">teams</span></div>
+    <p class="file">44-host-admin-people-teams.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="teams and implicit membership team editing and identity-provider claims. 44b-host-admin-teams.png teams identity providers">
+  <div class="shot">
+    <img src="44b-host-admin-teams.png" alt="Teams and implicit membership" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Teams and implicit membership</h3>
+    <p class="focus"><strong>Area of interest:</strong> Team editing and identity-provider claims.</p>
+    
+    <div class="tags"><span class="tag">teams</span><span class="tag">identity providers</span></div>
+    <p class="file">44b-host-admin-teams.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="identity providers oidc/saml provider configuration and discovery. 45-host-admin-identity-providers.png identity providers oidc saml">
+  <div class="shot">
+    <img src="45-host-admin-identity-providers.png" alt="Identity providers" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Identity providers</h3>
+    <p class="focus"><strong>Area of interest:</strong> OIDC/SAML provider configuration and discovery.</p>
+    
+    <div class="tags"><span class="tag">identity providers</span><span class="tag">OIDC</span><span class="tag">SAML</span></div>
+    <p class="file">45-host-admin-identity-providers.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="data sources static/sqlite/http/graphql/odata/soap/ldap lookup sources and aliases. 52-host-admin-data-sources.png lookups data sources">
+  <div class="shot">
+    <img src="52-host-admin-data-sources.png" alt="Data sources" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Data sources</h3>
+    <p class="focus"><strong>Area of interest:</strong> Static/SQLite/HTTP/GraphQL/OData/SOAP/LDAP lookup sources and aliases.</p>
+    
+    <div class="tags"><span class="tag">lookups</span><span class="tag">data sources</span></div>
+    <p class="file">52-host-admin-data-sources.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="data source test dry-run lookup results. 52b-host-admin-data-source-test.png lookups testing">
+  <div class="shot">
+    <img src="52b-host-admin-data-source-test.png" alt="Data source test" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Data source test</h3>
+    <p class="focus"><strong>Area of interest:</strong> Dry-run lookup results.</p>
+    
+    <div class="tags"><span class="tag">lookups</span><span class="tag">testing</span></div>
+    <p class="file">52b-host-admin-data-source-test.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="action connectors email, http, webhook and submit connectors. 53-host-admin-connectors.png connectors integrations">
+  <div class="shot">
+    <img src="53-host-admin-connectors.png" alt="Action connectors" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Action connectors</h3>
+    <p class="focus"><strong>Area of interest:</strong> Email, HTTP, webhook and submit connectors.</p>
+    
+    <div class="tags"><span class="tag">connectors</span><span class="tag">integrations</span></div>
+    <p class="file">53-host-admin-connectors.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="connector dry-run previewing action payloads without side effects. 53b-host-admin-connector-dry-run.png connectors dry-run">
+  <div class="shot">
+    <img src="53b-host-admin-connector-dry-run.png" alt="Connector dry-run" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Connector dry-run</h3>
+    <p class="focus"><strong>Area of interest:</strong> Previewing action payloads without side effects.</p>
+    
+    <div class="tags"><span class="tag">connectors</span><span class="tag">dry-run</span></div>
+    <p class="file">53b-host-admin-connector-dry-run.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="generated mock lookup sources data sources created for an imported example. 67-example-demo-bin-collection-mock-sources.png imports mock lookups">
+  <div class="shot">
+    <img src="67-example-demo-bin-collection-mock-sources.png" alt="Generated mock lookup sources" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Generated mock lookup sources</h3>
+    <p class="focus"><strong>Area of interest:</strong> Data sources created for an imported example.</p>
+    
+    <div class="tags"><span class="tag">imports</span><span class="tag">mock lookups</span></div>
+    <p class="file">67-example-demo-bin-collection-mock-sources.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="analytics: call-centre queue dashboard open/unassigned/sla-overdue cards and queue table. 75-admin-analytics-queue-dashboard.png analytics queues sla">
+  <div class="shot">
+    <img src="75-admin-analytics-queue-dashboard.png" alt="Analytics: call-centre queue dashboard" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Analytics: call-centre queue dashboard</h3>
+    <p class="focus"><strong>Area of interest:</strong> Open/unassigned/SLA-overdue cards and queue table.</p>
+    
+    <div class="tags"><span class="tag">analytics</span><span class="tag">queues</span><span class="tag">SLA</span></div>
+    <p class="file">75-admin-analytics-queue-dashboard.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="analytics: queue and assignee tables queue sla/priority breakdown and queue/assignee workload. 79-admin-analytics-queue-tables.png analytics queues assignees sla">
+  <div class="shot">
+    <img src="79-admin-analytics-queue-tables.png" alt="Analytics: queue and assignee tables" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Analytics: queue and assignee tables</h3>
+    <p class="focus"><strong>Area of interest:</strong> Queue SLA/priority breakdown and queue/assignee workload.</p>
+    
+    <div class="tags"><span class="tag">analytics</span><span class="tag">queues</span><span class="tag">assignees</span><span class="tag">SLA</span></div>
+    <p class="file">79-admin-analytics-queue-tables.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="analytics: sla, priority and assignee workload sla/priority counts and next due/sla deadlines per assignee. 76-admin-analytics-sla-assignee-workload.png analytics sla assignment">
+  <div class="shot">
+    <img src="76-admin-analytics-sla-assignee-workload.png" alt="Analytics: SLA, priority and assignee workload" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Analytics: SLA, priority and assignee workload</h3>
+    <p class="focus"><strong>Area of interest:</strong> SLA/priority counts and next due/SLA deadlines per assignee.</p>
+    
+    <div class="tags"><span class="tag">analytics</span><span class="tag">SLA</span><span class="tag">assignment</span></div>
+    <p class="file">76-admin-analytics-sla-assignee-workload.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="flow editor: parallel branches parallel branch stage, branch connectors and branch inspector. 77-admin-flow-editor-parallel-branches.png flow editor parallel branches process conversion">
+  <div class="shot">
+    <img src="77-admin-flow-editor-parallel-branches.png" alt="Flow editor: parallel branches" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Flow editor: parallel branches</h3>
+    <p class="focus"><strong>Area of interest:</strong> Parallel branch stage, branch connectors and branch inspector.</p>
+    
+    <div class="tags"><span class="tag">flow editor</span><span class="tag">parallel branches</span><span class="tag">process conversion</span></div>
+    <p class="file">77-admin-flow-editor-parallel-branches.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="case detail: process tasks and sla queue, priority, sla, generated tasks and timeline. 78-admin-case-detail-process-tasks.png cases tasks sla process automation">
+  <div class="shot">
+    <img src="78-admin-case-detail-process-tasks.png" alt="Case detail: process tasks and SLA" loading="lazy">
+    
+  </div>
+  <div class="card-body">
+    <h3>Case detail: process tasks and SLA</h3>
+    <p class="focus"><strong>Area of interest:</strong> Queue, priority, SLA, generated tasks and timeline.</p>
+    
+    <div class="tags"><span class="tag">cases</span><span class="tag">tasks</span><span class="tag">SLA</span><span class="tag">process automation</span></div>
+    <p class="file">78-admin-case-detail-process-tasks.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="maintenance: pii redaction policies global/per-form policy scope, default strategy, export redaction toggle, free-text scan patterns and field rules for exports, audit exports and privacy reports. 84-admin-maintenance-pii-policies.png pii redaction audit export privacy report maintenance">
+  <div class="shot">
+    <img src="84-admin-maintenance-pii-policies.png" alt="Maintenance: PII redaction policies" loading="lazy">
+    <span class="hotspot" style="left:18%;top:47.2%;width:80.3%;height:50.5%" title="PII redaction policy editor"><b>1</b></span>
+  </div>
+  <div class="card-body">
+    <h3>Maintenance: PII redaction policies</h3>
+    <p class="focus"><strong>Area of interest:</strong> Global/per-form policy scope, default strategy, export redaction toggle, free-text scan patterns and field rules for exports, audit exports and privacy reports.</p>
+    <ol class="legend"><li>PII redaction policy editor</li></ol>
+    <div class="tags"><span class="tag">PII redaction</span><span class="tag">audit export</span><span class="tag">privacy report</span><span class="tag">maintenance</span></div>
+    <p class="file">84-admin-maintenance-pii-policies.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="event subscriptions: dead-letter bulk actions failed webhook deliveries can be selected individually or all at once, retried in bulk, or deleted; single-delivery retry remains available and delivered rows stay visible. 85-admin-events-dead-letter-bulk.png event subscriptions webhooks dead-letter bulk retry bulk delete">
+  <div class="shot">
+    <img src="85-admin-events-dead-letter-bulk.png" alt="Event subscriptions: dead-letter bulk actions" loading="lazy">
+    <span class="hotspot" style="left:18.8%;top:52.1%;width:37.2%;height:3.9%" title="Select all / retry selected / retry all / delete selected"><b>1</b></span><span class="hotspot" style="left:18.8%;top:60.1%;width:78.2%;height:37.5%" title="Failed delivery rows with selection checkboxes"><b>2</b></span>
+  </div>
+  <div class="card-body">
+    <h3>Event subscriptions: dead-letter bulk actions</h3>
+    <p class="focus"><strong>Area of interest:</strong> Failed webhook deliveries can be selected individually or all at once, retried in bulk, or deleted; single-delivery Retry remains available and delivered rows stay visible.</p>
+    <ol class="legend"><li>Select all / retry selected / retry all / delete selected</li><li>Failed delivery rows with selection checkboxes</li></ol>
+    <div class="tags"><span class="tag">event subscriptions</span><span class="tag">webhooks</span><span class="tag">dead-letter</span><span class="tag">bulk retry</span><span class="tag">bulk delete</span></div>
+    <p class="file">85-admin-events-dead-letter-bulk.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="mfa &amp; security totp mfa enrollment/status, passkeys and step-up policy state for the signed-in administrator. 86-admin-security-mfa.png mfa passkeys step-up">
+  <div class="shot">
+    <img src="86-admin-security-mfa.png" alt="MFA &amp; security" loading="lazy">
+    <span class="hotspot" style="left:18%;top:5.2%;width:80.2%;height:37%" title="MFA, passkey and step-up status"><b>1</b></span>
+  </div>
+  <div class="card-body">
+    <h3>MFA &amp; security</h3>
+    <p class="focus"><strong>Area of interest:</strong> TOTP MFA enrollment/status, passkeys and step-up policy state for the signed-in administrator.</p>
+    <ol class="legend"><li>MFA, passkey and step-up status</li></ol>
+    <div class="tags"><span class="tag">MFA</span><span class="tag">passkeys</span><span class="tag">step-up</span></div>
+    <p class="file">86-admin-security-mfa.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="designer: survey quotas and operator authoring grouped quota operators (value matching, presence, numeric comparison), adaptive value labels/help, numeric-only weight-field options, duplicate-id checks and inline range/value validation. 87-admin-designer-survey-quotas.png survey quotas weighted quotas designer">
+  <div class="shot">
+    <img src="87-admin-designer-survey-quotas.png" alt="Designer: survey quotas and operator authoring" loading="lazy">
+    <span class="hotspot" style="left:17.8%;top:59%;width:80.9%;height:39.1%" title="Quota editor: grouped operators and adaptive value help"><b>1</b></span>
+  </div>
+  <div class="card-body">
+    <h3>Designer: survey quotas and operator authoring</h3>
+    <p class="focus"><strong>Area of interest:</strong> Grouped quota operators (value matching, presence, numeric comparison), adaptive value labels/help, numeric-only weight-field options, duplicate-ID checks and inline range/value validation.</p>
+    <ol class="legend"><li>Quota editor: grouped operators and adaptive value help</li></ol>
+    <div class="tags"><span class="tag">survey</span><span class="tag">quotas</span><span class="tag">weighted quotas</span><span class="tag">designer</span></div>
+    <p class="file">87-admin-designer-survey-quotas.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="admin data sources: graphql, odata, soap and ldap sources data source catalogue showing graphql and odata http sources plus soap and ldap directory sources ready for lookup mapping and dry-run testing. 88-guide-admin-data-sources-protocols.png data sources graphql odata soap ldap lookup recipes">
+  <div class="shot">
+    <img src="88-guide-admin-data-sources-protocols.png" alt="Admin Data sources: GraphQL, OData, SOAP and LDAP sources" loading="lazy">
+    <span class="hotspot" style="left:18%;top:6.5%;width:79.6%;height:26.4%" title="Protocol-backed lookup sources"><b>1</b></span>
+  </div>
+  <div class="card-body">
+    <h3>Admin Data sources: GraphQL, OData, SOAP and LDAP sources</h3>
+    <p class="focus"><strong>Area of interest:</strong> Data source catalogue showing GraphQL and OData HTTP sources plus SOAP and LDAP directory sources ready for lookup mapping and dry-run testing.</p>
+    <ol class="legend"><li>Protocol-backed lookup sources</li></ol>
+    <div class="tags"><span class="tag">data sources</span><span class="tag">GraphQL</span><span class="tag">OData</span><span class="tag">SOAP</span><span class="tag">LDAP</span><span class="tag">lookup recipes</span></div>
+    <p class="file">88-guide-admin-data-sources-protocols.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="admin connectors: oauth2, aws sigv4, soap and ldap profiles action connector catalogue with oauth2 case api, aws sigv4 s3 evidence bucket, soap submit and ldap directory write connectors configured and enabled. 89-guide-admin-connectors-auth-protocols.png action connectors oauth2 aws sigv4 soap ldap auth profiles">
+  <div class="shot">
+    <img src="89-guide-admin-connectors-auth-protocols.png" alt="Admin Connectors: OAuth2, AWS SigV4, SOAP and LDAP profiles" loading="lazy">
+    <span class="hotspot" style="left:18%;top:6.5%;width:79.6%;height:25.3%" title="Configured action connectors"><b>1</b></span>
+  </div>
+  <div class="card-body">
+    <h3>Admin Connectors: OAuth2, AWS SigV4, SOAP and LDAP profiles</h3>
+    <p class="focus"><strong>Area of interest:</strong> Action connector catalogue with OAuth2 case API, AWS SigV4 S3 evidence bucket, SOAP submit and LDAP directory write connectors configured and enabled.</p>
+    <ol class="legend"><li>Configured action connectors</li></ol>
+    <div class="tags"><span class="tag">action connectors</span><span class="tag">OAuth2</span><span class="tag">AWS SigV4</span><span class="tag">SOAP</span><span class="tag">LDAP</span><span class="tag">auth profiles</span></div>
+    <p class="file">89-guide-admin-connectors-auth-protocols.png</p>
+  </div>
+</article>
+    <article class="card" data-group="host" data-search="soap connector dry-run with ws-addressing and redacted ws-security dry-run preview of a soap 1.2 action connector: resolved url/headers, ws-addressing headers (to, action, messageid, replyto), usernametoken/timestamp with the password shown as ***, and the rendered body without sending it. 90-guide-connector-dry-run-soap-ws.png soap ws-addressing ws-security dry-run preview secret redaction">
+  <div class="shot">
+    <img src="90-guide-connector-dry-run-soap-ws.png" alt="SOAP connector dry-run with WS-Addressing and redacted WS-Security" loading="lazy">
+    <span class="hotspot" style="left:27.4%;top:57.8%;width:44.9%;height:27.5%" title="Rendered SOAP preview (secrets redacted)"><b>1</b></span>
+  </div>
+  <div class="card-body">
+    <h3>SOAP connector dry-run with WS-Addressing and redacted WS-Security</h3>
+    <p class="focus"><strong>Area of interest:</strong> Dry-run preview of a SOAP 1.2 action connector: resolved URL/headers, WS-Addressing headers (To, Action, MessageID, ReplyTo), UsernameToken/Timestamp with the password shown as ***, and the rendered body without sending it.</p>
+    <ol class="legend"><li>Rendered SOAP preview (secrets redacted)</li></ol>
+    <div class="tags"><span class="tag">SOAP</span><span class="tag">WS-Addressing</span><span class="tag">WS-Security</span><span class="tag">dry-run preview</span><span class="tag">secret redaction</span></div>
+    <p class="file">90-guide-connector-dry-run-soap-ws.png</p>
+  </div>
+</article>
+  </div>
+</section>
+  <p class="empty" id="empty">No screenshots match this filter. Clear the search to show all captures.</p>
+</main>
+<footer>
+  <p>Maintainer notes: add or edit entries in <code>docs/screenshots/manifest.json</code>, then run <code>pnpm docs:gallery</code>. Capture scripts: <code>pnpm screenshots</code>, <code>pnpm screenshots:expression</code>, <code>pnpm screenshots:guide</code>. User documentation lives in <a href="../user-guide/README.md">docs/user-guide/</a>.</p>
+</footer>
+<script>
+  const input = document.getElementById("filter");
+  const cards = [...document.querySelectorAll(".card")];
+  const groups = [...document.querySelectorAll(".group")];
+  function applyFilter() {
+    const query = input.value.trim().toLowerCase();
+    let visible = 0;
+    for (const card of cards) {
+      const match = !query || card.dataset.search.includes(query);
+      card.style.display = match ? "" : "none";
+      if (match) visible += 1;
+    }
+    for (const group of groups) {
+      const hasVisible = [...group.querySelectorAll(".card")].some((card) => card.style.display !== "none");
+      group.style.display = hasVisible ? "" : "none";
+    }
+    document.body.classList.toggle("no-results", visible === 0);
+  }
+  input.addEventListener("input", applyFilter);
+  applyFilter();
+</script>
+</body>
+</html>

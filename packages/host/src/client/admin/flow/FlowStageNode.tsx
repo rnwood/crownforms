@@ -6,7 +6,7 @@ import { routeHandleTop, STAGE_TYPE_LABELS, type FlowNode } from "./model";
 export function FlowStageNode({ data, selected }: NodeProps<FlowNode>) {
   const stage = data.stage;
   const routes = stage.routes ?? [];
-  const routeHandleCount = Math.max(routes.length, stage.type === "condition" ? 1 : 0);
+  const branches = stage.branches ?? [];
   const showDefaultSource = stage.type !== "confirmation";
   const stop = (event: { stopPropagation: () => void }): void => event.stopPropagation();
 
@@ -43,6 +43,12 @@ export function FlowStageNode({ data, selected }: NodeProps<FlowNode>) {
       {routes.length ? (
         <div className="cf-flow-stage__meta">
           {routes.length} route{routes.length === 1 ? "" : "s"}
+        </div>
+      ) : null}
+      {branches.length ? (
+        <div className="cf-flow-stage__meta">
+          {branches.length} parallel branch{branches.length === 1 ? "" : "es"}:{" "}
+          {branches.map((branch) => branch.title || branch.start).join(", ")}
         </div>
       ) : null}
 
@@ -100,6 +106,20 @@ export function FlowStageNode({ data, selected }: NodeProps<FlowNode>) {
             >
               Add action
             </Button>
+            {stage.type === "parallel" ? (
+              <Button
+                size="small"
+                appearance="subtle"
+                icon={<AddRegular />}
+                aria-label={`Add branch to ${stage.title || stage.id}`}
+                onClick={(event) => {
+                  stop(event);
+                  data.onAddBranch(stage.id);
+                }}
+              >
+                Add branch
+              </Button>
+            ) : null}
           </>
         ) : (
           <Button
@@ -125,14 +145,24 @@ export function FlowStageNode({ data, selected }: NodeProps<FlowNode>) {
           className="cf-flow-handle cf-flow-handle--default"
         />
       ) : null}
-      {Array.from({ length: routeHandleCount }, (_value, index) => (
+      {Array.from({ length: branches.length }, (_value, index) => (
         <Handle
-          key={index}
+          key={`branch-${index}`}
+          id={`branch-${index}`}
+          type="source"
+          position={Position.Right}
+          className="cf-flow-handle cf-flow-handle--branch"
+          style={{ top: routeHandleTop(index, branches.length) }}
+        />
+      ))}
+      {Array.from({ length: Math.max(routes.length, stage.type === "condition" ? 1 : 0) }, (_value, index) => (
+        <Handle
+          key={`route-${index}`}
           id={`route-${index}`}
           type="source"
           position={Position.Right}
           className="cf-flow-handle cf-flow-handle--route"
-          style={{ top: routeHandleTop(index, routeHandleCount) }}
+          style={{ top: routeHandleTop(index, Math.max(routes.length, stage.type === "condition" ? 1 : 0)) }}
         />
       ))}
     </div>

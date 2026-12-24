@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "crownforms.fullname" . }}
+  labels:
+    {{- include "crownforms.labels" . | nindent 4 }}
+data:
+  CROWN_FORMS_HOST: "0.0.0.0"
+  CROWN_FORMS_PORT: {{ .Values.service.port | quote }}
+  CROWN_FORMS_BASE_PATH: {{ .Values.config.basePath | quote }}
+  CROWN_FORMS_DIR: {{ .Values.config.formsDirectory | quote }}
+  CROWN_FORMS_UPLOADS_DIR: {{ .Values.config.uploadsDirectory | quote }}
+  CROWN_FORMS_SCHEDULED_EXPORTS_DIR: {{ .Values.config.scheduledExportsDirectory | quote }}
+  {{- if .Values.config.globalAdminEmails }}
+  CROWN_FORMS_GLOBAL_ADMIN_EMAILS: {{ .Values.config.globalAdminEmails | quote }}
+  {{- end }}
+  {{- range $key, $value := .Values.config.extraEnv }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}

@@ -66,6 +66,17 @@ export async function adminApi<T>(
   }
   if (!response.ok) {
     const error = readErrorBody(parsed);
+    if (error.code === "mfa_required" && typeof window !== "undefined") {
+      try {
+        window.dispatchEvent(
+          new CustomEvent("crownforms:mfa-required", {
+            detail: { details: error.details, message: error.message },
+          }),
+        );
+      } catch {
+        // Ignore event dispatch failures.
+      }
+    }
     throw new AdminApiError(
       response.status,
       error.code ?? `http_${response.status}`,

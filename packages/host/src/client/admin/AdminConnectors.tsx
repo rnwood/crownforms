@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   Badge,
   Button,
@@ -18,6 +18,7 @@ import {
   ArrowClockwiseRegular,
   DeleteRegular,
   EditRegular,
+  KeyRegular,
   PlayRegular,
 } from "@fluentui/react-icons";
 import type {
@@ -32,6 +33,7 @@ import { adminHref } from "../router";
 import { AdminModal } from "./AdminModal";
 import { DataTable, type DataTableColumn } from "./DataTable";
 import { RowActionsMenu } from "./GridActions";
+import { consumeOAuth2RedirectNotice, oauth2AuthorizationCodeAuth } from "./oauth2";
 
 interface ConnectorFormState {
   id: string;
@@ -47,15 +49,18 @@ const TYPE_LABELS: Record<AdminActionConnector["type"], string> = {
   email: "Email (SMTP)",
   http: "HTTP request",
   submit: "Submit API (synchronous)",
+  ldap: "LDAP directory",
 };
 
 const CONFIG_HINTS: Record<AdminActionConnector["type"], string> = {
   email:
     'JSON config: { "host": "smtp.example.gov.uk", "port": 587, "starttls": true, "from": "forms@example.gov.uk", "username": "smtp-user", "password": "env:SMTP_PASSWORD" }',
   http:
-    'JSON config: { "baseUrl": "https://api.example.gov.uk", "method": "POST", "headers": { "Authorization": "env:API_TOKEN" }, "timeoutMs": 10000 }. Action paths must stay relative to baseUrl.',
+    'JSON config: { "baseUrl": "https://api.example.gov.uk", "method": "POST", "headers": { "Authorization": "env:API_TOKEN" }, "timeoutMs": 10000 }. For GraphQL set baseUrl to the GraphQL endpoint and add "graphql": { "query": "query ($id: ID!) { item(id: $id) { id name } }", "variables": { "id": "PREVIEW-REF" }, "schema": "type Query { item(id: ID!): Item } type Item { id: ID! name: String }" }; action variables/payload values become GraphQL variables. Action paths must stay relative to baseUrl for HTTP. For SOAP set baseUrl to the SOAP endpoint and add "soap": { "envelope": "<soap:Envelope ...>{{reference}}...{{payload.values.name}}...</soap:Envelope>", "action": "urn:Create", "soapVersion": "1.1", "responsePath": "Body.CreateResponse.CreateResult" } (POST XML; action soap overrides connector soap).',
   submit:
-    'JSON config: { "baseUrl": "https://api.example.gov.uk/cases", "method": "POST", "headers": { "Authorization": "env:API_TOKEN" }, "timeoutMs": 15000 }. Runs during submission; map returned fields in the flow action.',
+    'JSON config: { "baseUrl": "https://api.example.gov.uk/cases", "method": "POST", "headers": { "Authorization": "env:API_TOKEN" }, "timeoutMs": 15000 }. Runs during submission; map returned fields in the flow action. For GraphQL set baseUrl to the endpoint and add a "graphql" object; responseMapping reads the GraphQL response object (e.g. data.createCase.id). For SOAP set baseUrl to the endpoint and add "soap" with envelope/action/responsePath; responseMapping reads the extracted XML response (e.g. CaseId).',
+  ldap:
+    'JSON config: { "url": "ldaps://ldap.example.gov.uk:636", "bindDn": "cn=svc,dc=example,dc=gov", "bindPassword": "env:LDAP_PASSWORD", "timeoutMs": 5000 }. Action config: { "operation": "add" | "modify" | "delete", "dn": "uid={{payload.values.uid}},ou=people,dc=example,dc=gov", "attributes": { "objectClass": ["person"], "cn": "{{payload.values.name}}" } } for add, or "changes": [{ "operation": "replace", "attribute": "mail", "values": ["{{payload.values.email}}"] }] for modify.',
 };
 
 function defaultConfigText(type: AdminActionConnector["type"]): string {
@@ -67,6 +72,18 @@ function defaultConfigText(type: AdminActionConnector["type"]): string {
         starttls: true,
         from: "forms@example.gov.uk",
         password: "env:SMTP_PASSWORD",
+      },
+      null,
+      2,
+    );
+  }
+  if (type === "ldap") {
+    return JSON.stringify(
+      {
+        url: "ldaps://ldap.example.gov.uk:636",
+        bindDn: "cn=svc,dc=example,dc=gov",
+        bindPassword: "env:LDAP_PASSWORD",
+        timeoutMs: 5000,
       },
       null,
       2,
@@ -103,6 +120,23 @@ function defaultActionConfig(type: AdminActionConnector["type"]): string {
         to: "team@example.gov.uk",
         subject: "New submission PREVIEW-REF",
         body: "Submitted by Alex Example",
+      },
+      null,
+      2,
+    );
+  }
+  if (type === "ldap") {
+    return JSON.stringify(
+      {
+        operation: "modify",
+        dn: "uid={{payload.values.uid}},ou=people,dc=example,dc=gov",
+        changes: [
+          {
+            operation: "replace",
+            attribute: "mail",
+            values: ["{{payload.values.email}}"],
+          },
+        ],
       },
       null,
       2,
@@ -248,6 +282,45 @@ export function AdminConnectors({ basePath }: { basePath: string }) {
   const [testing, setTesting] = useState(false);
   const [testError, setTestError] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<string | null>(null);
+
+  useEffect(() => {
+    const redirectNotice = consumeOAuth2RedirectNotice();
+    if (!redirectNotice) return;
+    if (redirectNotice.intent === "success") setNotice(redirectNotice.message);
+    else setActionError(redirectNotice.message);
+  }, []);
+
+  const connectOAuth2 = async (connector: AdminActionConnector): Promise<void> => {
+    setActionError(null);
+    setNotice(null);
+    try {
+      const result = await adminApi<{ authorizationUrl: string }>(basePath, "/oauth2/authorize", {
+        method: "POST",
+        json: { resourceType: "connector", resourceId: connector.id },
+      });
+      window.location.assign(result.authorizationUrl);
+    } catch (reason: unknown) {
+      setActionError(getErrorMessage(reason));
+    }
+  };
+
+  const disconnectOAuth2 = async (connector: AdminActionConnector): Promise<void> => {
+    setActionError(null);
+    setNotice(null);
+    try {
+      const result = await adminApi<{ ok: boolean; removed: boolean }>(basePath, "/oauth2/disconnect", {
+        method: "POST",
+        json: { resourceType: "connector", resourceId: connector.id },
+      });
+      setNotice(
+        result.removed
+          ? `Disconnected OAuth2 for "${connector.name}".`
+          : `No stored OAuth2 connection was found for "${connector.name}".`,
+      );
+    } catch (reason: unknown) {
+      setActionError(getErrorMessage(reason));
+    }
+  };
 
   const openNew = (extra?: { name?: string; alias?: string }): void => {
     const next = emptyForm("http");
@@ -438,6 +511,20 @@ export function AdminConnectors({ basePath }: { basePath: string }) {
             { id: "edit", label: "Edit connector", icon: <EditRegular />, onSelect: () => openEdit(connector) },
             { id: "test", label: "Dry-run connector", icon: <PlayRegular />, onSelect: () => openTest(connector) },
             {
+              id: "oauth2-connect",
+              label: "Connect OAuth2",
+              icon: <KeyRegular />,
+              onSelect: () => void connectOAuth2(connector),
+              hidden: !oauth2AuthorizationCodeAuth(connector.config),
+            },
+            {
+              id: "oauth2-disconnect",
+              label: "Disconnect OAuth2",
+              icon: <DeleteRegular />,
+              onSelect: () => void disconnectOAuth2(connector),
+              hidden: !oauth2AuthorizationCodeAuth(connector.config),
+            },
+            {
               id: "delete",
               label: "Delete connector",
               icon: <DeleteRegular />,
@@ -455,7 +542,7 @@ export function AdminConnectors({ basePath }: { basePath: string }) {
     <div className="cf-admin-page">
       <PageHeader
         title="Connectors"
-        description="Action connectors for flow actions: SMTP email, HTTP webhooks/APIs and synchronous submit APIs. Flow actions reference connectors by ID and supply Crown Expression config per action."
+        description="Action connectors for flow actions: SMTP email, HTTP webhooks/APIs and synchronous submit APIs. Flow actions reference connectors by ID and supply Crown Expression config per action. Configure an oauth2 authorization_code auth profile in the connector config, then use Connect OAuth2 to grant access."
         actions={
           <Toolbar aria-label="Connector actions">
             <ToolbarButton icon={<ArrowClockwiseRegular />} onClick={reload} disabled={loading}>

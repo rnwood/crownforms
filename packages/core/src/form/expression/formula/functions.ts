@@ -1,4 +1,5 @@
 import type { CrownFormulaContext, CrownFormulaNode } from "./types";
+import { formatDateInTimeZone, timeZoneOffsetMinutes } from "../../i18n";
 
 export function isTruthy(value: unknown): boolean {
   if (value === null || value === undefined || value === false) return false;
@@ -863,6 +864,9 @@ export const CROWN_BUILTIN_FUNCTIONS: ReadonlySet<string> = new Set([
   "today",
   "now",
   "formatDate",
+  "formatDateInZone",
+  "formatTimeInZone",
+  "timeZoneOffset",
   "dateDiff",
   "addDays",
   "adddays",
@@ -1243,6 +1247,25 @@ export function evaluateBuiltin(name: string, args: unknown[], context: CrownFor
     case "formatDate": {
       const date = parseDate(args[0]);
       return { handled: true, value: date ? formatDateValue(date, toText(args[1] ?? "yyyy-MM-dd")) : "" };
+    }
+    case "formatDateInZone": {
+      const date = parseDate(args[0]);
+      if (!date) return { handled: true, value: "" };
+      const zone = toText(args[1]).trim() || context.timeZone || "UTC";
+      const pattern = toText(args[2]).trim() || "yyyy-MM-dd";
+      return { handled: true, value: formatDateInTimeZone(date, zone, pattern) };
+    }
+    case "formatTimeInZone": {
+      const date = parseDate(args[0]);
+      if (!date) return { handled: true, value: "" };
+      const zone = toText(args[1]).trim() || context.timeZone || "UTC";
+      const pattern = toText(args[2]).trim() || "HH:mm";
+      return { handled: true, value: formatDateInTimeZone(date, zone, pattern) };
+    }
+    case "timeZoneOffset": {
+      const date = parseDate(args[0]) ?? now;
+      const zone = toText(args[1]).trim() || context.timeZone || "UTC";
+      return { handled: true, value: timeZoneOffsetMinutes(date, zone) };
     }
     case "dateDiff": {
       const a = parseDate(args[0]);

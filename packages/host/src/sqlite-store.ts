@@ -19,7 +19,9 @@ import {
   type FormAuthorityListSubmissionsOptions,
   type FormAuthorityOutboxClaimOptions,
   type FormAuthorityOutboxEvent,
+  type FormAuthorityOutboxEventInput,
   type FormAuthorityOutboxFailure,
+  type FormAuthorityRetentionRollup,
   type FormAuthoritySaveSessionOptions,
   type FormAuthoritySessionSummary,
   type FormAuthorityStore,
@@ -28,9 +30,29 @@ import {
   type PublishedFormVersion,
 } from "@crownforms/server";
 
+/** Minimal synchronous statement surface shared by `node:sqlite` and the PostgreSQL sync bridge. */
+export interface SqliteCompatibleStatement {
+  get(...params: unknown[]): unknown;
+  all(...params: unknown[]): unknown[];
+  run(...params: unknown[]): unknown;
+}
+
+/** Minimal synchronous database surface used by the default host stores. */
+export interface SqliteCompatibleDatabase {
+  prepare(sql: string): SqliteCompatibleStatement;
+  exec(sql: string): unknown;
+  close(): void;
+}
+
 export interface SqliteFormAuthorityStoreOptions {
   /** SQLite database path, or ":memory:" for an in-memory database. */
   filename: string;
+  /**
+   * Optional pre-opened synchronous database connection (for example the
+   * PostgreSQL sync bridge). When supplied, `filename` is used for display and
+   * backup-directory defaults only and no SQLite file is opened.
+   */
+  database?: SqliteCompatibleDatabase;
   /** Milliseconds to wait for a write lock (default 5000). */
   busyTimeoutMs?: number;
   /** WAL synchronous mode (default "FULL" for authoritative writes). */
@@ -212,7 +234,11 @@ export class SqliteFormAuthorityStore implements FormAuthorityStore {
     const opts = typeof options === "string" ? { filename: options } : options;
     const filename = opts.filename;
     this.filename = filename;
-    if (filename !== ":memory:" && !filename.startsWith("file:")) {
+    if (opts.database) {
+      // Synchronous bridge (for example PostgreSQL); dialect translation and
+      // connection handling live in the bridge itself.
+      this.db = opts.database as unknown as NodeSqlite.DatabaseSync;
+    } else if (filename !== ":memory:" && !filename.startsWith("file:")) {
       const resolved = path.resolve(filename);
       fs.mkdirSync(path.dirname(resolved), { recursive: true, mode: 0o700 });
       // Create with restrictive permissions before SQLite writes any data.
@@ -500,6 +526,21 @@ export class SqliteFormAuthorityStore implements FormAuthorityStore {
     return row ? toSubmissionRecord(row) : undefined;
   }
 
+  enqueueOutboxEvent(input: FormAuthorityOutboxEventInput, now: string): FormAuthorityOutboxEvent {
+    this.assertOpen();
+    const id = input.id ?? crypto.randomUUID();
+    this.db
+      .prepare(
+        `INSERT OR IGNORE INTO outbox_events
+          (id, type, session_id, data_json, created_at, available_at, attempts, status)
+         VALUES (?, ?, ?, ?, ?, ?, 0, 'pending')`,
+      )
+      .run(id, input.type, input.sessionId, JSON.stringify(input.data ?? null), now, input.availableAt ?? now);
+    const row = this.db.prepare("SELECT * FROM outbox_events WHERE id = ?").get(id) as OutboxRow | undefined;
+    if (!row) throw new Error(`Outbox event "${id}" could not be stored.`);
+    return toOutboxEvent(row);
+  }
+
   claimOutboxEvents(options: FormAuthorityOutboxClaimOptions): FormAuthorityOutboxEvent[] {
     this.assertOpen();
     const limit = Math.max(0, Math.floor(options.limit));
@@ -549,6 +590,28 @@ export class SqliteFormAuthorityStore implements FormAuthorityStore {
     this.db
       .prepare("UPDATE outbox_events SET status = ?, attempts = ?, available_at = ?, locked_at = NULL, last_error = ? WHERE id = ?")
       .run(status, failure.attempts, failure.availableAt, failure.lastError, eventId);
+  }
+
+  summarizeSubmissionsBefore(cutoff: string): FormAuthorityRetentionRollup[] {
+    this.assertOpen();
+    const rows = this.db
+      .prepare(
+        `SELECT substr(submitted_at, 1, 10) AS day, form_id, COUNT(*) AS count
+         FROM submissions
+         WHERE submitted_at < ?
+         GROUP BY substr(submitted_at, 1, 10), form_id
+         ORDER BY day ASC, form_id ASC`,
+      )
+      .all(cutoff) as Array<{ day: string; form_id: string; count: number }>;
+    return rows
+      .filter((row) => typeof row.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(row.day))
+      .map((row) => ({ day: row.day, formId: row.form_id, count: Number(row.count) }));
+  }
+
+  deleteSubmissionsBefore(cutoff: string): number {
+    this.assertOpen();
+    const result = this.db.prepare("DELETE FROM submissions WHERE submitted_at < ?").run(cutoff) as { changes?: number };
+    return Number(result?.changes ?? 0);
   }
 
   deleteSessionsBefore(cutoff: string, options: FormAuthorityDeleteSessionsOptions = {}): number {

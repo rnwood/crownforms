@@ -110,6 +110,51 @@
       "sourceUrl": "https://github.com/rnwood/crownforms/tree/master/corpus/vendor/power-pages/synthetic-metadata",
       "format": "Power Pages ALM YAML plus optional entity-schema.json companion",
       "licenceNote": "Authored for this repository to exercise Power Pages basic/advanced form metadata, conditions, redirects and entity schema typing; the real starter-portal files do not include Dataverse field metadata."
+    },
+    {
+      "id": "drupal-webform-street-works-permit",
+      "vendor": "drupalwebform",
+      "title": "Street works permit (Drupal Webform YAML fixture)",
+      "file": "drupal/webform/street-works-permit.yml",
+      "sourceUrl": "https://github.com/rnwood/crownforms/tree/master/corpus/vendor/drupal/webform/street-works-permit.yml",
+      "format": "Drupal Webform config YAML export (elements block scalar, handlers, access and confirmation settings)",
+      "licenceNote": "Authored for this repository to exercise Drupal Webform YAML conversion, containers, options, simple #states, handlers and unsupported element preservation."
+    },
+    {
+      "id": "jquery-form-builder-contact-us",
+      "vendor": "jqueryformbuilder",
+      "title": "Contact us (jQuery formBuilder JSON fixture)",
+      "file": "jquery-form-builder/contact-us.json",
+      "sourceUrl": "https://github.com/rnwood/crownforms/tree/master/corpus/vendor/jquery-form-builder/contact-us.json",
+      "format": "jQuery formBuilder / formRender JSON export (formData array, values, validation and layout hints)",
+      "licenceNote": "Authored for this repository to exercise jQuery formBuilder JSON conversion, choice/default mapping, validation and unsupported widget preservation."
+    },
+    {
+      "id": "formidable-forms-street-works-enquiry",
+      "vendor": "formidableforms",
+      "title": "Street works enquiry (Formidable Forms JSON fixture)",
+      "file": "formidable-forms/street-works-enquiry.json",
+      "sourceUrl": "https://github.com/rnwood/crownforms/tree/master/corpus/vendor/formidable-forms/street-works-enquiry.json",
+      "format": "Formidable Forms REST API v2 form + fields JSON (form options/actions, keyed fields with field_options)",
+      "licenceNote": "Authored for this repository to exercise Formidable Forms JSON conversion, conditional logic, calculations, repeaters, lookup/unique preservation and unsupported widget warnings."
+    },
+    {
+      "id": "orbeon-forms-street-works-permit",
+      "vendor": "orbeonforms",
+      "title": "Street works permit (Orbeon Forms XForms fixture)",
+      "file": "orbeon-forms/street-works-permit.xhtml",
+      "sourceUrl": "https://github.com/rnwood/crownforms/tree/master/corpus/vendor/orbeon-forms/street-works-permit.xhtml",
+      "format": "Orbeon Forms XForms XHTML export (Form Builder model/instance/binds/resources/body)",
+      "licenceNote": "Authored for this repository to exercise Orbeon Forms XForms XML conversion: sections, nested groups, binds/expressions, resources/translations, choices, repeats, controls and unsupported construct warnings."
+    },
+    {
+      "id": "typebot-street-works-chatbot",
+      "vendor": "typebot",
+      "title": "Street works chatbot (Typebot JSON fixture)",
+      "file": "typebot/street-works-chatbot.json",
+      "sourceUrl": "https://github.com/rnwood/crownforms/tree/master/corpus/vendor/typebot/street-works-chatbot.json",
+      "format": "Typebot JSON export (groups, blocks, edges, events, variables, theme, settings)",
+      "licenceNote": "Authored for this repository to exercise Typebot JSON conversion: input blocks, bubbles/media, choices/cards/picture choices, linear group ordering/branching warnings, flow actions preservation and no vendor code execution."
     }
   ]
 }

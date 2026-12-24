@@ -1,0 +1,496 @@
+{
+  "format": "crownforms/form",
+  "version": "1.0",
+  "id": "street-works-permit",
+  "name": "Street works permit",
+  "title": "Street works permit",
+  "description": "Apply for a permit to work on the highway.",
+  "sections": [
+    {
+      "id": "form",
+      "title": "Form",
+      "fields": [
+        {
+          "key": "applicant_name",
+          "type": "text",
+          "label": "Full name",
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "applicant_name",
+              "elementType": "textfield",
+              "raw": {
+                "#type": "textfield",
+                "#title": "Full name",
+                "#required": true,
+                "#maxlength": 100,
+                "#placeholder": "e.g. Ada Lovelace"
+              }
+            }
+          },
+          "placeholder": "e.g. Ada Lovelace",
+          "required": true,
+          "validation": {
+            "maxLength": 100
+          }
+        },
+        {
+          "key": "email",
+          "type": "email",
+          "label": "Email address",
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "email",
+              "elementType": "email",
+              "raw": {
+                "#type": "email",
+                "#title": "Email address",
+                "#required": true
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "key": "contact_method",
+          "type": "radio",
+          "label": "Preferred contact method",
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "contact_method",
+              "elementType": "radios",
+              "raw": {
+                "#type": "radios",
+                "#title": "Preferred contact method",
+                "#options": {
+                  "email": "Email",
+                  "phone": "Phone"
+                }
+              }
+            }
+          },
+          "options": [
+            {
+              "label": "Email",
+              "value": "email"
+            },
+            {
+              "label": "Phone",
+              "value": "phone"
+            }
+          ]
+        },
+        {
+          "key": "phone",
+          "type": "phone",
+          "label": "Phone number",
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "phone",
+              "elementType": "tel",
+              "raw": {
+                "#type": "tel",
+                "#title": "Phone number",
+                "#states": {
+                  "visible": [
+                    {
+                      ":input[name=\"contact_method\"]": {
+                        "value": "phone"
+                      }
+                    }
+                  ],
+                  "required": [
+                    {
+                      ":input[name=\"contact_method\"]": {
+                        "value": "phone"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "visibleWhen": "contact_method == \"phone\"",
+          "requiredWhen": "contact_method == \"phone\""
+        },
+        {
+          "key": "agree",
+          "type": "checkbox",
+          "label": "I confirm the information is correct",
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "agree",
+              "elementType": "checkbox",
+              "raw": {
+                "#type": "checkbox",
+                "#title": "I confirm the information is correct",
+                "#required": true
+              },
+              "returnValue": true
+            }
+          },
+          "required": true
+        },
+        {
+          "key": "notes",
+          "type": "hidden",
+          "label": "Internal score",
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "notes",
+              "elementType": "webform_computed_twig",
+              "raw": {
+                "#type": "webform_computed_twig",
+                "#title": "Internal score",
+                "#value": "0"
+              }
+            }
+          },
+          "defaultValue": "0"
+        },
+        {
+          "key": "signature",
+          "type": "signature",
+          "label": "Signature",
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "signature",
+              "elementType": "signature",
+              "raw": {
+                "#type": "signature",
+                "#title": "Signature"
+              }
+            }
+          }
+        },
+        {
+          "key": "legacy_widget",
+          "type": "repeater",
+          "label": "Legacy addresses",
+          "children": [
+            {
+              "key": "address_line",
+              "type": "text",
+              "label": "Address line",
+              "extensions": {
+                "drupalWebform": {
+                  "sourceKey": "address_line",
+                  "elementType": "textfield",
+                  "raw": {
+                    "#type": "textfield",
+                    "#title": "Address line"
+                  }
+                }
+              }
+            }
+          ],
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "legacy_widget",
+              "elementType": "webform_custom_composite",
+              "raw": {
+                "#type": "webform_custom_composite",
+                "#title": "Legacy addresses",
+                "#min_items": 1,
+                "#max_items": 3,
+                "address_line": {
+                  "#type": "textfield",
+                  "#title": "Address line"
+                }
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        {
+          "key": "custom_unknown",
+          "type": "unknown",
+          "label": "Fancy widget",
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "custom_unknown",
+              "elementType": "fancy_widget",
+              "raw": {
+                "#type": "fancy_widget",
+                "#title": "Fancy widget"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "section-works-details",
+      "title": "Works details",
+      "fields": [
+        {
+          "key": "work_type",
+          "type": "select",
+          "label": "Type of works",
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "work_type",
+              "elementType": "select",
+              "raw": {
+                "#type": "select",
+                "#title": "Type of works",
+                "#options": {
+                  "": "Choose a type",
+                  "resurfacing": "Resurfacing",
+                  "signing": "Signing and lighting"
+                },
+                "#required": true
+              }
+            }
+          },
+          "required": true,
+          "options": [
+            {
+              "label": "Resurfacing",
+              "value": "resurfacing"
+            },
+            {
+              "label": "Signing and lighting",
+              "value": "signing"
+            }
+          ],
+          "placeholder": "Choose a type"
+        },
+        {
+          "key": "start_date",
+          "type": "date",
+          "label": "Start date",
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "start_date",
+              "elementType": "date",
+              "raw": {
+                "#type": "date",
+                "#title": "Start date",
+                "#date_date_format": "d/m/Y"
+              }
+            }
+          },
+          "dateFormat": "d/m/Y"
+        },
+        {
+          "key": "duration_days",
+          "type": "number",
+          "label": "Duration (days)",
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "duration_days",
+              "elementType": "number",
+              "raw": {
+                "#type": "number",
+                "#title": "Duration (days)",
+                "#min": 1,
+                "#max": 90
+              }
+            }
+          },
+          "validation": {
+            "min": 1,
+            "max": 90
+          },
+          "multiple": false
+        },
+        {
+          "key": "description",
+          "type": "textarea",
+          "label": "Description of works",
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "description",
+              "elementType": "textarea",
+              "raw": {
+                "#type": "textarea",
+                "#title": "Description of works",
+                "#maxlength": 500
+              }
+            }
+          },
+          "validation": {
+            "maxLength": 500
+          }
+        },
+        {
+          "key": "plan",
+          "type": "file",
+          "label": "Site plan",
+          "extensions": {
+            "drupalWebform": {
+              "sourceKey": "plan",
+              "elementType": "managed_file",
+              "raw": {
+                "#type": "managed_file",
+                "#title": "Site plan",
+                "#multiple": false,
+                "#upload_validators": "pdf png jpg"
+              }
+            }
+          },
+          "validation": {
+            "accept": [
+              ".pdf",
+              ".png",
+              ".jpg"
+            ]
+          }
+        }
+      ],
+      "description": "Tell us about the works."
+    }
+  ],
+  "submission": {
+    "continueLabel": "Send permit application",
+    "confirmationPage": {
+      "body": "<p>Thanks, your reference is [webform_submission:values]</p>"
+    }
+  },
+  "metadata": {
+    "extensions": {
+      "drupalWebform": {
+        "id": "street-works-permit",
+        "langcode": "en",
+        "status": "open",
+        "category": "Highways",
+        "dependencies": {
+          "module": [
+            "options"
+          ]
+        },
+        "access": {
+          "create": {
+            "roles": [
+              "anonymous"
+            ]
+          }
+        },
+        "handlers": {
+          "email_notification": {
+            "id": "email",
+            "handler_id": "email",
+            "label": "Email notification",
+            "status": true,
+            "settings": {
+              "to_mail": "permits@example.gov.uk"
+            }
+          },
+          "remote_crm": {
+            "id": "remote_post",
+            "handler_id": "remote_post",
+            "status": false
+          }
+        },
+        "settings": {
+          "confirmation_type": "page",
+          "confirmation_title": "Permit request received",
+          "confirmation_message": "<p>Thanks, your reference is [webform_submission:values]</p>",
+          "confirmation_url": ""
+        },
+        "actionElements": {
+          "actions": {
+            "#type": "webform_actions",
+            "#title": "Submit button(s)",
+            "#submit__label": "Send permit application"
+          }
+        },
+        "raw": {
+          "langcode": "en",
+          "status": "open",
+          "dependencies": {
+            "module": [
+              "options"
+            ]
+          },
+          "id": "street-works-permit",
+          "title": "Street works permit",
+          "description": "Apply for a permit to work on the highway.",
+          "category": "Highways",
+          "elements": "applicant_name:\n  '#type': textfield\n  '#title': 'Full name'\n  '#required': true\n  '#maxlength': 100\n  '#placeholder': 'e.g. Ada Lovelace'\nemail:\n  '#type': email\n  '#title': 'Email address'\n  '#required': true\ncontact_method:\n  '#type': radios\n  '#title': 'Preferred contact method'\n  '#options':\n    email: Email\n    phone: Phone\nphone:\n  '#type': tel\n  '#title': 'Phone number'\n  '#states':\n    visible:\n      - ':input[name=\"contact_method\"]':\n          value: phone\n    required:\n      - ':input[name=\"contact_method\"]':\n          value: phone\nworks_details:\n  '#type': details\n  '#title': 'Works details'\n  '#description': 'Tell us about the works.'\n  work_type:\n    '#type': select\n    '#title': 'Type of works'\n    '#options':\n      '': 'Choose a type'\n      resurfacing: Resurfacing\n      signing: Signing and lighting\n    '#required': true\n  start_date:\n    '#type': date\n    '#title': 'Start date'\n    '#date_date_format': 'd/m/Y'\n  duration_days:\n    '#type': number\n    '#title': 'Duration (days)'\n    '#min': 1\n    '#max': 90\n  description:\n    '#type': textarea\n    '#title': 'Description of works'\n    '#maxlength': 500\n  plan:\n    '#type': managed_file\n    '#title': 'Site plan'\n    '#multiple': false\n    '#upload_validators': 'pdf png jpg'\nagree:\n  '#type': checkbox\n  '#title': 'I confirm the information is correct'\n  '#required': true\nnotes:\n  '#type': webform_computed_twig\n  '#title': 'Internal score'\n  '#value': '0'\nsignature:\n  '#type': signature\n  '#title': 'Signature'\nlegacy_widget:\n  '#type': webform_custom_composite\n  '#title': 'Legacy addresses'\n  '#min_items': 1\n  '#max_items': 3\n  address_line:\n    '#type': textfield\n    '#title': 'Address line'\ncustom_unknown:\n  '#type': fancy_widget\n  '#title': 'Fancy widget'\nactions:\n  '#type': webform_actions\n  '#title': 'Submit button(s)'\n  '#submit__label': 'Send permit application'\n",
+          "handlers": {
+            "email_notification": {
+              "id": "email",
+              "handler_id": "email",
+              "label": "Email notification",
+              "status": true,
+              "settings": {
+                "to_mail": "permits@example.gov.uk"
+              }
+            },
+            "remote_crm": {
+              "id": "remote_post",
+              "handler_id": "remote_post",
+              "status": false
+            }
+          },
+          "access": {
+            "create": {
+              "roles": [
+                "anonymous"
+              ]
+            }
+          },
+          "settings": {
+            "confirmation_type": "page",
+            "confirmation_title": "Permit request received",
+            "confirmation_message": "<p>Thanks, your reference is [webform_submission:values]</p>",
+            "confirmation_url": ""
+          }
+        }
+      }
+    },
+    "source": {
+      "vendor": "drupalwebform",
+      "formId": "street-works-permit",
+      "formName": "Street works permit",
+      "sourceUrl": "https://github.com/rnwood/crownforms/tree/master/corpus/vendor/drupal/webform/street-works-permit.yml",
+      "retrievedAt": "2026-12-22"
+    },
+    "conversion": [
+      {
+        "severity": "warning",
+        "code": "drupalwebform-computed-preserved",
+        "message": "Drupal computed element \"Internal score\" was preserved as a hidden field; translate Twig/computed logic to a Crown Expression or host calculation.",
+        "path": "elements.notes"
+      },
+      {
+        "severity": "warning",
+        "code": "drupalwebform-composite-approximated",
+        "message": "Drupal webform_custom_composite \"Legacy addresses\" was mapped to a repeater; child elements were preserved.",
+        "path": "elements.legacy_widget"
+      },
+      {
+        "severity": "warning",
+        "code": "drupalwebform-field-unsupported",
+        "message": "Drupal Webform element type \"fancy_widget\" (\"Fancy widget\") is not supported natively and was preserved as an unknown field.",
+        "path": "elements.custom_unknown"
+      },
+      {
+        "severity": "warning",
+        "code": "drupalwebform-handler-preserved",
+        "message": "Drupal Webform handler \"email\" was preserved in extensions; configure a host action connector or webhook for delivery.",
+        "path": "handlers.email_notification"
+      },
+      {
+        "severity": "warning",
+        "code": "drupalwebform-handler-preserved",
+        "message": "Drupal Webform handler \"remote_post\" was preserved in extensions; configure a host action connector or webhook for delivery.",
+        "path": "handlers.remote_crm"
+      },
+      {
+        "severity": "warning",
+        "code": "drupalwebform-access-preserved",
+        "message": "Drupal Webform access rules were preserved in extensions; configure CrownForms permissions/grants instead.",
+        "path": "access"
+      },
+      {
+        "severity": "warning",
+        "code": "drupalwebform-category-preserved",
+        "message": "Drupal Webform category \"Highways\" was preserved in metadata; group/container assignment is the CrownForms equivalent.",
+        "path": "category"
+      }
+    ]
+  }
+}

@@ -9,14 +9,16 @@ export interface StageNodeData extends Record<string, unknown> {
   onEditForm: (sectionId: string, stageId: string) => void;
   onSelectStage: (stageId: string) => void;
   onAddRoute: (stageId: string) => void;
+  onAddBranch: (stageId: string) => void;
   onAddAction: (stageId: string) => void;
 }
 
 export type FlowNode = Node<StageNodeData, "stage">;
 
 export interface FlowEdgeData extends Record<string, unknown> {
-  kind: "default" | "route";
+  kind: "default" | "route" | "branch";
   routeIndex?: number;
+  branchIndex?: number;
 }
 
 export type FlowEdge = Edge<FlowEdgeData>;
@@ -24,6 +26,7 @@ export type FlowEdge = Edge<FlowEdgeData>;
 export interface EdgeSelection {
   source: string;
   routeIndex?: number;
+  branchIndex?: number;
 }
 
 export type ExpressionSharedProps = Pick<ExpressionEditorProps, "dialect" | "tokens" | "evaluateToken">;
@@ -34,6 +37,7 @@ export const STAGE_TYPE_LABELS: Record<FormStageType, string> = {
   redirect: "Redirect",
   action: "Action",
   confirmation: "Confirmation",
+  parallel: "Parallel branches",
 };
 
 export const ACTION_TYPES = [

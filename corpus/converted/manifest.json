@@ -2,23 +2,28 @@
   "schemaVersion": 1,
   "format": "crownforms/form",
   "version": "1.0",
-  "generatedAt": "2026-12-22T11:50:18.988Z",
+  "generatedAt": "2026-12-24T20:13:42.941Z",
   "totals": {
-    "forms": 28,
+    "forms": 33,
     "byVendor": {
       "achieveforms": 17,
       "goss": 2,
       "jadu": 4,
-      "powerpages": 5
+      "powerpages": 5,
+      "drupalwebform": 1,
+      "jqueryformbuilder": 1,
+      "formidableforms": 1,
+      "orbeonforms": 1,
+      "typebot": 1
     },
-    "sections": 109,
-    "fields": 3146,
-    "inputFields": 2431,
-    "formulas": 1156,
-    "stages": 140,
+    "sections": 118,
+    "fields": 3234,
+    "inputFields": 2504,
+    "formulas": 1165,
+    "stages": 144,
     "actions": 72,
     "formulaErrors": 0,
-    "issues": 77
+    "issues": 118
   },
   "entries": [
     {
@@ -28,7 +33,7 @@
       "raw": "forms/form-001.tree.json",
       "form": "achieve/form-001.form.json",
       "rawSha256": "b2e82f532beff457c85f4327d364d0e4d5b5c2020b4724eefe41447fd807782a",
-      "formSha256": "eab37c8d16a3ce27d13213389c590d159a5ae6b72dd3bbc051cea50e63f68181",
+      "formSha256": "1707174a430c278cb2df77ba55ee08a0234b76c0eeb1b84181560a7d9e67719e",
       "name": "Submit a new Highways request",
       "title": "Submit a new Highways request",
       "sections": 4,
@@ -60,55 +65,92 @@
       "stages": 5,
       "actions": 4,
       "issueCounts": {
-        "achieve-dynamic-choices": 8
+        "achieve-dynamic-choices": 8,
+        "achieve-default-expression": 6
       },
       "issues": [
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"What is your enquiry relating to?\" come from an AchieveForms lookup (640a02eb6a28e); options must be supplied by a converted data source.",
+          "message": "Choices for \"What is your enquiry relating to?\" come from a Service Designer lookup (640a02eb6a28e); options must be supplied by a converted data source.",
           "path": "AF_Section_f88d05f2_4b4d_48b5_b709_f97eb7d56fad.whatWouldYouLike"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"New requests options\" come from an AchieveForms lookup (642c1fcf73fa3); options must be supplied by a converted data source.",
+          "message": "Choices for \"New requests options\" come from a Service Designer lookup (642c1fcf73fa3); options must be supplied by a converted data source.",
           "path": "AF_Section_f88d05f2_4b4d_48b5_b709_f97eb7d56fad.newRequestsOptions"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"What is the issue specifically relating to?\" come from an AchieveForms lookup (671f80356673b); options must be supplied by a converted data source.",
+          "message": "Choices for \"What is the issue specifically relating to?\" come from a Service Designer lookup (671f80356673b); options must be supplied by a converted data source.",
           "path": "AF_Section_f88d05f2_4b4d_48b5_b709_f97eb7d56fad.whatIsTheIssueWith"
         },
         {
           "severity": "warning",
-          "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select address\" come from an AchieveForms lookup (5f5a429c5c902); options must be supplied by a converted data source.",
-          "path": "AF_Section_f88d05f2_4b4d_48b5_b709_f97eb7d56fad.SelectedAddress"
+          "code": "achieve-default-expression",
+          "message": "Default value expression \"if ({whatWouldYouLike} icontains 'Make a new highways request', {insuranceClaimTxt} + {descriptionControl} + ' ' +{vehicleAccessQuote} + '  ' + {kerbRemoved} + '  ' + {positionOfKerb} + ' ' + {isThereAStreetlight}, \nif ({whatIsTheIssueWith} icontains 'Damaged/dangerous/fallen tree', {insuranceClaimTxt} + {descriptionControl} + ' .  ' + ' Tree trunk or branch: ' + {isItATreeTrunkO} + ' - Road or pavement: ' + {isItOnTheRoadOr},{insuranceClaimTxt} +{descriptionControl})))\" could not be translated and was kept as literal text: Could not convert Service Designer formula \"if ({whatWouldYouLike} icontains 'Make a new highways request', {insuranceClaimTxt} + {descriptionControl} + ' ' +{vehicleAccessQuote} + '  ' + {kerbRemoved} + '  ' + {positionOfKerb} + ' ' + {isThereAStreetlight}, \nif ({whatIsTheIssueWith} icontains 'Damaged/dangerous/fallen tree', {insuranceClaimTxt} + {descriptionControl} + ' .  ' + ' Tree trunk or branch: ' + {isItATreeTrunkO} + ' - Road or pavement: ' + {isItOnTheRoadOr},{insuranceClaimTxt} +{descriptionControl})))\": Expected eof, found \")\" at position 473 in \"if ({whatWouldYouLike} icontains 'Make a new highways request', {insuranceClaimTxt} + {descriptionControl} + ' ' +{vehicleAccessQuote} + '  ' + {kerbRemoved} + '  ' + {positionOfKerb} + ' ' + {isThereAStreetlight}, \nif ({whatIsTheIssueWith} icontains 'Damaged/dangerous/fallen tree', {insuranceClaimTxt} + {descriptionControl} + ' .  ' + ' Tree trunk or branch: ' + {isItATreeTrunkO} + ' - Road or pavement: ' + {isItOnTheRoadOr},{insuranceClaimTxt} +{descriptionControl})))\"",
+          "path": "AF_Section_f88d05f2_4b4d_48b5_b709_f97eb7d56fad.txtDesc.defaultValue"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select address\" come from an AchieveForms lookup (55814408defc9); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select address\" come from a Service Designer lookup (5f5a429c5c902); options must be supplied by a converted data source.",
+          "path": "AF_Section_f88d05f2_4b4d_48b5_b709_f97eb7d56fad.SelectedAddress"
+        },
+        {
+          "severity": "warning",
+          "code": "achieve-default-expression",
+          "message": "Default value expression \"if({flat}<>'',{flat},'')+{house})\" could not be translated and was kept as literal text: Could not convert Service Designer formula \"if({flat}<>'',{flat},'')+{house})\": Expected eof, found \")\" at position 32 in \"if({flat}<>'',{flat},'')+{house})\"",
+          "path": "AF_Section_f88d05f2_4b4d_48b5_b709_f97eb7d56fad.flatNumber.defaultValue"
+        },
+        {
+          "severity": "warning",
+          "code": "achieve-default-expression",
+          "message": "Default value expression \"{shortServiceCode}, {shortCodeSubject}\" could not be translated and was kept as literal text: Could not convert Service Designer formula \"{shortServiceCode}, {shortCodeSubject}\": Expected eof, found \",\" at position 18 in \"{shortServiceCode}, {shortCodeSubject}\"",
+          "path": "AF_Section_f88d05f2_4b4d_48b5_b709_f97eb7d56fad.mapFilterString.defaultValue"
+        },
+        {
+          "severity": "warning",
+          "code": "achieve-dynamic-choices",
+          "message": "Choices for \"Select address\" come from a Service Designer lookup (55814408defc9); options must be supplied by a converted data source.",
           "path": "AF_Section_0cd7edde_6bd8_493d_99cf_b848c528d681.SelectedAddress_2"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select address\" come from an AchieveForms lookup (55814408defc9); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select address\" come from a Service Designer lookup (55814408defc9); options must be supplied by a converted data source.",
           "path": "AF_Section_0cd7edde_6bd8_493d_99cf_b848c528d681.SelectedAddress_3"
         },
         {
           "severity": "warning",
+          "code": "achieve-default-expression",
+          "message": "Default value expression \"'Date of Incident - ' '+' {dateOfIncident} ' + ' 'Time of Incident - ' ' + ' {timeOfIncident}\n\" could not be translated and was kept as literal text: Could not convert Service Designer formula \"'Date of Incident - ' '+' {dateOfIncident} ' + ' 'Time of Incident - ' ' + ' {timeOfIncident}\n\": Expected eof, found \"+\" at position 22 in \"'Date of Incident - ' '+' {dateOfIncident} ' + ' 'Time of Incident - ' ' + ' {timeOfIncident}\n\"",
+          "path": "AF_Section_0cd7edde_6bd8_493d_99cf_b848c528d681.insuranceClaimDateAndTime.defaultValue"
+        },
+        {
+          "severity": "warning",
+          "code": "achieve-default-expression",
+          "message": "Default value expression \" 'Direction of Travel - ' '+' {directionOfTravel} ' + ' 'What happened? - ' '+' {whatHappened}\" could not be translated and was kept as literal text: Could not convert Service Designer formula \" 'Direction of Travel - ' '+' {directionOfTravel} ' + ' 'What happened? - ' '+' {whatHappened}\": Expected eof, found \"+\" at position 26 in \" 'Direction of Travel - ' '+' {directionOfTravel} ' + ' 'What happened? - ' '+' {whatHappened}\"",
+          "path": "AF_Section_0cd7edde_6bd8_493d_99cf_b848c528d681.insuranceClaimDetails.defaultValue"
+        },
+        {
+          "severity": "warning",
+          "code": "achieve-default-expression",
+          "message": "Default value expression \"{insuranceClaimDateAndTime} ' + ' {insuranceClaimDetails}\" could not be translated and was kept as literal text: Could not convert Service Designer formula \"{insuranceClaimDateAndTime} ' + ' {insuranceClaimDetails}\": Expected eof, found \" + \" at position 28 in \"{insuranceClaimDateAndTime} ' + ' {insuranceClaimDetails}\"",
+          "path": "AF_Section_0cd7edde_6bd8_493d_99cf_b848c528d681.insuranceClaimCombined.defaultValue"
+        },
+        {
+          "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Choose template\" come from an AchieveForms lookup (58ff1be3468db); options must be supplied by a converted data source.",
+          "message": "Choices for \"Choose template\" come from a Service Designer lookup (58ff1be3468db); options must be supplied by a converted data source.",
           "path": "AF_Section_b71193b1_ff08_449c_9727_1b670dd3c69f.arnieEmailTemplateListing"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Classify the interraction\" come from an AchieveForms lookup (57f244cf0193c); options must be supplied by a converted data source.",
+          "message": "Choices for \"Classify the interraction\" come from a Service Designer lookup (57f244cf0193c); options must be supplied by a converted data source.",
           "path": "AF_Section_b71193b1_ff08_449c_9727_1b670dd3c69f.classify"
         }
       ]
@@ -120,7 +162,7 @@
       "raw": "forms/form-002.tree.json",
       "form": "achieve/form-002.form.json",
       "rawSha256": "ca4845b3d9e3335430823f29de96d07516b1f5fd9ab0a32a109315c17ce8c941",
-      "formSha256": "bb1d2bf0314087dc548cb19713f963966c35be4e0b256badda10c52935a16a2e",
+      "formSha256": "decf418f7a812e1d2979f8a9adb227f5df635eea280d2bad66b131482fdef79b",
       "name": "Enquire about special educational needs travel assistance",
       "title": "Enquire about special educational needs travel assistance",
       "sections": 9,
@@ -150,31 +192,38 @@
       "stages": 10,
       "actions": 4,
       "issueCounts": {
-        "achieve-dynamic-choices": 4
+        "achieve-dynamic-choices": 4,
+        "achieve-default-expression": 1
       },
       "issues": [
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select address\" come from an AchieveForms lookup (6036caa530b4d); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select address\" come from a Service Designer lookup (6036caa530b4d); options must be supplied by a converted data source.",
           "path": "AF_Section_e63e703f_e037_4887_b8de_7405a8d6802b.SelectedAddress"
         },
         {
           "severity": "warning",
+          "code": "achieve-default-expression",
+          "message": "Default value expression \"if({flat1}<>'',{flat1},'')+{house1})\" could not be translated and was kept as literal text: Could not convert Service Designer formula \"if({flat1}<>'',{flat1},'')+{house1})\": Expected eof, found \")\" at position 35 in \"if({flat1}<>'',{flat1},'')+{house1})\"",
+          "path": "AF_Section_e63e703f_e037_4887_b8de_7405a8d6802b.flatNumber1.defaultValue"
+        },
+        {
+          "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select address\" come from an AchieveForms lookup (5f5a429c5c902); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select address\" come from a Service Designer lookup (5f5a429c5c902); options must be supplied by a converted data source.",
           "path": "AF_Section_e63e703f_e037_4887_b8de_7405a8d6802b.SelectedAddress_2"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Choose template\" come from an AchieveForms lookup (58ff1be3468db); options must be supplied by a converted data source.",
+          "message": "Choices for \"Choose template\" come from a Service Designer lookup (58ff1be3468db); options must be supplied by a converted data source.",
           "path": "AF_Section_671a7bda_bfab_43fa_80cc_6db3bfa17fb3.arnieEmailTemplateListing"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Classify the interraction\" come from an AchieveForms lookup (57f244cf0193c); options must be supplied by a converted data source.",
+          "message": "Choices for \"Classify the interraction\" come from a Service Designer lookup (57f244cf0193c); options must be supplied by a converted data source.",
           "path": "AF_Section_671a7bda_bfab_43fa_80cc_6db3bfa17fb3.classify"
         }
       ]
@@ -186,7 +235,7 @@
       "raw": "forms/form-003.tree.json",
       "form": "achieve/form-003.form.json",
       "rawSha256": "07be601da2fd31ac6b042dff9a1d11ce4b770e0b7c4dcb92f27fee4457ba373a",
-      "formSha256": "2ea5961068a58e929e15afb2d7074bf1ee48fcc3af6d0f87507cd2df608af572",
+      "formSha256": "474ee88ea250f63022d18bad0b9fe959f7343dcc1316c36958108366cf65da0e",
       "name": "Your bin collection",
       "title": "Your bin collection",
       "sections": 1,
@@ -214,13 +263,13 @@
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a converted data source.",
+          "message": "Choices for \"Address\" come from a Service Designer lookup (580f214c7f5b5); options must be supplied by a converted data source.",
           "path": "AF_Section_c82de44a_4541_4b92_a34c_14345fd50406.Choose_Address"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a converted data source.",
+          "message": "Choices for \"Address\" come from a Service Designer lookup (580f214c7f5b5); options must be supplied by a converted data source.",
           "path": "AF_Section_c82de44a_4541_4b92_a34c_14345fd50406.Choose_Address_2"
         }
       ]
@@ -232,7 +281,7 @@
       "raw": "forms/form-004.tree.json",
       "form": "achieve/form-004.form.json",
       "rawSha256": "6d5eb8616634b0c46e9339a3404306bd8df5a027757fbc75544218bc0a3cd53f",
-      "formSha256": "499090596af023cdd0d3cc989928eea051a4b4b8f3d6c673946d25a219b3c306",
+      "formSha256": "af78c67026dfff3cdcffc52cc0799cb0fa159ea8744bdc5a4f4ad5468123f71b",
       "name": "Request a new or replacement bin",
       "title": "Request a new or replacement bin",
       "sections": 2,
@@ -264,25 +313,25 @@
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a converted data source.",
+          "message": "Choices for \"Address\" come from a Service Designer lookup (580f214c7f5b5); options must be supplied by a converted data source.",
           "path": "AF_Section_26706821_772c_4b89_9568_69c3dc3c4608.Choose_Address"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Reason for request\" come from an AchieveForms lookup (5e207083b110e); options must be supplied by a converted data source.",
+          "message": "Choices for \"Reason for request\" come from a Service Designer lookup (5e207083b110e); options must be supplied by a converted data source.",
           "path": "AF_Section_26706821_772c_4b89_9568_69c3dc3c4608.binReason"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Bin type\" come from an AchieveForms lookup (5e2077b9d4f27); options must be supplied by a converted data source.",
+          "message": "Choices for \"Bin type\" come from a Service Designer lookup (5e2077b9d4f27); options must be supplied by a converted data source.",
           "path": "AF_Section_26706821_772c_4b89_9568_69c3dc3c4608.type"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Quantity\" come from an AchieveForms lookup (5e58e6839b247); options must be supplied by a converted data source.",
+          "message": "Choices for \"Quantity\" come from a Service Designer lookup (5e58e6839b247); options must be supplied by a converted data source.",
           "path": "AF_Section_26706821_772c_4b89_9568_69c3dc3c4608.quantity"
         }
       ]
@@ -294,7 +343,7 @@
       "raw": "forms/form-005.tree.json",
       "form": "achieve/form-005.form.json",
       "rawSha256": "8b06e6d82d045291ada6bfd8c58a71e046758c8129c1c5516b3477c1762ccd3b",
-      "formSha256": "e20b2678475172b6a4bcb414fdda448e1e141a83dc16e2d7fb5540ca21cc28bd",
+      "formSha256": "71a6b8c250ac101af61e71a4db41e807789df92b9680825bd74c594110b69a22",
       "name": "Apply for free school meals",
       "title": "Apply for free school meals",
       "sections": 3,
@@ -326,7 +375,7 @@
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a converted data source.",
+          "message": "Choices for \"Address\" come from a Service Designer lookup (580f214c7f5b5); options must be supplied by a converted data source.",
           "path": "AF_Section_5f6288eb_af2a_4ca3_bb43_5c238ef906e6.Choose_Address"
         }
       ]
@@ -338,7 +387,7 @@
       "raw": "forms/form-006.tree.json",
       "form": "achieve/form-006.form.json",
       "rawSha256": "914a9aea84ac25df73abf03a5abc9d5a84e17a61bbfb591d542c4ab727005537",
-      "formSha256": "dc821ee9c4f07836f6d33da2d9b693c5eebe9fd2f3609bb8abf17f4a257ae226",
+      "formSha256": "a66d69c1dd3f44372a173fc911005b502795141ba1cfe74dfddfd0e98bc29641",
       "name": "Housing disrepair enquiry",
       "title": "Housing disrepair enquiry",
       "sections": 3,
@@ -367,13 +416,13 @@
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a converted data source.",
+          "message": "Choices for \"Address\" come from a Service Designer lookup (580f214c7f5b5); options must be supplied by a converted data source.",
           "path": "AF_Section_b197ac65_bef3_400b_a88c_11449610216e.Choose_Address"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a converted data source.",
+          "message": "Choices for \"Address\" come from a Service Designer lookup (580f214c7f5b5); options must be supplied by a converted data source.",
           "path": "AF_Section_e74b7b05_61f8_479d_9a6c_54759c9dfc68.Choose_Address_2"
         }
       ]
@@ -385,7 +434,7 @@
       "raw": "forms/form-007.tree.json",
       "form": "achieve/form-007.form.json",
       "rawSha256": "79dd15623b52361e75a3c631243c6685d23053ef9ffc446f3e544ef0b9e0230e",
-      "formSha256": "a33d7265dd7b7929fb69330bfa85b65298573df819ad5ead9eae2767b499c163",
+      "formSha256": "de887c36711fbe31be6babccfe8735f8a9b76c593b1bad7dc4efc800345250bb",
       "name": "CLAS Application form",
       "title": "CLAS Application form",
       "sections": 7,
@@ -417,43 +466,43 @@
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Title\" come from an AchieveForms lookup (586d0ddb3653f); options must be supplied by a converted data source.",
+          "message": "Choices for \"Title\" come from a Service Designer lookup (586d0ddb3653f); options must be supplied by a converted data source.",
           "path": "AF_Section_8ea53656_a0f0_4d00_bcdb_11b464c23c48.Title"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your address\" come from a Service Designer lookup (580f214c7f5b5); options must be supplied by a converted data source.",
           "path": "AF_Section_8ea53656_a0f0_4d00_bcdb_11b464c23c48.Choose_Address"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Title\" come from an AchieveForms lookup (586d0ddb3653f); options must be supplied by a converted data source.",
+          "message": "Choices for \"Title\" come from a Service Designer lookup (586d0ddb3653f); options must be supplied by a converted data source.",
           "path": "AF_Section_8ea53656_a0f0_4d00_bcdb_11b464c23c48.Title_2"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your address\" come from a Service Designer lookup (580f214c7f5b5); options must be supplied by a converted data source.",
           "path": "AF_Section_8ea53656_a0f0_4d00_bcdb_11b464c23c48.Choose_Address_2"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Title\" come from an AchieveForms lookup (586d0ddb3653f); options must be supplied by a converted data source.",
+          "message": "Choices for \"Title\" come from a Service Designer lookup (586d0ddb3653f); options must be supplied by a converted data source.",
           "path": "AF_Section_8ea53656_a0f0_4d00_bcdb_11b464c23c48.Title_3"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Title\" come from an AchieveForms lookup (586d0ddb3653f); options must be supplied by a converted data source.",
+          "message": "Choices for \"Title\" come from a Service Designer lookup (586d0ddb3653f); options must be supplied by a converted data source.",
           "path": "AF_Section_8ea53656_a0f0_4d00_bcdb_11b464c23c48.Title_4"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Title\" come from an AchieveForms lookup (586d0ddb3653f); options must be supplied by a converted data source.",
+          "message": "Choices for \"Title\" come from a Service Designer lookup (586d0ddb3653f); options must be supplied by a converted data source.",
           "path": "AF_Section_8ea53656_a0f0_4d00_bcdb_11b464c23c48.Title_5"
         }
       ]
@@ -465,7 +514,7 @@
       "raw": "forms/form-008.tree.json",
       "form": "achieve/form-008.form.json",
       "rawSha256": "d60615c544e5d4c5d77bda09e59e5f2dc099840d1ef596dcf14f0a57df70d6dd",
-      "formSha256": "8afc2ba185dc4e5906a48888a74672031e1b2b806573e156b8e11a13c3e12356",
+      "formSha256": "33f682f469974bd5d946ced3bb2a3f0e90d89d0cc43e8010640b813e16b2a97e",
       "name": "CLAS application for letting agents",
       "title": "CLAS application for letting agents",
       "sections": 3,
@@ -493,13 +542,13 @@
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Title\" come from an AchieveForms lookup (586d0ddb3653f); options must be supplied by a converted data source.",
+          "message": "Choices for \"Title\" come from a Service Designer lookup (586d0ddb3653f); options must be supplied by a converted data source.",
           "path": "AF_Section_895937a1_44ab_4374_be23_eb2f0d9f8022.Title"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your address\" come from a Service Designer lookup (580f214c7f5b5); options must be supplied by a converted data source.",
           "path": "AF_Section_895937a1_44ab_4374_be23_eb2f0d9f8022.Choose_Address"
         }
       ]
@@ -511,7 +560,7 @@
       "raw": "forms/form-009.tree.json",
       "form": "achieve/form-009.form.json",
       "rawSha256": "a6f3c1a40c77136292676d05e5ac1fb9fcb8783543161feb83cc89dd62f3bbbc",
-      "formSha256": "68bee252a090d947f83c71bb09c38612b5cc31c7516b467b4ccf9e4e2de89630",
+      "formSha256": "de0485c12c58c9a112d88329bac8afe63ac9db05fad7b7a582e6ee4becdb6206",
       "name": "Membership renewal form",
       "title": "Membership renewal form",
       "sections": 5,
@@ -542,19 +591,19 @@
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Title\" come from an AchieveForms lookup (586d0ddb3653f); options must be supplied by a converted data source.",
+          "message": "Choices for \"Title\" come from a Service Designer lookup (586d0ddb3653f); options must be supplied by a converted data source.",
           "path": "AF_Section_f77349bb_2bdc_4c79_8755_36106c646027.Title"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your address\" come from a Service Designer lookup (580f214c7f5b5); options must be supplied by a converted data source.",
           "path": "AF_Section_f77349bb_2bdc_4c79_8755_36106c646027.Choose_Address"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Title\" come from an AchieveForms lookup (586d0ddb3653f); options must be supplied by a converted data source.",
+          "message": "Choices for \"Title\" come from a Service Designer lookup (586d0ddb3653f); options must be supplied by a converted data source.",
           "path": "AF_Section_f77349bb_2bdc_4c79_8755_36106c646027.Title_2"
         }
       ]
@@ -566,7 +615,7 @@
       "raw": "forms/form-010.tree.json",
       "form": "achieve/form-010.form.json",
       "rawSha256": "227c0d85acabb4366183120fc9dd16de1b185395296301f98fd697af2c92bf30",
-      "formSha256": "155514fcde58e9116f15a23d126bd99505c60702bd0b7aa723afc560fa680219",
+      "formSha256": "035eed67d951e8cd10fbaf60b8f80e4f5619d229763b75f8e78553245e6949a4",
       "name": "Report fly tipping, litter, overgrown grass, dog fouling and abandoned vehicles",
       "title": "Report fly tipping, litter, overgrown grass, dog fouling and abandoned vehicles",
       "sections": 4,
@@ -599,19 +648,19 @@
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"What is the issue being reported?\" come from an AchieveForms lookup (5a0ad4a044372); options must be supplied by a converted data source.",
+          "message": "Choices for \"What is the issue being reported?\" come from a Service Designer lookup (5a0ad4a044372); options must be supplied by a converted data source.",
           "path": "AF_Section_325a7d73_9426_455e_9e8e_33d738c05571.Issue"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"What type?\" come from an AchieveForms lookup (5a0ad574917da); options must be supplied by a converted data source.",
+          "message": "Choices for \"What type?\" come from a Service Designer lookup (5a0ad574917da); options must be supplied by a converted data source.",
           "path": "AF_Section_325a7d73_9426_455e_9e8e_33d738c05571.whatTypeOfLandOr"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select street\" come from an AchieveForms lookup (5c811c812b986); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select street\" come from a Service Designer lookup (5c811c812b986); options must be supplied by a converted data source.",
           "path": "AF_Section_325a7d73_9426_455e_9e8e_33d738c05571.streetAndTown"
         }
       ]
@@ -623,7 +672,7 @@
       "raw": "forms/form-011.tree.json",
       "form": "achieve/form-011.form.json",
       "rawSha256": "914a9aea84ac25df73abf03a5abc9d5a84e17a61bbfb591d542c4ab727005537",
-      "formSha256": "dc821ee9c4f07836f6d33da2d9b693c5eebe9fd2f3609bb8abf17f4a257ae226",
+      "formSha256": "a66d69c1dd3f44372a173fc911005b502795141ba1cfe74dfddfd0e98bc29641",
       "name": "Housing disrepair enquiry",
       "title": "Housing disrepair enquiry",
       "sections": 3,
@@ -652,13 +701,13 @@
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a converted data source.",
+          "message": "Choices for \"Address\" come from a Service Designer lookup (580f214c7f5b5); options must be supplied by a converted data source.",
           "path": "AF_Section_b197ac65_bef3_400b_a88c_11449610216e.Choose_Address"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a converted data source.",
+          "message": "Choices for \"Address\" come from a Service Designer lookup (580f214c7f5b5); options must be supplied by a converted data source.",
           "path": "AF_Section_e74b7b05_61f8_479d_9a6c_54759c9dfc68.Choose_Address_2"
         }
       ]
@@ -670,7 +719,7 @@
       "raw": "forms/form-015.tree.json",
       "form": "achieve/form-015.form.json",
       "rawSha256": "76708dbd82f0b467b5d74b2105c4333925fbf1f1723823f9e0b59dc445434b05",
-      "formSha256": "44ae934f6194246c7892e1a2fa6af6dfd313977bc26591236ae9731668c0de75",
+      "formSha256": "a8a17501f7242ca5d2f32fe523c773d0ae1d6f9b10acf85997a62491f1040db2",
       "name": "One You Kent",
       "title": "One You Kent",
       "sections": 4,
@@ -694,8 +743,23 @@
       "formulaErrors": [],
       "stages": 5,
       "actions": 4,
-      "issueCounts": {},
-      "issues": []
+      "issueCounts": {
+        "achieve-default-expression": 2
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "achieve-default-expression",
+          "message": "Default value expression \"if (({Important_TW_TM_SO_GV} contains 'Quitting smoking','yes', 'no'))\" could not be translated and was kept as literal text: Could not convert Service Designer formula \"if (({Important_TW_TM_SO_GV} contains 'Quitting smoking','yes', 'no'))\": Expected \")\" at position 56 in \"if (({Important_TW_TM_SO_GV} contains 'Quitting smoking','yes', 'no'))\"",
+          "path": "AF_Section_ed8546ef_0695_42fe_af43_8f4c09379566.Smoking_calculation.defaultValue"
+        },
+        {
+          "severity": "warning",
+          "code": "achieve-default-expression",
+          "message": "Default value expression \"if (({Important_TW_TM_SO_GV} contains 'Losing weight' or {Important_TW_TM_SO_GV} contains 'Improving my diet' or {Important_TW_TM_SO_GV} contains 'Being more active' or {Important_TW_TM_SO_GV} contains 'Cutting down on drinking' or {Important_TW_TM_SO_GV} contains 'General wellbeing', 'yes', 'no'))\" could not be translated and was kept as literal text: Could not convert Service Designer formula \"if (({Important_TW_TM_SO_GV} contains 'Losing weight' or {Important_TW_TM_SO_GV} contains 'Improving my diet' or {Important_TW_TM_SO_GV} contains 'Being more active' or {Important_TW_TM_SO_GV} contains 'Cutting down on drinking' or {Important_TW_TM_SO_GV} contains 'General wellbeing', 'yes', 'no'))\": Expected \")\" at position 284 in \"if (({Important_TW_TM_SO_GV} contains 'Losing weight' or {Important_TW_TM_SO_GV} contains 'Improving my diet' or {Important_TW_TM_SO_GV} contains 'Being more active' or {Important_TW_TM_SO_GV} contains 'Cutting down on drinking' or {Important_TW_TM_SO_GV} contains 'General wellbeing', 'yes', 'no'))\"",
+          "path": "AF_Section_ed8546ef_0695_42fe_af43_8f4c09379566.Smoking_calculation_2.defaultValue"
+        }
+      ]
     },
     {
       "id": "form-016",
@@ -704,7 +768,7 @@
       "raw": "forms/form-016.tree.json",
       "form": "achieve/form-016.form.json",
       "rawSha256": "379cf5496cfc314fee57d61c4d97ded2c40507a9162973c74df1d400655d80e3",
-      "formSha256": "a912df31ce2f1605eb68ce0411e292eae461ffb424ac5a31ea79c8dc5bd926ec",
+      "formSha256": "fe05168ad24322edc909b765cdf9570e293198e85f0c99572a6e0e13a82d4d6f",
       "name": "Accessibility statement for Achieve forms",
       "title": "Accessibility statement for Achieve forms",
       "sections": 1,
@@ -727,7 +791,7 @@
       "raw": "forms/form-017.tree.json",
       "form": "achieve/form-017.form.json",
       "rawSha256": "90af173b79690611d6bb5270605f6bdd3125ba9d48abc7974aef180f9195b4bc",
-      "formSha256": "8ed406f3ea81d50a13596dde79aba597aadbd929a6e433739fe6bf61c062deb4",
+      "formSha256": "1b5bc4ebb65a49cc60eca45f8c01ac2072e3ad2fead580124a1074661a1fa56c",
       "name": "Events - full application form",
       "title": "Events - full application form",
       "sections": 16,
@@ -751,7 +815,7 @@
         "static": 2,
         "repeater": 1
       },
-      "formulas": 204,
+      "formulas": 206,
       "formulaErrors": [],
       "stages": 17,
       "actions": 3,
@@ -762,25 +826,25 @@
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Title\" come from an AchieveForms lookup (590c3dc26118c); options must be supplied by a converted data source.",
+          "message": "Choices for \"Title\" come from a Service Designer lookup (590c3dc26118c); options must be supplied by a converted data source.",
           "path": "AF_Section_ef42dde9_35e3_4672_90b2_3a83b6894e2e.Title_out"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Choose address\" come from an AchieveForms lookup (6256d43cb0590); options must be supplied by a converted data source.",
+          "message": "Choices for \"Choose address\" come from a Service Designer lookup (6256d43cb0590); options must be supplied by a converted data source.",
           "path": "AF_Section_ef42dde9_35e3_4672_90b2_3a83b6894e2e.Choose_Address"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Choose address\" come from an AchieveForms lookup (663b7b4ab166a); options must be supplied by a converted data source.",
+          "message": "Choices for \"Choose address\" come from a Service Designer lookup (663b7b4ab166a); options must be supplied by a converted data source.",
           "path": "AF_Section_ef42dde9_35e3_4672_90b2_3a83b6894e2e.Choose_AddressOS"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Preferred contact method:\" come from an AchieveForms lookup (6262d0ae0f491); options must be supplied by a converted data source.",
+          "message": "Choices for \"Preferred contact method:\" come from a Service Designer lookup (6262d0ae0f491); options must be supplied by a converted data source.",
           "path": "AF_Section_ef42dde9_35e3_4672_90b2_3a83b6894e2e.pcm_display_out"
         }
       ]
@@ -792,7 +856,7 @@
       "raw": "forms/form-019.tree.json",
       "form": "achieve/form-019.form.json",
       "rawSha256": "0eca51506ce813278b9939cb0cee576f44e6ae394f07fd43afcf52949281884f",
-      "formSha256": "1d1cf13f8ae8843c5309943e4855479f33651b9149eb321873052f73fd0ed4f9",
+      "formSha256": "6ae95f6d869f8d164873b01e6c9e42f073a2d8cca0137d02b9a35564f1d160d6",
       "name": "Change into Action - Funding application",
       "title": "Change into Action - Funding application",
       "sections": 5,
@@ -823,7 +887,7 @@
       "raw": "forms/form-020.tree.json",
       "form": "achieve/form-020.form.json",
       "rawSha256": "2dcb4af021883037044ac5c7caba246512e72c6a6ce9cb499070bff583ce2d32",
-      "formSha256": "f368f47a9900311ed6bb48551dd0fa5af94db5d7b069271d31e8c3fc5ef5c852",
+      "formSha256": "91b32134ba95d64a0b04ac0bff1f928cdb51595a85a6ef03607d73945318be82",
       "name": "Service request",
       "title": "Service request",
       "sections": 1,
@@ -852,7 +916,7 @@
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Choose Address\" come from an AchieveForms lookup (651d66536c5c5); options must be supplied by a converted data source.",
+          "message": "Choices for \"Choose Address\" come from a Service Designer lookup (651d66536c5c5); options must be supplied by a converted data source.",
           "path": "AF_Section_14616f55_cc7b_4abf_b379_a066421f4f73.Choose_Address"
         }
       ]
@@ -864,7 +928,7 @@
       "raw": "forms/form-021.tree.json",
       "form": "achieve/form-021.form.json",
       "rawSha256": "db009843f312e21f7779db34e39e5c87156f28bcb14ce90523907327ec0b6246",
-      "formSha256": "443718e8049c263369d17c4fe1327d6b14afec6674aa66955fdb2f8a30a531a7",
+      "formSha256": "0017615599a69b4616f98f9cdfe1a04eb6f72a28165cb4568580c90d41d0b5b5",
       "name": "Apply for an In Year Admission",
       "title": "Apply for an In Year Admission",
       "sections": 13,
@@ -893,145 +957,145 @@
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select address\" come from an AchieveForms lookup (63e68704c34de); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select address\" come from a Service Designer lookup (63e68704c34de); options must be supplied by a converted data source.",
           "path": "AF_Section_0b7d32c4_d479_4d8b_9d98_78949fe6a09f.address"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select address\" come from an AchieveForms lookup (63e68704c34de); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select address\" come from a Service Designer lookup (63e68704c34de); options must be supplied by a converted data source.",
           "path": "AF_Section_7a0ebd42_4e70_439e_8f1c_4caf68ed5ccb.address_2"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select address\" come from an AchieveForms lookup (63e68704c34de); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select address\" come from a Service Designer lookup (63e68704c34de); options must be supplied by a converted data source.",
           "path": "AF_Section_7a0ebd42_4e70_439e_8f1c_4caf68ed5ccb.address_3"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"School name\" come from an AchieveForms lookup (68e8d070ca10c); options must be supplied by a converted data source.",
+          "message": "Choices for \"School name\" come from a Service Designer lookup (68e8d070ca10c); options must be supplied by a converted data source.",
           "path": "AF_Section_0d76b5d7_af6f_47ff_b8c5_bee451e631f8.selectschool"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"School name\" come from an AchieveForms lookup (68e8d070ca10c); options must be supplied by a converted data source.",
+          "message": "Choices for \"School name\" come from a Service Designer lookup (68e8d070ca10c); options must be supplied by a converted data source.",
           "path": "AF_Section_0d76b5d7_af6f_47ff_b8c5_bee451e631f8.selectschool_2"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select address\" come from an AchieveForms lookup (63e68704c34de); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select address\" come from a Service Designer lookup (63e68704c34de); options must be supplied by a converted data source.",
           "path": "AF_Section_3e750a00_0933_4758_8321_d70eaef04c9e.address_4"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf6cd61a9eb); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf6cd61a9eb); options must be supplied by a converted data source.",
           "path": "AF_Section_f0c11728_8107_493d_8cb4_3f6c0389fb75.selectschool_3"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf6d9e79e69); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf6d9e79e69); options must be supplied by a converted data source.",
           "path": "AF_Section_f0c11728_8107_493d_8cb4_3f6c0389fb75.selectschool_4"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf5f71cc273); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf5f71cc273); options must be supplied by a converted data source.",
           "path": "AF_Section_f0c11728_8107_493d_8cb4_3f6c0389fb75.selectschool_5"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf6cd61a9eb); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf6cd61a9eb); options must be supplied by a converted data source.",
           "path": "AF_Section_eaeafc62_8e69_4b4b_976f_27088f53a10e.selectschool_6"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf6d9e79e69); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf6d9e79e69); options must be supplied by a converted data source.",
           "path": "AF_Section_eaeafc62_8e69_4b4b_976f_27088f53a10e.selectschool_7"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf5f71cc273); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf5f71cc273); options must be supplied by a converted data source.",
           "path": "AF_Section_eaeafc62_8e69_4b4b_976f_27088f53a10e.selectschool_8"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf6cd61a9eb); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf6cd61a9eb); options must be supplied by a converted data source.",
           "path": "AF_Section_727c02b8_124e_469d_8845_ca09928f50d4.selectschool_9"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf6d9e79e69); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf6d9e79e69); options must be supplied by a converted data source.",
           "path": "AF_Section_727c02b8_124e_469d_8845_ca09928f50d4.selectschool_10"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf5f71cc273); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf5f71cc273); options must be supplied by a converted data source.",
           "path": "AF_Section_727c02b8_124e_469d_8845_ca09928f50d4.selectschool_11"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf6cd61a9eb); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf6cd61a9eb); options must be supplied by a converted data source.",
           "path": "AF_Section_ded65274_f13a_4421_879f_28c9f194375b.selectschool_12"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf6d9e79e69); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf6d9e79e69); options must be supplied by a converted data source.",
           "path": "AF_Section_ded65274_f13a_4421_879f_28c9f194375b.selectschool_13"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf5f71cc273); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf5f71cc273); options must be supplied by a converted data source.",
           "path": "AF_Section_ded65274_f13a_4421_879f_28c9f194375b.selectschool_14"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf6cd61a9eb); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf6cd61a9eb); options must be supplied by a converted data source.",
           "path": "AF_Section_58085d19_3ee0_4e2d_a099_5eb0acddc5ea.selectschool_15"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf6d9e79e69); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf6d9e79e69); options must be supplied by a converted data source.",
           "path": "AF_Section_58085d19_3ee0_4e2d_a099_5eb0acddc5ea.selectschool_16"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf5f71cc273); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf5f71cc273); options must be supplied by a converted data source.",
           "path": "AF_Section_58085d19_3ee0_4e2d_a099_5eb0acddc5ea.selectschool_17"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf6cd61a9eb); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf6cd61a9eb); options must be supplied by a converted data source.",
           "path": "AF_Section_55154383_8728_46c2_91ea_9e79a4327fe5.selectschool_18"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf6d9e79e69); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf6d9e79e69); options must be supplied by a converted data source.",
           "path": "AF_Section_55154383_8728_46c2_91ea_9e79a4327fe5.selectschool_19"
         },
         {
           "severity": "warning",
           "code": "achieve-dynamic-choices",
-          "message": "Choices for \"Select your school from this list\" come from an AchieveForms lookup (6adf5f71cc273); options must be supplied by a converted data source.",
+          "message": "Choices for \"Select your school from this list\" come from a Service Designer lookup (6adf5f71cc273); options must be supplied by a converted data source.",
           "path": "AF_Section_55154383_8728_46c2_91ea_9e79a4327fe5.selectschool_20"
         }
       ]
@@ -1296,7 +1360,7 @@
       "kind": "vendor-fixture",
       "raw": "vendor/power-pages/starter-portal",
       "form": "powerpages/application.form.json",
-      "rawSha256": "382c06482086c6317363f340bcfcbd72f2fa055f34b9a8db7f481b4b835e4fd4",
+      "rawSha256": "ee92fea116c0d61927da6a23c0002ffe1cdb09ac593d56a568607187161fa22a",
       "formSha256": "4bd43da557908ffdc1c7b0043f6ead255408aaae6a04a79eee1c93b84bb10069",
       "name": "Application",
       "title": "Application",
@@ -1317,7 +1381,7 @@
       "kind": "vendor-fixture",
       "raw": "vendor/power-pages/starter-portal",
       "form": "powerpages/job-posting.form.json",
-      "rawSha256": "382c06482086c6317363f340bcfcbd72f2fa055f34b9a8db7f481b4b835e4fd4",
+      "rawSha256": "ee92fea116c0d61927da6a23c0002ffe1cdb09ac593d56a568607187161fa22a",
       "formSha256": "4130d7977f33401f282e52054f31b27084e30794d883117b7d1e6cabe0686fc3",
       "name": "Job posting",
       "title": "Job posting",
@@ -1338,7 +1402,7 @@
       "kind": "vendor-fixture",
       "raw": "vendor/power-pages/starter-portal",
       "form": "powerpages/new-ticket.form.json",
-      "rawSha256": "382c06482086c6317363f340bcfcbd72f2fa055f34b9a8db7f481b4b835e4fd4",
+      "rawSha256": "ee92fea116c0d61927da6a23c0002ffe1cdb09ac593d56a568607187161fa22a",
       "formSha256": "e059beb9e8b0fbecf5ccdbbf8446f26ede8865b44543d3f2d0ad78dc28ed8929",
       "name": "New ticket",
       "title": "New ticket",
@@ -1359,7 +1423,7 @@
       "kind": "synthetic-metadata-fixture",
       "raw": "vendor/power-pages/synthetic-metadata",
       "form": "powerpages/service-application.form.json",
-      "rawSha256": "13d13ddb7f6288925c6106de9926571ac20fb4586b4de76f4e4c832ddf4fcafd",
+      "rawSha256": "2ff1f1ce46b4ab0f4838be2cb7d91cbbcaf088897b35a6012ef0489f8b21712a",
       "formSha256": "1b4b8cb8513cde65ef29fccb84a3e82551615482f5ba94cca71f8ce7a9531a63",
       "name": "Service Application",
       "title": "Service Application",
@@ -1387,7 +1451,7 @@
       "kind": "synthetic-metadata-fixture",
       "raw": "vendor/power-pages/synthetic-metadata",
       "form": "powerpages/contact-us.form.json",
-      "rawSha256": "13d13ddb7f6288925c6106de9926571ac20fb4586b4de76f4e4c832ddf4fcafd",
+      "rawSha256": "2ff1f1ce46b4ab0f4838be2cb7d91cbbcaf088897b35a6012ef0489f8b21712a",
       "formSha256": "96563788693f06fd763b70817807ca1abbadca2fb73324b490a2883a56c6ee7d",
       "name": "Contact Us",
       "title": "Contact Us",
@@ -1406,6 +1470,419 @@
       "actions": 1,
       "issueCounts": {},
       "issues": []
+    },
+    {
+      "id": "drupal-street-works-permit",
+      "vendor": "drupalwebform",
+      "kind": "authored-vendor-fixture",
+      "raw": "vendor/drupal/webform/street-works-permit.yml",
+      "form": "drupal/street-works-permit.form.json",
+      "rawSha256": "440348972fa449b640bd72ba9d4d26e412136dfb10cf7c7d7e5e83bea90c8a08",
+      "formSha256": "98307c1d7b489ebe8fb7e66a9afea2905e66d6207ad1f1cc9b7f0ccfc2b63dbd",
+      "name": "Street works permit",
+      "title": "Street works permit",
+      "sections": 2,
+      "fields": 15,
+      "inputFields": 14,
+      "fieldsByType": {
+        "text": 2,
+        "email": 1,
+        "radio": 1,
+        "phone": 1,
+        "checkbox": 1,
+        "hidden": 1,
+        "signature": 1,
+        "repeater": 1,
+        "unknown": 1,
+        "select": 1,
+        "date": 1,
+        "number": 1,
+        "textarea": 1,
+        "file": 1
+      },
+      "formulas": 2,
+      "formulaErrors": [],
+      "stages": 0,
+      "actions": 0,
+      "issueCounts": {
+        "drupalwebform-computed-preserved": 1,
+        "drupalwebform-composite-approximated": 1,
+        "drupalwebform-field-unsupported": 1,
+        "drupalwebform-handler-preserved": 2,
+        "drupalwebform-access-preserved": 1,
+        "drupalwebform-category-preserved": 1
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "drupalwebform-computed-preserved",
+          "message": "Drupal computed element \"Internal score\" was preserved as a hidden field; translate Twig/computed logic to a Crown Expression or host calculation.",
+          "path": "elements.notes"
+        },
+        {
+          "severity": "warning",
+          "code": "drupalwebform-composite-approximated",
+          "message": "Drupal webform_custom_composite \"Legacy addresses\" was mapped to a repeater; child elements were preserved.",
+          "path": "elements.legacy_widget"
+        },
+        {
+          "severity": "warning",
+          "code": "drupalwebform-field-unsupported",
+          "message": "Drupal Webform element type \"fancy_widget\" (\"Fancy widget\") is not supported natively and was preserved as an unknown field.",
+          "path": "elements.custom_unknown"
+        },
+        {
+          "severity": "warning",
+          "code": "drupalwebform-handler-preserved",
+          "message": "Drupal Webform handler \"email\" was preserved in extensions; configure a host action connector or webhook for delivery.",
+          "path": "handlers.email_notification"
+        },
+        {
+          "severity": "warning",
+          "code": "drupalwebform-handler-preserved",
+          "message": "Drupal Webform handler \"remote_post\" was preserved in extensions; configure a host action connector or webhook for delivery.",
+          "path": "handlers.remote_crm"
+        },
+        {
+          "severity": "warning",
+          "code": "drupalwebform-access-preserved",
+          "message": "Drupal Webform access rules were preserved in extensions; configure CrownForms permissions/grants instead.",
+          "path": "access"
+        },
+        {
+          "severity": "warning",
+          "code": "drupalwebform-category-preserved",
+          "message": "Drupal Webform category \"Highways\" was preserved in metadata; group/container assignment is the CrownForms equivalent.",
+          "path": "category"
+        }
+      ]
+    },
+    {
+      "id": "jquery-form-builder-contact-us",
+      "vendor": "jqueryformbuilder",
+      "kind": "authored-vendor-fixture",
+      "raw": "vendor/jquery-form-builder/contact-us.json",
+      "form": "jquery-form-builder/contact-us.form.json",
+      "rawSha256": "21b7927720e216310e5c93c4e68ad4c244aa81b4f99a182dd6eb82991d43ddd5",
+      "formSha256": "d9e2598aadbcaab7e8825604927fdcc06a50db3656a13ebf720350b465e04e5a",
+      "name": "Contact us",
+      "title": "Contact us",
+      "sections": 1,
+      "fields": 15,
+      "inputFields": 13,
+      "fieldsByType": {
+        "heading": 1,
+        "text": 2,
+        "email": 1,
+        "select": 1,
+        "radio": 1,
+        "checkboxes": 1,
+        "checkbox": 1,
+        "textarea": 1,
+        "number": 1,
+        "date": 1,
+        "file": 1,
+        "static": 1,
+        "button": 1,
+        "unknown": 1
+      },
+      "formulas": 0,
+      "formulaErrors": [],
+      "stages": 0,
+      "actions": 0,
+      "issueCounts": {
+        "jqueryformbuilder-button-preserved": 1,
+        "jqueryformbuilder-autocomplete-preserved": 1,
+        "jqueryformbuilder-field-unsupported": 1
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "jqueryformbuilder-button-preserved",
+          "message": "jQuery formBuilder button \"Send enquiry\" was preserved as a button field; configure a host action for its behaviour.",
+          "path": "formData[12]"
+        },
+        {
+          "severity": "warning",
+          "code": "jqueryformbuilder-autocomplete-preserved",
+          "message": "jQuery formBuilder autocomplete field \"Ward\" was converted to a text input; autocomplete values were preserved in extensions.",
+          "path": "formData[13]"
+        },
+        {
+          "severity": "warning",
+          "code": "jqueryformbuilder-field-unsupported",
+          "message": "jQuery formBuilder field type \"starRating\" (\"Mystery widget\") is not supported natively and was preserved as an unknown field.",
+          "path": "formData[14]"
+        }
+      ]
+    },
+    {
+      "id": "formidable-forms-street-works-enquiry",
+      "vendor": "formidableforms",
+      "kind": "authored-vendor-fixture",
+      "raw": "vendor/formidable-forms/street-works-enquiry.json",
+      "form": "formidable-forms/street-works-enquiry.form.json",
+      "rawSha256": "20bf1519a284d1d41ffeca18d5546386495e57390aa6dd5ed0c48860823e5187",
+      "formSha256": "0335e822650f3cce3b7630c7173ff4a3e531841b0b10814340826d9da858a2cb",
+      "name": "Street works enquiry",
+      "title": "Street works enquiry",
+      "sections": 1,
+      "fields": 19,
+      "inputFields": 17,
+      "fieldsByType": {
+        "text": 2,
+        "email": 1,
+        "select": 1,
+        "radio": 1,
+        "phone": 1,
+        "checkboxes": 1,
+        "checkbox": 1,
+        "textarea": 1,
+        "address": 1,
+        "file": 1,
+        "range": 1,
+        "rating": 1,
+        "date": 1,
+        "number": 1,
+        "repeater": 1,
+        "unknown": 1,
+        "heading": 1,
+        "hidden": 1
+      },
+      "formulas": 1,
+      "formulaErrors": [],
+      "stages": 0,
+      "actions": 0,
+      "issueCounts": {
+        "formidableforms-unique-preserved": 1,
+        "formidableforms-calculation-preserved": 1,
+        "formidableforms-repeater-approximated": 1,
+        "formidableforms-captcha-skipped": 1,
+        "formidableforms-field-unsupported": 1,
+        "formidableforms-action-preserved": 1
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "formidableforms-unique-preserved",
+          "message": "Formidable unique-value setting on \"Email address\" was preserved in extensions; enforce uniqueness through a host connector/action or validation.",
+          "path": "fields.email"
+        },
+        {
+          "severity": "warning",
+          "code": "formidableforms-calculation-preserved",
+          "message": "Formidable calculation/default expression on \"Estimated cost\" was preserved in extensions; recreate it with a Crown Expression.",
+          "path": "fields.total_cost"
+        },
+        {
+          "severity": "warning",
+          "code": "formidableforms-repeater-approximated",
+          "message": "Formidable repeater/embed field \"People involved\" was mapped to a repeater; linked form fields require a host lookup/embed.",
+          "path": "fields.repeater_people"
+        },
+        {
+          "severity": "warning",
+          "code": "formidableforms-captcha-skipped",
+          "message": "Formidable CAPTCHA field \"CAPTCHA\" was skipped; configure host CAPTCHA protection instead.",
+          "path": "fields.captcha"
+        },
+        {
+          "severity": "warning",
+          "code": "formidableforms-field-unsupported",
+          "message": "Formidable Forms field type \"fancy_widget\" (\"Legacy widget\") is not supported natively and was preserved as an unknown field.",
+          "path": "fields.legacy_widget"
+        },
+        {
+          "severity": "warning",
+          "code": "formidableforms-action-preserved",
+          "message": "Formidable action \"Email notification\" was preserved in extensions; configure a host action connector or webhook instead.",
+          "path": "actions[0]"
+        }
+      ]
+    },
+    {
+      "id": "orbeon-forms-street-works-permit",
+      "vendor": "orbeonforms",
+      "kind": "authored-vendor-fixture",
+      "raw": "vendor/orbeon-forms/street-works-permit.xhtml",
+      "form": "orbeon-forms/street-works-permit.form.json",
+      "rawSha256": "9aa7ecfe0e70ee10b0bca61a0989fd5116fb9c33f4559bedb4fa12151a218292",
+      "formSha256": "a7aa9a1922b43640c8c4d354d253f33dc55ed06387b0fca7c0c8aaa39c2790b6",
+      "name": "Street works permit",
+      "title": "Street works permit",
+      "sections": 2,
+      "fields": 20,
+      "inputFields": 17,
+      "fieldsByType": {
+        "text": 6,
+        "radio": 1,
+        "select": 2,
+        "date": 1,
+        "number": 2,
+        "textarea": 1,
+        "richText": 1,
+        "file": 1,
+        "repeater": 1,
+        "hidden": 1,
+        "unknown": 1,
+        "html": 1,
+        "group": 1
+      },
+      "formulas": 4,
+      "formulaErrors": [],
+      "stages": 0,
+      "actions": 0,
+      "issueCounts": {
+        "orbeonforms-translations-preserved": 1,
+        "orbeonforms-trigger-skipped": 1,
+        "orbeonforms-control-unsupported": 1,
+        "orbeonforms-calculation-preserved": 1
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "orbeonforms-translations-preserved",
+          "message": "Orbeon form contains 2 resource languages (en, fr); labels from \"en\" were used and all translations were preserved in extensions.",
+          "path": "fr-form-resources"
+        },
+        {
+          "severity": "warning",
+          "code": "orbeonforms-trigger-skipped",
+          "message": "Orbeon trigger \"remove-person-trigger\" was skipped; use CrownForms submission/actions for buttons.",
+          "path": "body.view.body.section.grid.tr.td.repeat.trigger"
+        },
+        {
+          "severity": "warning",
+          "code": "orbeonforms-control-unsupported",
+          "message": "Orbeon control <fr:legacy-widget> (\"Legacy widget\") is not supported natively and was preserved as an unknown field.",
+          "path": "body.view.body.section.grid.tr.td.legacy-widget"
+        },
+        {
+          "severity": "warning",
+          "code": "orbeonforms-calculation-preserved",
+          "message": "Orbeon calculated bind \"Estimated cost\" has no body control and its expression was preserved in extensions; recreate it with a Crown Expression.",
+          "path": "bind.total-cost-bind"
+        }
+      ]
+    },
+    {
+      "id": "typebot-street-works-chatbot",
+      "vendor": "typebot",
+      "kind": "authored-vendor-fixture",
+      "raw": "vendor/typebot/street-works-chatbot.json",
+      "form": "typebot/street-works-chatbot.form.json",
+      "rawSha256": "e9eeb387f6be30cad13e7c011f247645ce90afdd3e12375807ad3d620f91947f",
+      "formSha256": "b96d04c3bec350e7c0406bd1841d8e58b466dd99f8796081df8db6d5269998ac",
+      "name": "Street works chatbot",
+      "title": "Street works chatbot",
+      "sections": 3,
+      "fields": 19,
+      "inputFields": 12,
+      "fieldsByType": {
+        "html": 7,
+        "text": 1,
+        "email": 1,
+        "radio": 2,
+        "phone": 1,
+        "number": 1,
+        "date": 1,
+        "rating": 1,
+        "file": 1,
+        "checkboxes": 1,
+        "textarea": 1,
+        "payment": 1
+      },
+      "formulas": 0,
+      "formulaErrors": [],
+      "stages": 4,
+      "actions": 0,
+      "issueCounts": {
+        "typebot-display-condition-preserved": 1,
+        "typebot-picture-choice-approximated": 1,
+        "typebot-media-preserved": 2,
+        "typebot-payment-approximated": 1,
+        "typebot-set-variable-preserved": 1,
+        "typebot-code-preserved": 1,
+        "typebot-condition-preserved": 1,
+        "typebot-redirect-preserved": 1,
+        "typebot-block-preserved": 1,
+        "typebot-block-unsupported": 1,
+        "typebot-branching-preserved": 1
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "typebot-display-condition-preserved",
+          "message": "Choice \"Other\" on choice block has a display condition; it was preserved in extensions.",
+          "path": "groups.group-works.blocks[5].items"
+        },
+        {
+          "severity": "warning",
+          "code": "typebot-picture-choice-approximated",
+          "message": "Typebot picture choice block \"Site type\" was mapped to radios with image/description choice metadata preserved.",
+          "path": "groups.group-works.blocks[6]"
+        },
+        {
+          "severity": "warning",
+          "code": "typebot-media-preserved",
+          "message": "Typebot image block \"media-photo\" was preserved as a link/placeholder; vendor media is not embedded or executed.",
+          "path": "groups.group-works.blocks[7]"
+        },
+        {
+          "severity": "warning",
+          "code": "typebot-payment-approximated",
+          "message": "Typebot payment block \"Permit fee\" was mapped to the host payment field with the sandbox provider; configure the real provider in CrownForms.",
+          "path": "groups.group-works.blocks[9]"
+        },
+        {
+          "severity": "warning",
+          "code": "typebot-set-variable-preserved",
+          "message": "Typebot Set variable block \"set-total\" was preserved in extensions; recreate it with a Crown calculated field or flow action.",
+          "path": "groups.group-works.blocks[10]"
+        },
+        {
+          "severity": "warning",
+          "code": "typebot-code-preserved",
+          "message": "Typebot Code block \"code-score\" was preserved in extensions and never executed; vendor JavaScript is not run.",
+          "path": "groups.group-works.blocks[11]"
+        },
+        {
+          "severity": "warning",
+          "code": "typebot-condition-preserved",
+          "message": "Typebot condition block \"condition-priority\" was preserved in the graph; branching was converted to linear stage order.",
+          "path": "groups.group-works.blocks[12]"
+        },
+        {
+          "severity": "warning",
+          "code": "typebot-redirect-preserved",
+          "message": "Typebot Redirect block \"redirect-guidance\" was preserved in extensions; configure a CrownForms redirect/confirmation or flow action.",
+          "path": "groups.group-works.blocks[13]"
+        },
+        {
+          "severity": "warning",
+          "code": "typebot-media-preserved",
+          "message": "Typebot audio block \"media-audio\" was preserved as a link/placeholder; vendor media is not embedded or executed.",
+          "path": "groups.group-done.blocks[1]"
+        },
+        {
+          "severity": "warning",
+          "code": "typebot-block-preserved",
+          "message": "Typebot block \"Wait\" (\"end-wait\") was preserved in extensions but not executed.",
+          "path": "groups.group-done.blocks[2]"
+        },
+        {
+          "severity": "warning",
+          "code": "typebot-block-unsupported",
+          "message": "Typebot block type \"Mystery widget\" (\"unknown-block\") is not supported natively and was preserved in extensions.",
+          "path": "groups.group-done.blocks[3]"
+        },
+        {
+          "severity": "warning",
+          "code": "typebot-branching-preserved",
+          "message": "Typebot graph contains branching/conditional/AB-test paths; groups were converted to a linear stage order and the full graph/edges were preserved in extensions.",
+          "path": "edges"
+        }
+      ]
     }
   ]
 }

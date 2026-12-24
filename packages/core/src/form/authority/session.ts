@@ -1,6 +1,19 @@
 import type { FormChoice, FormDefinition, FormField, FormFileValue, FormSection, FormStage, FormValidation } from "../model/types";
-import { allowOtherBaseKey, fieldOtherLabel, otherFieldKey, walkFormFields } from "../model/types";
+import {
+  allowOtherBaseKey,
+  fieldAddressFields,
+  fieldMapConfig,
+  fieldMatrixConfig,
+  fieldOtherLabel,
+  fieldRangeConfig,
+  fieldRatingConfig,
+  fieldRichTextConfig,
+  isFileFieldType,
+  otherFieldKey,
+  walkFormFields,
+} from "../model/types";
 import { FormApi } from "../runtime/api";
+import { resolvePaymentFieldConfig } from "../payment";
 import {
   FormEngine,
   fieldDomId,
@@ -12,6 +25,15 @@ import {
   type FormValidationError,
 } from "../runtime/engine";
 import { attachScriptPlans, type ScriptPlanRunner } from "../script";
+import {
+  computeSurveyNps,
+  computeSurveyScores,
+  getSurveyCapabilityConfig,
+  randomiseSurveyChoices,
+  resolveSurveyFieldPiping,
+  type SurveyCapabilityConfig,
+  type SurveyPipingContext,
+} from "../survey";
 import type {
   AuthoritativeContext,
   AuthoritativeFieldView,
@@ -200,7 +222,7 @@ function sanitizeRepeaterEntries(
         const nested = sanitizeRepeaterEntries(child, childValue);
         if (!nested.ok) return nested;
         entry[childKey] = nested.value;
-      } else if (child.type === "file") {
+      } else if (isFileFieldType(child.type)) {
         const sanitized = sanitizeFileValue(child, childValue);
         if (!sanitized.ok) return sanitized;
         entry[childKey] = sanitized.value;
@@ -271,17 +293,32 @@ function lookupTriggerFor(field: FormField): "initial" | "onChange" | "manual" |
   return "initial";
 }
 
-function buildFieldView(field: FormField, engine: FormEngine, session: AuthoritativeSessionRecord, scope?: Record<string, unknown>): AuthoritativeFieldView {
+interface SurveyViewContext {
+  config: SurveyCapabilityConfig;
+  piping: SurveyPipingContext;
+  sessionId: string;
+}
+
+function buildFieldView(
+  field: FormField,
+  engine: FormEngine,
+  session: AuthoritativeSessionRecord,
+  scope?: Record<string, unknown>,
+  survey?: SurveyViewContext,
+): AuthoritativeFieldView {
   const visible = field.type === "hidden" ? false : engine.isFieldVisible(field, scope);
+  const piped = survey ? resolveSurveyFieldPiping(field, survey.config.piping, survey.piping) : {};
+  const resolvedHint = visible ? engine.getFieldHint(field) : undefined;
   const legacyNoResults = field.lookup?.parameters?.noResultsMessage;
   const noResultsMessage =
     field.lookup?.noResultsMessage ??
     (typeof legacyNoResults === "string" && legacyNoResults.trim() ? legacyNoResults : undefined);
+  const resolvedPlaceholder = piped.placeholder ?? field.placeholder;
   const base: AuthoritativeFieldView = {
     key: field.key,
     type: field.type,
-    label: field.label || field.key,
-    hint: visible ? engine.getFieldHint(field) : undefined,
+    label: piped.label ?? (field.label || field.key),
+    hint: piped.hint ?? resolvedHint,
     visible,
     required: visible ? engine.isFieldRequired(field, scope) : false,
     readOnly: visible ? engine.isFieldReadOnly(field, scope) : false,
@@ -294,14 +331,16 @@ function buildFieldView(field: FormField, engine: FormEngine, session: Authorita
           ...(noResultsMessage ? { lookupNoResultsMessage: noResultsMessage } : {}),
         }
       : {}),
-    ...(field.placeholder ? { placeholder: field.placeholder } : {}),
+    ...(resolvedPlaceholder ? { placeholder: resolvedPlaceholder } : {}),
+    ...(field.dateFormat ? { dateFormat: field.dateFormat } : {}),
+    ...(field.timeFormat ? { timeFormat: field.timeFormat } : {}),
     ...(field.layout ? { layout: { ...field.layout } } : {}),
   };
   if (!visible) return base;
   if (field.type === "group") {
     return {
       ...base,
-      children: (field.children ?? []).map((child) => buildFieldView(child, engine, session, scope)),
+      children: (field.children ?? []).map((child) => buildFieldView(child, engine, session, scope, survey)),
     };
   }
   if (field.type === "repeater") {
@@ -312,23 +351,43 @@ function buildFieldView(field: FormField, engine: FormEngine, session: Authorita
       ...(field.removeLabel ? { removeLabel: field.removeLabel } : {}),
       ...(field.minItems !== undefined ? { minItems: field.minItems } : {}),
       ...(field.maxItems !== undefined ? { maxItems: field.maxItems } : {}),
-      children: (field.children ?? []).map((child) => buildFieldView(child, engine, session, undefined)),
+      children: (field.children ?? []).map((child) => buildFieldView(child, engine, session, undefined, survey)),
       instances: instances.map((instance, index) => ({
         index,
-        fields: (field.children ?? []).map((child) => buildFieldView(child, engine, session, instance)),
+        fields: (field.children ?? []).map((child) => buildFieldView(child, engine, session, instance, survey)),
       })),
     };
   }
-  const choices = engine.getFieldChoices(field);
+  const choices = randomiseSurveyChoices(
+    field.key,
+    engine.getFieldChoices(field),
+    survey?.config.randomisation,
+    survey?.sessionId,
+  );
   const validation = publicValidation(field.validation);
   const otherValue = isAllowOtherField(field) ? engine.getValue(otherFieldKey(field.key), scope) : undefined;
+  const safePayment = field.payment
+    ? resolvePaymentFieldConfig(field.payment, (expression) => engine.evaluateValue(expression, scope))
+    : undefined;
+  const resolvedContent = piped.content ?? field.content;
   return {
     ...base,
     value: clone(engine.getValue(field.key, scope)),
-    ...(field.content !== undefined ? { content: field.content } : {}),
+    ...(resolvedContent !== undefined ? { content: resolvedContent } : {}),
     ...(field.description !== undefined ? { description: field.description } : {}),
     ...(choices.length > 0 ? { options: choices } : {}),
     ...(field.multiple ? { multiple: true } : {}),
+    ...(field.type === "range" ? { range: fieldRangeConfig(field) } : {}),
+    ...(field.type === "rating" ? { rating: fieldRatingConfig(field) } : {}),
+    ...(field.type === "matrix" ? { matrix: fieldMatrixConfig(field) } : {}),
+    ...(field.type === "address"
+      ? { address: { fields: fieldAddressFields(field), ...(field.address?.lookup ? { lookup: true } : {}) } }
+      : {}),
+    ...(field.type === "signature" && field.signature ? { signature: clone(field.signature) } : {}),
+    ...(field.type === "map" ? { map: fieldMapConfig(field) } : {}),
+    ...(field.type === "richText" ? { richText: fieldRichTextConfig(field) } : {}),
+    ...(safePayment ? { payment: safePayment } : {}),
+    ...(field.type === "image" && field.image ? { image: clone(field.image) } : {}),
     ...(isAllowOtherField(field)
       ? {
           allowOther: true,
@@ -348,6 +407,26 @@ export function buildAuthoritativeView(
   engine: FormEngine,
 ): AuthoritativeViewState {
   const visibleSections = engine.getVisibleSections();
+  const survey = getSurveyCapabilityConfig(definition);
+  const hasSurveyCapabilities =
+    Boolean(survey.piping?.length) ||
+    Boolean(survey.randomisation?.length) ||
+    Boolean(survey.scoring?.length) ||
+    Boolean(survey.nps?.length);
+  const surveyContext: SurveyViewContext | undefined = hasSurveyCapabilities
+    ? (() => {
+        const values = engine.getResolvedValues();
+        return {
+          config: survey,
+          sessionId: session.id,
+          piping: {
+            values,
+            scores: computeSurveyScores(survey.scoring, values),
+            nps: computeSurveyNps(survey.nps, [values]),
+          },
+        };
+      })()
+    : undefined;
   const sections: AuthoritativeSectionView[] = definition.sections.map((section) => {
     const visible = engine.isSectionVisible(section);
     return {
@@ -355,7 +434,7 @@ export function buildAuthoritativeView(
       title: section.title,
       ...(section.description ? { description: section.description } : {}),
       visible,
-      fields: visible ? section.fields.map((field) => buildFieldView(field, engine, session)) : [],
+      fields: visible ? section.fields.map((field) => buildFieldView(field, engine, session, undefined, surveyContext)) : [],
     };
   });
 
@@ -551,7 +630,7 @@ export function applyAuthoritativeInputs(
       accepted.push({ fieldKey, value: sanitized.value });
       continue;
     }
-    if (field.type === "file") {
+    if (isFileFieldType(field.type)) {
       const sanitized = sanitizeFileValue(field, rawValue);
       if (!sanitized.ok) {
         rejected.push({ fieldKey, code: sanitized.code, message: sanitized.message });
@@ -560,7 +639,11 @@ export function applyAuthoritativeInputs(
       accepted.push({ fieldKey, value: sanitized.value });
       continue;
     }
-    if (!isJsonValue(rawValue) || (typeof rawValue === "object" && rawValue !== null && !Array.isArray(rawValue))) {
+    const structured = field.type === "address" || field.type === "matrix";
+    if (
+      !isJsonValue(rawValue) ||
+      (!structured && typeof rawValue === "object" && rawValue !== null && !Array.isArray(rawValue))
+    ) {
       rejected.push({ fieldKey, code: "invalid_value", message: `Invalid value for "${fieldKey}".` });
       continue;
     }
@@ -585,6 +668,154 @@ export function applyAuthoritativeInputs(
       rejected.push({ fieldKey, code: "invalid_value", message: `Could not apply "${fieldKey}".` });
     }
   }
+  if (rejected.length > 0) {
+    const view = buildAuthoritativeView(session, definition, runtime.engine);
+    runtime.dispose();
+    return { ok: false, session, view, rejected };
+  }
+
+  const acceptedKeys = new Set(accepted.map((entry) => entry.fieldKey));
+  for (const key of [...acceptedKeys]) {
+    const baseKey = allowOtherBaseKey(key);
+    if (baseKey) acceptedKeys.add(baseKey);
+  }
+  const nextSession: AuthoritativeSessionRecord = {
+    ...clone(session),
+    revision: session.revision + 1,
+    updatedAt: now,
+    engineState: runtime.engine.exportSnapshot(),
+    inputs: { ...clone(session.inputs), ...Object.fromEntries(accepted.map((entry) => [entry.fieldKey, clone(entry.value)])) },
+    errors: (session.errors ?? []).filter((error) => {
+      for (const key of acceptedKeys) {
+        if (error.fieldKey === key || error.key === key || error.key.startsWith(`${key}[`) || error.key.startsWith(`${key}.`)) return false;
+      }
+      return true;
+    }),
+  };
+  const view = buildAuthoritativeView(nextSession, definition, runtime.engine);
+  runtime.dispose();
+  return { ok: true, session: nextSession, view };
+}
+
+/**
+ * Apply a complete offline-captured payload across every form step. The same
+ * field sanitisation and server-side re-evaluation as `applyAuthoritativeInputs`
+ * is used, but fields do not have to be on the current step because an offline
+ * client may have traversed the form while disconnected. Visibility checks run
+ * in definition order so conditional fields revealed by earlier values are
+ * accepted. Submitted/calculated/hidden/read-only/unknown fields are rejected.
+ */
+export function applyAuthoritativeOfflineInputs(
+  session: AuthoritativeSessionRecord,
+  definition: FormDefinition,
+  changes: Record<string, unknown>,
+  context: AuthoritativeContext = {},
+  now = new Date().toISOString(),
+): AuthoritativeMutationResult {
+  if (session.status === "submitted") {
+    return {
+      ok: false,
+      session,
+      view: renderAuthoritativeView(session, definition, context),
+      rejected: [{ fieldKey: "*", code: "session_submitted", message: "This session has already been submitted." }],
+    };
+  }
+  const runtime = createAuthorityRuntime(definition, { context, snapshot: session.engineState, runInitial: false });
+  const rejected: AuthoritativeRejection[] = [];
+  const accepted: Array<{ fieldKey: string; value: unknown }> = [];
+  const remaining = new Map<string, unknown>(Object.entries(changes ?? {}));
+  const handled = new Set<string>();
+
+  const applyFieldValue = (field: FormField, fieldKey: string, rawValue: unknown, companion: boolean): void => {
+    if (!isWritableField(field)) {
+      rejected.push({
+        fieldKey,
+        code: "field_not_writable",
+        message: `"${fieldKey}" is calculated, read-only or display-only and cannot be changed.`,
+      });
+      return;
+    }
+    if (field.type !== "hidden" && !runtime.engine.isFieldVisible(field)) {
+      rejected.push({ fieldKey, code: "field_hidden", message: `"${fieldKey}" is not visible in the current form state.` });
+      return;
+    }
+    if (runtime.engine.isFieldReadOnly(field)) {
+      rejected.push({ fieldKey, code: "field_read_only", message: `"${fieldKey}" is read-only in the current form state.` });
+      return;
+    }
+    if (companion) {
+      if (typeof rawValue !== "string") {
+        rejected.push({ fieldKey, code: "invalid_value", message: `Invalid value for "${fieldKey}".` });
+        return;
+      }
+      runtime.engine.setValue(fieldKey, rawValue);
+      accepted.push({ fieldKey, value: rawValue });
+      return;
+    }
+    if (field.type === "repeater") {
+      const sanitized = sanitizeRepeaterEntries(field, rawValue);
+      if (!sanitized.ok) {
+        rejected.push({ fieldKey, code: sanitized.code, message: sanitized.message });
+        return;
+      }
+      if (!runtime.api.setFieldValue(fieldKey, sanitized.value)) {
+        rejected.push({ fieldKey, code: "invalid_value", message: `Could not apply "${fieldKey}".` });
+        return;
+      }
+      accepted.push({ fieldKey, value: sanitized.value });
+      return;
+    }
+    if (isFileFieldType(field.type)) {
+      const sanitized = sanitizeFileValue(field, rawValue);
+      if (!sanitized.ok) {
+        rejected.push({ fieldKey, code: sanitized.code, message: sanitized.message });
+        return;
+      }
+      if (!runtime.api.setFieldValue(fieldKey, sanitized.value)) {
+        rejected.push({ fieldKey, code: "invalid_value", message: `Could not apply "${fieldKey}".` });
+        return;
+      }
+      accepted.push({ fieldKey, value: sanitized.value });
+      return;
+    }
+    const structured = field.type === "address" || field.type === "matrix";
+    if (
+      !isJsonValue(rawValue) ||
+      (!structured && typeof rawValue === "object" && rawValue !== null && !Array.isArray(rawValue))
+    ) {
+      rejected.push({ fieldKey, code: "invalid_value", message: `Invalid value for "${fieldKey}".` });
+      return;
+    }
+    if (!runtime.api.setFieldValue(fieldKey, clone(rawValue))) {
+      rejected.push({ fieldKey, code: "invalid_value", message: `Could not apply "${fieldKey}".` });
+      return;
+    }
+    accepted.push({ fieldKey, value: clone(rawValue) });
+  };
+
+  for (const section of definition.sections) {
+    walkFormFields(section.fields, (field) => {
+      if (remaining.has(field.key)) {
+        const rawValue = remaining.get(field.key);
+        remaining.delete(field.key);
+        handled.add(field.key);
+        applyFieldValue(field, field.key, rawValue, false);
+      }
+      if (isAllowOtherField(field)) {
+        const companion = otherFieldKey(field.key);
+        if (remaining.has(companion)) {
+          const rawValue = remaining.get(companion);
+          remaining.delete(companion);
+          handled.add(companion);
+          applyFieldValue(field, companion, rawValue, true);
+        }
+      }
+    });
+  }
+  for (const fieldKey of remaining.keys()) {
+    rejected.push({ fieldKey, code: "unknown_field", message: `Unknown field "${fieldKey}".` });
+  }
+
   if (rejected.length > 0) {
     const view = buildAuthoritativeView(session, definition, runtime.engine);
     runtime.dispose();
@@ -818,12 +1049,36 @@ export function toPublicFormDefinition(definition: FormDefinition): PublicFormDe
     };
     if (field.hint) next.hint = field.hint;
     if (field.placeholder) next.placeholder = field.placeholder;
+    if (field.dateFormat) next.dateFormat = field.dateFormat;
+    if (field.timeFormat) next.timeFormat = field.timeFormat;
     if (field.required && !field.requiredWhen) next.required = true;
     if (field.readOnly && !field.readOnlyWhen) next.readOnly = true;
     // Defaults are server state (they may contain prefills or hidden data); never send them in the definition.
     if (field.summary) next.summary = true;
     if (field.options) next.options = clone(field.options);
     if (field.multiple) next.multiple = true;
+    if (field.range) next.range = clone(field.range);
+    if (field.rating) next.rating = clone(field.rating);
+    if (field.matrix) next.matrix = clone(field.matrix);
+    if (field.address) {
+      next.address = {
+        ...(field.address.fields ? { fields: clone(field.address.fields) } : {}),
+        ...(field.address.lookup ? { lookup: { source: "server" } } : {}),
+      };
+    }
+    if (field.signature) next.signature = clone(field.signature);
+    if (field.type === "map") next.map = fieldMapConfig(field);
+    if (field.type === "richText") next.richText = fieldRichTextConfig(field);
+    if (field.payment) {
+      next.payment = {
+        ...(field.payment.provider ? { provider: field.payment.provider } : {}),
+        ...(field.payment.amount !== undefined ? { amount: field.payment.amount } : {}),
+        ...(field.payment.currency ? { currency: field.payment.currency } : {}),
+        ...(field.payment.description ? { description: field.payment.description } : {}),
+        ...(field.payment.testMode !== undefined ? { testMode: field.payment.testMode } : {}),
+      };
+    }
+    if (field.image) next.image = clone(field.image);
     if (field.allowOther) {
       next.allowOther = true;
       next.otherLabel = fieldOtherLabel(field);
@@ -865,8 +1120,19 @@ export function toPublicFormDefinition(definition: FormDefinition): PublicFormDe
           submission: {
             ...(definition.submission.message ? { message: definition.submission.message } : {}),
             ...(definition.submission.continueLabel ? { continueLabel: definition.submission.continueLabel } : {}),
+            ...(definition.submission.confirmationPage
+              ? {
+                  confirmationPage: JSON.parse(
+                    JSON.stringify(definition.submission.confirmationPage),
+                  ) as NonNullable<FormDefinition["submission"]>["confirmationPage"],
+                }
+              : {}),
           },
         }
+      : {}),
+    ...(definition.i18n ? { i18n: JSON.parse(JSON.stringify(definition.i18n)) as FormDefinition["i18n"] } : {}),
+    ...(definition.translations
+      ? { translations: JSON.parse(JSON.stringify(definition.translations)) as FormDefinition["translations"] }
       : {}),
     sections: definition.sections.map((section) => ({
       id: section.id,

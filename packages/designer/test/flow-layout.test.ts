@@ -107,6 +107,42 @@ describe("flow editor layered layout", () => {
     expect(a.stages[0]!.layout).toEqual({ x: 80, y: 120 });
   });
 
+  it("lays out parallel branches side by side and joins below all branches", () => {
+    const graph = flow(
+      [
+        { id: "start", title: "Start", type: "form", next: "gate" },
+        {
+          id: "gate",
+          title: "Gate",
+          type: "parallel",
+          branches: [
+            { id: "ba", title: "A", start: "a1" },
+            { id: "bb", title: "B", start: "b1" },
+          ],
+          next: "join",
+        },
+        { id: "a1", title: "A1", type: "form", next: "a2" },
+        { id: "a2", title: "A2", type: "form", next: "join" },
+        { id: "b1", title: "B1", type: "form", next: "join" },
+        { id: "join", title: "Join", type: "form", next: "done" },
+        { id: "done", title: "Done", type: "confirmation", next: null },
+      ],
+      "start",
+    );
+    const positions = layoutFlow(graph);
+    expect(positions.start!.y).toBeLessThan(positions.gate!.y);
+    expect(positions.gate!.y).toBeLessThan(positions.a1!.y);
+    expect(positions.a1!.y).toBe(positions.b1!.y);
+    expect(Math.abs(positions.a1!.x - positions.b1!.x)).toBeGreaterThanOrEqual(FLOW_NODE_WIDTH);
+    expect(positions.a1!.y).toBeLessThan(positions.a2!.y);
+    expect(positions.a2!.y).toBeLessThan(positions.join!.y);
+    expect(positions.b1!.y).toBeLessThan(positions.join!.y);
+    expect(positions.join!.y).toBeLessThan(positions.done!.y);
+    const centre = (id: string) => positions[id]!.x + FLOW_NODE_WIDTH / 2;
+    expect(centre("gate")).toBeCloseTo((centre("a1") + centre("b1")) / 2, 0);
+    expect(new Set(Object.values(positions).map((point) => `${point.x},${point.y}`)).size).toBe(7);
+  });
+
   it("lists default then route targets in order", () => {
     expect(
       stageTargets({
@@ -117,5 +153,17 @@ describe("flow editor layered layout", () => {
         routes: [{ next: "yes", when: "x == true" }, { next: "no" }],
       }),
     ).toEqual(["fallback", "yes", "no"]);
+    expect(
+      stageTargets({
+        id: "parallel",
+        title: "Parallel",
+        type: "parallel",
+        next: "join",
+        branches: [
+          { id: "a", title: "A", start: "a1" },
+          { id: "b", title: "B", start: "b1" },
+        ],
+      }),
+    ).toEqual(["join", "a1", "b1"]);
   });
 });

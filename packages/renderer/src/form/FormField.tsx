@@ -1,7 +1,24 @@
-import { useState, type ChangeEvent, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type Dispatch,
+  type PointerEvent,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
 import {
   OTHER_CHOICE_VALUE,
+  fieldAddressFields,
   fieldDomId,
+  fieldMapConfig,
+  fieldMatrixConfig,
+  fieldOtherLabel,
+  fieldRangeConfig,
+  fieldRatingConfig,
+  fieldRichTextConfig,
+  isFileFieldType,
   otherFieldKey,
   type FormApi,
   type FormEngine,
@@ -19,8 +36,10 @@ import {
   shouldAllowMultipleFiles,
   validateSelectedFile,
 } from "./helpers";
-import type { FormUploadsAdapter } from "./types";
+import type { FormGeocodeAdapter, FormUploadsAdapter } from "./types";
 import { fieldAutocomplete } from "./a11y";
+import { MapFieldControl } from "./MapField";
+import { RichTextControl } from "./RichTextControl";
 
 export interface FormFieldRenderContext {
   engine: FormEngine;
@@ -33,6 +52,7 @@ export interface FormFieldRenderContext {
   readOnly: (field: FormField, scope?: Record<string, unknown>) => boolean;
   fieldError: (key: string, fieldKey: string, scopePrefix?: string) => FormValidationError | undefined;
   uploads?: FormUploadsAdapter | null;
+  geocode?: FormGeocodeAdapter | null;
 }
 
 function FileUploadControl({
@@ -63,8 +83,10 @@ function FileUploadControl({
   if (!enabled || !uploads) {
     return <p className="govuk-hint cf-upload-unavailable">{FILE_UPLOADS_UNAVAILABLE_MESSAGE}</p>;
   }
-  const multiple = shouldAllowMultipleFiles(field);
-  const accept = field.validation?.accept?.join(",");
+  const multiple = field.type === "image" && field.image ? field.image.multiple === true : shouldAllowMultipleFiles(field);
+  const accept =
+    field.validation?.accept?.join(",") ??
+    (field.type === "image" ? field.image?.accept?.trim() || "image/*" : undefined);
   const handleFiles = async (selected: File[]): Promise<void> => {
     setLocalError(null);
     if (selected.length === 0) return;
@@ -153,6 +175,129 @@ function FileUploadControl({
   );
 }
 
+export function SignatureControl({
+  id,
+  label,
+  value,
+  readOnly,
+  onChange,
+  height = 160,
+  penColor = "#0b0c0c",
+  backgroundColor = "#ffffff",
+}: {
+  id: string;
+  label: string;
+  value: unknown;
+  readOnly: boolean;
+  onChange: (next: string) => void;
+  height?: number;
+  penColor?: string;
+  backgroundColor?: string;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const drawingRef = useRef(false);
+  const [hasInk, setHasInk] = useState(() => typeof value === "string" && value.startsWith("data:image/"));
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const context = canvas.getContext?.("2d");
+    if (!context) return;
+    context.fillStyle = backgroundColor;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    if (typeof value === "string" && value.startsWith("data:image/") && typeof Image !== "undefined") {
+      const image = new Image();
+      image.onload = () => {
+        try {
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        } catch {
+          // Ignore failed image restoration; the user can sign again.
+        }
+      };
+      image.src = value;
+    }
+    // Draw once when remounted; pointer events update directly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const point = (event: PointerEvent<HTMLCanvasElement>): { x: number; y: number } => {
+    const canvas = canvasRef.current!;
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((event.clientX - rect.left) / Math.max(rect.width, 1)) * canvas.width,
+      y: ((event.clientY - rect.top) / Math.max(rect.height, 1)) * canvas.height,
+    };
+  };
+  const start = (event: PointerEvent<HTMLCanvasElement>): void => {
+    if (readOnly) return;
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext?.("2d");
+    if (!canvas || !context) return;
+    event.preventDefault();
+    drawingRef.current = true;
+    const next = point(event);
+    context.strokeStyle = penColor;
+    context.lineWidth = 2.5;
+    context.lineCap = "round";
+    context.lineJoin = "round";
+    context.beginPath();
+    context.moveTo(next.x, next.y);
+  };
+  const move = (event: PointerEvent<HTMLCanvasElement>): void => {
+    if (!drawingRef.current || readOnly) return;
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext?.("2d");
+    if (!canvas || !context) return;
+    event.preventDefault();
+    const next = point(event);
+    context.lineTo(next.x, next.y);
+    context.stroke();
+    setHasInk(true);
+  };
+  const finish = (event: PointerEvent<HTMLCanvasElement>): void => {
+    if (!drawingRef.current) return;
+    drawingRef.current = false;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    try {
+      onChange(canvas.toDataURL("image/png"));
+    } catch {
+      // Canvas may be unavailable in non-browser test environments.
+    }
+    event.preventDefault();
+  };
+  const clear = (): void => {
+    if (readOnly) return;
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext?.("2d");
+    if (canvas && context) {
+      context.fillStyle = backgroundColor;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    setHasInk(false);
+    onChange("");
+  };
+  return (
+    <div className="cf-signature">
+      <canvas
+        ref={canvasRef}
+        id={id}
+        className="cf-signature__canvas"
+        width={640}
+        height={Math.max(120, height) * 2}
+        role="img"
+        aria-label={`${label}. Draw your signature in the box.`}
+        style={{ width: "100%", height: Math.max(120, height), touchAction: "none", border: "2px solid #0b0c0c", backgroundColor }}
+        onPointerDown={start}
+        onPointerMove={move}
+        onPointerUp={finish}
+        onPointerLeave={finish}
+      />
+      <button type="button" className="govuk-button govuk-button--secondary govuk-!-margin-top-2" onClick={clear} disabled={readOnly || !hasInk}>
+        Clear signature
+      </button>
+    </div>
+  );
+}
+
 export function renderFormField(
   field: FormField,
   ctx: FormFieldRenderContext,
@@ -215,6 +360,7 @@ export function renderFormField(
         : undefined,
     ];
     const isPassword =
+      field.type === "password" ||
       field.layout?.displayStyle === "password" ||
       extensionTexts.some((value) => value === "password");
     const autocomplete = fieldAutocomplete(field, {
@@ -565,31 +711,79 @@ export function renderFormField(
     }
 
     if (field.type === "textarea" || field.type === "richText") {
+      const richTextConfig = fieldRichTextConfig(field);
       return (
         <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
-          <label className={`govuk-label${hiddenLabel ? " govuk-visually-hidden" : ""}`} htmlFor={id} key="label">
+          <label
+            className={`govuk-label${hiddenLabel ? " govuk-visually-hidden" : ""}`}
+            htmlFor={id}
+            id={`${id}-label`}
+            key="label"
+          >
             {labelText}
           </label>
           {hintNode}
           {errorNode}
-          <textarea
-            key="control"
-            className={`govuk-textarea${error ? " govuk-textarea--error" : ""}`}
-            id={id}
-            name={field.key}
-            rows={field.layout?.rows ?? 5}
-            value={readValue(value)}
-            disabled={fieldReadOnly}
-            aria-describedby={aria}
-            aria-invalid={error ? true : undefined}
-            autoComplete={autocomplete}
-            onChange={(event) => update(event.currentTarget.value)}
-          />
+          {field.type === "richText" ? (
+            <RichTextControl
+              key="control"
+              id={id}
+              name={field.key}
+              value={value}
+              onChange={update}
+              disabled={fieldReadOnly}
+              rows={field.layout?.rows ?? 5}
+              describedBy={aria}
+              ariaLabel={labelText}
+              labelId={`${id}-label`}
+              placeholder={field.placeholder}
+              config={richTextConfig}
+            />
+          ) : (
+            <textarea
+              key="control"
+              className={`govuk-textarea${error ? " govuk-textarea--error" : ""}`}
+              id={id}
+              name={field.key}
+              rows={field.layout?.rows ?? 5}
+              value={readValue(value)}
+              disabled={fieldReadOnly}
+              aria-describedby={aria}
+              aria-invalid={error ? true : undefined}
+              autoComplete={autocomplete}
+              onChange={(event) => update(event.currentTarget.value)}
+            />
+          )}
         </div>
       );
     }
 
-    if (field.type === "file") {
+    if (field.type === "map") {
+      return (
+        <MapFieldControl
+          key={wrapperKey}
+          id={id}
+          name={scopedName}
+          fieldKey={field.key}
+          label={labelText}
+          labelHidden={hiddenLabel}
+          hint={hint}
+          hintId={hint ? hintId : undefined}
+          error={error?.message}
+          errorId={error ? errorId : undefined}
+          describedBy={aria}
+          placeholder={field.placeholder}
+          value={value}
+          onChange={update}
+          disabled={fieldReadOnly}
+          config={fieldMapConfig(field)}
+          geocode={ctx.geocode}
+          autoComplete={autocomplete}
+        />
+      );
+    }
+
+    if (isFileFieldType(field.type)) {
       return (
         <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
           <label className={`govuk-label${hiddenLabel ? " govuk-visually-hidden" : ""}`} htmlFor={id} key="label">
@@ -598,9 +792,13 @@ export function renderFormField(
           {hintNode}
           {errorNode}
           <p className="govuk-hint govuk-!-margin-bottom-2" id={`${id}-file-hint`}>
-            {field.validation?.maxFiles && field.validation.maxFiles > 1
-              ? `You can upload up to ${field.validation.maxFiles} files.`
-              : "Upload a file."}
+            {field.type === "image"
+              ? field.image?.multiple
+                ? "Upload one or more images."
+                : "Upload an image."
+              : field.validation?.maxFiles && field.validation.maxFiles > 1
+                ? `You can upload up to ${field.validation.maxFiles} files.`
+                : "Upload a file."}
             {field.validation?.maxFileSizeMb ? ` Maximum size ${field.validation.maxFileSizeMb}MB.` : ""}
           </p>
           <FileUploadControl
@@ -618,24 +816,353 @@ export function renderFormField(
       );
     }
 
-    // text, number, date, datetime, time, calculated, lookup, map and unknown
+    if (field.type === "range") {
+      const range = fieldRangeConfig(field);
+      const numericValue = Number(readValue(value));
+      const currentValue = Number.isFinite(numericValue) && readValue(value) !== "" ? numericValue : range.min;
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
+          <label className={`govuk-label${hiddenLabel ? " govuk-visually-hidden" : ""}`} htmlFor={id} key="label">
+            {labelText}
+          </label>
+          {hintNode}
+          {errorNode}
+          <div className="cf-range">
+            <input
+              className={`govuk-range${error ? " govuk-input--error" : ""}`}
+              id={id}
+              name={field.key}
+              type="range"
+              min={range.min}
+              max={range.max}
+              step={range.step}
+              value={currentValue}
+              disabled={fieldReadOnly}
+              aria-describedby={aria}
+              aria-invalid={error ? true : undefined}
+              onChange={(event) => update(event.currentTarget.value)}
+            />
+            {range.showValue ? (
+              <output className="govuk-body cf-range__value" htmlFor={id} aria-live="polite">
+                {currentValue}
+                {range.suffix ? ` ${range.suffix}` : ""}
+              </output>
+            ) : null}
+          </div>
+        </div>
+      );
+    }
+
+    if (field.type === "rating") {
+      const rating = fieldRatingConfig(field);
+      const selected = readValue(value);
+      const values = Array.from({ length: Math.max(0, rating.max - rating.min + 1) }, (_item, index) => rating.min + index);
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
+          <fieldset className="govuk-fieldset" aria-describedby={aria}>
+            {legend}
+            {hintNode}
+            {errorNode}
+            <div className="govuk-radios govuk-radios--inline cf-rating">
+              {values.map((score, index) => {
+                const optionId = `${id}-${score}`;
+                const label = rating.labels[index] || `${score} out of ${rating.max}`;
+                const prefix = rating.icon === "star" ? `${"★".repeat(score)} ` : rating.icon === "heart" ? `${"♥".repeat(score)} ` : "";
+                return (
+                  <div className="govuk-radios__item" key={score}>
+                    <input
+                      className="govuk-radios__input"
+                      id={optionId}
+                      name={scopedName}
+                      type="radio"
+                      value={String(score)}
+                      checked={selected === String(score)}
+                      disabled={fieldReadOnly}
+                      aria-describedby={aria}
+                      aria-invalid={error ? true : undefined}
+                      onChange={() => update(String(score))}
+                    />
+                    <label className="govuk-label govuk-radios__label" htmlFor={optionId}>
+                      {prefix}
+                      {label}
+                    </label>
+                  </div>
+                );
+              })}
+            </div>
+          </fieldset>
+        </div>
+      );
+    }
+
+    if (field.type === "ranking") {
+      const allValues = choices.map((option) => option.value);
+      const current = Array.isArray(value) ? value.map(String) : [];
+      const ordered = [...current.filter((item) => allValues.includes(item)), ...allValues.filter((item) => !current.includes(item))];
+      const move = (index: number, delta: -1 | 1): void => {
+        const target = index + delta;
+        if (target < 0 || target >= ordered.length) return;
+        const next = [...ordered];
+        [next[index], next[target]] = [next[target]!, next[index]!];
+        update(next);
+      };
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
+          <fieldset className="govuk-fieldset" aria-describedby={aria}>
+            {legend}
+            {hintNode}
+            {errorNode}
+            <ol className="govuk-list cf-ranking">
+              {ordered.map((optionValue, index) => {
+                const option = choices.find((candidate) => candidate.value === optionValue);
+                if (!option) return null;
+                return (
+                  <li key={option.value} className="cf-ranking__item">
+                    <span className="cf-ranking__label">{option.label}</span>
+                    <span className="cf-ranking__actions">
+                      <button
+                        type="button"
+                        className="govuk-button govuk-button--secondary govuk-!-margin-bottom-0"
+                        disabled={fieldReadOnly || index === 0}
+                        aria-label={`Move ${option.label} up`}
+                        onClick={() => move(index, -1)}
+                      >
+                        Up
+                      </button>
+                      <button
+                        type="button"
+                        className="govuk-button govuk-button--secondary govuk-!-margin-bottom-0"
+                        disabled={fieldReadOnly || index === ordered.length - 1}
+                        aria-label={`Move ${option.label} down`}
+                        onClick={() => move(index, 1)}
+                      >
+                        Down
+                      </button>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </fieldset>
+        </div>
+      );
+    }
+
+    if (field.type === "matrix") {
+      const matrix = fieldMatrixConfig(field);
+      const answers = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
+          <fieldset className="govuk-fieldset" aria-describedby={aria}>
+            {legend}
+            {hintNode}
+            {errorNode}
+            <div className="govuk-table-responsive">
+              <table className="govuk-table cf-matrix">
+                <thead>
+                  <tr>
+                    <td />
+                    {matrix.columns.map((column) => (
+                      <th scope="col" className="govuk-table__header" key={column.value}>
+                        {column.label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {matrix.rows.map((row) => {
+                    const raw = answers[row.value];
+                    const selected = Array.isArray(raw) ? raw.map(String) : raw === undefined || raw === null ? [] : [String(raw)];
+                    return (
+                      <tr key={row.value}>
+                        <th scope="row" className="govuk-table__header">
+                          {row.label}
+                        </th>
+                        {matrix.columns.map((column) => {
+                          const cellId = `${id}-${row.value}-${column.value}`;
+                          const checked = selected.includes(column.value);
+                          return (
+                            <td className="govuk-table__cell" key={column.value}>
+                              {matrix.multiple ? (
+                                <>
+                                  <input
+                                    className="govuk-checkboxes__input"
+                                    id={cellId}
+                                    type="checkbox"
+                                    checked={checked}
+                                    disabled={fieldReadOnly}
+                                    aria-label={`${row.label}: ${column.label}`}
+                                    onChange={(event) => {
+                                      const nextSelected = new Set(selected);
+                                      if (event.currentTarget.checked) nextSelected.add(column.value);
+                                      else nextSelected.delete(column.value);
+                                      update({ ...answers, [row.value]: [...nextSelected] });
+                                    }}
+                                  />
+                                  <label className="govuk-label govuk-checkboxes__label govuk-visually-hidden" htmlFor={cellId}>
+                                    {row.label}: {column.label}
+                                  </label>
+                                </>
+                              ) : (
+                                <>
+                                  <input
+                                    className="govuk-radios__input"
+                                    id={cellId}
+                                    name={`${scopedName}-${row.value}`}
+                                    type="radio"
+                                    checked={checked}
+                                    disabled={fieldReadOnly}
+                                    aria-label={`${row.label}: ${column.label}`}
+                                    onChange={() => update({ ...answers, [row.value]: column.value })}
+                                  />
+                                  <label className="govuk-label govuk-radios__label govuk-visually-hidden" htmlFor={cellId}>
+                                    {row.label}: {column.label}
+                                  </label>
+                                </>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </fieldset>
+        </div>
+      );
+    }
+
+    if (field.type === "address") {
+      const addressFields = fieldAddressFields(field);
+      const address = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
+          <fieldset className="govuk-fieldset" aria-describedby={aria}>
+            {legend}
+            {hintNode}
+            {errorNode}
+            {addressFields.map((subfield) => {
+              const subId = `${id}-${subfield.key}`;
+              const raw = address[subfield.key];
+              return (
+                <div className="govuk-form-group" key={subfield.key}>
+                  <label className="govuk-label" htmlFor={subId}>
+                    {subfield.label}
+                  </label>
+                  <input
+                    className="govuk-input"
+                    id={subId}
+                    name={`${field.key}-${subfield.key}`}
+                    type="text"
+                    value={raw === undefined || raw === null ? "" : String(raw)}
+                    placeholder={subfield.placeholder}
+                    disabled={fieldReadOnly}
+                    autoComplete={subfield.autocomplete}
+                    onChange={(event) => update({ ...address, [subfield.key]: event.currentTarget.value })}
+                  />
+                </div>
+              );
+            })}
+          </fieldset>
+        </div>
+      );
+    }
+
+    if (field.type === "signature") {
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
+          <fieldset className="govuk-fieldset" aria-describedby={aria}>
+            {legend}
+            {hintNode}
+            {errorNode}
+            <SignatureControl
+              id={id}
+              label={labelText}
+              value={value}
+              readOnly={fieldReadOnly}
+              onChange={(next) => update(next)}
+              {...(field.signature?.height ? { height: field.signature.height } : {})}
+              {...(field.signature?.penColor ? { penColor: field.signature.penColor } : {})}
+              {...(field.signature?.backgroundColor ? { backgroundColor: field.signature.backgroundColor } : {})}
+            />
+          </fieldset>
+        </div>
+      );
+    }
+
+    if (field.type === "payment") {
+      const payment = field.payment ?? {};
+      const currency = (payment.currency ?? "GBP").toUpperCase();
+      const amount = payment.amount !== undefined ? String(payment.amount) : "";
+      const provider = payment.provider ?? "sandbox";
+      const paid = readValue(value);
+      return (
+        <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
+          <fieldset className="govuk-fieldset" aria-describedby={aria}>
+            {legend}
+            {hintNode}
+            {errorNode}
+            <div className="cf-payment">
+              <p className="govuk-body cf-payment__amount">
+                {amount ? `Amount due: ${currency} ${amount}` : "Payment required"}
+              </p>
+              {payment.description ? <p className="govuk-body">{payment.description}</p> : null}
+              {paid ? (
+                <p className="govuk-body cf-payment__status" role="status">
+                  Payment recorded ({paid}).
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  className="govuk-button govuk-button--secondary"
+                  disabled={fieldReadOnly}
+                  onClick={() => update(`sandbox:${provider}:${amount || "0"}:${currency}`)}
+                >
+                  {amount ? `Pay ${currency} ${amount}` : "Pay now"}
+                </button>
+              )}
+              {paid && !fieldReadOnly ? (
+                <button type="button" className="govuk-link cf-payment__clear" onClick={() => update("")}>
+                  Clear payment
+                </button>
+              ) : null}
+            </div>
+          </fieldset>
+        </div>
+      );
+    }
+
+    // text-like inputs: text, email, phone, url, password, number, date, datetime, time, calculated, lookup, map and unknown
     const inputType = isPassword
       ? "password"
-      : field.type === "date"
-        ? "date"
-        : field.type === "datetime"
-          ? "datetime-local"
-          : field.type === "time"
-            ? "time"
-            : field.type === "number"
-              ? "text"
-              : "text";
-    const inputMode = field.type === "number" ? "decimal" : field.type === "map" ? "text" : undefined;
+      : field.type === "email"
+        ? "email"
+        : field.type === "phone"
+          ? "tel"
+          : field.type === "url"
+            ? "url"
+            : field.type === "date"
+              ? "date"
+              : field.type === "datetime"
+                ? "datetime-local"
+                : field.type === "time"
+                  ? "time"
+                  : "text";
+    const inputMode =
+      field.type === "number" ? "decimal" : field.type === "email" ? "email" : field.type === "phone" ? "tel" : field.type === "url" ? "url" : undefined;
     const computed = field.type === "calculated";
     const displayValue = computed && typeof value === "number" ? String(value) : readValue(value);
-    const placeholder = field.placeholder ?? (field.type === "map" ? "latitude, longitude" : undefined);
+    const formatHint =
+      !field.placeholder && field.type === "date" && field.dateFormat
+        ? `For example, ${field.dateFormat}`
+        : !field.placeholder && field.type === "time" && field.timeFormat
+          ? `For example, ${field.timeFormat}`
+          : undefined;
+    const placeholder = field.placeholder ?? formatHint;
     const inputHint =
-      field.type === "map" && !hint ? "Enter coordinates as latitude, longitude (for example 53.0, -2.0)." : hint;
+      hint ?? (field.type === "date" && field.dateFormat ? `Enter the date in the format ${field.dateFormat}.` : field.type === "time" && field.timeFormat ? `Enter the time in the format ${field.timeFormat}.` : undefined);
     return (
       <div key={wrapperKey} className={`govuk-form-group${errorClass} cf-form-field`} data-field-key={field.key}>
         <label className={`govuk-label${hiddenLabel ? " govuk-visually-hidden" : ""}`} htmlFor={id} key="label">

@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: crownforms
+      POSTGRES_USER: crownforms
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-crownforms}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crownforms -d crownforms"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  crownforms:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      CROWN_FORMS_POSTGRES_URL: postgres://crownforms:${POSTGRES_PASSWORD:-crownforms}@postgres:5432/crownforms
+      CROWN_FORMS_HOST: 0.0.0.0
+      CROWN_FORMS_PORT: 3000
+      CROWN_FORMS_UPLOADS_DIR: /data/uploads
+      CROWN_FORMS_SCHEDULED_EXPORTS_DIR: /data/exports
+      CROWN_FORMS_POSTGRES_SSL: "0"
+    ports:
+      - "${CROWN_FORMS_PORT:-3000}:3000"
+    volumes:
+      - crownforms-data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres-data:
+  crownforms-data:

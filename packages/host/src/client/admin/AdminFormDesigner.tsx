@@ -20,6 +20,8 @@ import {
   ArrowClockwiseRegular,
   ArrowDownloadRegular,
   ArrowLeftRegular,
+  ArrowRedoRegular,
+  ArrowUndoRegular,
   ArrowUploadRegular,
   CheckmarkRegular,
   CodeRegular,
@@ -32,21 +34,25 @@ import {
   SettingsRegular,
 } from "@fluentui/react-icons";
 import {
+  collectSurveyCapabilityWarnings,
   convertToForm,
   exportToAchieveTreeWithIssues,
   type ConversionIssue,
   type FormFlow,
   type FormTree,
+  type SurveyCapabilityConfig,
+  type SurveyQuestionBankItem,
 } from "@crownforms/core";
 import {
   FormDesignerWorkspace,
+  appendSurveyQuestionBankItemToTree,
   cloneTree,
   collectTreeExportIssues,
   createBlankTree,
   createInitialFlow,
   downloadTreeJson,
   flowSectionsFromTree,
-  parseImportedTree,
+  parseImportedTreeWithIssues,
   reconcileFlowWithSections,
   reconcilePublishedDefinition,
 } from "@crownforms/designer";
@@ -71,12 +77,93 @@ import { structureSummary } from "./FormFlowPanel";
 import { FormAccessPanel } from "./FormAccessPanel";
 import { FormEmbedInstructions } from "./FormEmbedDialog";
 import { RowActionsMenu } from "./GridActions";
+import { AdminSurveyEditor, type SurveyEditorFieldOption } from "./AdminSurveyEditor";
+
+function isSurveyRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function collectSurveyFieldOptions(tree: FormTree): SurveyEditorFieldOption[] {
+  const options: SurveyEditorFieldOption[] = [];
+  const visit = (fields: FormTree["root"]["sections"][number]["fields"] | undefined): void => {
+    for (const field of fields ?? []) {
+      const dataName = typeof field.props?.dataName === "string" ? field.props.dataName.trim() : "";
+      if (dataName) {
+        options.push({
+          key: dataName,
+          label: typeof field.props?.label === "string" && field.props.label.trim() ? field.props.label.trim() : dataName,
+          type: typeof field.type === "string" ? field.type : "unknown",
+        });
+      }
+      const children = (field as { children?: unknown }).children;
+      if (Array.isArray(children)) visit(children as FormTree["root"]["sections"][number]["fields"]);
+    }
+  };
+  for (const section of tree.root.sections ?? []) visit(section.fields);
+  return options;
+}
 
 export const DESIGNER_IMPORT_STORAGE_KEY = "crownforms.designer.import.v1";
+const DESIGNER_HISTORY_LIMIT = 50;
+
+interface DesignerDraftPayload {
+  tree: FormTree;
+  flow: FormFlow;
+  updatedAt?: string;
+}
+
+function designerDraftStorageKey(draftKey: string): string {
+  return `crownforms:designer:draft:v1:${draftKey}`;
+}
+
+function isDesignerDraftPayload(value: unknown): value is DesignerDraftPayload {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const record = value as Partial<DesignerDraftPayload>;
+  return Boolean(
+    record.tree &&
+      typeof record.tree === "object" &&
+      record.tree.root &&
+      record.tree.subforms &&
+      record.flow &&
+      typeof record.flow === "object" &&
+      Array.isArray(record.flow.stages),
+  );
+}
+
+function readLocalDesignerDraft(draftKey: string): DesignerDraftPayload | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(designerDraftStorageKey(draftKey));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    return isDesignerDraftPayload(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalDesignerDraft(draftKey: string, payload: DesignerDraftPayload): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(designerDraftStorageKey(draftKey), JSON.stringify(payload));
+  } catch {
+    // Storage may be unavailable or full; server checkpoints still apply.
+  }
+}
+
+function clearLocalDesignerDraft(draftKey: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(designerDraftStorageKey(draftKey));
+  } catch {
+    // Ignore storage failures.
+  }
+}
 
 export interface DesignerImportPayload {
   tree: FormTree;
   source?: string;
+  draftId?: string;
 }
 
 function readImportedTree(): DesignerImportPayload | null {
@@ -89,6 +176,7 @@ function readImportedTree(): DesignerImportPayload | null {
       return {
         tree: parsed.tree,
         ...(typeof parsed.source === "string" && parsed.source ? { source: parsed.source } : {}),
+        ...(typeof parsed.draftId === "string" && parsed.draftId ? { draftId: parsed.draftId } : {}),
       };
     }
   } catch {
@@ -285,6 +373,7 @@ export function AdminFormDesigner({
         original={null}
         initialTree={imported.tree}
         importSource={imported.source}
+        draftKeyOverride={`import:${imported.draftId ?? "legacy"}`}
       />
     );
   }
@@ -384,6 +473,7 @@ function AdminDesignerEditor({
   initialExportIssues,
   importSource,
   publishedVersion,
+  draftKeyOverride,
 }: {
   basePath: string;
   original: AdminFormDetailResponse | null;
@@ -391,10 +481,17 @@ function AdminDesignerEditor({
   initialExportIssues?: ConversionIssue[];
   importSource?: string;
   publishedVersion?: string;
+  draftKeyOverride?: string;
 }) {
   const styles = useStyles();
+  const draftKey =
+    draftKeyOverride ??
+    (initialOriginal
+      ? `form:${initialOriginal.form.id}:${initialOriginal.selectedVersion}`
+      : importSource
+        ? "imported"
+        : "new");
   const [original, setOriginal] = useState<AdminFormDetailResponse | null>(initialOriginal);
-  const [tree, setTree] = useState<FormTree>(() => cloneTree(initialTree));
   const [baselineTree] = useState<FormTree>(() => cloneTree(initialTree));
   const [baselineFlow] = useState<FormFlow>(() =>
     createInitialFlow(
@@ -403,21 +500,126 @@ function AdminDesignerEditor({
       initialOriginal?.definition.sections ?? null,
     ),
   );
-  const [flowDraft, setFlowDraft] = useState<FormFlow>(() => structuredClone(baselineFlow));
-  const [flowSelectedStageId, setFlowSelectedStageId] = useState<string | null>(
-    () => baselineFlow.start || baselineFlow.stages[0]?.id || null,
+  const [restoredLocal] = useState<DesignerDraftPayload | null>(() =>
+    publishedVersion ? null : readLocalDesignerDraft(draftKey),
   );
+  const [tree, setTree] = useState<FormTree>(() => cloneTree(restoredLocal?.tree ?? initialTree));
+  const [flowDraft, setFlowDraft] = useState<FormFlow>(() => structuredClone(restoredLocal?.flow ?? baselineFlow));
+  const [flowSelectedStageId, setFlowSelectedStageId] = useState<string | null>(
+    () => (restoredLocal?.flow ?? baselineFlow).start || (restoredLocal?.flow ?? baselineFlow).stages[0]?.id || null,
+  );
+  const treeRef = useRef(tree);
+  treeRef.current = tree;
+  const flowDraftRef = useRef(flowDraft);
+  flowDraftRef.current = flowDraft;
+  const [history, setHistory] = useState<{
+    past: Array<{ tree: FormTree; flow: FormFlow }>;
+    future: Array<{ tree: FormTree; flow: FormFlow }>;
+  }>({ past: [], future: [] });
+  const historyRef = useRef(history);
+  historyRef.current = history;
   const [formFocusNodeId, setFormFocusNodeId] = useState<string | undefined>(undefined);
   const [baselineIssues] = useState<ConversionIssue[]>(() => initialExportIssues ?? []);
   const [storedIssues, setStoredIssues] = useState<ConversionIssue[] | null>(() =>
     initialExportIssues ? [...initialExportIssues] : null,
   );
-  const [dirty, setDirty] = useState(false);
+  const [dirty, setDirty] = useState(() => Boolean(restoredLocal));
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+  const [draftSavedAt, setDraftSavedAt] = useState<string | null>(restoredLocal?.updatedAt ?? null);
+  const [draftSaveError, setDraftSaveError] = useState<string | null>(null);
+  const [draftBusy, setDraftBusy] = useState(false);
   const [newFormId, setNewFormId] = useState("");
   const [versionLabel, setVersionLabel] = useState("");
   const [publishing, setPublishing] = useState(false);
+  const confirmationPageProp = tree.root.props?.crownFormsConfirmationPage;
+  const confirmationPageJson = confirmationPageProp ? JSON.stringify(confirmationPageProp, null, 2) : "";
+  const surveyConfig: SurveyCapabilityConfig = isSurveyRecord(tree.root.props?.crownFormsSurvey)
+    ? (tree.root.props.crownFormsSurvey as SurveyCapabilityConfig)
+    : {};
+  const surveyFields = useMemo(() => collectSurveyFieldOptions(tree), [tree]);
+  const updateSurveyConfig = (next: SurveyCapabilityConfig): void => {
+    recordHistory();
+    const cloned = JSON.parse(JSON.stringify(next)) as SurveyCapabilityConfig;
+    const hasContent = Object.values(cloned).some((value) =>
+      Array.isArray(value) ? value.length > 0 : isSurveyRecord(value) ? Object.keys(value).length > 0 : value !== undefined && value !== null && value !== "",
+    );
+    setTree((current) => {
+      const nextTree = cloneTree(current);
+      const props = { ...(nextTree.root.props ?? {}) };
+      if (hasContent) props.crownFormsSurvey = cloned as Record<string, unknown>;
+      else delete props.crownFormsSurvey;
+      nextTree.root.props = props;
+      return nextTree;
+    });
+    setStoredIssues(null);
+    setDirty(true);
+    setActionError(null);
+  };
+  const addSurveyQuestionToForm = (item: SurveyQuestionBankItem): void => {
+    try {
+      recordHistory();
+      const result = appendSurveyQuestionBankItemToTree(tree, item);
+      setTree(result.tree);
+      setStoredIssues(null);
+      setDirty(true);
+      setActionError(null);
+      setNotice({
+        intent: "success",
+        text: `Added "${item.label}" to the form as field "${result.fieldKey}".`,
+      });
+    } catch (reason: unknown) {
+      setActionError(getErrorMessage(reason));
+    }
+  };
+  const [confirmationPageText, setConfirmationPageText] = useState(confirmationPageJson);
+  const [confirmationPageError, setConfirmationPageError] = useState<string | null>(null);
+  useEffect(() => {
+    setConfirmationPageText(confirmationPageJson);
+    setConfirmationPageError(null);
+  }, [confirmationPageJson]);
+  const updateConfirmationPage = (text: string): void => {
+    const trimmed = text.trim();
+    if (!trimmed) {
+      setConfirmationPageError(null);
+      if (tree.root.props?.crownFormsConfirmationPage !== undefined) {
+        recordHistory();
+        setTree((current) => {
+          const next = cloneTree(current);
+          if (next.root.props) {
+            const { crownFormsConfirmationPage: _removed, ...rest } = next.root.props;
+            next.root.props = rest;
+          }
+          return next;
+        });
+        setDirty(true);
+      }
+      return;
+    }
+    try {
+      const parsed = JSON.parse(trimmed) as unknown;
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        throw new Error("Confirmation page template must be a JSON object.");
+      }
+      recordHistory();
+      setTree((current) => {
+        const next = cloneTree(current);
+        next.root.props = { ...(next.root.props ?? {}), crownFormsConfirmationPage: parsed };
+        return next;
+      });
+      setConfirmationPageError(null);
+      setStoredIssues(null);
+      setDirty(true);
+      setActionError(null);
+    } catch (reason: unknown) {
+      setConfirmationPageError(reason instanceof Error ? reason.message : String(reason));
+    }
+  };
   const [notice, setNotice] = useState<{ intent: "success" | "info" | "warning" | "error"; text: string } | null>(() => {
     if (publishedVersion) return { intent: "success", text: `Version ${publishedVersion} was published.` };
+    if (restoredLocal) {
+      return { intent: "info", text: "Recovered your saved draft from this browser. Reset to discard it." };
+    }
     if (importSource) {
       return { intent: "info", text: `Imported ${importSource}. Publish to make it a live form.` };
     }
@@ -505,7 +707,151 @@ function AdminDesignerEditor({
     [tree, effectiveFlow, resourceCatalog],
   );
 
+  const recordHistory = (): void => {
+    const snapshot = {
+      tree: cloneTree(treeRef.current),
+      flow: structuredClone(flowDraftRef.current),
+    };
+    setHistory((current) => ({
+      past: [...current.past.slice(-(DESIGNER_HISTORY_LIMIT - 1)), snapshot],
+      future: [],
+    }));
+  };
+
+  const applySnapshot = (snapshot: { tree: FormTree; flow: FormFlow }): void => {
+    setTree(cloneTree(snapshot.tree));
+    setFlowDraft(structuredClone(snapshot.flow));
+    setFlowSelectedStageId((current) =>
+      current && snapshot.flow.stages.some((stage) => stage.id === current)
+        ? current
+        : snapshot.flow.start || snapshot.flow.stages[0]?.id || null,
+    );
+    setStoredIssues(null);
+    setDirty(true);
+    setActionError(null);
+  };
+
+  const undo = (): void => {
+    const current = historyRef.current;
+    if (current.past.length === 0) return;
+    const previous = current.past[current.past.length - 1]!;
+    const present = {
+      tree: cloneTree(treeRef.current),
+      flow: structuredClone(flowDraftRef.current),
+    };
+    setHistory({
+      past: current.past.slice(0, -1),
+      future: [present, ...current.future].slice(0, DESIGNER_HISTORY_LIMIT),
+    });
+    applySnapshot(previous);
+  };
+
+  const redo = (): void => {
+    const current = historyRef.current;
+    if (current.future.length === 0) return;
+    const next = current.future[0]!;
+    const present = {
+      tree: cloneTree(treeRef.current),
+      flow: structuredClone(flowDraftRef.current),
+    };
+    setHistory({
+      past: [...current.past.slice(-(DESIGNER_HISTORY_LIMIT - 1)), present],
+      future: current.future.slice(1),
+    });
+    applySnapshot(next);
+  };
+
+  const clearSavedDraft = (): void => {
+    clearLocalDesignerDraft(draftKey);
+    setDraftSavedAt(null);
+    setDraftSaveError(null);
+    void adminApi(basePath, `/designer/drafts/${encodeURIComponent(draftKey)}`, { method: "DELETE" }).catch(
+      () => undefined,
+    );
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    adminApi<{ draft: DesignerDraftPayload | null }>(
+      basePath,
+      `/designer/drafts/${encodeURIComponent(draftKey)}`,
+    )
+      .then((result) => {
+        if (cancelled || !result.draft || restoredLocal || dirtyRef.current) return;
+        setHistory({ past: [], future: [] });
+        setTree(cloneTree(result.draft.tree));
+        setFlowDraft(structuredClone(result.draft.flow));
+        setFlowSelectedStageId(result.draft.flow.start || result.draft.flow.stages[0]?.id || null);
+        setFormFocusNodeId(undefined);
+        setStoredIssues(null);
+        setDirty(true);
+        setActionError(null);
+        setDraftSavedAt(result.draft.updatedAt ?? null);
+        setNotice({ intent: "info", text: "Recovered your saved draft from the server. Reset to discard it." });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [basePath, draftKey, restoredLocal]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const payload: DesignerDraftPayload = {
+      tree,
+      flow: effectiveFlow,
+      updatedAt: new Date().toISOString(),
+    };
+    writeLocalDesignerDraft(draftKey, payload);
+    setDraftSaveError(null);
+    const timer = window.setTimeout(() => {
+      setDraftBusy(true);
+      adminApi<{ draft: DesignerDraftPayload }>(basePath, `/designer/drafts/${encodeURIComponent(draftKey)}`, {
+        method: "PUT",
+        json: { tree: payload.tree, flow: payload.flow },
+      })
+        .then((response) => {
+          setDraftSavedAt(response.draft?.updatedAt ?? payload.updatedAt ?? null);
+          setDraftSaveError(null);
+        })
+        .catch((reason: unknown) => {
+          setDraftSaveError(getErrorMessage(reason));
+        })
+        .finally(() => {
+          setDraftBusy(false);
+        });
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [basePath, dirty, draftKey, effectiveFlow, tree]);
+
+  useEffect(() => {
+    const handler = (event: KeyboardEvent): void => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const key = event.key.toLowerCase();
+      if (key === "z" && !event.shiftKey) {
+        event.preventDefault();
+        undo();
+      } else if ((key === "z" && event.shiftKey) || key === "y") {
+        event.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  });
+
   const handleFlowChange = (next: FormFlow): void => {
+    recordHistory();
     setFlowDraft(next);
     setStoredIssues(null);
     setDirty(true);
@@ -523,12 +869,14 @@ function AdminDesignerEditor({
   const confirmDiscard = (message: string): boolean => !dirty || window.confirm(message);
 
   const updateRootMeta = (patch: { formName?: string; formDescription?: string }): void => {
+    recordHistory();
     setTree((current) => {
       const next = cloneTree(current);
       if (patch.formName !== undefined) next.root.formName = patch.formName;
       if (patch.formDescription !== undefined) next.root.formDescription = patch.formDescription;
       return next;
     });
+    setStoredIssues(null);
     setDirty(true);
     setActionError(null);
   };
@@ -540,6 +888,7 @@ function AdminDesignerEditor({
 
   const handleReset = (): void => {
     if (!confirmDiscard("Discard your changes and restore the loaded definition?")) return;
+    recordHistory();
     setTree(cloneTree(baselineTree));
     setFlowDraft(structuredClone(baselineFlow));
     setFlowSelectedStageId(baselineFlow.start || baselineFlow.stages[0]?.id || null);
@@ -547,7 +896,9 @@ function AdminDesignerEditor({
     setStoredIssues(initialExportIssues ? [...baselineIssues] : null);
     setDirty(false);
     setActionError(null);
-    setNotice({ intent: "info", text: "Restored the loaded definition." });
+    setDraftBusy(false);
+    clearSavedDraft();
+    setNotice({ intent: "info", text: "Restored the loaded definition and discarded the saved draft." });
   };
 
   const handleExport = (): void => {
@@ -560,9 +911,19 @@ function AdminDesignerEditor({
     event.currentTarget.value = "";
     if (!file) return;
     try {
-      const imported = parseImportedTree(await file.text(), file.name);
+      const { tree: imported, issues, sourceFormat, flow: importedDraftFlow } = parseImportedTreeWithIssues(
+        new Uint8Array(await file.arrayBuffer()),
+        file.name,
+      );
+      const warningCount = issues.filter((issue) => issue.severity !== "error").length;
+      const errorCount = issues.length - warningCount;
+      const issueSummary =
+        issues.length > 0
+          ? ` ${issues.length} conversion issue${issues.length === 1 ? "" : "s"} (${errorCount} error${errorCount === 1 ? "" : "s"}, ${warningCount} warning${warningCount === 1 ? "" : "s"}) were preserved in the export/issue panel.`
+          : "";
       if (dirty && !window.confirm("Replace the current designer contents with the imported file?")) return;
-      const importedFlow = createInitialFlow(imported);
+      recordHistory();
+      const importedFlow = createInitialFlow(imported, importedDraftFlow ?? null);
       setTree(cloneTree(imported));
       setFlowDraft(importedFlow);
       setFlowSelectedStageId(importedFlow.start || importedFlow.stages[0]?.id || null);
@@ -570,7 +931,10 @@ function AdminDesignerEditor({
       setStoredIssues(null);
       setDirty(true);
       setActionError(null);
-      setNotice({ intent: "info", text: `Imported ${file.name}. Publish to make it available to forms.` });
+      setNotice({
+        intent: issues.length > 0 ? "warning" : "info",
+        text: `Imported ${file.name}${sourceFormat !== "designer-tree" ? ` (${sourceFormat})` : ""}.${issueSummary} Publish to make it available to forms.`,
+      });
     } catch (reason: unknown) {
       setActionError(getErrorMessage(reason));
     }
@@ -644,7 +1008,10 @@ function AdminDesignerEditor({
     let publishIssues: ConversionIssue[];
     try {
       convertedResult = convertToForm(structuredClone(tree));
-      publishIssues = exportToAchieveTreeWithIssues(convertedResult.form).issues;
+      publishIssues = [
+        ...exportToAchieveTreeWithIssues(convertedResult.form).issues,
+        ...collectSurveyCapabilityWarnings(convertedResult.form),
+      ];
     } catch (reason: unknown) {
       setActionError(getErrorMessage(reason));
       return;
@@ -684,6 +1051,7 @@ function AdminDesignerEditor({
           ...(versionLabel.trim() ? { version: versionLabel.trim() } : {}),
         },
       });
+      clearSavedDraft();
       navigate(
         adminHref(
           basePath,
@@ -763,7 +1131,7 @@ function AdminDesignerEditor({
             <input
               ref={fileInputRef}
               type="file"
-              accept=".json,application/json"
+              accept=".json,application/json,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.xml,text/xml,application/xml,.xhtml,application/xhtml+xml,.yml,.yaml,text/yaml,application/yaml,.txt,text/plain"
               className={styles.hiddenInput}
               aria-label="Import form tree JSON"
               onChange={(event) => void handleImportFile(event)}
@@ -782,6 +1150,33 @@ function AdminDesignerEditor({
             <ToolbarButton icon={<ArrowDownloadRegular />} onClick={handleExport}>
               Export tree
             </ToolbarButton>
+            <ToolbarButton
+              icon={<ArrowUndoRegular />}
+              onClick={undo}
+              disabled={history.past.length === 0}
+              title="Undo (Ctrl+Z)"
+            >
+              Undo
+            </ToolbarButton>
+            <ToolbarButton
+              icon={<ArrowRedoRegular />}
+              onClick={redo}
+              disabled={history.future.length === 0}
+              title="Redo (Ctrl+Shift+Z)"
+            >
+              Redo
+            </ToolbarButton>
+            <span className={styles.subtle} role="status" data-testid="designer-draft-status">
+              {draftSaveError
+                ? `Draft not saved: ${draftSaveError}`
+                : draftBusy
+                  ? "Saving draft..."
+                  : dirty
+                    ? draftSavedAt
+                      ? `Draft saved ${new Date(draftSavedAt).toLocaleTimeString()}`
+                      : "Saving draft..."
+                    : ""}
+            </span>
             <ToolbarButton icon={<ArrowClockwiseRegular />} onClick={handleReset} disabled={!dirty}>
               Reset
             </ToolbarButton>
@@ -912,6 +1307,7 @@ function AdminDesignerEditor({
               lookupSources={lookupSources}
               onTestLookup={testLookup}
               onChange={(next) => {
+                recordHistory();
                 setTree(next);
                 setStoredIssues(null);
                 setDirty(true);
@@ -925,8 +1321,9 @@ function AdminDesignerEditor({
       ) : null}
 
       {tab === "details" ? (
-        <Panel>
-          <div className={styles.settings}>
+        <>
+          <Panel>
+            <div className={styles.settings}>
             <Field label="Form ID">
               {original ? (
                 <code>{original.form.id}</code>
@@ -953,6 +1350,25 @@ function AdminDesignerEditor({
                 onChange={(_event, data) => updateRootMeta({ formDescription: data.value })}
               />
             </Field>
+            <Field
+              label="Confirmation page template (JSON, optional)"
+              validationMessage={confirmationPageError ?? undefined}
+              validationState={confirmationPageError ? "error" : "none"}
+            >
+              <Textarea
+                id="cf-designer-confirmation-page"
+                value={confirmationPageText}
+                resize="vertical"
+                rows={6}
+                placeholder='{ "title": "Application complete", "nextSteps": ["We will contact you."] }'
+                onChange={(event) => setConfirmationPageText(event.currentTarget.value)}
+                onBlur={(event) => updateConfirmationPage(event.currentTarget.value)}
+              />
+            </Field>
+            <Text size={200} style={{ color: tokens.colorNeutralForeground3 }}>
+              Customises the post-submission confirmation page (title, reference label, messages, sections, next steps,
+              actions, footer). Leave blank for the GDS default.
+            </Text>
             <Field label="New version label (optional)">
               <Input
                 id="cf-designer-version"
@@ -990,7 +1406,14 @@ function AdminDesignerEditor({
               </Text>
             </div>
           </div>
-        </Panel>
+          </Panel>
+          <AdminSurveyEditor
+            config={surveyConfig}
+            fields={surveyFields}
+            onChange={updateSurveyConfig}
+            onAddQuestionToForm={addSurveyQuestionToForm}
+          />
+        </>
       ) : null}
 
       {tab === "versions" ? (

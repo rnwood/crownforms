@@ -1,3 +1,4 @@
+import { attachTraceHeaders, type CrownFormsLogger } from "./logging";
 import { FormAuthorityError, type FormAuthorityService } from "./service";
 import type { Principal } from "./store";
 
@@ -9,6 +10,16 @@ export interface FormAuthorityHttpOptions {
   principal: (request: Request) => Promise<Principal | null> | Principal | null;
   /** URL prefix before /v1 (default ""). */
   basePath?: string;
+  /**
+   * Optional structured logger. When provided, /v1 requests are traced with a
+   * `http.request` span and `X-CrownForms-Trace-Id` / `traceparent` response
+   * headers unless `logRequests: false`.
+   */
+  logger?: CrownFormsLogger;
+  /** Emit request spans/logs when `logger` is provided (default true). */
+  logRequests?: boolean;
+  /** Optional incoming trace-id header name in addition to W3C traceparent (default "x-crownforms-trace-id"). */
+  traceHeader?: string;
 }
 
 export interface FormAuthorityHttpHandler {
@@ -155,9 +166,9 @@ export function createFormAuthorityFetchHandler(
   options: FormAuthorityHttpOptions,
 ): FormAuthorityHttpHandler {
   const basePath = (options.basePath ?? "").replace(/\/+$/, "");
+  const traceHeaderName = (options.traceHeader ?? "x-crownforms-trace-id").toLowerCase();
 
-  return {
-    async fetch(request: Request): Promise<Response> {
+  const handle = async (request: Request): Promise<Response> => {
       try {
         const principal = await options.principal(request);
         if (!principal || typeof principal.id !== "string" || principal.id.trim() === "") {
@@ -269,6 +280,33 @@ export function createFormAuthorityFetchHandler(
           const response = await service.lookup(decodeSegment(match[1]!), principal, decodeSegment(match[2]!), body);
           return jsonResponse(200, response);
         }
+        match = /^\/v1\/forms\/([^/]+)\/offline-submissions$/.exec(pathname);
+        if (match && method === "POST") {
+          const body = await readJson(request, service.maxBodyBytes);
+          if (typeof body.clientSubmissionId !== "string" || body.clientSubmissionId.trim() === "") {
+            return errorResponse(400, "invalid_body", "Expected { clientSubmissionId: string, values: object }.");
+          }
+          if (!body.values || typeof body.values !== "object" || Array.isArray(body.values)) {
+            return errorResponse(400, "invalid_body", "Expected { clientSubmissionId: string, values: object }.");
+          }
+          const result = await service.submitOffline(decodeSegment(match[1]!), principal, {
+            clientSubmissionId: body.clientSubmissionId,
+            values: body.values as Record<string, unknown>,
+            ...(typeof body.formVersion === "string" ? { formVersion: body.formVersion } : {}),
+            ...(typeof body.definitionHash === "string" ? { definitionHash: body.definitionHash } : {}),
+            ...(typeof body.queuedAt === "string" ? { queuedAt: body.queuedAt } : {}),
+            ...(typeof body.deviceId === "string" ? { deviceId: body.deviceId } : {}),
+          });
+          if (!result.ok) {
+            return errorResponse(422, "validation_failed", "The form has validation errors.", {
+              details: { errors: result.errors ?? [], rejected: result.rejected ?? [] },
+              view: result.view,
+              errors: result.errors ?? [],
+            });
+          }
+          const response = await service.sessionResponseFor(result.session, principal);
+          return jsonResponse(200, { ...response, ...(result.replayed ? { replayed: true } : {}) });
+        }
         match = /^\/v1\/sessions\/([^/]+)\/submit$/.exec(pathname);
         if (match && method === "POST") {
           const body = await readJson(request, service.maxBodyBytes);
@@ -299,6 +337,43 @@ export function createFormAuthorityFetchHandler(
           });
         }
         return errorResponse(500, "internal_error", "An unexpected server error occurred.");
+      }
+  };
+
+  if (!options.logger || options.logRequests === false) {
+    return { fetch: handle };
+  }
+  const logger = options.logger;
+  return {
+    async fetch(request: Request): Promise<Response> {
+      const url = new URL(request.url);
+      const method = request.method.toUpperCase();
+      const path = url.pathname;
+      const traceparent = request.headers.get("traceparent");
+      const traceId =
+        request.headers.get(traceHeaderName) ??
+        request.headers.get("x-crownforms-trace-id") ??
+        request.headers.get("x-request-id");
+      const requestId = request.headers.get("x-request-id")?.trim() || undefined;
+      const span = logger.startSpan("http.request", {
+        kind: "server",
+        ...(traceparent ? { traceparent } : {}),
+        ...(traceId ? { traceId } : {}),
+        fields: { method, path },
+      });
+      try {
+        const response = await handle(request);
+        attachTraceHeaders(response, span);
+        const status = response.status;
+        span.end(
+          { method, path, status, ...(requestId ? { requestId } : {}) },
+          status >= 500 ? "error" : status >= 400 ? "warn" : "info",
+        );
+        return response;
+      } catch (error) {
+        span.fail(error, { method, path });
+        span.end({ method, path, status: 500 }, "error");
+        throw error;
       }
     },
   };

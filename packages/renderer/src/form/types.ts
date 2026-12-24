@@ -7,6 +7,7 @@ import type {
   FormField,
   FormFileValue,
   FormSubmitPayload,
+  ResolvedTheme,
   ScriptProvider,
 } from "@crownforms/core";
 import type { GovUkPageProps } from "../layout/GovUkPage";
@@ -21,6 +22,15 @@ export interface FormUploadsAdapter {
   remove?(file: FormFileValue): Promise<void> | void;
 }
 
+export interface FormGeocodeResult {
+  lat: number;
+  lng: number;
+  label?: string;
+}
+
+/** Host-supplied geocoding adapter for native map fields (address/postcode → coordinates). */
+export type FormGeocodeAdapter = (query: string) => Promise<FormGeocodeResult[]>;
+
 export interface FormSubmitContext {
   payload: FormSubmitPayload;
   engine: FormEngine;
@@ -32,6 +42,52 @@ export interface FormSubmitResult {
   message?: string;
   redirectUrl?: string;
   [key: string]: unknown;
+}
+
+export type PaymentIntentStatus = "created" | "pending" | "paid" | "failed" | "cancelled" | "refunded";
+
+/** Public payment intent shape returned by host payment endpoints (never includes clientSecret). */
+export interface PaymentIntentView {
+  id: string;
+  provider: string;
+  /** Integer amount in minor units (for example pence). */
+  amount: number;
+  currency: string;
+  status: PaymentIntentStatus | string;
+  reference?: string;
+  description?: string;
+  redirectUrl?: string;
+  testMode?: boolean;
+  [key: string]: unknown;
+}
+
+export interface PaymentCheckoutRequest {
+  sessionId: string;
+  fieldKey: string;
+  provider?: string;
+  /** Resolved major-unit amount displayed/charged for the field. */
+  amount?: number | string;
+  currency?: string;
+  description?: string;
+  testMode?: boolean;
+  returnUrl?: string;
+  idempotencyKey?: string;
+}
+
+/**
+ * Host-supplied checkout adapter for payment fields. The default host wires
+ * this to server-authoritative intent creation and public status polling; it
+ * never loads vendor checkout JavaScript.
+ */
+export interface FormPaymentsAdapter {
+  /** Set false to display the unavailable hint instead of the pay control. */
+  enabled?: boolean;
+  createIntent(request: PaymentCheckoutRequest): Promise<PaymentIntentView>;
+  getIntent(intentId: string): Promise<PaymentIntentView>;
+  /** Optional redirect implementation; defaults to assigning `window.location`. */
+  redirect?(url: string): void;
+  /** Poll interval for pending intents in ms (0 disables polling; default 2500). */
+  pollIntervalMs?: number;
 }
 
 export interface FormRendererProps {
@@ -69,6 +125,12 @@ export interface FormRendererProps {
   uploads?: FormUploadsAdapter | null;
   /** Alias for `uploads`. */
   uploadAdapter?: FormUploadsAdapter | null;
+  /** Optional host geocoding adapter for `map` fields. Without it the map picker falls back to coordinates. */
+  geocode?: FormGeocodeAdapter | null;
+  /** Force the GDS or optional non-GDS/white-label presentation. Defaults to theme.tokens.appearance.rendererStyle or "gds". */
+  rendererStyle?: "gds" | "white-label";
+  /** Resolved flexible theme; defaults to the standard GOV.UK page chrome. */
+  theme?: ResolvedTheme;
 }
 
 /** DOM root carrying the bound `formApi` property. */

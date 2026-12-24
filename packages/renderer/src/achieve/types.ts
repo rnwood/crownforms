@@ -5,6 +5,7 @@ import type {
   FieldView,
   FormTree,
   RendererMode,
+  ResolvedTheme,
   SubmissionResult,
   SubmitContext,
 } from "@crownforms/core";
@@ -30,6 +31,8 @@ export interface AchieveFormProps {
   chrome?: boolean;
   /** Props for the default GOV.UK page chrome. */
   page?: Partial<Omit<GovUkPageProps, "children">>;
+  /** Resolved flexible theme; defaults to the standard GOV.UK page chrome. */
+  theme?: ResolvedTheme;
   /**
    * Optional handler for the final submission. Without it, CrownForms does not
    * send any data anywhere; it completes locally and returns the payload.

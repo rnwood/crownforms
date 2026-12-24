@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { GovUkAlert, GovUkPage } from "@crownforms/renderer";
 import type { BootstrapConfig } from "./bootstrap";
+import { getErrorMessage } from "./api";
+import { signInWithPasskey } from "./passkey-login";
 
 function readReturnTo(basePath: string): string {
   const params = new URLSearchParams(window.location.search);
@@ -10,8 +12,9 @@ function readReturnTo(basePath: string): string {
 }
 
 export function PublicLoginPage({ bootstrap }: { bootstrap: BootstrapConfig }) {
-  const [error] = useState<string | null>(() => new URLSearchParams(window.location.search).get("error"));
+  const [error, setError] = useState<string | null>(() => new URLSearchParams(window.location.search).get("error"));
   const [errorDismissed, setErrorDismissed] = useState(false);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
   const providers = bootstrap.auth?.providers ?? [];
   const user = bootstrap.auth?.user;
   const returnTo = readReturnTo(bootstrap.basePath);
@@ -21,6 +24,21 @@ export function PublicLoginPage({ bootstrap }: { bootstrap: BootstrapConfig }) {
   useEffect(() => {
     document.title = "Sign in - CrownForms";
   }, []);
+
+  const handlePasskeySignIn = async (): Promise<void> => {
+    if (passkeyBusy) return;
+    setPasskeyBusy(true);
+    setError(null);
+    setErrorDismissed(false);
+    try {
+      await signInWithPasskey(bootstrap.basePath);
+      window.location.assign(returnTo);
+    } catch (reason: unknown) {
+      setError(getErrorMessage(reason));
+    } finally {
+      setPasskeyBusy(false);
+    }
+  };
 
   return (
     <GovUkPage
@@ -65,6 +83,21 @@ export function PublicLoginPage({ bootstrap }: { bootstrap: BootstrapConfig }) {
               <p className="govuk-body">
                 Some forms are open to everyone; others require you to sign in with a configured identity provider.
               </p>
+              {bootstrap.auth?.passkeyLogin ? (
+                <div className="govuk-form-group">
+                  <button
+                    type="button"
+                    className="govuk-button govuk-button--secondary"
+                    disabled={passkeyBusy}
+                    onClick={() => void handlePasskeySignIn()}
+                  >
+                    {passkeyBusy ? "Waiting for passkey…" : "Sign in with a passkey"}
+                  </button>
+                  <p className="govuk-hint govuk-!-margin-bottom-0">
+                    Use a passkey registered to your account on this device or a security key.
+                  </p>
+                </div>
+              ) : null}
               {providers.length === 0 ? (
                 <div className="govuk-warning-text">
                   <span className="govuk-warning-text__icon" aria-hidden="true">

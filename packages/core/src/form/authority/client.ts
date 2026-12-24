@@ -2,6 +2,8 @@ import type {
   AuthoritativeDefinitionResponse,
   AuthoritativeErrorBody,
   AuthoritativeLookupResponse,
+  AuthoritativeOfflineSubmissionInput,
+  AuthoritativeOfflineSubmissionResponse,
   AuthoritativeSessionResponse,
   FormAuthorityClient,
 } from "./types";
@@ -124,6 +126,9 @@ export function createFormAuthorityClient(options: FormAuthorityClientOptions = 
         revision,
         ...(idempotencyKey ? { idempotencyKey } : {}),
       });
+    },
+    submitOffline(formId: string, input: AuthoritativeOfflineSubmissionInput): Promise<AuthoritativeOfflineSubmissionResponse> {
+      return request("POST", `/v1/forms/${encodeURIComponent(formId)}/offline-submissions`, input);
     },
   };
 }

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   Badge,
   Button,
@@ -18,6 +18,7 @@ import {
   ArrowClockwiseRegular,
   DeleteRegular,
   EditRegular,
+  KeyRegular,
   PlayRegular,
 } from "@fluentui/react-icons";
 import type {
@@ -35,6 +36,7 @@ import { EmptyState, ErrorPanel, LoadingPanel, Notice, PageHeader, Panel } from 
 import { AdminModal } from "./AdminModal";
 import { DataTable, type DataTableColumn } from "./DataTable";
 import { RowActionsMenu } from "./GridActions";
+import { consumeOAuth2RedirectNotice, oauth2AuthorizationCodeAuth } from "./oauth2";
 
 interface LookupFormState {
   id: string;
@@ -50,6 +52,7 @@ const TYPE_LABELS: Record<AdminLookupSource["type"], string> = {
   static: "Static list",
   sqlite: "SQLite query",
   http: "HTTP JSON API",
+  ldap: "LDAP directory",
 };
 
 const CONFIG_HINTS: Record<AdminLookupSource["type"], string> = {
@@ -57,13 +60,32 @@ const CONFIG_HINTS: Record<AdminLookupSource["type"], string> = {
     'JSON config: { "rows": [{ "label": "Example", "value": "example", "fields": { "extra": "value" } }] }',
   sqlite:
     'JSON config: { "query": "SELECT code AS value, name AS label FROM table WHERE code = :code", "cacheSeconds": 60 }. Single read-only SELECT/WITH query; use :name bindings for lookup inputs.',
+  ldap:
+    'JSON config: { "url": "ldaps://ldap.example.gov.uk:636", "bindDn": "cn=svc,ou=services,dc=example,dc=gov,dc=uk", "bindPassword": "env:LDAP_BIND_PASSWORD", "baseDn": "ou=people,dc=example,dc=gov,dc=uk", "filter": "(&(objectClass=person)(cn=*{{inputs.q}}*))", "scope": "sub", "displayAttribute": "displayName", "valueAttribute": "uid", "attributes": ["uid","displayName"], "timeoutMs": 5000, "tls": { "caPath": "/etc/ssl/certs/ca.pem", "rejectUnauthorized": true } }. Filter values are RFC 4515 escaped; bindPassword/bindDn/TLS material support env:VAR and file paths; use startTls: true with ldap:// URLs.',
   http:
-    'JSON config: { "url": "https://api.example.gov.uk/items", "method": "GET", "headers": { "Authorization": "env:API_TOKEN" }, "responsePath": "results", "timeoutMs": 5000, "cacheSeconds": 60 }. Use env:VAR for secrets.',
+    'JSON config: { "url": "https://api.example.gov.uk/items", "method": "GET", "headers": { "Authorization": "env:API_TOKEN" }, "responsePath": "results", "timeoutMs": 5000, "cacheSeconds": 60 }. Use env:VAR for secrets. For GraphQL add "graphql": { "query": "query ($q: String!) { search(q: $q) { id label } }", "variables": { "q": "{{inputs.q}}" }, "responsePath": "items", "schema": "type Query { search(q: String!): [Item!]! } type Item { id: ID! label: String }" } (POST JSON with query/variables; responsePath is relative to data). For OData add "odata": { "entitySet": "Customers", "query": { "$select": "id,name", "$top": "20", "$orderby": "name asc" }, "filters": [{ "field": "name", "operator": "contains", "value": "{{inputs.q}}" }], "followNextLink": true, "maxPages": 3 } (GET; values are quoted/escaped, rows come from value/d.results/value or responsePath, next links must stay same-origin). For SOAP add "soap": { "envelope": "<soap:Envelope xmlns:soap=\\"http://schemas.xmlsoap.org/soap/envelope/\\"><soap:Body><Get>{{inputs.q}}</Get></soap:Body></soap:Envelope>", "action": "urn:Get", "soapVersion": "1.1", "responsePath": "Envelope.Body.GetResponse.GetResult" } (POST XML with escaped templates and SOAP fault detection).',
 };
 
 function defaultConfigText(type: AdminLookupSource["type"]): string {
   if (type === "sqlite") {
     return JSON.stringify({ query: "SELECT code AS value, name AS label FROM reference WHERE code = :code" }, null, 2);
+  }
+  if (type === "ldap") {
+    return JSON.stringify(
+      {
+        url: "ldaps://ldap.example.gov.uk:636",
+        bindDn: "cn=service,ou=services,dc=example,dc=gov,dc=uk",
+        bindPassword: "env:LDAP_BIND_PASSWORD",
+        baseDn: "ou=people,dc=example,dc=gov,dc=uk",
+        filter: "(&(objectClass=person)(cn=*{{inputs.q}}*))",
+        scope: "sub",
+        displayAttribute: "displayName",
+        valueAttribute: "uid",
+        timeoutMs: 5000,
+      },
+      null,
+      2,
+    );
   }
   if (type === "http") {
     return JSON.stringify(
@@ -212,6 +234,45 @@ export function AdminDataSources({ basePath }: { basePath: string }) {
   const [mockDrafts, setMockDrafts] = useState<MockLookupDraft[] | null>(null);
   const [mockSaving, setMockSaving] = useState(false);
   const [mockError, setMockError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const redirectNotice = consumeOAuth2RedirectNotice();
+    if (!redirectNotice) return;
+    if (redirectNotice.intent === "success") setNotice(redirectNotice.message);
+    else setActionError(redirectNotice.message);
+  }, []);
+
+  const connectOAuth2 = async (source: AdminLookupSource): Promise<void> => {
+    setActionError(null);
+    setNotice(null);
+    try {
+      const result = await adminApi<{ authorizationUrl: string }>(basePath, "/oauth2/authorize", {
+        method: "POST",
+        json: { resourceType: "lookup", resourceId: source.id },
+      });
+      window.location.assign(result.authorizationUrl);
+    } catch (reason: unknown) {
+      setActionError(getErrorMessage(reason));
+    }
+  };
+
+  const disconnectOAuth2 = async (source: AdminLookupSource): Promise<void> => {
+    setActionError(null);
+    setNotice(null);
+    try {
+      const result = await adminApi<{ ok: boolean; removed: boolean }>(basePath, "/oauth2/disconnect", {
+        method: "POST",
+        json: { resourceType: "lookup", resourceId: source.id },
+      });
+      setNotice(
+        result.removed
+          ? `Disconnected OAuth2 for "${source.name}".`
+          : `No stored OAuth2 connection was found for "${source.name}".`,
+      );
+    } catch (reason: unknown) {
+      setActionError(getErrorMessage(reason));
+    }
+  };
 
   const openNew = (extra?: { name?: string; alias?: string }): void => {
     const next = emptyForm("static");
@@ -450,6 +511,20 @@ export function AdminDataSources({ basePath }: { basePath: string }) {
             { id: "edit", label: "Edit data source", icon: <EditRegular />, onSelect: () => openEdit(source) },
             { id: "test", label: "Test data source", icon: <PlayRegular />, onSelect: () => openTest(source) },
             {
+              id: "oauth2-connect",
+              label: "Connect OAuth2",
+              icon: <KeyRegular />,
+              onSelect: () => void connectOAuth2(source),
+              hidden: !oauth2AuthorizationCodeAuth(source.config),
+            },
+            {
+              id: "oauth2-disconnect",
+              label: "Disconnect OAuth2",
+              icon: <DeleteRegular />,
+              onSelect: () => void disconnectOAuth2(source),
+              hidden: !oauth2AuthorizationCodeAuth(source.config),
+            },
+            {
               id: "delete",
               label: "Delete data source",
               icon: <DeleteRegular />,
@@ -476,7 +551,7 @@ export function AdminDataSources({ basePath }: { basePath: string }) {
     <div className="cf-admin-page">
       <PageHeader
         title="Data sources"
-        description="Host lookup catalogues used by lookup fields in forms. Configure static lists, read-only SQLite queries or HTTP JSON APIs, map imported lookup IDs as aliases and test inputs."
+        description="Host lookup catalogues used by lookup fields in forms. Configure static lists, read-only SQLite queries or HTTP JSON APIs, map imported lookup IDs as aliases and test inputs. Configure an oauth2 authorization_code auth profile in an HTTP source, then use Connect OAuth2 to grant access."
         actions={
           <Toolbar aria-label="Data source actions">
             <ToolbarButton icon={<ArrowClockwiseRegular />} onClick={reload} disabled={loading}>

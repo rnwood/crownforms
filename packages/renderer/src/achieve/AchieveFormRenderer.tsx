@@ -40,6 +40,7 @@ export function AchieveFormRenderer({
   onEngineCreated,
   beforeForm,
   afterForm,
+  theme,
 }: AchieveFormRendererProps) {
   const mode = modeProp ?? externalEngine?.mode ?? "gds";
   const internalEngine = useMemo(
@@ -120,6 +121,7 @@ export function AchieveFormRenderer({
     serviceName: tree.root.formName || "Complete the form",
     phase: "alpha",
     ...(page ?? {}),
+    ...(theme ? { theme } : {}),
   } as Omit<GovUkPageProps, "children">;
   const { beforeContent: pageBeforeContent, ...restPage } = pageChrome;
 
@@ -467,16 +469,29 @@ export function AchieveFormRenderer({
   );
 
   if (!chrome) {
-    return (
+    const main = (
       <main className={className} id="main-content">
         {mainContent}
       </main>
     );
+    return theme ? (
+      <div
+        className="cf-theme"
+        data-theme-id={theme.id}
+        data-cf-header-style={theme.tokens.appearance.headerStyle}
+        lang={theme.text.lang}
+        dir={theme.text.direction}
+      >
+        <style>{theme.css}</style>
+        {main}
+      </div>
+    ) : main;
   }
 
   return (
     <GovUkPage
       {...restPage}
+      theme={theme ?? restPage.theme}
       beforeContent={
         <>
           {pageBeforeContent}

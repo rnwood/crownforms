@@ -1,7 +1,9 @@
 import crypto from "node:crypto";
 import type * as NodeSqlite from "node:sqlite";
+import type { CrownFormsTheme } from "@crownforms/core";
 import type {
   BuiltInTeamKey,
+  FormCaptchaSettings,
   IdentityProviderRecord,
   IdentityProviderType,
   PermissionScopeType,
@@ -37,6 +39,8 @@ export interface ContainerRow {
   id: string;
   name: string;
   description: string;
+  themeId: string | null;
+  themePlaceholders: Record<string, string>;
   createdAt: string;
   updatedAt: string;
 }
@@ -54,7 +58,19 @@ export interface GrantRow {
 export interface FormSettingsRow {
   formId: string;
   containerId: string | null;
+  themeId: string | null;
+  themePlaceholders: Record<string, string>;
+  captcha: FormCaptchaSettings;
   updatedAt?: string;
+}
+
+export interface ThemeRow {
+  id: string;
+  name: string;
+  description: string;
+  theme: CrownFormsTheme;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AuthSessionRow {
@@ -113,6 +129,17 @@ CREATE TABLE IF NOT EXISTS auth_containers (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
+  theme_id TEXT,
+  theme_placeholders_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS auth_themes (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  config_json TEXT NOT NULL,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );
@@ -131,6 +158,9 @@ CREATE TABLE IF NOT EXISTS auth_grants (
 CREATE TABLE IF NOT EXISTS auth_form_settings (
   form_id TEXT PRIMARY KEY,
   container_id TEXT,
+  theme_id TEXT,
+  theme_placeholders_json TEXT NOT NULL DEFAULT '{}',
+  captcha_json TEXT NOT NULL DEFAULT '{}',
   updated_at TEXT NOT NULL,
   FOREIGN KEY (container_id) REFERENCES auth_containers (id) ON DELETE SET NULL
 );
@@ -163,6 +193,12 @@ CREATE TABLE IF NOT EXISTS auth_login_states (
   created_at TEXT NOT NULL,
   expires_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS auth_saml_replay (
+  cache_key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
 `;
 
 interface UserDbRow {
@@ -194,6 +230,17 @@ interface ContainerDbRow {
   id: string;
   name: string;
   description: string;
+  theme_id: string | null;
+  theme_placeholders_json: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+interface ThemeDbRow {
+  id: string;
+  name: string;
+  description: string;
+  config_json: string;
   created_at: string;
   updated_at: string;
 }
@@ -211,6 +258,9 @@ interface GrantDbRow {
 interface FormSettingsDbRow {
   form_id: string;
   container_id: string | null;
+  theme_id: string | null;
+  theme_placeholders_json: string | null;
+  captcha_json: string | null;
   updated_at: string;
 }
 
@@ -250,6 +300,53 @@ function parseStringArray(value: string | null | undefined): string[] {
   }
 }
 
+function parsePlaceholderValues(value: string | null | undefined): Record<string, string> {
+  if (!value) return {};
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const output: Record<string, string> = {};
+    for (const [key, item] of Object.entries(parsed)) {
+      if (typeof item === "string" && /^[a-zA-Z0-9_.-]+$/.test(key)) output[key] = item.slice(0, 500);
+    }
+    return output;
+  } catch {
+    return {};
+  }
+}
+
+function parseCaptchaSettings(value: string | null | undefined): FormCaptchaSettings {
+  if (!value) return { mode: "inherit", protect: [] };
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { mode: "inherit", protect: [] };
+    const record = parsed as Record<string, unknown>;
+    const mode = record.mode === "on" || record.mode === "off" || record.mode === "inherit" ? record.mode : "inherit";
+    const protect: Array<"session" | "submit"> = [];
+    if (Array.isArray(record.protect)) {
+      for (const entry of record.protect) {
+        if ((entry === "session" || entry === "submit") && !protect.includes(entry)) protect.push(entry);
+      }
+    }
+    if (mode === "on") return { mode, protect: protect.length > 0 ? protect : ["session"] };
+    return { mode, protect: [] };
+  } catch {
+    return { mode: "inherit", protect: [] };
+  }
+}
+
+function normalisePlaceholderValues(value: Record<string, string> | undefined): Record<string, string> {
+  const output: Record<string, string> = {};
+  if (!value) return output;
+  for (const [key, item] of Object.entries(value)) {
+    const normalizedKey = key.trim();
+    if (!/^[a-zA-Z0-9_.-]+$/.test(normalizedKey)) continue;
+    if (typeof item !== "string") continue;
+    output[normalizedKey] = item.slice(0, 500);
+  }
+  return output;
+}
+
 function toUser(row: UserDbRow): AuthUserRow {
   return {
     id: row.id,
@@ -284,6 +381,32 @@ function toContainer(row: ContainerDbRow): ContainerRow {
     id: row.id,
     name: row.name,
     description: row.description,
+    themeId: row.theme_id ?? null,
+    themePlaceholders: parsePlaceholderValues(row.theme_placeholders_json),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function toTheme(row: ThemeDbRow): ThemeRow {
+  let parsed: Partial<CrownFormsTheme> = {};
+  try {
+    const raw = JSON.parse(row.config_json) as unknown;
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) parsed = raw as Partial<CrownFormsTheme>;
+  } catch {
+    parsed = {};
+  }
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    theme: {
+      ...(parsed as CrownFormsTheme),
+      id: row.id,
+      name: row.name,
+      description: row.description,
+      builtIn: false,
+    },
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -336,6 +459,11 @@ export class SqliteAuthStore {
     this.db = database;
     this.db.exec(SCHEMA);
     this.ensureColumn("auth_users", "provider_roles_json", "TEXT NOT NULL DEFAULT '[]'");
+    this.ensureColumn("auth_containers", "theme_id", "TEXT");
+    this.ensureColumn("auth_containers", "theme_placeholders_json", "TEXT NOT NULL DEFAULT '{}'");
+    this.ensureColumn("auth_form_settings", "theme_id", "TEXT");
+    this.ensureColumn("auth_form_settings", "theme_placeholders_json", "TEXT NOT NULL DEFAULT '{}'");
+    this.ensureColumn("auth_form_settings", "captcha_json", "TEXT NOT NULL DEFAULT '{}'");
     // Roles and separate groups were replaced by one team model with built-in
     // teams and scoped grants.
     this.db.exec(`
@@ -596,18 +724,56 @@ export class SqliteAuthStore {
     return row ? toContainer(row) : undefined;
   }
 
-  createContainer(input: { name: string; description: string; now: string }): ContainerRow {
+  createContainer(input: {
+    name: string;
+    description: string;
+    themeId?: string | null;
+    themePlaceholders?: Record<string, string>;
+    now: string;
+  }): ContainerRow {
     const id = crypto.randomUUID();
     this.db
-      .prepare("INSERT INTO auth_containers (id, name, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?)")
-      .run(id, input.name, input.description, input.now, input.now);
+      .prepare(
+        "INSERT INTO auth_containers (id, name, description, theme_id, theme_placeholders_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      )
+      .run(
+        id,
+        input.name,
+        input.description,
+        input.themeId ?? null,
+        JSON.stringify(normalisePlaceholderValues(input.themePlaceholders)),
+        input.now,
+        input.now,
+      );
     return this.getContainer(id)!;
   }
 
-  updateContainer(id: string, input: { name: string; description: string; now: string }): void {
+  updateContainer(
+    id: string,
+    input: {
+      name: string;
+      description: string;
+      themeId?: string | null;
+      themePlaceholders?: Record<string, string>;
+      now: string;
+    },
+  ): void {
+    const current = this.getContainer(id);
+    if (!current) throw new Error(`Container "${id}" was not found.`);
     this.db
-      .prepare("UPDATE auth_containers SET name = ?, description = ?, updated_at = ? WHERE id = ?")
-      .run(input.name, input.description, input.now, id);
+      .prepare(
+        "UPDATE auth_containers SET name = ?, description = ?, theme_id = ?, theme_placeholders_json = ?, updated_at = ? WHERE id = ?",
+      )
+      .run(
+        input.name,
+        input.description,
+        input.themeId !== undefined ? input.themeId : current.themeId,
+        JSON.stringify(
+          input.themePlaceholders !== undefined ? normalisePlaceholderValues(input.themePlaceholders) : current.themePlaceholders,
+        ),
+        input.now,
+        id,
+      );
   }
 
   deleteContainer(id: string): void {
@@ -673,16 +839,70 @@ export class SqliteAuthStore {
     return Number(result.changes) > 0;
   }
 
+  // ---- Themes ----
+
+  listThemes(): ThemeRow[] {
+    return (
+      this.db.prepare("SELECT * FROM auth_themes ORDER BY created_at, id").all() as unknown as ThemeDbRow[]
+    ).map(toTheme);
+  }
+
+  getTheme(id: string): ThemeRow | undefined {
+    const row = this.db.prepare("SELECT * FROM auth_themes WHERE id = ?").get(id) as ThemeDbRow | undefined;
+    return row ? toTheme(row) : undefined;
+  }
+
+  upsertTheme(theme: CrownFormsTheme, now: string): ThemeRow {
+    const existing = this.getTheme(theme.id);
+    const createdAt = existing?.createdAt ?? now;
+    const stored: CrownFormsTheme = {
+      ...theme,
+      id: theme.id,
+      name: theme.name,
+      description: theme.description ?? "",
+      builtIn: false,
+      createdAt,
+      updatedAt: now,
+    };
+    this.db
+      .prepare(
+        `INSERT INTO auth_themes (id, name, description, config_json, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           name = excluded.name,
+           description = excluded.description,
+           config_json = excluded.config_json,
+           updated_at = excluded.updated_at`,
+      )
+      .run(theme.id, theme.name, theme.description ?? "", JSON.stringify(stored), createdAt, now);
+    return this.getTheme(theme.id)!;
+  }
+
+  deleteTheme(id: string): boolean {
+    return this.transaction(() => {
+      const result = this.db.prepare("DELETE FROM auth_themes WHERE id = ?").run(id);
+      if (Number(result.changes) > 0) {
+        this.db.prepare("UPDATE auth_form_settings SET theme_id = NULL WHERE theme_id = ?").run(id);
+        this.db.prepare("UPDATE auth_containers SET theme_id = NULL WHERE theme_id = ?").run(id);
+        return true;
+      }
+      return false;
+    });
+  }
+
   // ---- Form access settings ----
 
   getFormSettings(formId: string): FormSettingsRow {
     const row = this.db.prepare("SELECT * FROM auth_form_settings WHERE form_id = ?").get(formId) as
       | FormSettingsDbRow
       | undefined;
-    if (!row) return { formId, containerId: null };
+    if (!row) return { formId, containerId: null, themeId: null, themePlaceholders: {}, captcha: { mode: "inherit", protect: [] } };
     return {
       formId: row.form_id,
       containerId: row.container_id,
+      themeId: row.theme_id ?? null,
+      themePlaceholders: parsePlaceholderValues(row.theme_placeholders_json),
+      captcha: parseCaptchaSettings(row.captcha_json),
       updatedAt: row.updated_at,
     };
   }
@@ -691,6 +911,9 @@ export class SqliteAuthStore {
     return (this.db.prepare("SELECT * FROM auth_form_settings").all() as unknown as FormSettingsDbRow[]).map((row) => ({
       formId: row.form_id,
       containerId: row.container_id,
+      themeId: row.theme_id ?? null,
+      themePlaceholders: parsePlaceholderValues(row.theme_placeholders_json),
+      captcha: parseCaptchaSettings(row.captcha_json),
       updatedAt: row.updated_at,
     }));
   }
@@ -698,22 +921,41 @@ export class SqliteAuthStore {
   ensureFormSettings(formId: string, now: string): void {
     this.db
       .prepare(
-        `INSERT OR IGNORE INTO auth_form_settings (form_id, container_id, updated_at)
-         VALUES (?, NULL, ?)`,
+        `INSERT OR IGNORE INTO auth_form_settings (form_id, container_id, theme_id, theme_placeholders_json, captcha_json, updated_at)
+         VALUES (?, NULL, NULL, '{}', '{}', ?)`,
       )
       .run(formId, now);
   }
 
-  setFormSettings(formId: string, settings: { containerId: string | null; now: string }): void {
+  setFormSettings(
+    formId: string,
+    settings: {
+      containerId: string | null;
+      themeId?: string | null;
+      themePlaceholders?: Record<string, string>;
+      captcha?: FormCaptchaSettings;
+      now: string;
+    },
+  ): void {
+    const current = this.getFormSettings(formId);
+    const themeId = settings.themeId !== undefined ? settings.themeId : current.themeId;
+    const placeholders =
+      settings.themePlaceholders !== undefined
+        ? normalisePlaceholderValues(settings.themePlaceholders)
+        : current.themePlaceholders;
+    const captcha = settings.captcha !== undefined ? settings.captcha : current.captcha;
     this.db
       .prepare(
-        `INSERT INTO auth_form_settings (form_id, container_id, updated_at)
-         VALUES (?, ?, ?)
+        `INSERT INTO auth_form_settings (form_id, container_id, theme_id, theme_placeholders_json, captcha_json, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT(form_id) DO UPDATE SET
            container_id = excluded.container_id,
+           theme_id = excluded.theme_id,
+           theme_placeholders_json = excluded.theme_placeholders_json,
+           captcha_json = excluded.captcha_json,
            updated_at = excluded.updated_at`,
       )
-      .run(formId, settings.containerId, settings.now);
+      .run(formId, settings.containerId, themeId, JSON.stringify(placeholders), JSON.stringify(captcha), settings.now);
   }
 
   // ---- Identity providers ----
@@ -771,6 +1013,11 @@ export class SqliteAuthStore {
     this.db.prepare("DELETE FROM auth_sessions WHERE token_hash = ?").run(tokenHash);
   }
 
+  deleteSessionsForUser(userId: string): number {
+    const result = this.db.prepare("DELETE FROM auth_sessions WHERE user_id = ?").run(userId);
+    return Number(result.changes);
+  }
+
   deleteExpiredSessions(now: string): number {
     const result = this.db.prepare("DELETE FROM auth_sessions WHERE expires_at <= ?").run(now);
     return Number(result.changes);
@@ -816,6 +1063,22 @@ export class SqliteAuthStore {
 
   deleteExpiredLoginStates(now: string): number {
     const result = this.db.prepare("DELETE FROM auth_login_states WHERE expires_at <= ?").run(now);
+    return Number(result.changes);
+  }
+
+  // ---- SAML assertion replay protection (atomic, durable across restarts/processes) ----
+
+  claimSamlReplay(cacheKey: string, value: string, expiresAtMs: number): boolean {
+    const nowMs = Date.now();
+    this.db.prepare("DELETE FROM auth_saml_replay WHERE expires_at <= ?").run(nowMs);
+    const result = this.db
+      .prepare("INSERT OR IGNORE INTO auth_saml_replay (cache_key, value, expires_at) VALUES (?, ?, ?)")
+      .run(cacheKey, value, expiresAtMs);
+    return Number(result.changes) > 0;
+  }
+
+  deleteExpiredSamlReplay(nowMs: number): number {
+    const result = this.db.prepare("DELETE FROM auth_saml_replay WHERE expires_at <= ?").run(nowMs);
     return Number(result.changes);
   }
 }

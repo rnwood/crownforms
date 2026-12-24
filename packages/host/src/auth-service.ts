@@ -1,12 +1,20 @@
 import crypto from "node:crypto";
+import {
+  DEFAULT_GDS_THEME,
+  DEFAULT_THEME_ID,
+  normaliseTheme,
+  type CrownFormsTheme,
+} from "@crownforms/core";
 import type {
   AccessMeta,
   AdminContainer,
   AdminFormAccessSettings,
   AdminIdentityProvider,
   AdminTeam,
+  AdminTheme,
   AdminUserDetail,
   BuiltInTeamKey,
+  FormCaptchaSettings,
   IdentityProviderInput,
   IdentityProviderRecord,
   PermissionGrant,
@@ -29,6 +37,19 @@ import {
   verifyIdentityToken,
   type ProviderIdentityClaims,
 } from "./auth-providers";
+import type { Profile } from "@node-saml/node-saml";
+import {
+  buildSamlAuthorizeUrl,
+  buildSamlLogoutResponseUrl,
+  buildSamlLogoutUrl,
+  buildSamlMetadata,
+  parseSamlIdpMetadata,
+  validateSamlPostLogoutRequest,
+  validateSamlPostLogoutResponse,
+  validateSamlPostResponse,
+  validateSamlProviderRecord,
+  validateSamlRedirectLogout,
+} from "./saml";
 import {
   BUILT_IN_TEAMS,
   BUILT_IN_TEAM_IDS,
@@ -320,6 +341,15 @@ export class AuthService {
     return { token, user: this.loadUser(row), expiresAt };
   }
 
+  /** Issue a session for an active (existing, non-disabled) user, e.g. after passkey sign-in. */
+  issueActiveSession(userId: string): AuthSession {
+    const row = this.store.getUser(userId);
+    if (!row || row.disabled) {
+      throw new AuthServiceError(403, "user_disabled", "This account is disabled or no longer exists.");
+    }
+    return this.issueSession(userId);
+  }
+
   revokeSession(request: Request): boolean {
     const session = this.sessionFromRequest(request);
     if (!session) return false;
@@ -382,10 +412,12 @@ export class AuthService {
 
   listAdminProviders(): AdminIdentityProvider[] {
     return this.store.listProviders().map((provider) => {
-      const { clientSecret, ...rest } = provider;
+      const { clientSecret, privateKey, decryptionPvk, ...rest } = provider;
       return {
         ...rest,
         clientSecretSet: Boolean(clientSecret),
+        privateKeySet: Boolean(privateKey),
+        decryptionPvkSet: Boolean(decryptionPvk),
         system: (BUILTIN_PROVIDER_IDS as readonly string[]).includes(provider.id),
       };
     });
@@ -438,6 +470,32 @@ export class AuthService {
     const clientSecret =
       input.clientSecret !== undefined && input.clientSecret !== "" ? input.clientSecret : existing?.clientSecret;
     const responseMode = input.responseMode ?? existing?.responseMode ?? (input.type === "apple" ? "form_post" : "query");
+    const mergedString = (inputValue: string | undefined, existingValue: string | undefined): string | undefined => {
+      const value = inputValue !== undefined ? inputValue : existingValue;
+      return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
+    };
+    const entryPoint = mergedString(input.entryPoint, existing?.entryPoint);
+    const idpCert = mergedString(input.idpCert, existing?.idpCert);
+    const idpIssuer = mergedString(input.idpIssuer, existing?.idpIssuer);
+    const sloUrl = mergedString(input.sloUrl, existing?.sloUrl);
+    const metadataUrl = mergedString(input.metadataUrl, existing?.metadataUrl);
+    const audience = mergedString(input.audience, existing?.audience);
+    const signatureAlgorithm = mergedString(input.signatureAlgorithm, existing?.signatureAlgorithm);
+    const samlNameIdFormat = input.samlNameIdFormat !== undefined ? input.samlNameIdFormat : existing?.samlNameIdFormat;
+    const acceptedClockSkewMs = input.acceptedClockSkewMs ?? existing?.acceptedClockSkewMs;
+    const privateKey = input.privateKey !== undefined ? mergedString(input.privateKey, undefined) : existing?.privateKey;
+    const signingCert = input.signingCert !== undefined ? mergedString(input.signingCert, undefined) : existing?.signingCert;
+    const decryptionPvk =
+      input.decryptionPvk !== undefined ? mergedString(input.decryptionPvk, undefined) : existing?.decryptionPvk;
+    const decryptionCert =
+      input.decryptionCert !== undefined ? mergedString(input.decryptionCert, undefined) : existing?.decryptionCert;
+    const roleAttribute = mergedString(input.roleAttribute, existing?.roleAttribute);
+    const emailAttribute = mergedString(input.emailAttribute, existing?.emailAttribute);
+    const displayNameAttribute = mergedString(input.displayNameAttribute, existing?.displayNameAttribute);
+    const wantAssertionsSigned =
+      input.wantAssertionsSigned !== undefined ? input.wantAssertionsSigned : existing?.wantAssertionsSigned;
+    const wantAuthnResponseSigned =
+      input.wantAuthnResponseSigned !== undefined ? input.wantAuthnResponseSigned : existing?.wantAuthnResponseSigned;
     const record: IdentityProviderRecord = {
       id,
       type: input.type,
@@ -470,21 +528,57 @@ export class AuthService {
         : {}),
       ...(responseMode ? { responseMode } : {}),
       ...(input.extraParams ?? existing?.extraParams ? { extraParams: input.extraParams ?? existing?.extraParams } : {}),
+      ...(entryPoint ? { entryPoint } : {}),
+      ...(idpCert ? { idpCert } : {}),
+      ...(idpIssuer ? { idpIssuer } : {}),
+      ...(sloUrl ? { sloUrl } : {}),
+      ...(metadataUrl ? { metadataUrl } : {}),
+      ...(audience ? { audience } : {}),
+      ...(wantAssertionsSigned !== undefined ? { wantAssertionsSigned } : {}),
+      ...(wantAuthnResponseSigned !== undefined ? { wantAuthnResponseSigned } : {}),
+      ...(signatureAlgorithm ? { signatureAlgorithm } : {}),
+      ...(samlNameIdFormat !== undefined ? { samlNameIdFormat } : {}),
+      ...(acceptedClockSkewMs !== undefined ? { acceptedClockSkewMs } : {}),
+      ...(privateKey ? { privateKey } : {}),
+      ...(signingCert ? { signingCert } : {}),
+      ...(decryptionPvk ? { decryptionPvk } : {}),
+      ...(decryptionCert ? { decryptionCert } : {}),
+      ...(roleAttribute ? { roleAttribute } : {}),
+      ...(emailAttribute ? { emailAttribute } : {}),
+      ...(displayNameAttribute ? { displayNameAttribute } : {}),
       sortOrder: input.sortOrder ?? existing?.sortOrder ?? this.store.listProviders().length * 10 + 10,
       system: false,
     };
     if (record.enabled && record.type !== "fake") {
-      if (!record.clientId) throw new AuthServiceError(400, "provider_incomplete", "Add a client ID before enabling this provider.");
-      if (record.type === "entra-id" && !record.tenantId) {
-        throw new AuthServiceError(400, "provider_incomplete", "Add a tenant ID for Microsoft Entra ID.");
-      }
-      if (record.type !== "entra-id" && !providerIssuer(record)) {
-        throw new AuthServiceError(400, "provider_incomplete", "Add an issuer before enabling this provider.");
+      if (record.type === "saml") {
+        try {
+          validateSamlProviderRecord(record);
+        } catch (error) {
+          throw new AuthServiceError(
+            400,
+            "provider_incomplete",
+            error instanceof Error ? error.message : "Configure the SAML provider before enabling it.",
+          );
+        }
+      } else {
+        if (!record.clientId) throw new AuthServiceError(400, "provider_incomplete", "Add a client ID before enabling this provider.");
+        if (record.type === "entra-id" && !record.tenantId) {
+          throw new AuthServiceError(400, "provider_incomplete", "Add a tenant ID for Microsoft Entra ID.");
+        }
+        if (record.type !== "entra-id" && !providerIssuer(record)) {
+          throw new AuthServiceError(400, "provider_incomplete", "Add an issuer before enabling this provider.");
+        }
       }
     }
     const saved = this.store.upsertProvider(record, now);
-    const { clientSecret: _secret, ...rest } = saved;
-    return { ...rest, clientSecretSet: Boolean(saved.clientSecret), system: (BUILTIN_PROVIDER_IDS as readonly string[]).includes(saved.id) };
+    const { clientSecret: _secret, privateKey: _privateKey, decryptionPvk: _decryptionPvk, ...rest } = saved;
+    return {
+      ...rest,
+      clientSecretSet: Boolean(saved.clientSecret),
+      privateKeySet: Boolean(saved.privateKey),
+      decryptionPvkSet: Boolean(saved.decryptionPvk),
+      system: (BUILTIN_PROVIDER_IDS as readonly string[]).includes(saved.id),
+    };
   }
 
   deleteProvider(id: string): void {
@@ -506,6 +600,29 @@ export class AuthService {
       return `${this.basePath}/login?provider=fake&returnTo=${encodeURIComponent(returnTo)}`;
     }
     const redirectUri = this.redirectUri(request, provider.id);
+    if (provider.type === "saml") {
+      const state = crypto.randomBytes(24).toString("base64url");
+      let url: string;
+      try {
+        url = await buildSamlAuthorizeUrl(provider, redirectUri, state);
+      } catch (error) {
+        throw new AuthServiceError(
+          400,
+          "provider_incomplete",
+          error instanceof Error ? error.message : "The SAML provider is not configured correctly.",
+        );
+      }
+      const now = this.now();
+      this.store.deleteExpiredLoginStates(now);
+      this.store.createLoginState({
+        state,
+        providerId: provider.id,
+        returnTo: sanitizeReturnTo(returnToInput, `${this.basePath}/`),
+        createdAt: now,
+        expiresAt: new Date(this.clock().getTime() + this.loginStateTtlMs).toISOString(),
+      });
+      return url;
+    }
     const endpoints = await resolveProviderEndpoints(provider, this.fetchImpl);
     const authorization = buildAuthorizationRequest(provider, endpoints, redirectUri);
     const now = this.now();
@@ -607,15 +724,273 @@ export class AuthService {
     return this.issueSession(row.id);
   }
 
+  private samlLogoutCallbackUri(request: Request, providerId: string): string {
+    return `${this.publicOrigin(request)}${this.basePath}/auth/saml/${encodeURIComponent(providerId)}/slo`;
+  }
+
+  /** Build the SP metadata XML for a SAML provider (for exchange with the IdP). */
+  samlMetadata(providerId: string, request: Request): string {
+    const provider = this.store.getProvider(providerId);
+    if (!provider || provider.type !== "saml") {
+      throw new AuthServiceError(404, "provider_not_found", "This SAML identity provider was not found.");
+    }
+    try {
+      return buildSamlMetadata(
+        provider,
+        this.redirectUri(request, provider.id),
+        this.samlLogoutCallbackUri(request, provider.id),
+      );
+    } catch (error) {
+      throw new AuthServiceError(
+        400,
+        "provider_incomplete",
+        error instanceof Error ? error.message : "The SAML provider is not configured correctly.",
+      );
+    }
+  }
+
+  /**
+   * Import/refresh IdP SSO certificate, endpoints and optional SLO URL from SAML metadata XML
+   * or a metadata URL. The URL is persisted on the provider for later refresh.
+   */
+  async importSamlMetadata(providerId: string, input: { xml?: string; url?: string }): Promise<AdminIdentityProvider> {
+    const existing = this.store.getProvider(providerId);
+    if (!existing || existing.type !== "saml") {
+      throw new AuthServiceError(404, "provider_not_found", "This SAML identity provider was not found.");
+    }
+    const requestedUrl = typeof input.url === "string" ? input.url.trim() : "";
+    const sourceUrl = requestedUrl || (input.xml?.trim() ? "" : (existing.metadataUrl?.trim() ?? ""));
+    let xml = typeof input.xml === "string" ? input.xml.trim() : "";
+    if (!xml) {
+      if (!sourceUrl) {
+        throw new AuthServiceError(400, "metadata_required", "Provide SAML metadata XML or an IdP metadata URL.");
+      }
+      let url: URL;
+      try {
+        url = new URL(sourceUrl);
+      } catch {
+        throw new AuthServiceError(400, "invalid_metadata_url", "The IdP metadata URL is not valid.");
+      }
+      if (url.protocol !== "https:" && url.protocol !== "http:") {
+        throw new AuthServiceError(400, "invalid_metadata_url", "The IdP metadata URL must use http or https.");
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10_000);
+      let response: Response;
+      try {
+        response = await this.fetchImpl(url.toString(), {
+          method: "GET",
+          headers: { accept: "application/samlmetadata+xml, application/xml, text/xml, */*" },
+          redirect: "error",
+          signal: controller.signal,
+        });
+      } catch (error) {
+        const message = error instanceof Error && error.name === "AbortError"
+          ? "The IdP metadata request timed out."
+          : error instanceof Error
+            ? error.message
+            : String(error);
+        throw new AuthServiceError(502, "metadata_fetch_failed", `Could not fetch IdP metadata: ${message}`);
+      } finally {
+        clearTimeout(timer);
+      }
+      if (!response.ok) {
+        throw new AuthServiceError(
+          502,
+          "metadata_fetch_failed",
+          `Could not fetch IdP metadata (HTTP ${response.status}).`,
+        );
+      }
+      xml = (await response.text()).trim();
+      if (xml.length > 512 * 1024) {
+        throw new AuthServiceError(400, "invalid_saml_metadata", "The IdP metadata XML is too large.");
+      }
+    }
+    let parsed;
+    try {
+      parsed = parseSamlIdpMetadata(xml);
+    } catch (error) {
+      throw new AuthServiceError(
+        400,
+        "invalid_saml_metadata",
+        error instanceof Error ? error.message : "The IdP metadata XML is not valid.",
+      );
+    }
+    return this.upsertProvider({
+      ...existing,
+      id: existing.id,
+      type: "saml",
+      label: existing.label,
+      enabled: existing.enabled,
+      entryPoint: parsed.entryPoint,
+      idpCert: parsed.idpCert,
+      ...(parsed.entityId ? { idpIssuer: parsed.entityId } : {}),
+      ...(parsed.sloUrl ? { sloUrl: parsed.sloUrl } : {}),
+      ...(sourceUrl ? { metadataUrl: sourceUrl } : {}),
+      sortOrder: existing.sortOrder,
+    });
+  }
+
+  /** Return a SAML Single Logout redirect URL for a signed-in SAML user, or null for local logout. */
+  async startLogout(
+    request: Request,
+    user: AuthUser | null,
+    returnToInput: string | null | undefined,
+  ): Promise<{ redirectUrl?: string; providerId?: string }> {
+    if (!user) return {};
+    const provider = this.store.getProvider(user.providerId);
+    if (!provider || provider.type !== "saml" || !provider.enabled || !provider.sloUrl?.trim()) return {};
+    try {
+      const relayState = crypto.randomBytes(24).toString("base64url");
+      const redirectUrl = await buildSamlLogoutUrl(
+        provider,
+        this.redirectUri(request, provider.id),
+        this.samlLogoutCallbackUri(request, provider.id),
+        relayState,
+        user.providerSubject,
+        provider.samlNameIdFormat,
+      );
+      const now = this.now();
+      this.store.deleteExpiredLoginStates(now);
+      this.store.createLoginState({
+        state: relayState,
+        providerId: provider.id,
+        returnTo: sanitizeReturnTo(returnToInput, `${this.basePath}/`),
+        createdAt: now,
+        expiresAt: new Date(this.clock().getTime() + this.loginStateTtlMs).toISOString(),
+      });
+      return { redirectUrl, providerId: provider.id };
+    } catch {
+      return {};
+    }
+  }
+
+  /**
+   * Complete a SAML Single Logout exchange: signed LogoutResponse to our request,
+   * or signed IdP-initiated LogoutRequest (POST or Redirect binding).
+   */
+  async completeSamlLogout(
+    providerId: string,
+    request: Request,
+    input: {
+      method: "GET" | "POST";
+      rawQuery?: string;
+      samlRequest?: string;
+      samlResponse?: string;
+      relayState?: string;
+    },
+  ): Promise<{ redirectUrl: string; loggedOut: boolean; idpInitiated: boolean; revokedSessions: number }> {
+    const provider = this.store.getProvider(providerId);
+    if (!provider || provider.type !== "saml") {
+      throw new AuthServiceError(404, "provider_not_found", "This SAML identity provider was not found.");
+    }
+    const acs = this.redirectUri(request, provider.id);
+    const sloCallback = this.samlLogoutCallbackUri(request, provider.id);
+    let profile: Profile | null = null;
+    let loggedOut = false;
+    let relayState = input.relayState?.trim() || undefined;
+    try {
+      if (input.method === "GET") {
+        const rawQuery = (input.rawQuery ?? new URL(request.url).search.replace(/^\?/, "")).trim();
+        const params = new URLSearchParams(rawQuery);
+        if ((params.has("SAMLRequest") || params.has("SAMLResponse")) && !params.get("Signature")) {
+          throw new Error("SAML logout messages must be signed.");
+        }
+        const result = await validateSamlRedirectLogout(provider, acs, sloCallback, rawQuery);
+        profile = result.profile;
+        loggedOut = result.loggedOut;
+        relayState = result.relayState ?? relayState;
+      } else if (input.samlRequest) {
+        const result = await validateSamlPostLogoutRequest(provider, acs, sloCallback, input.samlRequest);
+        profile = result.profile;
+        loggedOut = result.loggedOut;
+      } else if (input.samlResponse) {
+        const result = await validateSamlPostLogoutResponse(provider, acs, sloCallback, input.samlResponse);
+        profile = result.profile;
+        loggedOut = result.loggedOut;
+      } else {
+        throw new Error("SAML logout message is missing.");
+      }
+    } catch (error) {
+      throw new AuthServiceError(
+        400,
+        "saml_logout_failed",
+        error instanceof Error ? `SAML logout could not be verified: ${error.message}` : "SAML logout could not be verified.",
+      );
+    }
+    if (!loggedOut) throw new AuthServiceError(400, "saml_logout_failed", "SAML logout was not successful.");
+    if (profile?.nameID) {
+      const user = this.store.findUserByProvider(provider.id, profile.nameID);
+      const revokedSessions = user ? this.store.deleteSessionsForUser(user.id) : 0;
+      if (!provider.sloUrl?.trim()) {
+        throw new AuthServiceError(
+          400,
+          "slo_not_configured",
+          "Configure sloUrl (IdP Single Logout URL) before responding to IdP-initiated logout.",
+        );
+      }
+      let responseUrl: string;
+      try {
+        responseUrl = await buildSamlLogoutResponseUrl(provider, acs, sloCallback, profile, relayState, true);
+      } catch (error) {
+        throw new AuthServiceError(
+          400,
+          "saml_logout_failed",
+          error instanceof Error ? `Could not build SAML logout response: ${error.message}` : "Could not build SAML logout response.",
+        );
+      }
+      return { redirectUrl: responseUrl, loggedOut: true, idpInitiated: true, revokedSessions };
+    }
+    const state = relayState ? this.store.consumeLoginState(relayState) : undefined;
+    const returnTo =
+      state && state.providerId === provider.id ? state.returnTo : sanitizeReturnTo(null, `${this.basePath}/`);
+    return { redirectUrl: returnTo, loggedOut: true, idpInitiated: false, revokedSessions: 0 };
+  }
+
   async completeLogin(
     providerId: string,
     request: Request,
-    params: { code?: string; state?: string; error?: string; errorDescription?: string },
+    params: {
+      code?: string;
+      state?: string;
+      error?: string;
+      errorDescription?: string;
+      samlResponse?: string;
+      relayState?: string;
+    },
   ): Promise<LoginResult> {
     const provider = this.store.getProvider(providerId);
     if (!provider || !provider.enabled) throw new AuthServiceError(404, "provider_not_found", "This sign-in provider is not available.");
     if (params.error) {
       throw new AuthServiceError(400, "login_failed", params.errorDescription || `Sign-in failed: ${params.error}.`);
+    }
+    if (provider.type === "saml") {
+      const relayState = (params.relayState ?? params.state ?? "").trim();
+      if (!relayState) throw new AuthServiceError(400, "invalid_state", "The SAML sign-in response is missing its RelayState.");
+      const loginState = this.store.consumeLoginState(relayState);
+      if (!loginState || loginState.providerId !== providerId) {
+        throw new AuthServiceError(400, "invalid_state", "The SAML sign-in request expired or is invalid. Start again.");
+      }
+      if (Date.parse(loginState.expiresAt) <= this.clock().getTime()) {
+        throw new AuthServiceError(400, "expired_state", "The SAML sign-in request expired. Start again.");
+      }
+      const samlResponse = typeof params.samlResponse === "string" ? params.samlResponse.trim() : "";
+      if (!samlResponse) {
+        throw new AuthServiceError(400, "missing_saml_response", "The SAML sign-in response did not include a SAMLResponse.");
+      }
+      let claims: ProviderIdentityClaims;
+      try {
+        claims = await validateSamlPostResponse(provider, this.redirectUri(request, provider.id), samlResponse, this.store);
+      } catch (error) {
+        throw new AuthServiceError(
+          400,
+          "saml_validation_failed",
+          error instanceof Error ? `SAML sign-in could not be verified: ${error.message}` : "SAML sign-in could not be verified.",
+        );
+      }
+      const row = this.upsertProviderUser(provider.id, claims);
+      const session = this.issueSession(row.id);
+      return { token: session.token, user: session.user, returnTo: loginState.returnTo };
     }
     if (!params.state) throw new AuthServiceError(400, "invalid_state", "The sign-in response is missing its state.");
     const loginState = this.store.consumeLoginState(params.state);
@@ -870,21 +1245,144 @@ export class AuthService {
   listContainersDetailed(): AdminContainer[] {
     return this.store.listContainers().map((container) => ({
       ...container,
+      themeId: container.themeId ?? null,
+      themePlaceholders: container.themePlaceholders ?? {},
       formCount: this.store.countFormsInContainer(container.id),
       grants: this.listGrants("container", container.id),
     }));
   }
 
-  upsertContainer(input: { id?: string; name: string; description?: string }): AdminContainer {
+  private normaliseThemePlaceholders(input: unknown): Record<string, string> {
+    const output: Record<string, string> = {};
+    if (!input || typeof input !== "object" || Array.isArray(input)) return output;
+    for (const [rawKey, rawValue] of Object.entries(input as Record<string, unknown>)) {
+      const key = rawKey.trim();
+      if (!/^[a-zA-Z0-9_.-]+$/.test(key)) {
+        throw new AuthServiceError(400, "invalid_theme_placeholder", `Theme placeholder name "${rawKey}" is not valid.`);
+      }
+      if (typeof rawValue !== "string") {
+        throw new AuthServiceError(400, "invalid_theme_placeholder", `Theme placeholder "${key}" must be a string.`);
+      }
+      output[key] = rawValue.trim().slice(0, 500);
+    }
+    return output;
+  }
+
+  private requireThemeOrNull(themeId: string | null | undefined): void {
+    if (themeId === undefined || themeId === null || themeId === "") return;
+    if (!this.getThemeRecord(themeId)) {
+      throw new AuthServiceError(400, "invalid_theme", "The selected theme was not found.");
+    }
+  }
+
+  // ---- Themes ----
+
+  listThemes(): AdminTheme[] {
+    const formUsage = new Map<string, number>();
+    const groupUsage = new Map<string, number>();
+    for (const settings of this.store.listFormSettings()) {
+      if (settings.themeId) formUsage.set(settings.themeId, (formUsage.get(settings.themeId) ?? 0) + 1);
+    }
+    for (const container of this.store.listContainers()) {
+      if (container.themeId) groupUsage.set(container.themeId, (groupUsage.get(container.themeId) ?? 0) + 1);
+    }
+    const view = (theme: CrownFormsTheme): AdminTheme => ({
+      ...theme,
+      usage: {
+        forms: formUsage.get(theme.id) ?? 0,
+        groups: groupUsage.get(theme.id) ?? 0,
+      },
+    });
+    return [view(DEFAULT_GDS_THEME), ...this.store.listThemes().map((row) => view(normaliseTheme(row.theme, { id: row.id })))];
+  }
+
+  getThemeRecord(id: string): CrownFormsTheme | undefined {
+    if (id === DEFAULT_THEME_ID) return DEFAULT_GDS_THEME;
+    const row = this.store.getTheme(id);
+    return row ? normaliseTheme(row.theme, { id: row.id }) : undefined;
+  }
+
+  upsertTheme(input: Record<string, unknown> & { id?: string }): AdminTheme {
+    const requestedId =
+      typeof input.id === "string" && input.id.trim() !== "" ? input.id.trim() : crypto.randomUUID();
+    const safeId = requestedId.replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+    if (!safeId) throw new AuthServiceError(400, "invalid_theme", "A theme ID is required.");
+    if (safeId === DEFAULT_THEME_ID) {
+      throw new AuthServiceError(400, "built_in_theme", "The default GDS theme cannot be overwritten. Create a custom theme instead.");
+    }
+    const rawName = typeof input.name === "string" ? input.name.trim() : "";
+    if (!rawName) throw new AuthServiceError(400, "invalid_theme", "A theme name is required.");
+    const existing = this.store.getTheme(safeId);
+    if (existing && !input.id) {
+      // Generated IDs are unique; this is only defensive.
+      throw new AuthServiceError(400, "invalid_theme", "A theme with that ID already exists.");
+    }
+    const now = this.now();
+    const theme = normaliseTheme(
+      {
+        ...(existing ? existing.theme : {}),
+        ...input,
+        id: safeId,
+        name: rawName,
+      },
+      { id: safeId },
+    );
+    this.store.upsertTheme(theme, now);
+    return this.listThemes().find((candidate) => candidate.id === safeId)!;
+  }
+
+  deleteTheme(id: string): void {
+    if (id === DEFAULT_THEME_ID) {
+      throw new AuthServiceError(400, "built_in_theme", "The default GDS theme cannot be deleted.");
+    }
+    if (!this.store.deleteTheme(id)) {
+      throw new AuthServiceError(404, "theme_not_found", "The theme was not found.");
+    }
+  }
+
+  // ---- Containers ----
+
+  upsertContainer(input: {
+    id?: string;
+    name: string;
+    description?: string;
+    themeId?: string | null;
+    themePlaceholders?: unknown;
+  }): AdminContainer {
     const name = input.name.trim();
     if (!name) throw new AuthServiceError(400, "invalid_container", "A container name is required.");
     const now = this.now();
     let containerId = input.id;
+    const existing = containerId ? this.store.getContainer(containerId) : undefined;
+    if (containerId && !existing) throw new AuthServiceError(404, "container_not_found", "The container was not found.");
+    this.requireThemeOrNull(input.themeId);
+    const themeId =
+      input.themeId === undefined
+        ? existing?.themeId ?? null
+        : input.themeId === null || input.themeId === ""
+          ? null
+          : input.themeId;
+    const themePlaceholders =
+      input.themePlaceholders === undefined
+        ? existing?.themePlaceholders
+        : this.normaliseThemePlaceholders(input.themePlaceholders);
+    const description = (input.description ?? existing?.description ?? "").trim().slice(0, 500);
     if (containerId) {
-      if (!this.store.getContainer(containerId)) throw new AuthServiceError(404, "container_not_found", "The container was not found.");
-      this.store.updateContainer(containerId, { name: name.slice(0, 120), description: (input.description ?? "").trim().slice(0, 500), now });
+      this.store.updateContainer(containerId, {
+        name: name.slice(0, 120),
+        description,
+        themeId,
+        ...(themePlaceholders !== undefined ? { themePlaceholders } : {}),
+        now,
+      });
     } else {
-      containerId = this.store.createContainer({ name: name.slice(0, 120), description: (input.description ?? "").trim().slice(0, 500), now }).id;
+      containerId = this.store.createContainer({
+        name: name.slice(0, 120),
+        description,
+        themeId,
+        ...(themePlaceholders !== undefined ? { themePlaceholders } : {}),
+        now,
+      }).id;
     }
     return this.listContainersDetailed().find((container) => container.id === containerId)!;
   }
@@ -946,7 +1444,15 @@ export class AuthService {
         ...(user.email ? { email: user.email } : {}),
       })),
       teams: this.store.listTeams().map((team) => ({ id: team.id, name: team.name, builtIn: team.builtIn })),
-      containers: this.store.listContainers().map((container) => ({ id: container.id, name: container.name })),
+      containers: this.store
+        .listContainers()
+        .map((container) => ({ id: container.id, name: container.name, themeId: container.themeId ?? null })),
+      themes: this.listThemes().map((theme) => ({
+        id: theme.id,
+        name: theme.name,
+        ...(theme.description ? { description: theme.description } : {}),
+        builtIn: theme.builtIn === true,
+      })),
       providers: this.store.listProviders().map((provider) => ({
         id: provider.id,
         label: provider.label,
@@ -964,18 +1470,79 @@ export class AuthService {
     return {
       formId,
       containerId: settings.containerId,
+      themeId: settings.themeId ?? null,
+      themePlaceholders: settings.themePlaceholders ?? {},
+      captcha: settings.captcha,
       ...(settings.updatedAt ? { updatedAt: settings.updatedAt } : {}),
     };
   }
 
-  setFormSettings(formId: string, input: { containerId?: string | null }): AdminFormAccessSettings {
+  private normaliseFormCaptchaSettings(value: unknown): FormCaptchaSettings {
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      throw new AuthServiceError(
+        400,
+        "invalid_captcha_settings",
+        'CAPTCHA settings must be an object with mode "inherit", "on" or "off".',
+      );
+    }
+    const record = value as Record<string, unknown>;
+    if (record.mode !== "inherit" && record.mode !== "on" && record.mode !== "off") {
+      throw new AuthServiceError(
+        400,
+        "invalid_captcha_settings",
+        'CAPTCHA mode must be "inherit", "on" or "off".',
+      );
+    }
+    const protect: Array<"session" | "submit"> = [];
+    if (record.protect !== undefined) {
+      if (!Array.isArray(record.protect)) {
+        throw new AuthServiceError(400, "invalid_captcha_settings", "CAPTCHA protect must be an array of session/submit actions.");
+      }
+      for (const entry of record.protect) {
+        if (entry !== "session" && entry !== "submit") {
+          throw new AuthServiceError(400, "invalid_captcha_settings", 'CAPTCHA protect actions must be "session" or "submit".');
+        }
+        if (!protect.includes(entry)) protect.push(entry);
+      }
+    }
+    if (record.mode === "on") {
+      return { mode: "on", protect: protect.length > 0 ? protect : ["session"] };
+    }
+    return { mode: record.mode, protect: [] };
+  }
+
+  setFormSettings(
+    formId: string,
+    input: {
+      containerId?: string | null;
+      themeId?: string | null;
+      themePlaceholders?: unknown;
+      captcha?: unknown;
+    },
+  ): AdminFormAccessSettings {
     const current = this.store.getFormSettings(formId);
     const containerId = input.containerId === undefined ? current.containerId : input.containerId;
     if (containerId !== null && !this.store.getContainer(containerId)) {
       throw new AuthServiceError(400, "invalid_container", "The selected container was not found.");
     }
+    this.requireThemeOrNull(input.themeId);
+    const themeId =
+      input.themeId === undefined
+        ? current.themeId ?? null
+        : input.themeId === null || input.themeId === ""
+          ? null
+          : input.themeId;
+    const themePlaceholders =
+      input.themePlaceholders === undefined
+        ? current.themePlaceholders ?? {}
+        : this.normaliseThemePlaceholders(input.themePlaceholders);
+    const captcha =
+      input.captcha === undefined ? current.captcha : this.normaliseFormCaptchaSettings(input.captcha);
     this.store.setFormSettings(formId, {
       containerId,
+      themeId,
+      themePlaceholders,
+      captcha,
       now: this.now(),
     });
     return this.getFormSettings(formId);
@@ -995,6 +1562,9 @@ export class AuthService {
       map.set(settings.formId, {
         formId: settings.formId,
         containerId: settings.containerId,
+        themeId: settings.themeId ?? null,
+        themePlaceholders: settings.themePlaceholders ?? {},
+        captcha: settings.captcha,
         ...(settings.updatedAt ? { updatedAt: settings.updatedAt } : {}),
       });
     }

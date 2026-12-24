@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T10:14:56.201Z",
+  "generatedAt": "2026-12-24T20:13:43.726Z",
   "corpusGeneratedAt": "2026-12-22T06:31:09.500Z",
-  "convertedManifestGeneratedAt": "2026-12-22T11:50:18.988Z",
+  "convertedManifestGeneratedAt": "2026-12-24T20:13:42.941Z",
   "totals": {
     "rootForms": 17,
     "subforms": 64,
@@ -31,21 +31,26 @@
     }
   },
   "convertedTotals": {
-    "forms": 28,
+    "forms": 33,
     "byVendor": {
       "achieveforms": 17,
       "goss": 2,
       "jadu": 4,
-      "powerpages": 5
+      "powerpages": 5,
+      "drupalwebform": 1,
+      "jqueryformbuilder": 1,
+      "formidableforms": 1,
+      "orbeonforms": 1,
+      "typebot": 1
     },
-    "sections": 109,
-    "fields": 3146,
-    "inputFields": 2431,
-    "formulas": 1156,
-    "stages": 140,
+    "sections": 118,
+    "fields": 3234,
+    "inputFields": 2504,
+    "formulas": 1165,
+    "stages": 144,
     "actions": 72,
     "formulaErrors": 0,
-    "issues": 77
+    "issues": 118
   },
   "supportMatrix": {
     "fieldTypes": [

@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFormAuthorityClient } from "@crownforms/core";
-import { ServerFormRenderer } from "@crownforms/renderer";
+import { CaptchaWidget, ServerFormRenderer } from "@crownforms/renderer";
 import type { BootstrapConfig } from "./bootstrap";
+import { CaptchaGate } from "./CaptchaGate";
 import { createUploadsAdapter } from "./upload-client";
+import { createPaymentsAdapter } from "./payments-client";
 
 const RESIZE_MESSAGE = "crownforms:embed:resize";
 
@@ -22,9 +24,37 @@ function isEmbedded(): boolean {
 export function EmbeddedFormApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
   const formId = bootstrap.formId;
   const form = bootstrap.forms.find((candidate) => candidate.id === formId);
+  const [initialSessionId] = useState<string | undefined>(() => {
+    if (!formId || typeof window === "undefined") return undefined;
+    try {
+      return window.localStorage.getItem(`crownforms:embed:draft:${formId}`) ?? undefined;
+    } catch {
+      return undefined;
+    }
+  });
+  const captchaTokenRef = useRef<string | null>(null);
+  const captchaConsumedRef = useRef(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const sessionCaptchaRequired = Boolean(
+    bootstrap.captcha && bootstrap.captcha.required && bootstrap.captcha.protect.includes("session"),
+  );
+  const submitCaptchaRequired = Boolean(
+    bootstrap.captcha && bootstrap.captcha.required && bootstrap.captcha.protect.includes("submit"),
+  );
   const client = useMemo(
-    () => createFormAuthorityClient({ baseUrl: `${bootstrap.basePath}/embed/api` }),
-    [bootstrap.basePath],
+    () =>
+      createFormAuthorityClient({
+        baseUrl: `${bootstrap.basePath}/embed/api`,
+        ...(bootstrap.captcha
+          ? {
+              headers: () =>
+                captchaTokenRef.current
+                  ? { [bootstrap.captcha!.tokenHeader]: captchaTokenRef.current }
+                  : {},
+            }
+          : {}),
+      }),
+    [bootstrap.basePath, bootstrap.captcha],
   );
   const uploads = useMemo(
     () =>
@@ -35,15 +65,27 @@ export function EmbeddedFormApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
       }),
     [bootstrap.basePath, bootstrap.uploads?.enabled, bootstrap.uploads?.maxBytes],
   );
+  const payments = useMemo(
+    () =>
+      createPaymentsAdapter({
+        baseUrl: `${bootstrap.basePath}/embed/api`,
+        enabled: bootstrap.payments?.enabled,
+      }),
+    [bootstrap.basePath, bootstrap.payments?.enabled],
+  );
   const shellRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (bootstrap.theme) {
+      document.documentElement.lang = bootstrap.theme.text.lang || "en";
+      document.documentElement.dir = bootstrap.theme.text.direction || "ltr";
+    }
     if (bootstrap.requireLogin) {
       document.title = "Sign in required - CrownForms";
       return;
     }
-    if (form) document.title = `${form.title} - CrownForms`;
-  }, [bootstrap.requireLogin, form]);
+    if (form) document.title = bootstrap.theme?.documentTitle || `${form.title} - CrownForms`;
+  }, [bootstrap.requireLogin, bootstrap.theme, form]);
 
   useEffect(() => {
     const post = (): void => {
@@ -82,7 +124,19 @@ export function EmbeddedFormApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
   )}`;
 
   return (
-    <div className="cf-embed-shell" ref={shellRef}>
+    <div
+      className={`cf-embed-shell${bootstrap.theme ? " cf-theme" : ""}`}
+      ref={shellRef}
+      {...(bootstrap.theme
+        ? {
+            "data-theme-id": bootstrap.theme.id,
+            "data-cf-header-style": bootstrap.theme.tokens.appearance.headerStyle,
+            lang: bootstrap.theme.text.lang,
+            dir: bootstrap.theme.text.direction,
+          }
+        : {})}
+    >
+      {bootstrap.theme ? <style>{bootstrap.theme.css}</style> : null}
       {bootstrap.requireLogin ? (
         <main className="govuk-main-wrapper">
           <h1 className="govuk-heading-l">{form?.title ?? "Sign in to continue"}</h1>
@@ -96,8 +150,60 @@ export function EmbeddedFormApp({ bootstrap }: { bootstrap: BootstrapConfig }) {
             Sign-in opens in a new tab. After signing in, reload this embedded form.
           </p>
         </main>
+      ) : form && formId && sessionCaptchaRequired && bootstrap.captcha && !captchaToken ? (
+        <main className="govuk-main-wrapper">
+          <CaptchaGate
+            captcha={bootstrap.captcha}
+            title={form.title}
+            onVerified={(token) => {
+              captchaTokenRef.current = token;
+              setCaptchaToken(token);
+            }}
+          />
+        </main>
       ) : form && formId ? (
-        <ServerFormRenderer key={form.id} client={client} formId={form.id} uploads={uploads} chrome={false} />
+        <ServerFormRenderer
+          key={form.id}
+          client={client}
+          formId={form.id}
+          {...(initialSessionId ? { sessionId: initialSessionId } : {})}
+          uploads={uploads}
+          payments={payments}
+          theme={bootstrap.theme}
+          chrome={false}
+          afterForm={
+            submitCaptchaRequired && bootstrap.captcha ? (
+              <div className="govuk-form-group cf-captcha-submit">
+                <p className="govuk-body-s">Complete the security check before submitting your answers.</p>
+                <CaptchaWidget
+                  provider={bootstrap.captcha.provider}
+                  siteKey={bootstrap.captcha.siteKey}
+                  scriptUrl={bootstrap.captcha.scriptUrl}
+                  action={bootstrap.captcha.expectedAction}
+                  label="Verify you are human before submitting"
+                  onToken={(token) => {
+                    captchaTokenRef.current = token;
+                  }}
+                />
+              </div>
+            ) : undefined
+          }
+          onResponse={(response) => {
+            if (submitCaptchaRequired && !captchaConsumedRef.current) {
+              captchaConsumedRef.current = true;
+              captchaTokenRef.current = null;
+            }
+            try {
+              if (response.view.phase === "success") {
+                window.localStorage.removeItem(`crownforms:embed:draft:${formId}`);
+              } else {
+                window.localStorage.setItem(`crownforms:embed:draft:${formId}`, response.view.sessionId);
+              }
+            } catch {
+              // Storage may be unavailable in third-party or private browsing contexts.
+            }
+          }}
+        />
       ) : (
         <main className="govuk-main-wrapper">
           <div className="govuk-error-summary" role="alert">

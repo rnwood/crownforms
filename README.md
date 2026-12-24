@@ -9,14 +9,14 @@ A GDS-first e-forms platform built on one **common form format**, one **expressi
 - **Reverse export:** common-format forms can be exported as Service Designer trees or as Power Pages packages in classic or modern layout (ZIP or files).
 - **Default rendering:** GOV.UK Design System / GOV.UK Frontend 6.6.0 — one-thing-per-page flow, GDS error summary, check-your-answers, confirmation panel and canonical components. `FormRenderer` renders converted forms and flows, including lookup-backed choices; the Service Designer renderer keeps GDS and an opt-in **compatibility layout**.
 - **Designer and flow editor:** reusable `@crownforms/designer` workspace with a Fluent UI v9 Service Designer: a full-width live preview beside the selected item's inspector, a filterable floating structure tree, form/section/field editing, move fields and sections, the unified condition dialog with CodeMirror 6 syntax-highlighted Crown Expression editor and visual builder, choices editor, host lookup editor (data source picker, run policy, static-or-`fx` input rows, result mapping, cache/no-results and test lookup), hidden-at-runtime preview markers, click-to-select and selected-item highlighting/scrolling. Every suitable property is a static value by default with a universal split formula control: the main **fx** segment enables/edits the existing expression editor (highlighted while active), and the adjacent **X** segment appears only while active to revert that property to static mode; expression-only properties use the same active **fx** segment with no extra badges. The default host opens each service on its **Flow** editor first: a React Flow (`@xyflow/react`) node canvas with draggable stages, connection handles, obvious Edit form / Edit step / Add route / Add action node buttons, a step inspector for routes, conditions and connector-backed flow actions (Email/HTTP/submit connector picker, phase, static-or-`fx` config and dry-run preview), auto-layout and Back to flow navigation; **Edit form** jumps from a form step into the form editor. Examples can be imported into it.
-- **Default host:** `@crownforms/host` runs production-ready public forms with a SQLite authoritative store, built-in `ServerFormRenderer` UI, configurable login and external identity providers, embeddable iframe/web-component forms, a Fluent UI v9 admin console with fake development login, a combined services-and-flows tree grid with flow columns/filters, example import dialog, flow editor first with the integrated form editor (embed, access, versions), host **Data sources** and **Connectors** catalogues (static/SQLite/HTTP lookups with rich rows, caching, SSRF protection, legacy alias mapping and generated mock static sources with editable per-property type suggestions using Faker; SMTP email, HTTP and synchronous submit action connectors with outbox execution, dry-run previews and guardrails), built-in Global Admin / All Authenticated Users / Anonymous Users principals with additive top-level, container and form grants, explicit and implicit IdP team membership, identity provider management, submissions/outbox/sessions/maintenance screens, outbox worker, retention, backups and CLI; the common engine, renderer, designer and server packages remain optional for embedding into other contexts.
+- **Default host:** `@crownforms/host` runs production-ready public forms with a SQLite authoritative store, built-in `ServerFormRenderer` UI, configurable login and external identity providers, embeddable iframe/web-component forms, a Fluent UI v9 admin console with fake development login, a combined services-and-flows tree grid with flow columns/filters, example import dialog, flow editor first with the integrated form editor (embed, access, versions), host **Data sources** and **Connectors** catalogues (static/SQLite/HTTP JSON/GraphQL/OData/SOAP/LDAP lookup sources with rich rows, caching, SSRF protection, metadata/introspection discovery, WSDL/MTOM/WS-Security/WS-Addressing, LDAP paging/sort/VLV/SASL, legacy alias mapping and generated mock static sources with editable per-property type suggestions using Faker; SMTP email, HTTP/webhook, synchronous submit and LDAP directory action connectors with outbox execution, dry-run previews, OAuth2 API-key/basic/mTLS/AWS SigV4 auth profiles, presigned URLs and credential-provider chains, guardrails and secret redaction), built-in Global Admin / All Authenticated Users / Anonymous Users principals with additive top-level, container and form grants, explicit and implicit IdP team membership, identity provider management, submissions/outbox/sessions/maintenance screens, outbox worker, retention, backups and CLI; the common engine, renderer, designer and server packages remain optional for embedding into other contexts.
 - **Evidence:** a sample library of real public Service Designer forms, GOSS iCM exports, Jadu Library exports and Power Pages ALM forms, verified by core, sample-library, renderer, host, accessibility and Playwright tests.
 
 > This repository is a re-imagining and extension of the original CrownForms proof of concept. Legacy code remains in git history (master through October 2022). **No open-source licence applies to this repository**; see [Licence](#licence).
 
 ## Screenshots
 
-The captures below are refreshed from the default host with `pnpm screenshots` (set `HOST_URL` to target another running host).
+The captures below are refreshed from the default host with `pnpm screenshots` (set `HOST_URL` to target another running host). For the complete, filterable, annotated gallery with highlight overlays and maintenance instructions, open **[docs/screenshots/index.html](docs/screenshots/index.html)** (markdown index: [docs/screenshots/gallery.md](docs/screenshots/gallery.md)); it is generated from [`docs/screenshots/manifest.json`](docs/screenshots/manifest.json) with `pnpm docs:gallery`. Dedicated user-guide captures are refreshed with `pnpm screenshots:guide`.
 
 ### Public forms and GOV.UK rendering
 
@@ -90,6 +90,30 @@ Imported examples exercised through the full admin and public journeys: generate
 | --- | --- | --- |
 | ![Blue Badge public form](docs/screenshots/72-example-blue-badge-public.png) | ![Blue Badge check your answers](docs/screenshots/73-example-blue-badge-check-answers.png) | ![Blue Badge confirmation](docs/screenshots/74-example-blue-badge-confirmation.png) |
 
+### User-guide integration, importer and admin captures
+
+Refreshed with `pnpm screenshots:guide`. These illustrate the user-guide recipes in [docs/user-guide/01-designing-forms.md](docs/user-guide/01-designing-forms.md) and [docs/user-guide/05-access-security-and-deployment.md](docs/user-guide/05-access-security-and-deployment.md).
+
+| Protocol data sources (GraphQL, OData, SOAP, LDAP) | Connectors: OAuth2, AWS SigV4, SOAP, LDAP |
+| --- | --- |
+| ![Protocol data sources](docs/screenshots/88-guide-admin-data-sources-protocols.png) | ![Auth and protocol connectors](docs/screenshots/89-guide-admin-connectors-auth-protocols.png) |
+
+| SOAP connector dry-run: WS-Addressing and redacted WS-Security | Designer: Contact Form 7 import with conversion issues |
+| --- | --- |
+| ![SOAP connector dry-run](docs/screenshots/90-guide-connector-dry-run-soap-ws.png) | ![Contact Form 7 import issues](docs/screenshots/91-guide-designer-import-contact-form7-issues.png) |
+
+### Recent flow, process-case and call-centre dashboard features
+
+Captured from the default host using the authored Service Designer process/case fixture.
+
+| Admin Analytics queue dashboard | Queue and assignee workload tables | SLA, priority and assignee workload |
+| --- | --- | --- |
+| ![Admin Analytics queue dashboard](docs/screenshots/75-admin-analytics-queue-dashboard.png) | ![Queue dashboard tables](docs/screenshots/79-admin-analytics-queue-tables.png) | ![SLA priority and assignee workload](docs/screenshots/76-admin-analytics-sla-assignee-workload.png) |
+
+| Flow editor with parallel branches | Process case detail with generated tasks and SLA |
+| --- | --- |
+| ![Flow editor parallel branches](docs/screenshots/77-admin-flow-editor-parallel-branches.png) | ![Case detail process tasks](docs/screenshots/78-admin-case-detail-process-tasks.png) |
+
 ### Expression editor
 
 Refreshed with `pnpm screenshots:expression` against a running host.
@@ -156,12 +180,14 @@ Property controls are static values by default. Every formula-capable property u
 
 ## Compatibility and documentation
 
-- **[docs/compatibility.md](docs/compatibility.md)** — feature-by-feature compatibility for each platform, with links to its own documentation: every Service Designer field type, operator and function; the GOSS field and helper-function library; Jadu XFP components, logic, branching, rules, actions and prefills; and Power Pages classic and enhanced data model properties, step types and condition operators.
+- **[docs/user-guide/README.md](docs/user-guide/README.md)** - task-oriented user guide for form editors, case/operations teams, administrators and platform engineers, with a [feature coverage matrix](docs/user-guide/feature-matrix.md) and annotated [screenshot gallery](docs/screenshots/index.html): designing forms and flows, presentation/theming/confirmation templates, public forms/payments/offline, operations/cases/analytics, and access/security/deployment.
+- **[docs/compatibility.md](docs/compatibility.md)** - feature-by-feature compatibility for each platform, with links to its own documentation: every Service Designer field type, operator and function; the GOSS field and helper-function library; Jadu XFP components, logic, branching, rules, actions and prefills; and Power Pages classic and enhanced data model properties, step types and condition operators.
 - **[docs/form-format.md](docs/form-format.md)** - the common form format, flow model, Crown Expression, converter/exporter behaviour and remaining boundaries.
 - **[docs/architecture.md](docs/architecture.md)** - repository design, runtime rendering rules, security notes and verification.
 - **[docs/authoritative-backend.md](docs/authoritative-backend.md)** - server-authoritative API, store contract, outbox, client and `ServerFormRenderer`.
 - **[docs/host.md](docs/host.md)** - default host: SQLite store, built-in UI, CLI, outbox worker, retention, backups and deployment notes.
 - **[docs/designer.md](docs/designer.md)** - using Service Designer.
+- **[ROADMAP.md](ROADMAP.md)** - catalog of popular form/service builders, remaining source-platform and runtime gaps, and the prioritised delivery plan.
 
 ## Sample library
 
@@ -177,9 +203,14 @@ The checked-in sample library in [`corpus/`](corpus) has two parts.
 
 - **2 real GOSS iCM XML exports** from `west-berkshire-council/goss-icm-forms` (`master` and `icm_v10`), including pages, guidance, checkboxes, selects, validation, actions and JavaScript handlers.
 - **4 Jadu packages**: **3 real exports from the Jadu Library** ([jadu/Library](https://github.com/jadu/Library), CC BY-SA 4.0) — Basic Complaints Form, Antisocial Behaviour Nuisance Report and Coronavirus business grant — covering hashed component ids, nested and conditional sections, a repeatable section, maths logic, rule conditions, placeholders and action templates; plus **1 generated package** from `rf00132/JaduAutomatedFormBuilder` covering the builder export shape.
-- **5 Power Pages forms**: **3 real forms from the ALM starter-portal sample** in `sundayaz400/az400additionalfiles` (MIT) — two basic forms (`Job posting`, `New ticket`) and one multistep `Application` form with a conditional branch — plus **2 authored examples** (`Contact Us`, `Service Application`) that add metadata, entity schema, typed fields, conditions, redirects and success messages. The starter portal references Dataverse forms by name and contains no field metadata, so those three forms convert with flow but zero fields.
+- **5 Power Pages forms**: **3 real forms from the ALM starter-portal sample** in `sundayaz400/az400additionalfiles` (MIT) - two basic forms (`Job posting`, `New ticket`) and one multistep `Application` form with a conditional branch - plus **2 authored examples** (`Contact Us`, `Service Application`) that add metadata, entity schema, typed fields, conditions, redirects and success messages. The starter portal references Dataverse forms by name and contains no field metadata, so those three forms convert with flow but zero fields.
+- **1 Drupal Webform YAML fixture**: authored `corpus/vendor/drupal/webform/street-works-permit.yml` covering a real Drupal config export shape (`elements` YAML block scalar, containers, options, simple `#states`, managed file, computed Twig preservation, custom composite, handlers, access rules and confirmation settings).
+- **1 jQuery formBuilder JSON fixture**: authored `corpus/vendor/jquery-form-builder/contact-us.json` covering `formData` fields, choices/selected defaults, allow-other, validation/layout hints, static/header/button/autocomplete/unknown widgets and raw export preservation.
+- **1 Formidable Forms JSON fixture**: authored `corpus/vendor/formidable-forms/street-works-enquiry.json` covering the REST v2 form+fields shape, options/actions, keyed fields with `field_options`, conditional logic, calculations, unique/lookup metadata, repeater approximation and unsupported/captcha warnings.
+- **1 Orbeon Forms XForms fixture**: authored `corpus/vendor/orbeon-forms/street-works-permit.xhtml` covering a Form Builder XHTML export (instance/binds/resources/body), nested sections, repeats, choices, conditional/required/readonly expressions, calculated bind-only fields, multiple languages and unsupported control preservation.
+- **1 Typebot JSON fixture**: authored `corpus/vendor/typebot/street-works-chatbot.json` covering a v6 graph (groups, blocks, edges, events, variables, theme, settings), input blocks, bubbles/media, choice/picture/card blocks, payment/file/rating/date inputs, linear stage mapping, branching analysis and preserved logic/integration blocks.
 
-`pnpm form:build` converts everything into `corpus/converted/` and writes a manifest. Current totals: **28 forms** (17 Service Designer, 2 GOSS, 4 Jadu, 5 Power Pages), **109 sections**, **3,146 fields** (2,431 input fields), **1,156 Crown Expression formulas**, **140 flow stages**, **72 actions**, **77 conversion warnings** and **0 formula compilation errors**. See [`docs/form-format.md`](docs/form-format.md) and [`corpus/vendor/README.md`](corpus/vendor/README.md).
+`pnpm form:build` converts everything into `corpus/converted/` and writes a manifest. Current totals: **33 forms** (17 Service Designer, 2 GOSS, 4 Jadu, 5 Power Pages, 1 Drupal Webform, 1 jQuery formBuilder, 1 Formidable Forms, 1 Orbeon Forms, 1 Typebot), **118 sections**, **3,234 fields** (2,504 input fields), **1,165 Crown Expression formulas**, **144 flow stages**, **72 actions**, **118 conversion warnings** and **0 formula compilation errors**. See [`docs/form-format.md`](docs/form-format.md) and [`corpus/vendor/README.md`](corpus/vendor/README.md).
 
 ## Quick start
 

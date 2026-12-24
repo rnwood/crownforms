@@ -12,7 +12,9 @@ import {
   FormApi,
   FormEngine,
   attachScriptPlans,
+  resolveConfirmationPage,
   walkFormFields,
+  whiteLabelBaseCss,
   type FormApiHost,
   type FormField,
   type FormPhase,
@@ -21,7 +23,9 @@ import {
   type ScriptPlanRunner,
 } from "@crownforms/core";
 import { GovUkPage } from "../layout/GovUkPage";
-import { GovUkAlert, GovUkPanel, GovUkSummaryList } from "../components/GovUkComponents";
+import { WhiteLabelPage } from "../layout/WhiteLabelPage";
+import { GovUkAlert, GovUkSummaryList } from "../components/GovUkComponents";
+import { ConfirmationPage } from "./ConfirmationPage";
 import type { FormElement, FormRendererProps, FormSubmitContext, FormSubmitResult, Phase } from "./types";
 import { localReference, scrollToTop } from "./helpers";
 import { findFieldError, mergeValidationErrors } from "./FormValidation";
@@ -32,7 +36,7 @@ import {
   useFormApiNotifications,
 } from "./host";
 import { renderFormField, type FormFieldRenderContext } from "./FormField";
-import { renderErrorSummary, renderSummaryMessage } from "./FormSummary";
+import { renderErrorSummary } from "./FormSummary";
 
 export function FormRenderer({
   form,
@@ -54,16 +58,33 @@ export function FormRenderer({
   scriptProviders,
   uploads,
   uploadAdapter,
+  geocode = null,
+  rendererStyle,
+  theme,
 }: FormRendererProps) {
   const uploadsAdapter = uploads ?? uploadAdapter ?? null;
+  const effectiveTheme = theme ?? page?.theme;
+  const effectiveRendererStyle = rendererStyle ?? effectiveTheme?.tokens.appearance.rendererStyle ?? "gds";
   const initialValues = engineOptions?.initialValues;
   const tokens = engineOptions?.tokens;
   const now = engineOptions?.now;
   const lookupAdapter = engineOptions?.lookupAdapter;
   const functions = engineOptions?.functions;
+  const locale = engineOptions?.locale;
+  const timeZone = engineOptions?.timeZone;
   const engine = useMemo(
-    () => new FormEngine(form, { initialValues, tokens, now, validateOnInit: engineOptions?.validateOnInit, lookupAdapter, functions }),
-    [form, initialValues, tokens, now, engineOptions?.validateOnInit, lookupAdapter, functions],
+    () =>
+      new FormEngine(form, {
+        initialValues,
+        tokens,
+        now,
+        validateOnInit: engineOptions?.validateOnInit,
+        lookupAdapter,
+        functions,
+        ...(locale ? { locale } : {}),
+        ...(timeZone ? { timeZone } : {}),
+      }),
+    [form, initialValues, tokens, now, engineOptions?.validateOnInit, lookupAdapter, functions, locale, timeZone],
   );
   const subscribe = useCallback((listener: () => void) => engine.subscribe(listener), [engine]);
   const getSnapshot = useCallback(() => engine.getVersion(), [engine]);
@@ -349,6 +370,7 @@ export function FormRenderer({
     readOnly,
     fieldError,
     uploads: uploadsAdapter,
+    geocode,
   };
 
   const backVisible =
@@ -367,27 +389,29 @@ export function FormRenderer({
   const errorSummary = showErrorSummary
     ? renderErrorSummary(displayErrors, errorSummaryId, () => setDismissedErrorKey(displayErrorKey))
     : null;
+  const confirmationPage =
+    phase === "success"
+      ? resolveConfirmationPage(form, {
+          ...(result?.reference !== undefined && result.reference !== null
+            ? { reference: String(result.reference) }
+            : {}),
+          ...(typeof result?.message === "string" ? { message: result.message } : {}),
+          submittedAt,
+          values: engine.getResolvedValues(),
+        })
+      : null;
   const inner = (
       <div data-form-render-version={renderVersion} data-form-id={form.id} ref={rootRef}>
         {beforeForm}
-        {phase === "success" ? (
+        {phase === "success" && confirmationPage ? (
           <>
             {errorSummary}
-            <GovUkPanel title="Application complete">
-              <p className="govuk-body">Your reference number</p>
-              <p className="govuk-body">
-                <strong>{result?.reference}</strong>
-              </p>
-            </GovUkPanel>
-            {renderSummaryMessage(form, result, submittedAt)}
-            {result?.message && result.message !== form.submission?.message ? <p className="govuk-body">{result.message}</p> : null}
-            {onBackToStart ? (
-              <p className="govuk-body">
-                <a className="govuk-link" href="/" onClick={(event) => { event.preventDefault(); onBackToStart(); }}>
-                  Return to the playground
-                </a>
-              </p>
-            ) : null}
+            <ConfirmationPage
+              page={confirmationPage}
+              onBackToStart={onBackToStart}
+              backHref={backHref}
+              variant={effectiveRendererStyle === "white-label" ? "white-label" : "gds"}
+            />
           </>
         ) : phase === "check" ? (
           <>
@@ -486,19 +510,58 @@ export function FormRenderer({
       </div>
   );
 
+  const whiteLabel = effectiveRendererStyle === "white-label";
   if (!chrome) {
-    return (
-      <main id={page?.mainId ?? "main-content"} className={`govuk-main-wrapper ${page?.mainClasses ?? ""}`.trim()}>
-        {inner}
+    const main = (
+      <main
+        id={page?.mainId ?? "main-content"}
+        className={whiteLabel ? "cf-wl__main" : `govuk-main-wrapper ${page?.mainClasses ?? ""}`.trim()}
+      >
+        {whiteLabel ? <div className="cf-wl__container">{inner}</div> : inner}
       </main>
     );
+    const wrapperClass = whiteLabel ? "cf-theme cf-wl cf-wl--embed" : "cf-theme";
+    const styleText = effectiveTheme?.css ?? (whiteLabel ? whiteLabelBaseCss() : null);
+    return effectiveTheme || whiteLabel ? (
+      <div
+        className={wrapperClass}
+        data-theme-id={effectiveTheme?.id}
+        data-renderer={whiteLabel ? "white-label" : undefined}
+        data-cf-header-style={effectiveTheme?.tokens.appearance.headerStyle}
+        lang={effectiveTheme?.text.lang}
+        dir={effectiveTheme?.text.direction}
+      >
+        {styleText ? <style>{styleText}</style> : null}
+        {main}
+      </div>
+    ) : main;
   }
   const serviceName = page?.serviceName ?? form.title ?? form.name;
+  if (whiteLabel) {
+    return (
+      <WhiteLabelPage
+        serviceName={serviceName}
+        organisationName={effectiveTheme?.text.organisationName}
+        productName={page?.productName ?? effectiveTheme?.text.productName}
+        footerText={effectiveTheme?.text.footerText}
+        footerLinks={effectiveTheme?.text.footerLinks}
+        homepageUrl={page?.homepageUrl ?? effectiveTheme?.text.homepageUrl}
+        serviceUrl={page?.serviceUrl ?? effectiveTheme?.text.serviceUrl}
+        skipLinkText={page?.skipLinkText ?? effectiveTheme?.text.skipLinkText}
+        mainId={page?.mainId}
+        beforeContent={page?.beforeContent}
+        theme={effectiveTheme}
+      >
+        {inner}
+      </WhiteLabelPage>
+    );
+  }
   return (
     <GovUkPage
       phase="alpha"
       phaseText="This is a new service - your feedback will help us to improve it."
       {...page}
+      theme={effectiveTheme}
       serviceName={serviceName}
     >
       {inner}

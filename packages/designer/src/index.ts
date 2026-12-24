@@ -68,3 +68,7 @@ export { PreviewPanel } from "./achieve/PreviewPanel";
 export { NewFormDialog } from "./achieve/NewFormDialog";
 export { Inspector, InspectorContent, type InspectorProps, type SubmittedRecord } from "./achieve/Inspector";
 export { FormDesignerWorkspace, type FormDesignerWorkspaceProps } from "./achieve/FormDesignerWorkspace";
+export {
+  appendSurveyQuestionBankItemToTree,
+  type SurveyBankTreeAppendResult,
+} from "./achieve/survey-bank";

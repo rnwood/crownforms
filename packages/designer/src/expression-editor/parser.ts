@@ -136,6 +136,20 @@ const FUNCTION_PARAMETER_HINTS: Record<string, Record<string, string>> = {
     date: "The date to format.",
     format: "The output format, for example 'dd/MM/yyyy'. Defaults to yyyy-MM-dd.",
   },
+  formatDateInZone: {
+    date: "The date to format.",
+    timeZone: "IANA time zone such as 'Europe/London'. Defaults to the form's time zone, then UTC.",
+    format: "The output format, for example 'dd/MM/yyyy HH:mm'. Defaults to yyyy-MM-dd.",
+  },
+  formatTimeInZone: {
+    date: "The date/time to format.",
+    timeZone: "IANA time zone such as 'Europe/London'. Defaults to the form's time zone, then UTC.",
+    format: "The time format, for example 'HH:mm'. Defaults to HH:mm.",
+  },
+  timeZoneOffset: {
+    date: "The date to inspect. Defaults to now.",
+    timeZone: "IANA time zone such as 'Europe/London'. Defaults to the form's time zone, then UTC.",
+  },
   dateFormat: {
     date: "The date to format.",
     format: "The output format, for example 'dd/MM/yyyy'. Defaults to yyyy-MM-dd.",

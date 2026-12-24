@@ -26,6 +26,7 @@ export function formatFileSize(bytes: number): string {
 }
 
 export function shouldAllowMultipleFiles(field: FormField): boolean {
+  if (field.type === "image" && field.image) return field.image.multiple === true;
   if (field.multiple) return true;
   const maxFiles = field.validation?.maxFiles;
   return maxFiles !== undefined && maxFiles > 1;
@@ -43,7 +44,8 @@ export function validateSelectedFile(
   if (limit !== undefined && existingCount >= limit) {
     return rules.maxFilesMessage || `You can upload a maximum of ${limit} files`;
   }
-  const accept = rules.accept?.map((entry) => entry.trim().toLowerCase()).filter(Boolean) ?? [];
+  const acceptRules = rules.accept?.map((entry) => entry.trim().toLowerCase()).filter(Boolean) ?? [];
+  const accept = acceptRules.length > 0 ? acceptRules : field.type === "image" ? ["image/*"] : [];
   if (accept.length > 0) {
     const name = file.name.toLowerCase();
     const type = (file.type || "").toLowerCase();

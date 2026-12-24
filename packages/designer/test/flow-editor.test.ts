@@ -2,17 +2,21 @@ import { describe, expect, it } from "vitest";
 import { convertToForm, type FormDefinition, type FormFlow, type FormTree } from "@crownforms/core";
 import {
   addFlowAction,
+  addFlowBranch,
   addFlowRoute,
   addFlowStage,
   createBlankTree,
   createInitialFlow,
+  moveFlowBranch,
   moveFlowRoute,
   patchFlowAction,
+  patchFlowBranch,
   patchFlowRoute,
   patchFlowStage,
   reconcileFlowWithSections,
   reconcilePublishedDefinition,
   removeFlowAction,
+  removeFlowBranch,
   removeFlowRoute,
   removeFlowStage,
   setFlowStart,
@@ -182,12 +186,14 @@ describe("flow editor model", () => {
       type: "webhook",
       title: "Notify service",
       when: "sent == true",
+      trigger: "payment.paid",
       config: { url: "https://example.gov.uk/hook" },
     });
     expect(edited.stages[0]?.actions?.[0]).toMatchObject({
       type: "webhook",
       title: "Notify service",
       when: "sent == true",
+      trigger: "payment.paid",
       config: { url: "https://example.gov.uk/hook" },
     });
     const removed = removeFlowAction(edited, stage.id, 0);
@@ -275,6 +281,163 @@ describe("flow editor model", () => {
     });
     // Original flow is untouched.
     expect(original.flow?.stages).toHaveLength(2);
+  });
+
+  it("adds, edits, orders and removes parallel branches on a parallel stage", () => {
+    const tree = treeWithTwoSections();
+    const flow = createInitialFlow(tree);
+    const first = flow.stages[0]!;
+    const second = flow.stages[1]!;
+    const inserted = addFlowStage(flow, "parallel", { afterStageId: first.id, title: "Both teams" });
+    expect(inserted.flow.stages.find((stage) => stage.id === inserted.stageId)).toMatchObject({
+      type: "parallel",
+      title: "Both teams",
+      next: second.id,
+      branches: [],
+    });
+    expect(inserted.flow.stages[0]?.next).toBe(inserted.stageId);
+
+    const branchA = addFlowBranch(inserted.flow, inserted.stageId, second.id);
+    expect(branchA.branchIndex).toBe(0);
+    expect(branchA.flow.stages.find((stage) => stage.id === inserted.stageId)?.branches).toEqual([
+      { id: "branch-1", title: "Branch 1", start: second.id },
+    ]);
+    const branchB = addFlowBranch(branchA.flow, inserted.stageId, "confirmation");
+    expect(branchB.flow.stages.find((stage) => stage.id === inserted.stageId)?.branches?.map((branch) => branch.id)).toEqual([
+      "branch-1",
+      "branch-2",
+    ]);
+
+    const edited = patchFlowBranch(branchB.flow, inserted.stageId, 0, { title: "Team A", start: second.id });
+    expect(edited.stages.find((stage) => stage.id === inserted.stageId)?.branches?.[0]).toEqual({
+      id: "branch-1",
+      title: "Team A",
+      start: second.id,
+    });
+    expect(patchFlowBranch(edited, inserted.stageId, 0, { title: "" }).stages.find((stage) => stage.id === inserted.stageId)?.branches?.[0]?.title).toBeUndefined();
+    const moved = moveFlowBranch(edited, inserted.stageId, 1, -1);
+    expect(moved.stages.find((stage) => stage.id === inserted.stageId)?.branches?.map((branch) => branch.id)).toEqual([
+      "branch-2",
+      "branch-1",
+    ]);
+    expect(moveFlowBranch(moved, inserted.stageId, 0, -1)).toEqual(moved);
+
+    const oneRemoved = removeFlowBranch(moved, inserted.stageId, 0);
+    expect(oneRemoved.stages.find((stage) => stage.id === inserted.stageId)?.branches).toHaveLength(1);
+    const allRemoved = removeFlowBranch(oneRemoved, inserted.stageId, 0);
+    expect(allRemoved.stages.find((stage) => stage.id === inserted.stageId)?.branches).toBeUndefined();
+  });
+
+  it("reconciles parallel branch references when sections or stages are removed", () => {
+    const existing: FormFlow = {
+      start: "a",
+      stages: [
+        { id: "a", title: "A", type: "form", sectionId: "a", next: "gate" },
+        {
+          id: "gate",
+          title: "Gate",
+          type: "parallel",
+          branches: [
+            { id: "ba", title: "A side", start: "b" },
+            { id: "bb", title: "C side", start: "c" },
+          ],
+          next: "confirmation",
+        },
+        { id: "b", title: "B", type: "form", sectionId: "b", next: "confirmation" },
+        { id: "c", title: "C", type: "form", sectionId: "c", next: null },
+        { id: "confirmation", title: "Done", type: "confirmation", next: null },
+      ],
+    };
+    const removedB = reconcileFlowWithSections(existing, [
+      { id: "a", title: "A", fields: [] },
+      { id: "c", title: "C", fields: [] },
+    ]);
+    expect(removedB.stages.find((stage) => stage.id === "gate")?.branches).toEqual([
+      { id: "ba", title: "A side", start: "confirmation" },
+      { id: "bb", title: "C side", start: "c" },
+    ]);
+    // A branch whose removed start has no next target is dropped when empty branches remain.
+    const removedBoth = reconcileFlowWithSections(existing, [
+      { id: "a", title: "A", fields: [] },
+      { id: "d", title: "D", fields: [] },
+    ]);
+    expect(removedBoth.stages.find((stage) => stage.id === "gate")?.branches).toEqual([
+      { id: "ba", title: "A side", start: "confirmation" },
+    ]);
+    const noBranchesLeft = reconcileFlowWithSections(
+      patchFlowStage(existing, "gate", { branches: [{ id: "bb", title: "C side", start: "c" }] }),
+      [
+        { id: "a", title: "A", fields: [] },
+        { id: "d", title: "D", fields: [] },
+      ],
+    );
+    expect(noBranchesLeft.stages.find((stage) => stage.id === "gate")?.branches).toBeUndefined();
+
+    // Removing a non-form stage that a branch starts at repairs the branch to that stage's next target.
+    const linked = patchFlowStage(existing, "gate", {
+      branches: [
+        { id: "ba", title: "A side", start: "check" },
+        { id: "bb", title: "C side", start: "c" },
+      ],
+    });
+    const withCheck = addFlowStage(linked, "condition", { afterStageId: "a" });
+    const checkStageId = withCheck.stageId;
+    const wired = patchFlowStage(
+      patchFlowStage(withCheck.flow, "gate", {
+        branches: [
+          { id: "ba", title: "A side", start: checkStageId },
+          { id: "bb", title: "C side", start: "c" },
+        ],
+      }),
+      "a",
+      { next: checkStageId },
+    );
+    const repaired = patchFlowStage(wired, checkStageId, { next: "b" });
+    const afterRemoval = removeFlowStage(repaired, checkStageId);
+    expect(afterRemoval.stages.find((stage) => stage.id === "gate")?.branches?.[0]).toEqual({
+      id: "ba",
+      title: "A side",
+      start: "b",
+    });
+  });
+
+  it("preserves parallel stages and branches when publishing a flow draft", () => {
+    const tree = treeWithTwoSections();
+    const sections = sectionsOf(tree);
+    const converted = convertToForm(structuredClone(tree)).form;
+    const original: FormDefinition = {
+      format: "crownforms/form",
+      version: "1.0",
+      id: "parallel-publish",
+      name: "Parallel",
+      sections,
+      flow: createInitialFlow(tree),
+    };
+    const draft = createInitialFlow(tree, original.flow);
+    const first = draft.stages[0]!;
+    const second = draft.stages[1]!;
+    const inserted = addFlowStage(draft, "parallel", { afterStageId: first.id });
+    const withBranch = addFlowBranch(inserted.flow, inserted.stageId, second.id);
+    const withSecondBranch = addFlowBranch(withBranch.flow, inserted.stageId, "confirmation");
+    const edited = patchFlowBranch(
+      patchFlowBranch(withSecondBranch.flow, inserted.stageId, 0, { title: "First team", start: second.id }),
+      inserted.stageId,
+      1,
+      { title: "Second team", start: "confirmation" },
+    );
+    const result = reconcilePublishedDefinition(original, converted, "parallel-publish", tree, edited);
+    const parallel = result.flow?.stages.find((stage) => stage.id === inserted.stageId);
+    expect(parallel).toMatchObject({
+      type: "parallel",
+      title: "Parallel branches",
+      next: second.id,
+      branches: [
+        { id: "branch-1", title: "First team", start: second.id },
+        { id: "branch-2", title: "Second team", start: "confirmation" },
+      ],
+    });
+    expect(result.flow?.stages.find((stage) => stage.id === first.id)?.next).toBe(inserted.stageId);
+    expect(original.flow?.stages.some((stage) => stage.type === "parallel")).toBe(false);
   });
 
   it("supports a flow draft for a previously flow-less form and a new form", () => {

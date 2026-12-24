@@ -1,11 +1,18 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import type { UploadObjectStore } from "./upload-storage";
 import {
   applyAuthoritativeInputs,
+  applyAuthoritativeOfflineInputs,
   createAuthoritativeSessionRecord,
   evaluateAuthoritativeSubmission,
+  evaluateSurveyQuotas,
   FormEngine,
+  getSurveyCapabilityConfig,
+  isFileFieldType,
+  surveyQuotaWeight,
+  valuesMatchSurveyQuota,
   isFormDefinition,
   navigateAuthoritativeSession,
   renderAuthoritativeView,
@@ -15,6 +22,7 @@ import {
   type AuthoritativeContext,
   type AuthoritativeLookupResponse,
   type AuthoritativeMutationResult,
+  type AuthoritativeOfflineSubmissionInput,
   type AuthoritativeSessionRecord,
   type AuthoritativeSessionResponse,
   type AuthoritativeViewState,
@@ -39,6 +47,18 @@ import {
   type Principal,
   type PublishedFormVersion,
 } from "./store";
+
+function stableJsonValue(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJsonValue).join(",")}]`;
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${stableJsonValue(record[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
 
 export class FormAuthorityError extends Error {
   readonly status: number;
@@ -85,6 +105,12 @@ export interface FormAuthorityLookupContext extends FormLookupRequest {
   query: Record<string, unknown>;
 }
 
+export interface UploadScanResult {
+  clean: boolean;
+  reason?: string;
+  code?: string;
+}
+
 export interface FormUploadOptions {
   /** Set false to explicitly disable uploads (the default when uploads is omitted). */
   enabled?: boolean;
@@ -96,6 +122,21 @@ export interface FormUploadOptions {
   allowedTypes?: string[];
   /** Optional upload id generator (default UUID). */
   idGenerator?: () => string;
+  /**
+   * Optional content/malware scanner run before bytes are accepted. Returning
+   * `clean: false` (or throwing) rejects the upload with HTTP 422 and moves the
+   * bytes into a `quarantine/` folder beside stored uploads for investigation.
+   */
+  scanner?: (input: { name: string; type: string; size: number; data: Uint8Array }) =>
+    | Promise<UploadScanResult>
+    | UploadScanResult;
+  /** Optional maximum age in milliseconds for stored uploads used by `pruneUploads()`. */
+  retentionMs?: number;
+  /**
+   * Optional S3-compatible/object storage backend. When set, bytes and metadata
+   * are written to the object store instead of the local filesystem/memory.
+   */
+  storage?: UploadObjectStore;
 }
 
 export type UploadedFileMetadata = FormFileValue;
@@ -126,6 +167,15 @@ export interface FormAuthorityServiceOptions {
   onSubmit?: (
     context: FormAuthoritySubmitContext,
   ) => Promise<Partial<AuthoritativeConfirmation> | void> | Partial<AuthoritativeConfirmation> | void;
+  /**
+   * Called after a submission has been committed (including replays only when
+   * newly committed). Intended for side effects such as analytics/event
+   * subscriptions; errors are swallowed so a committed submission is not
+   * reported as failed.
+   */
+  onSubmitted?: (
+    context: FormAuthoritySubmitContext & { submission: FormAuthoritySubmissionRecord },
+  ) => Promise<void> | void;
   /** Server-side action executor for active post-submission flow actions (email, webhook, database, etc.). */
   onAction?: (action: FormAction, context: FormAuthoritySubmitContext) => Promise<void> | void;
   /**
@@ -182,8 +232,18 @@ export class FormAuthorityService {
     allowedTypes?: string[];
     directory?: string;
     idGenerator: () => string;
+    scanner?: FormUploadOptions["scanner"];
+    retentionMs?: number;
+    objectStorage?: UploadObjectStore;
   } | null;
   private readonly memoryUploads = new Map<string, { record: StoredUploadRecord; data: Uint8Array }>();
+  private readonly memoryQuarantine = new Map<
+    string,
+    {
+      record: { id: string; ownerId: string; name: string; size: number; type: string; createdAt: string; reason: string; code: string };
+      data: Uint8Array;
+    }
+  >();
 
   constructor(options: FormAuthorityServiceOptions = {}) {
     this.options = options;
@@ -195,7 +255,11 @@ export class FormAuthorityService {
     this.idGenerator = options.idGenerator ?? (() => crypto.randomUUID());
     const uploadOptions = options.uploads;
     if (uploadOptions && uploadOptions.enabled !== false) {
-      const directory = uploadOptions.directory ? path.resolve(uploadOptions.directory) : undefined;
+      const directory = uploadOptions.storage
+        ? undefined
+        : uploadOptions.directory
+          ? path.resolve(uploadOptions.directory)
+          : undefined;
       if (directory) fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
       this.uploadConfig = {
         maxBytes: Math.max(1, Math.floor(uploadOptions.maxBytes ?? 10 * 1024 * 1024)),
@@ -204,6 +268,11 @@ export class FormAuthorityService {
           : {}),
         ...(directory ? { directory } : {}),
         idGenerator: uploadOptions.idGenerator ?? (() => crypto.randomUUID()),
+        ...(uploadOptions.scanner ? { scanner: uploadOptions.scanner } : {}),
+        ...(uploadOptions.retentionMs !== undefined
+          ? { retentionMs: Math.max(0, Math.floor(uploadOptions.retentionMs)) }
+          : {}),
+        ...(uploadOptions.storage ? { objectStorage: uploadOptions.storage } : {}),
       };
     } else {
       this.uploadConfig = null;
@@ -245,13 +314,9 @@ export class FormAuthorityService {
     };
   }
 
-  private readUploadRecord(id: string): StoredUploadRecord | undefined {
-    if (!/^[A-Za-z0-9_-]{1,160}$/.test(id)) return undefined;
-    if (!this.uploadConfig?.directory) return this.memoryUploads.get(id)?.record;
-    const paths = this.uploadPaths(id);
-    if (!paths || !fs.existsSync(paths.meta)) return undefined;
+  private parseUploadRecord(text: string): StoredUploadRecord | undefined {
     try {
-      const parsed = JSON.parse(fs.readFileSync(paths.meta, "utf8")) as Partial<StoredUploadRecord>;
+      const parsed = JSON.parse(text) as Partial<StoredUploadRecord>;
       if (typeof parsed.id !== "string" || typeof parsed.ownerId !== "string") return undefined;
       return {
         id: parsed.id,
@@ -264,6 +329,28 @@ export class FormAuthorityService {
     } catch {
       return undefined;
     }
+  }
+
+  private readUploadRecord(id: string): StoredUploadRecord | undefined {
+    if (!/^[A-Za-z0-9_-]{1,160}$/.test(id)) return undefined;
+    if (this.uploadConfig?.objectStorage) return undefined;
+    if (!this.uploadConfig?.directory) return this.memoryUploads.get(id)?.record;
+    const paths = this.uploadPaths(id);
+    if (!paths || !fs.existsSync(paths.meta)) return undefined;
+    try {
+      return this.parseUploadRecord(fs.readFileSync(paths.meta, "utf8"));
+    } catch {
+      return undefined;
+    }
+  }
+
+  private async readUploadRecordAsync(id: string): Promise<StoredUploadRecord | undefined> {
+    if (!/^[A-Za-z0-9_-]{1,160}$/.test(id)) return undefined;
+    const storage = this.uploadConfig?.objectStorage;
+    if (!storage) return this.readUploadRecord(id);
+    const raw = await storage.get(`uploads/${id}.json`);
+    if (!raw) return undefined;
+    return this.parseUploadRecord(new TextDecoder().decode(raw));
   }
 
   private sanitizeUploadName(raw: string): string {
@@ -296,6 +383,213 @@ export class FormAuthorityService {
     }
   }
 
+  private async quarantineUpload(
+    config: NonNullable<FormAuthorityService["uploadConfig"]>,
+    id: string,
+    principal: Principal,
+    name: string,
+    type: string,
+    data: Uint8Array,
+    scan: UploadScanResult | undefined,
+  ): Promise<void> {
+    const record = {
+      id,
+      ownerId: principal.id,
+      name,
+      size: data.byteLength,
+      type,
+      createdAt: this.now().toISOString(),
+      reason: scan?.reason ?? "Rejected by scanner",
+      code: scan?.code ?? "upload_rejected",
+    };
+    if (config.objectStorage) {
+      try {
+        await config.objectStorage.put(`quarantine/${id}.bin`, data, type);
+        await config.objectStorage.put(
+          `quarantine/${id}.json`,
+          new TextEncoder().encode(JSON.stringify(record)),
+          "application/json",
+        );
+      } catch {
+        // Rejection still succeeds even if quarantine storage is unavailable.
+      }
+      return;
+    }
+    if (!config.directory) {
+      this.memoryQuarantine.set(id, { record, data: new Uint8Array(data) });
+      return;
+    }
+    const directory = path.join(config.directory, "quarantine");
+    try {
+      fs.mkdirSync(directory, { recursive: true, mode: 0o700 });
+      fs.writeFileSync(path.join(directory, `${id}.bin`), data, { mode: 0o600 });
+      fs.writeFileSync(path.join(directory, `${id}.json`), JSON.stringify(record), { mode: 0o600 });
+    } catch {
+      // Rejection still succeeds even if quarantine storage is unavailable.
+    }
+  }
+
+  /** List quarantined uploads (metadata only) for operational review. */
+  listQuarantinedUploads(): Array<{ id: string; name: string; size: number; type: string; createdAt: string; reason: string; code: string }> {
+    const result: Array<{ id: string; name: string; size: number; type: string; createdAt: string; reason: string; code: string }> = [];
+    for (const entry of this.memoryQuarantine.values()) {
+      result.push({ ...entry.record });
+    }
+    const directory = this.uploadConfig?.directory;
+    if (!directory) return result;
+    const quarantineDirectory = path.join(directory, "quarantine");
+    if (!fs.existsSync(quarantineDirectory)) return result;
+    for (const filename of fs.readdirSync(quarantineDirectory)) {
+      if (!filename.endsWith(".json")) continue;
+      try {
+        const parsed = JSON.parse(fs.readFileSync(path.join(quarantineDirectory, filename), "utf8")) as Record<string, unknown>;
+        if (typeof parsed.id === "string" && typeof parsed.name === "string") {
+          result.push({
+            id: parsed.id,
+            name: parsed.name,
+            size: typeof parsed.size === "number" ? parsed.size : 0,
+            type: typeof parsed.type === "string" ? parsed.type : "",
+            createdAt: typeof parsed.createdAt === "string" ? parsed.createdAt : "",
+            reason: typeof parsed.reason === "string" ? parsed.reason : "",
+            code: typeof parsed.code === "string" ? parsed.code : "",
+          });
+        }
+      } catch {
+        // Ignore unreadable quarantine records.
+      }
+    }
+    return result;
+  }
+
+  /** Async quarantine listing that includes object-storage backends. */
+  async listQuarantinedUploadsAsync(): Promise<
+    Array<{ id: string; name: string; size: number; type: string; createdAt: string; reason: string; code: string }>
+  > {
+    const storage = this.uploadConfig?.objectStorage;
+    if (!storage) return this.listQuarantinedUploads();
+    const result: Array<{ id: string; name: string; size: number; type: string; createdAt: string; reason: string; code: string }> = [];
+    const objects = await storage.list("quarantine/");
+    for (const object of objects) {
+      if (!object.key.endsWith(".json")) continue;
+      const raw = await storage.get(object.key);
+      if (!raw) continue;
+      try {
+        const parsed = JSON.parse(new TextDecoder().decode(raw)) as Record<string, unknown>;
+        if (typeof parsed.id === "string" && typeof parsed.name === "string") {
+          result.push({
+            id: parsed.id,
+            name: parsed.name,
+            size: typeof parsed.size === "number" ? parsed.size : 0,
+            type: typeof parsed.type === "string" ? parsed.type : "",
+            createdAt: typeof parsed.createdAt === "string" ? parsed.createdAt : "",
+            reason: typeof parsed.reason === "string" ? parsed.reason : "",
+            code: typeof parsed.code === "string" ? parsed.code : "",
+          });
+        }
+      } catch {
+        // Ignore unreadable quarantine records.
+      }
+    }
+    return result;
+  }
+
+  /**
+   * Delete stored uploads (and quarantine records) older than the retention
+   * window. Uses `uploadOptions.retentionMs` unless `maxAgeMs` is supplied.
+   */
+  pruneUploads(maxAgeMs?: number): number {
+    const config = this.requireUploadConfig();
+    if (config.objectStorage) return 0;
+    const age = maxAgeMs ?? config.retentionMs;
+    if (age === undefined) return 0;
+    const cutoff = this.now().getTime() - Math.max(0, age);
+    let removed = 0;
+    for (const [id, entry] of this.memoryUploads) {
+      if (Date.parse(entry.record.createdAt) < cutoff) {
+        this.memoryUploads.delete(id);
+        removed += 1;
+      }
+    }
+    for (const id of [...this.memoryQuarantine.keys()]) {
+      const entry = this.memoryQuarantine.get(id);
+      if (entry && Date.parse(entry.record.createdAt) < cutoff) {
+        this.memoryQuarantine.delete(id);
+        removed += 1;
+      }
+    }
+    if (!config.directory || !fs.existsSync(config.directory)) return removed;
+    const removeRecord = (directory: string, filename: string, id: string): void => {
+      const metaPath = path.join(directory, `${id}.json`);
+      let createdAt: string | undefined;
+      try {
+        const parsed = JSON.parse(fs.readFileSync(metaPath, "utf8")) as { createdAt?: unknown };
+        if (typeof parsed.createdAt === "string") createdAt = parsed.createdAt;
+      } catch {
+        createdAt = undefined;
+      }
+      const timestamp = createdAt ? Date.parse(createdAt) : NaN;
+      if (Number.isFinite(timestamp) && timestamp >= cutoff) return;
+      if (!createdAt) {
+        try {
+          const stat = fs.statSync(path.join(directory, filename));
+          if (stat.mtimeMs >= cutoff) return;
+        } catch {
+          return;
+        }
+      }
+      fs.rmSync(metaPath, { force: true });
+      fs.rmSync(path.join(directory, `${id}.bin`), { force: true });
+      removed += 1;
+    };
+    for (const filename of fs.readdirSync(config.directory)) {
+      if (!filename.endsWith(".json")) continue;
+      removeRecord(config.directory, filename, filename.slice(0, -".json".length));
+    }
+    const quarantineDirectory = path.join(config.directory, "quarantine");
+    if (fs.existsSync(quarantineDirectory)) {
+      for (const filename of fs.readdirSync(quarantineDirectory)) {
+        if (!filename.endsWith(".json")) continue;
+        removeRecord(quarantineDirectory, filename, filename.slice(0, -".json".length));
+      }
+    }
+    return removed;
+  }
+
+  /** Async retention pruning that supports local filesystem and object storage backends. */
+  async pruneUploadsAsync(maxAgeMs?: number): Promise<number> {
+    const config = this.requireUploadConfig();
+    const storage = config.objectStorage;
+    if (!storage) return this.pruneUploads(maxAgeMs);
+    const age = maxAgeMs ?? config.retentionMs;
+    if (age === undefined) return 0;
+    const cutoff = this.now().getTime() - Math.max(0, age);
+    let removed = 0;
+    for (const prefix of ["uploads/", "quarantine/"]) {
+      const objects = await storage.list(prefix);
+      for (const object of objects) {
+        if (!object.key.endsWith(".json")) continue;
+        const raw = await storage.get(object.key);
+        if (!raw) continue;
+        let createdAt: string | undefined;
+        try {
+          const parsed = JSON.parse(new TextDecoder().decode(raw)) as { createdAt?: unknown };
+          if (typeof parsed.createdAt === "string") createdAt = parsed.createdAt;
+        } catch {
+          createdAt = undefined;
+        }
+        const timestamp = createdAt ? Date.parse(createdAt) : NaN;
+        const fallback = object.lastModified ? Date.parse(object.lastModified) : NaN;
+        const time = Number.isFinite(timestamp) ? timestamp : fallback;
+        if (!Number.isFinite(time) || time >= cutoff) continue;
+        const filename = object.key.slice(0, -".json".length).split("/").pop()!;
+        await storage.delete(object.key);
+        await storage.delete(`${prefix}${filename}.bin`);
+        removed += 1;
+      }
+    }
+    return removed;
+  }
+
   /** Store uploaded bytes and return public file metadata (never exposes the storage path). */
   async storeUpload(principal: Principal, input: { data: Uint8Array | ArrayBuffer; name: string; type?: string }): Promise<UploadedFileMetadata> {
     const config = this.requireUploadConfig();
@@ -310,6 +604,22 @@ export class FormAuthorityService {
     if (!/^[A-Za-z0-9_-]{1,160}$/.test(id)) {
       throw new FormAuthorityError(500, "upload_storage_error", "Could not allocate an upload identifier.");
     }
+    if (config.scanner) {
+      let scan: UploadScanResult;
+      try {
+        scan = await config.scanner({ name, type, size: data.byteLength, data });
+      } catch {
+        scan = { clean: false, code: "scanner_error", reason: "The file could not be scanned." };
+      }
+      if (!scan || scan.clean !== true) {
+        await this.quarantineUpload(config, id, principal, name, type, data, scan);
+        throw new FormAuthorityError(
+          422,
+          scan?.code || "upload_rejected",
+          scan?.reason || "The uploaded file was rejected by the security scan.",
+        );
+      }
+    }
     const record: StoredUploadRecord = {
       id,
       ownerId: principal.id,
@@ -318,7 +628,24 @@ export class FormAuthorityService {
       type,
       createdAt: this.now().toISOString(),
     };
-    if (config.directory) {
+    if (config.objectStorage) {
+      try {
+        await config.objectStorage.put(`uploads/${id}.bin`, data, type);
+        await config.objectStorage.put(
+          `uploads/${id}.json`,
+          new TextEncoder().encode(JSON.stringify(record)),
+          "application/json",
+        );
+      } catch {
+        try {
+          await config.objectStorage.delete(`uploads/${id}.bin`);
+          await config.objectStorage.delete(`uploads/${id}.json`);
+        } catch {
+          // Ignore cleanup failures.
+        }
+        throw new FormAuthorityError(500, "upload_storage_error", "Could not store the uploaded file.");
+      }
+    } else if (config.directory) {
       const paths = this.uploadPaths(id)!;
       try {
         fs.writeFileSync(paths.bytes, data, { mode: 0o600 });
@@ -341,13 +668,17 @@ export class FormAuthorityService {
   /** Fetch uploaded bytes; only the uploading principal may download or delete them. */
   async getUpload(principal: Principal, id: string): Promise<{ metadata: UploadedFileMetadata; data: Uint8Array }> {
     const config = this.requireUploadConfig();
-    const record = this.readUploadRecord(id);
+    const record = await this.readUploadRecordAsync(id);
     if (!record) throw new FormAuthorityError(404, "upload_not_found", "The uploaded file was not found.");
     if (record.ownerId !== principal.id) {
       throw new FormAuthorityError(403, "forbidden", "You do not have access to this uploaded file.");
     }
     let data: Uint8Array;
-    if (config.directory) {
+    if (config.objectStorage) {
+      const raw = await config.objectStorage.get(`uploads/${id}.bin`);
+      if (!raw) throw new FormAuthorityError(404, "upload_not_found", "The uploaded file was not found.");
+      data = raw;
+    } else if (config.directory) {
       const paths = this.uploadPaths(id)!;
       if (!fs.existsSync(paths.bytes)) throw new FormAuthorityError(404, "upload_not_found", "The uploaded file was not found.");
       data = new Uint8Array(fs.readFileSync(paths.bytes));
@@ -362,14 +693,54 @@ export class FormAuthorityService {
     };
   }
 
+  /** Trusted metadata read for admin exports; callers must authorize the request. */
+  async readStoredUploadMetadata(id: string): Promise<UploadedFileMetadata | undefined> {
+    this.requireUploadConfig();
+    const record = await this.readUploadRecordAsync(id);
+    return record ? { id: record.id, name: record.name, size: record.size, type: record.type } : undefined;
+  }
+
+  /**
+   * Trusted byte read for admin export pipelines (manifest/ZIP). This bypasses
+   * the uploader-ownership check in `getUpload`; only call it after an
+   * administrative permission check.
+   */
+  async readStoredUpload(id: string): Promise<{ metadata: UploadedFileMetadata; data: Uint8Array } | undefined> {
+    const config = this.requireUploadConfig();
+    if (!/^[A-Za-z0-9_-]{1,160}$/.test(id)) return undefined;
+    const record = await this.readUploadRecordAsync(id);
+    if (!record) return undefined;
+    let data: Uint8Array;
+    if (config.objectStorage) {
+      const raw = await config.objectStorage.get(`uploads/${id}.bin`);
+      if (!raw) return undefined;
+      data = raw;
+    } else if (config.directory) {
+      const paths = this.uploadPaths(id)!;
+      if (!fs.existsSync(paths.bytes)) return undefined;
+      data = new Uint8Array(fs.readFileSync(paths.bytes));
+    } else {
+      const stored = this.memoryUploads.get(id);
+      if (!stored) return undefined;
+      data = new Uint8Array(stored.data);
+    }
+    return {
+      metadata: { id: record.id, name: record.name, size: record.size, type: record.type },
+      data,
+    };
+  }
+
   async deleteUpload(principal: Principal, id: string): Promise<void> {
     const config = this.requireUploadConfig();
-    const record = this.readUploadRecord(id);
+    const record = await this.readUploadRecordAsync(id);
     if (!record) throw new FormAuthorityError(404, "upload_not_found", "The uploaded file was not found.");
     if (record.ownerId !== principal.id) {
       throw new FormAuthorityError(403, "forbidden", "You do not have access to this uploaded file.");
     }
-    if (config.directory) {
+    if (config.objectStorage) {
+      await config.objectStorage.delete(`uploads/${id}.bin`);
+      await config.objectStorage.delete(`uploads/${id}.json`);
+    } else if (config.directory) {
       const paths = this.uploadPaths(id)!;
       fs.rmSync(paths.bytes, { force: true });
       fs.rmSync(paths.meta, { force: true });
@@ -379,33 +750,39 @@ export class FormAuthorityService {
   }
 
   /** Verify that every referenced upload exists and belongs to the principal. */
-  private validateUploadChanges(
+  private async validateUploadChanges(
     definition: FormDefinition,
     principal: Principal,
     changes: Record<string, unknown>,
-  ):
+  ): Promise<
     | { ok: true; changes: Record<string, unknown> }
-    | { ok: false; rejected: Array<{ fieldKey: string; code: string; message: string }> } {
+    | { ok: false; rejected: Array<{ fieldKey: string; code: string; message: string }> }
+  > {
     const fields = new Map<string, FormField>();
     for (const section of definition.sections) {
       walkFormFields(section.fields, (field) => fields.set(field.key, field));
     }
     const rejected: Array<{ fieldKey: string; code: string; message: string }> = [];
-    const canonicaliseValue = (fieldKey: string, field: FormField, value: unknown): unknown => {
+    const canonicaliseValue = async (fieldKey: string, field: FormField, value: unknown): Promise<unknown> => {
       if (field.type === "repeater") {
         if (!Array.isArray(value)) return value;
-        return value.map((entry) => {
-          if (!entry || typeof entry !== "object" || Array.isArray(entry)) return entry;
+        const output: unknown[] = [];
+        for (const entry of value) {
+          if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+            output.push(entry);
+            continue;
+          }
           const next: Record<string, unknown> = { ...(entry as Record<string, unknown>) };
           for (const [childKey, childValue] of Object.entries(next)) {
             const child = fields.get(childKey);
             if (!child) continue;
-            next[childKey] = canonicaliseValue(childKey, child, childValue);
+            next[childKey] = await canonicaliseValue(childKey, child, childValue);
           }
-          return next;
-        });
+          output.push(next);
+        }
+        return output;
       }
-      if (field.type !== "file") return value;
+      if (!isFileFieldType(field.type)) return value;
       if (!Array.isArray(value)) {
         rejected.push({ fieldKey, code: "invalid_upload", message: `Invalid file reference for "${fieldKey}".` });
         return value;
@@ -417,7 +794,7 @@ export class FormAuthorityService {
           rejected.push({ fieldKey, code: "invalid_upload", message: `Invalid file reference for "${fieldKey}".` });
           return value;
         }
-        const record = this.readUploadRecord(id.trim());
+        const record = await this.readUploadRecordAsync(id.trim());
         if (!record) {
           rejected.push({ fieldKey, code: "invalid_upload", message: `File reference for "${fieldKey}" was not found.` });
           return value;
@@ -433,7 +810,7 @@ export class FormAuthorityService {
     const output: Record<string, unknown> = {};
     for (const [fieldKey, value] of Object.entries(changes)) {
       const field = fields.get(fieldKey);
-      output[fieldKey] = field ? canonicaliseValue(fieldKey, field, value) : value;
+      output[fieldKey] = field ? await canonicaliseValue(fieldKey, field, value) : value;
     }
     return rejected.length > 0 ? { ok: false, rejected } : { ok: true, changes: output };
   }
@@ -641,7 +1018,7 @@ export class FormAuthorityService {
       throw new FormAuthorityError(400, "invalid_changes", "changes must be an object keyed by field key.");
     }
     const context = await this.contextFor(session, principal, published.definition);
-    const uploadCheck = this.validateUploadChanges(published.definition, principal, changes);
+    const uploadCheck = await this.validateUploadChanges(published.definition, principal, changes);
     if (!uploadCheck.ok) {
       throw new FormAuthorityError(
         422,
@@ -778,6 +1155,7 @@ export class FormAuthorityService {
       return { ok: false, session: failed, view: evaluation.view, errors: evaluation.errors };
     }
     const payload = evaluation.payload!;
+    await this.enforceSurveyQuotas(session.formId, published.definition, payload.values);
     const submitContext: FormAuthoritySubmitContext = {
       session,
       definition: published.definition,
@@ -785,7 +1163,7 @@ export class FormAuthorityService {
       payload,
       view: evaluation.view,
     };
-    const actions = payload.actions ?? [];
+    const actions = (payload.actions ?? []).filter((action) => !action.trigger || action.trigger === "submit");
     const submitPhaseActions = actions.filter((action) => action.phase === "submit");
     const postSubmitActions = actions.filter((action) => action.phase !== "submit");
     const outboxMode = this.options.actionMode === "outbox";
@@ -822,6 +1200,7 @@ export class FormAuthorityService {
               submitResult.confirmation.reference.trim() !== ""
             ? submitResult.confirmation.reference
             : defaultReference(),
+      submittedAt: now,
     };
     const submittedPayload: FormSubmitPayload = {
       ...payload,
@@ -879,8 +1258,340 @@ export class FormAuthorityService {
       }
       throw await this.revisionConflict(current, principal, published);
     }
+    if (this.options.onSubmitted) {
+      try {
+        await this.options.onSubmitted({
+          ...submitContext,
+          session: submitted,
+          payload: submittedPayload,
+          submission,
+        });
+      } catch {
+        // Side-effect hooks must not fail a submission that was already committed.
+      }
+    }
     const view = renderAuthoritativeView(submitted, published.definition, context);
     return { ok: true, session: submitted, view };
+  }
+
+  /**
+   * Enforce configured survey quotas before commit. Counts matching committed
+   * submissions for the same form across versions and throws 409 quota_exceeded
+   * when a matched quota has no remaining capacity.
+   */
+  private async enforceSurveyQuotas(
+    formId: string,
+    definition: FormDefinition,
+    values: Record<string, unknown>,
+  ): Promise<void> {
+    const config = getSurveyCapabilityConfig(definition);
+    const quotas = (config.quotas ?? []).filter((quota) => quota && quota.id && quota.enabled !== false);
+    if (quotas.length === 0) return;
+    const matched = quotas.filter((quota) => valuesMatchSurveyQuota(values, quota));
+    if (matched.length === 0) return;
+    if (!this.store.listSubmissions) return;
+    const existing = await this.store.listSubmissions({ formId, limit: 1_000_000, offset: 0 });
+    const usedByQuota: Record<string, number> = {};
+    for (const quota of quotas) {
+      usedByQuota[quota.id] = existing.items.reduce((sum, submission) => {
+        const valuesForSubmission = submission.payload?.values ?? {};
+        if (!valuesMatchSurveyQuota(valuesForSubmission, quota)) return sum;
+        return sum + surveyQuotaWeight(valuesForSubmission, quota);
+      }, 0);
+    }
+    const outcomes = evaluateSurveyQuotas(quotas, values, usedByQuota);
+    const exceeded = outcomes.find((outcome) => outcome.exceeded);
+    if (!exceeded) return;
+    const rule = quotas.find((quota) => quota.id === exceeded.quotaId);
+    throw new FormAuthorityError(
+      409,
+      "quota_exceeded",
+      exceeded.message ?? `The quota "${exceeded.label ?? exceeded.quotaId}" is full.`,
+      {
+        quotaId: exceeded.quotaId,
+        ...(exceeded.label ? { label: exceeded.label } : {}),
+        limit: exceeded.limit,
+        used: exceeded.used,
+        remaining: exceeded.remaining,
+        ...(exceeded.weighted ? { weighted: true, weight: exceeded.weight } : {}),
+        ...(rule?.fieldKey ? { fieldKey: rule.fieldKey } : {}),
+      },
+    );
+  }
+
+  /**
+   * Submit a complete offline-captured payload. The payload is validated and
+   * recalculated on the server against the current published version, then
+   * committed using a deterministic session id derived from the owner and
+   * clientSubmissionId. Replaying the same id + payload returns the original
+   * confirmation; a different payload or stale form version returns 409 so the
+   * client can surface a conflict without overwriting anything.
+   */
+  async submitOffline(
+    formId: string,
+    principal: Principal,
+    input: AuthoritativeOfflineSubmissionInput,
+  ): Promise<AuthoritativeMutationResult & { replayed?: boolean }> {
+    if (!input || typeof input !== "object" || Array.isArray(input)) {
+      throw new FormAuthorityError(400, "invalid_body", "An offline submission payload is required.");
+    }
+    const clientSubmissionId = typeof input.clientSubmissionId === "string" ? input.clientSubmissionId.trim() : "";
+    if (!clientSubmissionId || clientSubmissionId.length > 200) {
+      throw new FormAuthorityError(400, "invalid_body", "clientSubmissionId must be a non-empty string of at most 200 characters.");
+    }
+    if (!input.values || typeof input.values !== "object" || Array.isArray(input.values)) {
+      throw new FormAuthorityError(400, "invalid_body", "values must be an object keyed by field key.");
+    }
+    const published = await this.store.getCurrentFormVersion(formId);
+    if (!published) throw new FormAuthorityError(404, "form_not_found", "The form definition was not found.");
+    if (input.formVersion && input.formVersion !== published.version) {
+      throw new FormAuthorityError(
+        409,
+        "form_version_conflict",
+        "This offline submission was completed against a different form version. Reload the form and review your answers.",
+        { currentVersion: published.version, currentHash: published.hash, queuedVersion: input.formVersion },
+      );
+    }
+    if (input.definitionHash && input.definitionHash !== published.hash) {
+      throw new FormAuthorityError(
+        409,
+        "form_version_conflict",
+        "This offline submission was completed against a different form version. Reload the form and review your answers.",
+        { currentVersion: published.version, currentHash: published.hash },
+      );
+    }
+    await this.authorize("submit", principal, { definition: published.definition, formId, principal });
+    const payloadHash = crypto
+      .createHash("sha256")
+      .update(stableJsonValue(input.values))
+      .digest("hex");
+    const sessionId = `offline-${crypto
+      .createHash("sha256")
+      .update(`${principal.id}\n${clientSubmissionId}`)
+      .digest("hex")
+      .slice(0, 32)}`;
+    const now = this.now().toISOString();
+
+    const replayOrConflict = async (
+      existing: AuthoritativeSessionRecord,
+      replayedPublished: PublishedFormVersion,
+    ): Promise<AuthoritativeMutationResult & { replayed?: boolean }> => {
+      if (existing.ownerId !== principal.id) {
+        throw new FormAuthorityError(409, "offline_conflict", "This offline submission id belongs to another session.");
+      }
+      if (existing.status === "submitted") {
+        const existingHash =
+          typeof existing.confirmation?.offlinePayloadHash === "string"
+            ? existing.confirmation.offlinePayloadHash
+            : undefined;
+        if (existing.idempotencyKey === clientSubmissionId && existingHash === payloadHash) {
+          const context = await this.contextFor(existing, principal, replayedPublished.definition);
+          return {
+            ok: true,
+            session: existing,
+            view: renderAuthoritativeView(existing, replayedPublished.definition, context),
+            replayed: true,
+          };
+        }
+        throw new FormAuthorityError(
+          409,
+          "offline_conflict",
+          "An offline submission with this client id has already been submitted with different answers.",
+          {
+            reason: "payload_mismatch",
+            existingReference: existing.confirmation?.reference,
+          },
+        );
+      }
+      throw new FormAuthorityError(409, "offline_conflict", "An earlier offline submission attempt is still incomplete; retry the sync.", {
+        reason: "incomplete_previous_attempt",
+      });
+    };
+
+    const existing = await this.store.getSession(sessionId);
+    if (existing && existing.status === "submitted") {
+      const existingPublished = await this.loadDefinition(existing.formId, existing.formVersion);
+      return replayOrConflict(existing, existingPublished);
+    }
+    if (existing && existing.ownerId !== principal.id) {
+      throw new FormAuthorityError(409, "offline_conflict", "This offline submission id belongs to another session.");
+    }
+
+    const base = createAuthoritativeSessionRecord({
+      id: sessionId,
+      definition: published.definition,
+      formVersion: published.version,
+      definitionHash: published.hash,
+      ownerId: principal.id,
+      context: {},
+      now,
+    });
+    const context = await this.contextFor(base.session, principal, published.definition);
+    const uploadCheck = await this.validateUploadChanges(published.definition, principal, input.values);
+    if (!uploadCheck.ok) {
+      throw new FormAuthorityError(422, "input_rejected", "One or more inputs were rejected.", {
+        rejected: uploadCheck.rejected,
+      });
+    }
+    const applied = applyAuthoritativeOfflineInputs(base.session, published.definition, uploadCheck.changes, context, now);
+    if (!applied.ok) {
+      return { ok: false, session: applied.session, view: applied.view, rejected: applied.rejected, errors: [] };
+    }
+    const evaluation = evaluateAuthoritativeSubmission(applied.session, published.definition, context, now);
+    if (!evaluation.ok) {
+      return { ok: false, session: applied.session, view: evaluation.view, errors: evaluation.errors };
+    }
+    const session = applied.session;
+    const payload = evaluation.payload!;
+    await this.enforceSurveyQuotas(session.formId, published.definition, payload.values);
+    const submitContext: FormAuthoritySubmitContext = {
+      session,
+      definition: published.definition,
+      principal,
+      payload,
+      view: evaluation.view,
+    };
+    const actions = (payload.actions ?? []).filter((action) => !action.trigger || action.trigger === "submit");
+    const submitPhaseActions = actions.filter((action) => action.phase === "submit");
+    const postSubmitActions = actions.filter((action) => action.phase !== "submit");
+    const outboxMode = this.options.actionMode === "outbox";
+    let submitResult: FormAuthoritySubmitActionResult | void = undefined;
+    if (submitPhaseActions.length > 0) {
+      if (this.options.submitActions) {
+        submitResult = await this.options.submitActions(submitPhaseActions, submitContext);
+      } else if (!outboxMode && this.options.onAction) {
+        for (const action of submitPhaseActions) {
+          await this.options.onAction(action, submitContext);
+        }
+      } else {
+        throw new FormAuthorityError(
+          502,
+          "submit_action_unavailable",
+          "No handler is configured for synchronous submit actions.",
+        );
+      }
+    }
+    if (!outboxMode) {
+      for (const action of postSubmitActions) {
+        if (this.options.onAction) await this.options.onAction(action, submitContext);
+      }
+    }
+    let outcome: Partial<AuthoritativeConfirmation> | void = undefined;
+    if (this.options.onSubmit) outcome = await this.options.onSubmit(submitContext);
+    const confirmation: AuthoritativeConfirmation = {
+      ...(submitResult?.confirmation ?? {}),
+      ...(outcome ?? {}),
+      reference:
+        typeof outcome?.reference === "string" && outcome.reference.trim() !== ""
+          ? outcome.reference
+          : typeof submitResult?.confirmation?.reference === "string" &&
+              submitResult.confirmation.reference.trim() !== ""
+            ? submitResult.confirmation.reference
+            : defaultReference(),
+      offlineClientSubmissionId: clientSubmissionId,
+      offlinePayloadHash: payloadHash,
+      ...(input.queuedAt ? { offlineQueuedAt: input.queuedAt } : {}),
+      ...(input.deviceId ? { offlineDeviceId: input.deviceId } : {}),
+    };
+    const submittedPayload: FormSubmitPayload = {
+      ...payload,
+      ...(submitResult?.values ? { values: { ...payload.values, ...submitResult.values } } : {}),
+      ...(submitResult?.tokens ? { tokens: { ...payload.tokens, ...submitResult.tokens } } : {}),
+      reference: confirmation.reference,
+    };
+    const submitted: AuthoritativeSessionRecord = {
+      ...session,
+      revision: session.revision + 1,
+      status: "submitted",
+      phase: "success",
+      engineState: evaluation.engineState,
+      errors: [],
+      updatedAt: now,
+      submittedAt: now,
+      confirmation,
+      payload: submittedPayload,
+      idempotencyKey: clientSubmissionId,
+    };
+    const submission: FormAuthoritySubmissionRecord = {
+      sessionId: session.id,
+      formId: session.formId,
+      formVersion: session.formVersion,
+      ownerId: session.ownerId,
+      reference: confirmation.reference,
+      idempotencyKey: clientSubmissionId,
+      payload: submittedPayload,
+      confirmation,
+      submittedAt: now,
+    };
+    const outboxEvents: FormAuthorityOutboxEventInput[] = outboxMode
+      ? postSubmitActions.map((action) => ({
+          type: "action",
+          sessionId: session.id,
+          data: { action, payload: submittedPayload },
+        }))
+      : [];
+
+    let persistedDraft: boolean | void = true;
+    if (existing) {
+      persistedDraft = await this.store.saveSession(session, { expectedRevision: existing.revision });
+    } else {
+      try {
+        await this.store.createSession(session);
+      } catch {
+        const current = await this.store.getSession(sessionId);
+        if (current?.status === "submitted") {
+          const currentPublished = await this.loadDefinition(current.formId, current.formVersion);
+          return replayOrConflict(current, currentPublished);
+        }
+        throw new FormAuthorityError(409, "offline_conflict", "An offline submission with this client id is already being processed.", {
+          reason: "concurrent_sync",
+        });
+      }
+    }
+    if (persistedDraft === false) {
+      const current = await this.store.getSession(sessionId);
+      if (current?.status === "submitted") {
+        const currentPublished = await this.loadDefinition(current.formId, current.formVersion);
+        return replayOrConflict(current, currentPublished);
+      }
+      throw new FormAuthorityError(409, "offline_conflict", "The offline submission state changed during sync; retry.", {
+        reason: "concurrent_sync",
+      });
+    }
+    let saved: boolean | void;
+    if (this.store.commitSubmission) {
+      saved = await this.store.commitSubmission(submitted, {
+        expectedRevision: session.revision,
+        submission,
+        outbox: outboxEvents,
+      });
+    } else {
+      saved = await this.store.saveSession(submitted, { expectedRevision: session.revision });
+    }
+    if (saved === false) {
+      const current = await this.store.getSession(sessionId);
+      if (current?.status === "submitted") {
+        const currentPublished = await this.loadDefinition(current.formId, current.formVersion);
+        return replayOrConflict(current, currentPublished);
+      }
+      throw new FormAuthorityError(409, "offline_conflict", "The offline submission could not be committed because the state changed.", {
+        reason: "concurrent_sync",
+      });
+    }
+    if (this.options.onSubmitted) {
+      try {
+        await this.options.onSubmitted({
+          ...submitContext,
+          session: submitted,
+          payload: submittedPayload,
+          submission,
+        });
+      } catch {
+        // Side-effect hooks must not fail a submission that was already committed.
+      }
+    }
+    const view = renderAuthoritativeView(submitted, published.definition, context);
+    return { ok: true, session: submitted, view, replayed: false };
   }
 
   /**

@@ -20,6 +20,11 @@ const VENDOR_LABEL = {
   goss: "GOSS iCM",
   jadu: "Jadu XFP",
   powerpages: "Power Pages",
+  drupalwebform: "Drupal Webform",
+  jqueryformbuilder: "jQuery formBuilder",
+  formidableforms: "Formidable Forms",
+  orbeonforms: "Orbeon Forms",
+  typebot: "Typebot",
   crownforms: "CrownForms",
 };
 const vendorLabel = (vendor) => VENDOR_LABEL[vendor] ?? vendor;
@@ -55,7 +60,7 @@ lines.push(
 );
 lines.push("");
 lines.push(
-  `Generated: **${new Date().toISOString().slice(0, 10)}** · Sample library snapshot: **${manifest.generatedAt.slice(0, 10)}** · ${manifest.totals.rootForms} public Service Designer forms · ${manifest.totals.subforms} referenced subforms resolved · ${manifest.totals.models} form models · ${manifest.totals.sections} sections · **${formatNumber(manifest.totals.fields)} fields** · ${Object.keys(manifest.totals.byFieldType).length} Service Designer field types. Converted examples: **${convertedManifest.totals.forms} forms** across Service Designer, GOSS iCM, Jadu XFP and Power Pages, **${formatNumber(convertedManifest.totals.formulas)} Crown Expression formulas**, **${convertedManifest.totals.formulaErrors} formula errors**.`,
+  `Generated: **${new Date().toISOString().slice(0, 10)}** · Sample library snapshot: **${manifest.generatedAt.slice(0, 10)}** · ${manifest.totals.rootForms} public Service Designer forms · ${manifest.totals.subforms} referenced subforms resolved · ${manifest.totals.models} form models · ${manifest.totals.sections} sections · **${formatNumber(manifest.totals.fields)} fields** · ${Object.keys(manifest.totals.byFieldType).length} Service Designer field types. Converted examples: **${convertedManifest.totals.forms} forms** across ${Object.keys(convertedManifest.totals.byVendor).map(vendorLabel).join(", ")}, **${formatNumber(convertedManifest.totals.formulas)} Crown Expression formulas**, **${convertedManifest.totals.formulaErrors} formula errors**.`,
 );
 lines.push("");
 lines.push("## How to read this file");

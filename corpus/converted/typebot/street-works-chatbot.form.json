@@ -1,0 +1,2444 @@
+{
+  "format": "crownforms/form",
+  "version": "1.0",
+  "id": "typebot-street-works-bot",
+  "name": "Street works chatbot",
+  "title": "Street works chatbot",
+  "description": "Chatbot for street works reports.",
+  "sections": [
+    {
+      "id": "section-group-details",
+      "title": "Your details",
+      "fields": [
+        {
+          "key": "message_msg_name",
+          "type": "html",
+          "label": "",
+          "content": "<p>What is your full name?</p>",
+          "extensions": {
+            "typebot": {
+              "blockId": "msg-name",
+              "blockType": "text",
+              "raw": {
+                "id": "msg-name",
+                "type": "text",
+                "content": {
+                  "plainText": "What is your full name?",
+                  "html": "<p>What is your full name?</p>"
+                },
+                "outgoingEdgeId": "edge-msg-name-to-name",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 80
+                }
+              }
+            }
+          }
+        },
+        {
+          "key": "fullName",
+          "type": "text",
+          "label": "Full name",
+          "placeholder": "e.g. Ada Lovelace",
+          "required": true,
+          "extensions": {
+            "typebot": {
+              "blockId": "input-name",
+              "blockType": "text input",
+              "options": {
+                "variableId": "var-fullName",
+                "labels": {
+                  "placeholder": "e.g. Ada Lovelace",
+                  "button": "Send"
+                },
+                "isRequired": true,
+                "inputMode": "text"
+              },
+              "raw": {
+                "id": "input-name",
+                "type": "text input",
+                "options": {
+                  "variableId": "var-fullName",
+                  "labels": {
+                    "placeholder": "e.g. Ada Lovelace",
+                    "button": "Send"
+                  },
+                  "isRequired": true,
+                  "inputMode": "text"
+                },
+                "outgoingEdgeId": "edge-name-to-msg-email",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 160
+                }
+              },
+              "variableId": "var-fullName",
+              "variableName": "fullName",
+              "buttonLabel": "Send"
+            }
+          }
+        },
+        {
+          "key": "message_msg_email",
+          "type": "html",
+          "label": "",
+          "content": "<p>What is your email address?</p>",
+          "extensions": {
+            "typebot": {
+              "blockId": "msg-email",
+              "blockType": "text",
+              "raw": {
+                "id": "msg-email",
+                "type": "text",
+                "content": {
+                  "plainText": "What is your email address?"
+                },
+                "outgoingEdgeId": "edge-msg-email-to-email",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 240
+                }
+              }
+            }
+          }
+        },
+        {
+          "key": "email",
+          "type": "email",
+          "label": "Email",
+          "placeholder": "name@example.org",
+          "required": true,
+          "extensions": {
+            "typebot": {
+              "blockId": "input-email",
+              "blockType": "email input",
+              "options": {
+                "variableId": "var-email",
+                "labels": {
+                  "placeholder": "name@example.org",
+                  "button": "Send"
+                },
+                "isRequired": true
+              },
+              "raw": {
+                "id": "input-email",
+                "type": "email input",
+                "options": {
+                  "variableId": "var-email",
+                  "labels": {
+                    "placeholder": "name@example.org",
+                    "button": "Send"
+                  },
+                  "isRequired": true
+                },
+                "outgoingEdgeId": "edge-email-to-contact",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 320
+                }
+              },
+              "variableId": "var-email",
+              "variableName": "email",
+              "buttonLabel": "Send"
+            }
+          }
+        },
+        {
+          "key": "message_msg_contact",
+          "type": "html",
+          "label": "",
+          "content": "<p>How should we contact you?</p>",
+          "extensions": {
+            "typebot": {
+              "blockId": "msg-contact",
+              "blockType": "text",
+              "raw": {
+                "id": "msg-contact",
+                "type": "text",
+                "content": {
+                  "plainText": "How should we contact you?"
+                },
+                "outgoingEdgeId": "edge-msg-contact-to-choice",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 400
+                }
+              }
+            }
+          }
+        },
+        {
+          "key": "contactMethod",
+          "type": "radio",
+          "label": "Contact method",
+          "required": true,
+          "options": [
+            {
+              "label": "Email",
+              "value": "email",
+              "fields": {
+                "typebotItemId": "item-email"
+              }
+            },
+            {
+              "label": "Phone",
+              "value": "phone",
+              "fields": {
+                "typebotItemId": "item-phone"
+              }
+            }
+          ],
+          "extensions": {
+            "typebot": {
+              "blockId": "input-contact",
+              "blockType": "choice input",
+              "options": {
+                "variableId": "var-contactMethod",
+                "isMultipleChoice": false,
+                "isRequired": true,
+                "buttonLabel": "Continue"
+              },
+              "variableId": "var-contactMethod",
+              "variableName": "contactMethod",
+              "raw": {
+                "id": "input-contact",
+                "type": "choice input",
+                "options": {
+                  "variableId": "var-contactMethod",
+                  "isMultipleChoice": false,
+                  "isRequired": true,
+                  "buttonLabel": "Continue"
+                },
+                "items": [
+                  {
+                    "id": "item-email",
+                    "content": "Email",
+                    "value": "email"
+                  },
+                  {
+                    "id": "item-phone",
+                    "content": "Phone",
+                    "value": "phone"
+                  }
+                ],
+                "outgoingEdgeId": "edge-contact-to-phone",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 480
+                }
+              },
+              "buttonLabel": "Continue",
+              "items": [
+                {
+                  "id": "item-email",
+                  "content": "Email",
+                  "value": "email"
+                },
+                {
+                  "id": "item-phone",
+                  "content": "Phone",
+                  "value": "phone"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "key": "phone",
+          "type": "phone",
+          "label": "Phone",
+          "placeholder": "07700 900123",
+          "extensions": {
+            "typebot": {
+              "blockId": "input-phone",
+              "blockType": "phone number input",
+              "options": {
+                "variableId": "var-phone",
+                "labels": {
+                  "placeholder": "07700 900123",
+                  "button": "Send"
+                },
+                "isRequired": false,
+                "defaultCountryCode": "GB"
+              },
+              "raw": {
+                "id": "input-phone",
+                "type": "phone number input",
+                "options": {
+                  "variableId": "var-phone",
+                  "labels": {
+                    "placeholder": "07700 900123",
+                    "button": "Send"
+                  },
+                  "isRequired": false,
+                  "defaultCountryCode": "GB"
+                },
+                "outgoingEdgeId": "edge-phone-to-group2",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 560
+                }
+              },
+              "variableId": "var-phone",
+              "variableName": "phone",
+              "buttonLabel": "Send"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "section-group-works",
+      "title": "Works details",
+      "fields": [
+        {
+          "key": "message_msg_duration",
+          "type": "html",
+          "label": "",
+          "content": "<p>How many days will the works last?</p>",
+          "extensions": {
+            "typebot": {
+              "blockId": "msg-duration",
+              "blockType": "text",
+              "raw": {
+                "id": "msg-duration",
+                "type": "text",
+                "content": {
+                  "plainText": "How many days will the works last?"
+                },
+                "outgoingEdgeId": "edge-q-duration",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "key": "durationDays",
+          "type": "number",
+          "label": "Duration days",
+          "required": true,
+          "extensions": {
+            "typebot": {
+              "blockId": "input-duration",
+              "blockType": "number input",
+              "options": {
+                "variableId": "var-durationDays",
+                "isRequired": true,
+                "min": 1,
+                "max": 90,
+                "step": 1,
+                "style": "decimal"
+              },
+              "raw": {
+                "id": "input-duration",
+                "type": "number input",
+                "options": {
+                  "variableId": "var-durationDays",
+                  "isRequired": true,
+                  "min": 1,
+                  "max": 90,
+                  "step": 1,
+                  "style": "decimal"
+                },
+                "outgoingEdgeId": "edge-duration-to-date",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 80
+                }
+              },
+              "variableId": "var-durationDays",
+              "variableName": "durationDays",
+              "style": "decimal",
+              "step": 1
+            }
+          },
+          "validation": {
+            "min": 1,
+            "max": 90
+          }
+        },
+        {
+          "key": "startDate",
+          "type": "date",
+          "label": "Start date",
+          "required": true,
+          "extensions": {
+            "typebot": {
+              "blockId": "input-start",
+              "blockType": "date input",
+              "options": {
+                "variableId": "var-startDate",
+                "isRequired": true,
+                "format": "dd/MM/yyyy",
+                "hasTime": false
+              },
+              "raw": {
+                "id": "input-start",
+                "type": "date input",
+                "options": {
+                  "variableId": "var-startDate",
+                  "isRequired": true,
+                  "format": "dd/MM/yyyy",
+                  "hasTime": false
+                },
+                "outgoingEdgeId": "edge-date-to-rating",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 160
+                }
+              },
+              "variableId": "var-startDate",
+              "variableName": "startDate"
+            }
+          },
+          "dateFormat": "dd/MM/yyyy"
+        },
+        {
+          "key": "satisfaction",
+          "type": "rating",
+          "label": "Satisfaction",
+          "rating": {
+            "min": 1,
+            "max": 5,
+            "icon": "star"
+          },
+          "extensions": {
+            "typebot": {
+              "blockId": "input-rating",
+              "blockType": "rating input",
+              "options": {
+                "variableId": "var-satisfaction",
+                "length": 5,
+                "startsAt": 1,
+                "buttonType": "stars",
+                "isRequired": false
+              },
+              "variableId": "var-satisfaction",
+              "variableName": "satisfaction",
+              "raw": {
+                "id": "input-rating",
+                "type": "rating input",
+                "options": {
+                  "variableId": "var-satisfaction",
+                  "length": 5,
+                  "startsAt": 1,
+                  "buttonType": "stars",
+                  "isRequired": false
+                },
+                "outgoingEdgeId": "edge-rating-to-file",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 240
+                }
+              },
+              "buttonType": "stars",
+              "length": 5,
+              "startsAt": 1
+            }
+          }
+        },
+        {
+          "key": "sitePlan",
+          "type": "file",
+          "label": "Site plan",
+          "required": true,
+          "multiple": true,
+          "validation": {
+            "accept": [
+              "image/png",
+              "application/pdf"
+            ]
+          },
+          "extensions": {
+            "typebot": {
+              "blockId": "input-file",
+              "blockType": "file input",
+              "options": {
+                "variableId": "var-sitePlan",
+                "isRequired": true,
+                "isMultipleAllowed": true,
+                "allowedFileTypes": {
+                  "isEnabled": true,
+                  "types": [
+                    "image/png",
+                    "application/pdf"
+                  ]
+                },
+                "capture": "environment",
+                "visibility": "Public"
+              },
+              "variableId": "var-sitePlan",
+              "variableName": "sitePlan",
+              "raw": {
+                "id": "input-file",
+                "type": "file input",
+                "options": {
+                  "variableId": "var-sitePlan",
+                  "isRequired": true,
+                  "isMultipleAllowed": true,
+                  "allowedFileTypes": {
+                    "isEnabled": true,
+                    "types": [
+                      "image/png",
+                      "application/pdf"
+                    ]
+                  },
+                  "capture": "environment",
+                  "visibility": "Public"
+                },
+                "outgoingEdgeId": "edge-file-to-services",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 320
+                }
+              },
+              "capture": "environment",
+              "visibility": "Public",
+              "allowedFileTypes": {
+                "isEnabled": true,
+                "types": [
+                  "image/png",
+                  "application/pdf"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "key": "services",
+          "type": "checkboxes",
+          "label": "Services",
+          "required": true,
+          "options": [
+            {
+              "label": "Refuse",
+              "value": "refuse",
+              "fields": {
+                "typebotItemId": "item-refuse"
+              }
+            },
+            {
+              "label": "Recycling",
+              "value": "recycling",
+              "fields": {
+                "typebotItemId": "item-recycling"
+              }
+            },
+            {
+              "label": "Other",
+              "value": "other",
+              "fields": {
+                "typebotItemId": "item-other"
+              }
+            }
+          ],
+          "multiple": true,
+          "extensions": {
+            "typebot": {
+              "blockId": "input-services",
+              "blockType": "choice input",
+              "options": {
+                "variableId": "var-services",
+                "isMultipleChoice": true,
+                "isRequired": true
+              },
+              "variableId": "var-services",
+              "variableName": "services",
+              "raw": {
+                "id": "input-services",
+                "type": "choice input",
+                "options": {
+                  "variableId": "var-services",
+                  "isMultipleChoice": true,
+                  "isRequired": true
+                },
+                "items": [
+                  {
+                    "id": "item-refuse",
+                    "content": "Refuse",
+                    "value": "refuse"
+                  },
+                  {
+                    "id": "item-recycling",
+                    "content": "Recycling",
+                    "value": "recycling"
+                  },
+                  {
+                    "id": "item-other",
+                    "content": "Other",
+                    "value": "other",
+                    "displayCondition": {
+                      "isEnabled": true,
+                      "condition": {
+                        "logicalOperator": "AND",
+                        "comparisons": [
+                          {
+                            "id": "cmp-1",
+                            "variableId": "var-contactMethod",
+                            "comparisonOperator": "Equal to",
+                            "value": "email"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "outgoingEdgeId": "edge-services-to-site",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 400
+                }
+              },
+              "items": [
+                {
+                  "id": "item-refuse",
+                  "content": "Refuse",
+                  "value": "refuse"
+                },
+                {
+                  "id": "item-recycling",
+                  "content": "Recycling",
+                  "value": "recycling"
+                },
+                {
+                  "id": "item-other",
+                  "content": "Other",
+                  "value": "other",
+                  "displayCondition": {
+                    "isEnabled": true,
+                    "condition": {
+                      "logicalOperator": "AND",
+                      "comparisons": [
+                        {
+                          "id": "cmp-1",
+                          "variableId": "var-contactMethod",
+                          "comparisonOperator": "Equal to",
+                          "value": "email"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "key": "siteType",
+          "type": "radio",
+          "label": "Site type",
+          "required": true,
+          "options": [
+            {
+              "label": "Road",
+              "value": "road",
+              "fields": {
+                "image": "https://example.org/road.png",
+                "description": "Carriageway or pavement",
+                "typebotItemId": "site-road"
+              }
+            },
+            {
+              "label": "Verge",
+              "value": "verge",
+              "fields": {
+                "image": "https://example.org/verge.png",
+                "description": "Grass or verge",
+                "typebotItemId": "site-verge"
+              }
+            }
+          ],
+          "extensions": {
+            "typebot": {
+              "blockId": "input-site",
+              "blockType": "picture choice input",
+              "options": {
+                "variableId": "var-siteType",
+                "isMultipleChoice": false,
+                "isRequired": true
+              },
+              "variableId": "var-siteType",
+              "variableName": "siteType",
+              "raw": {
+                "id": "input-site",
+                "type": "picture choice input",
+                "options": {
+                  "variableId": "var-siteType",
+                  "isMultipleChoice": false,
+                  "isRequired": true
+                },
+                "items": [
+                  {
+                    "id": "site-road",
+                    "pictureSrc": "https://example.org/road.png",
+                    "title": "Road",
+                    "description": "Carriageway or pavement",
+                    "value": "road"
+                  },
+                  {
+                    "id": "site-verge",
+                    "pictureSrc": "https://example.org/verge.png",
+                    "title": "Verge",
+                    "description": "Grass or verge",
+                    "value": "verge"
+                  }
+                ],
+                "outgoingEdgeId": "edge-site-to-img",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 480
+                }
+              },
+              "items": [
+                {
+                  "id": "site-road",
+                  "pictureSrc": "https://example.org/road.png",
+                  "title": "Road",
+                  "description": "Carriageway or pavement",
+                  "value": "road"
+                },
+                {
+                  "id": "site-verge",
+                  "pictureSrc": "https://example.org/verge.png",
+                  "title": "Verge",
+                  "description": "Grass or verge",
+                  "value": "verge"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "key": "media_media_photo",
+          "type": "html",
+          "label": "",
+          "content": "<p><a href=\"https://example.org/site-example.png\">https://example.org/site-example.png</a></p>",
+          "extensions": {
+            "typebot": {
+              "blockId": "media-photo",
+              "blockType": "image",
+              "raw": {
+                "id": "media-photo",
+                "type": "image",
+                "content": {
+                  "url": "https://example.org/site-example.png"
+                },
+                "outgoingEdgeId": "edge-img-to-desc",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 560
+                }
+              },
+              "url": "https://example.org/site-example.png"
+            }
+          }
+        },
+        {
+          "key": "description",
+          "type": "textarea",
+          "label": "Description",
+          "placeholder": "Tell us what happened",
+          "required": true,
+          "extensions": {
+            "typebot": {
+              "blockId": "input-desc",
+              "blockType": "text input",
+              "options": {
+                "variableId": "var-description",
+                "isLong": true,
+                "isRequired": true,
+                "labels": {
+                  "placeholder": "Tell us what happened"
+                }
+              },
+              "raw": {
+                "id": "input-desc",
+                "type": "text input",
+                "options": {
+                  "variableId": "var-description",
+                  "isLong": true,
+                  "isRequired": true,
+                  "labels": {
+                    "placeholder": "Tell us what happened"
+                  }
+                },
+                "outgoingEdgeId": "edge-desc-to-payment",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 640
+                }
+              },
+              "variableId": "var-description",
+              "variableName": "description"
+            }
+          }
+        },
+        {
+          "key": "permitFee",
+          "type": "payment",
+          "label": "Permit fee",
+          "readOnly": true,
+          "required": true,
+          "payment": {
+            "provider": "sandbox",
+            "currency": "GBP",
+            "amount": 35,
+            "description": "Permit fee",
+            "testMode": true
+          },
+          "extensions": {
+            "typebot": {
+              "blockId": "input-payment",
+              "blockType": "payment input",
+              "options": {
+                "variableId": "var-permitFee",
+                "amount": 35,
+                "currency": "GBP",
+                "isRequired": true
+              },
+              "variableId": "var-permitFee",
+              "variableName": "permitFee",
+              "raw": {
+                "id": "input-payment",
+                "type": "payment input",
+                "options": {
+                  "variableId": "var-permitFee",
+                  "amount": 35,
+                  "currency": "GBP",
+                  "isRequired": true
+                },
+                "outgoingEdgeId": "edge-payment-to-setvar",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 720
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "section-group-done",
+      "title": "Summary",
+      "fields": [
+        {
+          "key": "message_msg_thanks",
+          "type": "html",
+          "label": "",
+          "content": "<p>Thanks, we have your street works report.</p>",
+          "extensions": {
+            "typebot": {
+              "blockId": "msg-thanks",
+              "blockType": "text",
+              "raw": {
+                "id": "msg-thanks",
+                "type": "text",
+                "content": {
+                  "plainText": "Thanks, we have your street works report."
+                },
+                "outgoingEdgeId": "edge-thanks-to-audio",
+                "graphCoordinates": {
+                  "x": 640,
+                  "y": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "key": "media_media_audio",
+          "type": "html",
+          "label": "",
+          "content": "<p><a href=\"https://example.org/thanks.mp3\">https://example.org/thanks.mp3</a></p>",
+          "extensions": {
+            "typebot": {
+              "blockId": "media-audio",
+              "blockType": "audio",
+              "raw": {
+                "id": "media-audio",
+                "type": "audio",
+                "content": {
+                  "url": "https://example.org/thanks.mp3"
+                },
+                "outgoingEdgeId": "edge-audio-to-end",
+                "graphCoordinates": {
+                  "x": 640,
+                  "y": 80
+                }
+              },
+              "url": "https://example.org/thanks.mp3"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "flow": {
+    "start": "stage-section-group-details",
+    "stages": [
+      {
+        "id": "stage-section-group-details",
+        "title": "Your details",
+        "type": "form",
+        "sectionId": "section-group-details",
+        "next": "stage-section-group-works"
+      },
+      {
+        "id": "stage-section-group-works",
+        "title": "Works details",
+        "type": "form",
+        "sectionId": "section-group-works",
+        "next": "stage-section-group-done"
+      },
+      {
+        "id": "stage-section-group-done",
+        "title": "Summary",
+        "type": "form",
+        "sectionId": "section-group-done",
+        "next": "done"
+      },
+      {
+        "id": "done",
+        "title": "Done",
+        "type": "confirmation"
+      }
+    ]
+  },
+  "metadata": {
+    "extensions": {
+      "typebot": {
+        "id": "street-works-bot",
+        "name": "Street works chatbot",
+        "version": "6.1",
+        "selectedThemeTemplateId": null,
+        "folderId": null,
+        "publicId": null,
+        "customDomain": null,
+        "groups": [
+          {
+            "id": "group-details",
+            "title": "Your details",
+            "graphCoordinates": {
+              "x": 0,
+              "y": 100
+            },
+            "blocks": [
+              {
+                "id": "start-block",
+                "type": "start",
+                "label": "Start",
+                "outgoingEdgeId": "edge-start-to-question",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              {
+                "id": "msg-name",
+                "type": "text",
+                "content": {
+                  "plainText": "What is your full name?",
+                  "html": "<p>What is your full name?</p>"
+                },
+                "outgoingEdgeId": "edge-msg-name-to-name",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 80
+                }
+              },
+              {
+                "id": "input-name",
+                "type": "text input",
+                "options": {
+                  "variableId": "var-fullName",
+                  "labels": {
+                    "placeholder": "e.g. Ada Lovelace",
+                    "button": "Send"
+                  },
+                  "isRequired": true,
+                  "inputMode": "text"
+                },
+                "outgoingEdgeId": "edge-name-to-msg-email",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 160
+                }
+              },
+              {
+                "id": "msg-email",
+                "type": "text",
+                "content": {
+                  "plainText": "What is your email address?"
+                },
+                "outgoingEdgeId": "edge-msg-email-to-email",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 240
+                }
+              },
+              {
+                "id": "input-email",
+                "type": "email input",
+                "options": {
+                  "variableId": "var-email",
+                  "labels": {
+                    "placeholder": "name@example.org",
+                    "button": "Send"
+                  },
+                  "isRequired": true
+                },
+                "outgoingEdgeId": "edge-email-to-contact",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 320
+                }
+              },
+              {
+                "id": "msg-contact",
+                "type": "text",
+                "content": {
+                  "plainText": "How should we contact you?"
+                },
+                "outgoingEdgeId": "edge-msg-contact-to-choice",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 400
+                }
+              },
+              {
+                "id": "input-contact",
+                "type": "choice input",
+                "options": {
+                  "variableId": "var-contactMethod",
+                  "isMultipleChoice": false,
+                  "isRequired": true,
+                  "buttonLabel": "Continue"
+                },
+                "items": [
+                  {
+                    "id": "item-email",
+                    "content": "Email",
+                    "value": "email"
+                  },
+                  {
+                    "id": "item-phone",
+                    "content": "Phone",
+                    "value": "phone"
+                  }
+                ],
+                "outgoingEdgeId": "edge-contact-to-phone",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 480
+                }
+              },
+              {
+                "id": "input-phone",
+                "type": "phone number input",
+                "options": {
+                  "variableId": "var-phone",
+                  "labels": {
+                    "placeholder": "07700 900123",
+                    "button": "Send"
+                  },
+                  "isRequired": false,
+                  "defaultCountryCode": "GB"
+                },
+                "outgoingEdgeId": "edge-phone-to-group2",
+                "graphCoordinates": {
+                  "x": 0,
+                  "y": 560
+                }
+              }
+            ],
+            "edges": []
+          },
+          {
+            "id": "group-works",
+            "title": "Works details",
+            "graphCoordinates": {
+              "x": 320,
+              "y": 100
+            },
+            "blocks": [
+              {
+                "id": "msg-duration",
+                "type": "text",
+                "content": {
+                  "plainText": "How many days will the works last?"
+                },
+                "outgoingEdgeId": "edge-q-duration",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 0
+                }
+              },
+              {
+                "id": "input-duration",
+                "type": "number input",
+                "options": {
+                  "variableId": "var-durationDays",
+                  "isRequired": true,
+                  "min": 1,
+                  "max": 90,
+                  "step": 1,
+                  "style": "decimal"
+                },
+                "outgoingEdgeId": "edge-duration-to-date",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 80
+                }
+              },
+              {
+                "id": "input-start",
+                "type": "date input",
+                "options": {
+                  "variableId": "var-startDate",
+                  "isRequired": true,
+                  "format": "dd/MM/yyyy",
+                  "hasTime": false
+                },
+                "outgoingEdgeId": "edge-date-to-rating",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 160
+                }
+              },
+              {
+                "id": "input-rating",
+                "type": "rating input",
+                "options": {
+                  "variableId": "var-satisfaction",
+                  "length": 5,
+                  "startsAt": 1,
+                  "buttonType": "stars",
+                  "isRequired": false
+                },
+                "outgoingEdgeId": "edge-rating-to-file",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 240
+                }
+              },
+              {
+                "id": "input-file",
+                "type": "file input",
+                "options": {
+                  "variableId": "var-sitePlan",
+                  "isRequired": true,
+                  "isMultipleAllowed": true,
+                  "allowedFileTypes": {
+                    "isEnabled": true,
+                    "types": [
+                      "image/png",
+                      "application/pdf"
+                    ]
+                  },
+                  "capture": "environment",
+                  "visibility": "Public"
+                },
+                "outgoingEdgeId": "edge-file-to-services",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 320
+                }
+              },
+              {
+                "id": "input-services",
+                "type": "choice input",
+                "options": {
+                  "variableId": "var-services",
+                  "isMultipleChoice": true,
+                  "isRequired": true
+                },
+                "items": [
+                  {
+                    "id": "item-refuse",
+                    "content": "Refuse",
+                    "value": "refuse"
+                  },
+                  {
+                    "id": "item-recycling",
+                    "content": "Recycling",
+                    "value": "recycling"
+                  },
+                  {
+                    "id": "item-other",
+                    "content": "Other",
+                    "value": "other",
+                    "displayCondition": {
+                      "isEnabled": true,
+                      "condition": {
+                        "logicalOperator": "AND",
+                        "comparisons": [
+                          {
+                            "id": "cmp-1",
+                            "variableId": "var-contactMethod",
+                            "comparisonOperator": "Equal to",
+                            "value": "email"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "outgoingEdgeId": "edge-services-to-site",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 400
+                }
+              },
+              {
+                "id": "input-site",
+                "type": "picture choice input",
+                "options": {
+                  "variableId": "var-siteType",
+                  "isMultipleChoice": false,
+                  "isRequired": true
+                },
+                "items": [
+                  {
+                    "id": "site-road",
+                    "pictureSrc": "https://example.org/road.png",
+                    "title": "Road",
+                    "description": "Carriageway or pavement",
+                    "value": "road"
+                  },
+                  {
+                    "id": "site-verge",
+                    "pictureSrc": "https://example.org/verge.png",
+                    "title": "Verge",
+                    "description": "Grass or verge",
+                    "value": "verge"
+                  }
+                ],
+                "outgoingEdgeId": "edge-site-to-img",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 480
+                }
+              },
+              {
+                "id": "media-photo",
+                "type": "image",
+                "content": {
+                  "url": "https://example.org/site-example.png"
+                },
+                "outgoingEdgeId": "edge-img-to-desc",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 560
+                }
+              },
+              {
+                "id": "input-desc",
+                "type": "text input",
+                "options": {
+                  "variableId": "var-description",
+                  "isLong": true,
+                  "isRequired": true,
+                  "labels": {
+                    "placeholder": "Tell us what happened"
+                  }
+                },
+                "outgoingEdgeId": "edge-desc-to-payment",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 640
+                }
+              },
+              {
+                "id": "input-payment",
+                "type": "payment input",
+                "options": {
+                  "variableId": "var-permitFee",
+                  "amount": 35,
+                  "currency": "GBP",
+                  "isRequired": true
+                },
+                "outgoingEdgeId": "edge-payment-to-setvar",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 720
+                }
+              },
+              {
+                "id": "set-total",
+                "type": "Set variable",
+                "options": {
+                  "variableId": "var-summary",
+                  "type": "Custom",
+                  "expressionToEvaluate": "Total {{durationDays}} days"
+                },
+                "outgoingEdgeId": "edge-setvar-to-code",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 800
+                }
+              },
+              {
+                "id": "code-score",
+                "type": "Code",
+                "options": {
+                  "name": "Risk score",
+                  "content": "return 1",
+                  "isExecutedOnClient": true
+                },
+                "outgoingEdgeId": "edge-code-to-condition",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 880
+                }
+              },
+              {
+                "id": "condition-priority",
+                "type": "Condition",
+                "items": [
+                  {
+                    "id": "cond-1",
+                    "content": {
+                      "logicalOperator": "AND",
+                      "comparisons": [
+                        {
+                          "id": "c1",
+                          "variableId": "var-durationDays",
+                          "comparisonOperator": "Greater than",
+                          "value": "30"
+                        }
+                      ]
+                    },
+                    "outgoingEdgeId": "edge-cond-to-redirect"
+                  }
+                ],
+                "outgoingEdgeId": "edge-cond-default",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 960
+                }
+              },
+              {
+                "id": "redirect-guidance",
+                "type": "Redirect",
+                "options": {
+                  "url": "https://example.org/street-works",
+                  "isNewTab": true
+                },
+                "outgoingEdgeId": "edge-redirect-to-group3",
+                "graphCoordinates": {
+                  "x": 320,
+                  "y": 1040
+                }
+              }
+            ],
+            "edges": []
+          },
+          {
+            "id": "group-done",
+            "title": "Summary",
+            "graphCoordinates": {
+              "x": 640,
+              "y": 100
+            },
+            "blocks": [
+              {
+                "id": "msg-thanks",
+                "type": "text",
+                "content": {
+                  "plainText": "Thanks, we have your street works report."
+                },
+                "outgoingEdgeId": "edge-thanks-to-audio",
+                "graphCoordinates": {
+                  "x": 640,
+                  "y": 0
+                }
+              },
+              {
+                "id": "media-audio",
+                "type": "audio",
+                "content": {
+                  "url": "https://example.org/thanks.mp3"
+                },
+                "outgoingEdgeId": "edge-audio-to-end",
+                "graphCoordinates": {
+                  "x": 640,
+                  "y": 80
+                }
+              },
+              {
+                "id": "end-wait",
+                "type": "Wait",
+                "options": {
+                  "secondsToWaitFor": "2"
+                },
+                "outgoingEdgeId": "edge-wait-to-unknown",
+                "graphCoordinates": {
+                  "x": 640,
+                  "y": 160
+                }
+              },
+              {
+                "id": "unknown-block",
+                "type": "Mystery widget",
+                "options": {},
+                "graphCoordinates": {
+                  "x": 640,
+                  "y": 240
+                }
+              }
+            ],
+            "edges": []
+          }
+        ],
+        "events": [
+          {
+            "id": "event-start",
+            "type": "start",
+            "outgoingEdgeId": "edge-event-start",
+            "graphCoordinates": {
+              "x": 0,
+              "y": 0
+            }
+          }
+        ],
+        "edges": [
+          {
+            "id": "edge-event-start",
+            "from": {
+              "eventId": "event-start"
+            },
+            "to": {
+              "groupId": "group-details",
+              "blockId": "start-block"
+            }
+          },
+          {
+            "id": "edge-start-to-question",
+            "from": {
+              "groupId": "group-details",
+              "blockId": "start-block"
+            },
+            "to": {
+              "groupId": "group-details",
+              "blockId": "msg-name"
+            }
+          },
+          {
+            "id": "edge-phone-to-group2",
+            "from": {
+              "groupId": "group-details",
+              "blockId": "input-phone"
+            },
+            "to": {
+              "groupId": "group-works",
+              "blockId": "msg-duration"
+            }
+          },
+          {
+            "id": "edge-cond-to-redirect",
+            "from": {
+              "groupId": "group-works",
+              "blockId": "condition-priority",
+              "itemId": "cond-1"
+            },
+            "to": {
+              "groupId": "group-done",
+              "blockId": "msg-thanks"
+            }
+          },
+          {
+            "id": "edge-redirect-to-group3",
+            "from": {
+              "groupId": "group-works",
+              "blockId": "redirect-guidance"
+            },
+            "to": {
+              "groupId": "group-done",
+              "blockId": "msg-thanks"
+            }
+          }
+        ],
+        "variables": [
+          {
+            "id": "var-fullName",
+            "name": "fullName",
+            "isSessionVariable": false
+          },
+          {
+            "id": "var-email",
+            "name": "email",
+            "isSessionVariable": false
+          },
+          {
+            "id": "var-contactMethod",
+            "name": "contactMethod",
+            "isSessionVariable": false
+          },
+          {
+            "id": "var-phone",
+            "name": "phone",
+            "isSessionVariable": false
+          },
+          {
+            "id": "var-durationDays",
+            "name": "durationDays",
+            "isSessionVariable": false
+          },
+          {
+            "id": "var-startDate",
+            "name": "startDate",
+            "isSessionVariable": false
+          },
+          {
+            "id": "var-satisfaction",
+            "name": "satisfaction",
+            "isSessionVariable": false
+          },
+          {
+            "id": "var-sitePlan",
+            "name": "sitePlan",
+            "isSessionVariable": false
+          },
+          {
+            "id": "var-services",
+            "name": "services",
+            "isSessionVariable": false
+          },
+          {
+            "id": "var-siteType",
+            "name": "siteType",
+            "isSessionVariable": false
+          },
+          {
+            "id": "var-description",
+            "name": "description",
+            "isSessionVariable": false
+          },
+          {
+            "id": "var-permitFee",
+            "name": "permitFee",
+            "isSessionVariable": false
+          },
+          {
+            "id": "var-summary",
+            "name": "summary",
+            "isSessionVariable": false
+          }
+        ],
+        "theme": {
+          "general": {
+            "background": {
+              "type": "Color",
+              "content": "#f3f2f1"
+            }
+          },
+          "chat": {
+            "hostBubbles": {
+              "backgroundColor": "#1d70b8",
+              "color": "#ffffff"
+            }
+          },
+          "customCss": ""
+        },
+        "settings": {
+          "general": {
+            "isBrandingEnabled": false,
+            "isTypingEmulationEnabled": true
+          },
+          "metadata": {
+            "title": "Street works chatbot",
+            "description": "Chatbot for street works reports."
+          }
+        },
+        "orderedGroupIds": [
+          "group-details",
+          "group-works",
+          "group-done"
+        ],
+        "startGroupId": "group-details",
+        "branching": true,
+        "blockSummary": [
+          {
+            "groupId": "group-details",
+            "blockId": "start-block",
+            "type": "start"
+          },
+          {
+            "groupId": "group-details",
+            "blockId": "msg-name",
+            "type": "text",
+            "mappedFieldKey": "message_msg_name"
+          },
+          {
+            "groupId": "group-details",
+            "blockId": "input-name",
+            "type": "text input",
+            "mappedFieldKey": "fullName"
+          },
+          {
+            "groupId": "group-details",
+            "blockId": "msg-email",
+            "type": "text",
+            "mappedFieldKey": "message_msg_email"
+          },
+          {
+            "groupId": "group-details",
+            "blockId": "input-email",
+            "type": "email input",
+            "mappedFieldKey": "email"
+          },
+          {
+            "groupId": "group-details",
+            "blockId": "msg-contact",
+            "type": "text",
+            "mappedFieldKey": "message_msg_contact"
+          },
+          {
+            "groupId": "group-details",
+            "blockId": "input-contact",
+            "type": "choice input",
+            "mappedFieldKey": "contactMethod"
+          },
+          {
+            "groupId": "group-details",
+            "blockId": "input-phone",
+            "type": "phone number input",
+            "mappedFieldKey": "phone"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "msg-duration",
+            "type": "text",
+            "mappedFieldKey": "message_msg_duration"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "input-duration",
+            "type": "number input",
+            "mappedFieldKey": "durationDays"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "input-start",
+            "type": "date input",
+            "mappedFieldKey": "startDate"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "input-rating",
+            "type": "rating input",
+            "mappedFieldKey": "satisfaction"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "input-file",
+            "type": "file input",
+            "mappedFieldKey": "sitePlan"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "input-services",
+            "type": "choice input",
+            "mappedFieldKey": "services"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "input-site",
+            "type": "picture choice input",
+            "mappedFieldKey": "siteType"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "media-photo",
+            "type": "image",
+            "mappedFieldKey": "media_media_photo"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "input-desc",
+            "type": "text input",
+            "mappedFieldKey": "description"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "input-payment",
+            "type": "payment input",
+            "mappedFieldKey": "permitFee"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "set-total",
+            "type": "Set variable"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "code-score",
+            "type": "Code"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "condition-priority",
+            "type": "Condition"
+          },
+          {
+            "groupId": "group-works",
+            "blockId": "redirect-guidance",
+            "type": "Redirect"
+          },
+          {
+            "groupId": "group-done",
+            "blockId": "msg-thanks",
+            "type": "text",
+            "mappedFieldKey": "message_msg_thanks"
+          },
+          {
+            "groupId": "group-done",
+            "blockId": "media-audio",
+            "type": "audio",
+            "mappedFieldKey": "media_media_audio"
+          },
+          {
+            "groupId": "group-done",
+            "blockId": "end-wait",
+            "type": "Wait"
+          },
+          {
+            "groupId": "group-done",
+            "blockId": "unknown-block",
+            "type": "Mystery widget"
+          }
+        ],
+        "raw": {
+          "id": "street-works-bot",
+          "version": "6.1",
+          "name": "Street works chatbot",
+          "selectedThemeTemplateId": null,
+          "folderId": null,
+          "publicId": null,
+          "customDomain": null,
+          "events": [
+            {
+              "id": "event-start",
+              "type": "start",
+              "outgoingEdgeId": "edge-event-start",
+              "graphCoordinates": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          ],
+          "groups": [
+            {
+              "id": "group-details",
+              "title": "Your details",
+              "graphCoordinates": {
+                "x": 0,
+                "y": 100
+              },
+              "blocks": [
+                {
+                  "id": "start-block",
+                  "type": "start",
+                  "label": "Start",
+                  "outgoingEdgeId": "edge-start-to-question",
+                  "graphCoordinates": {
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "id": "msg-name",
+                  "type": "text",
+                  "content": {
+                    "plainText": "What is your full name?",
+                    "html": "<p>What is your full name?</p>"
+                  },
+                  "outgoingEdgeId": "edge-msg-name-to-name",
+                  "graphCoordinates": {
+                    "x": 0,
+                    "y": 80
+                  }
+                },
+                {
+                  "id": "input-name",
+                  "type": "text input",
+                  "options": {
+                    "variableId": "var-fullName",
+                    "labels": {
+                      "placeholder": "e.g. Ada Lovelace",
+                      "button": "Send"
+                    },
+                    "isRequired": true,
+                    "inputMode": "text"
+                  },
+                  "outgoingEdgeId": "edge-name-to-msg-email",
+                  "graphCoordinates": {
+                    "x": 0,
+                    "y": 160
+                  }
+                },
+                {
+                  "id": "msg-email",
+                  "type": "text",
+                  "content": {
+                    "plainText": "What is your email address?"
+                  },
+                  "outgoingEdgeId": "edge-msg-email-to-email",
+                  "graphCoordinates": {
+                    "x": 0,
+                    "y": 240
+                  }
+                },
+                {
+                  "id": "input-email",
+                  "type": "email input",
+                  "options": {
+                    "variableId": "var-email",
+                    "labels": {
+                      "placeholder": "name@example.org",
+                      "button": "Send"
+                    },
+                    "isRequired": true
+                  },
+                  "outgoingEdgeId": "edge-email-to-contact",
+                  "graphCoordinates": {
+                    "x": 0,
+                    "y": 320
+                  }
+                },
+                {
+                  "id": "msg-contact",
+                  "type": "text",
+                  "content": {
+                    "plainText": "How should we contact you?"
+                  },
+                  "outgoingEdgeId": "edge-msg-contact-to-choice",
+                  "graphCoordinates": {
+                    "x": 0,
+                    "y": 400
+                  }
+                },
+                {
+                  "id": "input-contact",
+                  "type": "choice input",
+                  "options": {
+                    "variableId": "var-contactMethod",
+                    "isMultipleChoice": false,
+                    "isRequired": true,
+                    "buttonLabel": "Continue"
+                  },
+                  "items": [
+                    {
+                      "id": "item-email",
+                      "content": "Email",
+                      "value": "email"
+                    },
+                    {
+                      "id": "item-phone",
+                      "content": "Phone",
+                      "value": "phone"
+                    }
+                  ],
+                  "outgoingEdgeId": "edge-contact-to-phone",
+                  "graphCoordinates": {
+                    "x": 0,
+                    "y": 480
+                  }
+                },
+                {
+                  "id": "input-phone",
+                  "type": "phone number input",
+                  "options": {
+                    "variableId": "var-phone",
+                    "labels": {
+                      "placeholder": "07700 900123",
+                      "button": "Send"
+                    },
+                    "isRequired": false,
+                    "defaultCountryCode": "GB"
+                  },
+                  "outgoingEdgeId": "edge-phone-to-group2",
+                  "graphCoordinates": {
+                    "x": 0,
+                    "y": 560
+                  }
+                }
+              ],
+              "edges": []
+            },
+            {
+              "id": "group-works",
+              "title": "Works details",
+              "graphCoordinates": {
+                "x": 320,
+                "y": 100
+              },
+              "blocks": [
+                {
+                  "id": "msg-duration",
+                  "type": "text",
+                  "content": {
+                    "plainText": "How many days will the works last?"
+                  },
+                  "outgoingEdgeId": "edge-q-duration",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 0
+                  }
+                },
+                {
+                  "id": "input-duration",
+                  "type": "number input",
+                  "options": {
+                    "variableId": "var-durationDays",
+                    "isRequired": true,
+                    "min": 1,
+                    "max": 90,
+                    "step": 1,
+                    "style": "decimal"
+                  },
+                  "outgoingEdgeId": "edge-duration-to-date",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 80
+                  }
+                },
+                {
+                  "id": "input-start",
+                  "type": "date input",
+                  "options": {
+                    "variableId": "var-startDate",
+                    "isRequired": true,
+                    "format": "dd/MM/yyyy",
+                    "hasTime": false
+                  },
+                  "outgoingEdgeId": "edge-date-to-rating",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 160
+                  }
+                },
+                {
+                  "id": "input-rating",
+                  "type": "rating input",
+                  "options": {
+                    "variableId": "var-satisfaction",
+                    "length": 5,
+                    "startsAt": 1,
+                    "buttonType": "stars",
+                    "isRequired": false
+                  },
+                  "outgoingEdgeId": "edge-rating-to-file",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 240
+                  }
+                },
+                {
+                  "id": "input-file",
+                  "type": "file input",
+                  "options": {
+                    "variableId": "var-sitePlan",
+                    "isRequired": true,
+                    "isMultipleAllowed": true,
+                    "allowedFileTypes": {
+                      "isEnabled": true,
+                      "types": [
+                        "image/png",
+                        "application/pdf"
+                      ]
+                    },
+                    "capture": "environment",
+                    "visibility": "Public"
+                  },
+                  "outgoingEdgeId": "edge-file-to-services",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 320
+                  }
+                },
+                {
+                  "id": "input-services",
+                  "type": "choice input",
+                  "options": {
+                    "variableId": "var-services",
+                    "isMultipleChoice": true,
+                    "isRequired": true
+                  },
+                  "items": [
+                    {
+                      "id": "item-refuse",
+                      "content": "Refuse",
+                      "value": "refuse"
+                    },
+                    {
+                      "id": "item-recycling",
+                      "content": "Recycling",
+                      "value": "recycling"
+                    },
+                    {
+                      "id": "item-other",
+                      "content": "Other",
+                      "value": "other",
+                      "displayCondition": {
+                        "isEnabled": true,
+                        "condition": {
+                          "logicalOperator": "AND",
+                          "comparisons": [
+                            {
+                              "id": "cmp-1",
+                              "variableId": "var-contactMethod",
+                              "comparisonOperator": "Equal to",
+                              "value": "email"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ],
+                  "outgoingEdgeId": "edge-services-to-site",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 400
+                  }
+                },
+                {
+                  "id": "input-site",
+                  "type": "picture choice input",
+                  "options": {
+                    "variableId": "var-siteType",
+                    "isMultipleChoice": false,
+                    "isRequired": true
+                  },
+                  "items": [
+                    {
+                      "id": "site-road",
+                      "pictureSrc": "https://example.org/road.png",
+                      "title": "Road",
+                      "description": "Carriageway or pavement",
+                      "value": "road"
+                    },
+                    {
+                      "id": "site-verge",
+                      "pictureSrc": "https://example.org/verge.png",
+                      "title": "Verge",
+                      "description": "Grass or verge",
+                      "value": "verge"
+                    }
+                  ],
+                  "outgoingEdgeId": "edge-site-to-img",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 480
+                  }
+                },
+                {
+                  "id": "media-photo",
+                  "type": "image",
+                  "content": {
+                    "url": "https://example.org/site-example.png"
+                  },
+                  "outgoingEdgeId": "edge-img-to-desc",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 560
+                  }
+                },
+                {
+                  "id": "input-desc",
+                  "type": "text input",
+                  "options": {
+                    "variableId": "var-description",
+                    "isLong": true,
+                    "isRequired": true,
+                    "labels": {
+                      "placeholder": "Tell us what happened"
+                    }
+                  },
+                  "outgoingEdgeId": "edge-desc-to-payment",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 640
+                  }
+                },
+                {
+                  "id": "input-payment",
+                  "type": "payment input",
+                  "options": {
+                    "variableId": "var-permitFee",
+                    "amount": 35,
+                    "currency": "GBP",
+                    "isRequired": true
+                  },
+                  "outgoingEdgeId": "edge-payment-to-setvar",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 720
+                  }
+                },
+                {
+                  "id": "set-total",
+                  "type": "Set variable",
+                  "options": {
+                    "variableId": "var-summary",
+                    "type": "Custom",
+                    "expressionToEvaluate": "Total {{durationDays}} days"
+                  },
+                  "outgoingEdgeId": "edge-setvar-to-code",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 800
+                  }
+                },
+                {
+                  "id": "code-score",
+                  "type": "Code",
+                  "options": {
+                    "name": "Risk score",
+                    "content": "return 1",
+                    "isExecutedOnClient": true
+                  },
+                  "outgoingEdgeId": "edge-code-to-condition",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 880
+                  }
+                },
+                {
+                  "id": "condition-priority",
+                  "type": "Condition",
+                  "items": [
+                    {
+                      "id": "cond-1",
+                      "content": {
+                        "logicalOperator": "AND",
+                        "comparisons": [
+                          {
+                            "id": "c1",
+                            "variableId": "var-durationDays",
+                            "comparisonOperator": "Greater than",
+                            "value": "30"
+                          }
+                        ]
+                      },
+                      "outgoingEdgeId": "edge-cond-to-redirect"
+                    }
+                  ],
+                  "outgoingEdgeId": "edge-cond-default",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 960
+                  }
+                },
+                {
+                  "id": "redirect-guidance",
+                  "type": "Redirect",
+                  "options": {
+                    "url": "https://example.org/street-works",
+                    "isNewTab": true
+                  },
+                  "outgoingEdgeId": "edge-redirect-to-group3",
+                  "graphCoordinates": {
+                    "x": 320,
+                    "y": 1040
+                  }
+                }
+              ],
+              "edges": []
+            },
+            {
+              "id": "group-done",
+              "title": "Summary",
+              "graphCoordinates": {
+                "x": 640,
+                "y": 100
+              },
+              "blocks": [
+                {
+                  "id": "msg-thanks",
+                  "type": "text",
+                  "content": {
+                    "plainText": "Thanks, we have your street works report."
+                  },
+                  "outgoingEdgeId": "edge-thanks-to-audio",
+                  "graphCoordinates": {
+                    "x": 640,
+                    "y": 0
+                  }
+                },
+                {
+                  "id": "media-audio",
+                  "type": "audio",
+                  "content": {
+                    "url": "https://example.org/thanks.mp3"
+                  },
+                  "outgoingEdgeId": "edge-audio-to-end",
+                  "graphCoordinates": {
+                    "x": 640,
+                    "y": 80
+                  }
+                },
+                {
+                  "id": "end-wait",
+                  "type": "Wait",
+                  "options": {
+                    "secondsToWaitFor": "2"
+                  },
+                  "outgoingEdgeId": "edge-wait-to-unknown",
+                  "graphCoordinates": {
+                    "x": 640,
+                    "y": 160
+                  }
+                },
+                {
+                  "id": "unknown-block",
+                  "type": "Mystery widget",
+                  "options": {},
+                  "graphCoordinates": {
+                    "x": 640,
+                    "y": 240
+                  }
+                }
+              ],
+              "edges": []
+            }
+          ],
+          "edges": [
+            {
+              "id": "edge-event-start",
+              "from": {
+                "eventId": "event-start"
+              },
+              "to": {
+                "groupId": "group-details",
+                "blockId": "start-block"
+              }
+            },
+            {
+              "id": "edge-start-to-question",
+              "from": {
+                "groupId": "group-details",
+                "blockId": "start-block"
+              },
+              "to": {
+                "groupId": "group-details",
+                "blockId": "msg-name"
+              }
+            },
+            {
+              "id": "edge-phone-to-group2",
+              "from": {
+                "groupId": "group-details",
+                "blockId": "input-phone"
+              },
+              "to": {
+                "groupId": "group-works",
+                "blockId": "msg-duration"
+              }
+            },
+            {
+              "id": "edge-cond-to-redirect",
+              "from": {
+                "groupId": "group-works",
+                "blockId": "condition-priority",
+                "itemId": "cond-1"
+              },
+              "to": {
+                "groupId": "group-done",
+                "blockId": "msg-thanks"
+              }
+            },
+            {
+              "id": "edge-redirect-to-group3",
+              "from": {
+                "groupId": "group-works",
+                "blockId": "redirect-guidance"
+              },
+              "to": {
+                "groupId": "group-done",
+                "blockId": "msg-thanks"
+              }
+            }
+          ],
+          "variables": [
+            {
+              "id": "var-fullName",
+              "name": "fullName",
+              "isSessionVariable": false
+            },
+            {
+              "id": "var-email",
+              "name": "email",
+              "isSessionVariable": false
+            },
+            {
+              "id": "var-contactMethod",
+              "name": "contactMethod",
+              "isSessionVariable": false
+            },
+            {
+              "id": "var-phone",
+              "name": "phone",
+              "isSessionVariable": false
+            },
+            {
+              "id": "var-durationDays",
+              "name": "durationDays",
+              "isSessionVariable": false
+            },
+            {
+              "id": "var-startDate",
+              "name": "startDate",
+              "isSessionVariable": false
+            },
+            {
+              "id": "var-satisfaction",
+              "name": "satisfaction",
+              "isSessionVariable": false
+            },
+            {
+              "id": "var-sitePlan",
+              "name": "sitePlan",
+              "isSessionVariable": false
+            },
+            {
+              "id": "var-services",
+              "name": "services",
+              "isSessionVariable": false
+            },
+            {
+              "id": "var-siteType",
+              "name": "siteType",
+              "isSessionVariable": false
+            },
+            {
+              "id": "var-description",
+              "name": "description",
+              "isSessionVariable": false
+            },
+            {
+              "id": "var-permitFee",
+              "name": "permitFee",
+              "isSessionVariable": false
+            },
+            {
+              "id": "var-summary",
+              "name": "summary",
+              "isSessionVariable": false
+            }
+          ],
+          "theme": {
+            "general": {
+              "background": {
+                "type": "Color",
+                "content": "#f3f2f1"
+              }
+            },
+            "chat": {
+              "hostBubbles": {
+                "backgroundColor": "#1d70b8",
+                "color": "#ffffff"
+              }
+            },
+            "customCss": ""
+          },
+          "settings": {
+            "general": {
+              "isBrandingEnabled": false,
+              "isTypingEmulationEnabled": true
+            },
+            "metadata": {
+              "title": "Street works chatbot",
+              "description": "Chatbot for street works reports."
+            }
+          }
+        }
+      }
+    },
+    "source": {
+      "vendor": "typebot",
+      "formId": "street-works-bot",
+      "formName": "Street works chatbot",
+      "sourceUrl": "https://github.com/rnwood/crownforms/tree/master/corpus/vendor/typebot/street-works-chatbot.json",
+      "retrievedAt": "2026-12-22"
+    },
+    "conversion": [
+      {
+        "severity": "warning",
+        "code": "typebot-display-condition-preserved",
+        "message": "Choice \"Other\" on choice block has a display condition; it was preserved in extensions.",
+        "path": "groups.group-works.blocks[5].items"
+      },
+      {
+        "severity": "warning",
+        "code": "typebot-picture-choice-approximated",
+        "message": "Typebot picture choice block \"Site type\" was mapped to radios with image/description choice metadata preserved.",
+        "path": "groups.group-works.blocks[6]"
+      },
+      {
+        "severity": "warning",
+        "code": "typebot-media-preserved",
+        "message": "Typebot image block \"media-photo\" was preserved as a link/placeholder; vendor media is not embedded or executed.",
+        "path": "groups.group-works.blocks[7]"
+      },
+      {
+        "severity": "warning",
+        "code": "typebot-payment-approximated",
+        "message": "Typebot payment block \"Permit fee\" was mapped to the host payment field with the sandbox provider; configure the real provider in CrownForms.",
+        "path": "groups.group-works.blocks[9]"
+      },
+      {
+        "severity": "warning",
+        "code": "typebot-set-variable-preserved",
+        "message": "Typebot Set variable block \"set-total\" was preserved in extensions; recreate it with a Crown calculated field or flow action.",
+        "path": "groups.group-works.blocks[10]"
+      },
+      {
+        "severity": "warning",
+        "code": "typebot-code-preserved",
+        "message": "Typebot Code block \"code-score\" was preserved in extensions and never executed; vendor JavaScript is not run.",
+        "path": "groups.group-works.blocks[11]"
+      },
+      {
+        "severity": "warning",
+        "code": "typebot-condition-preserved",
+        "message": "Typebot condition block \"condition-priority\" was preserved in the graph; branching was converted to linear stage order.",
+        "path": "groups.group-works.blocks[12]"
+      },
+      {
+        "severity": "warning",
+        "code": "typebot-redirect-preserved",
+        "message": "Typebot Redirect block \"redirect-guidance\" was preserved in extensions; configure a CrownForms redirect/confirmation or flow action.",
+        "path": "groups.group-works.blocks[13]"
+      },
+      {
+        "severity": "warning",
+        "code": "typebot-media-preserved",
+        "message": "Typebot audio block \"media-audio\" was preserved as a link/placeholder; vendor media is not embedded or executed.",
+        "path": "groups.group-done.blocks[1]"
+      },
+      {
+        "severity": "warning",
+        "code": "typebot-block-preserved",
+        "message": "Typebot block \"Wait\" (\"end-wait\") was preserved in extensions but not executed.",
+        "path": "groups.group-done.blocks[2]"
+      },
+      {
+        "severity": "warning",
+        "code": "typebot-block-unsupported",
+        "message": "Typebot block type \"Mystery widget\" (\"unknown-block\") is not supported natively and was preserved in extensions.",
+        "path": "groups.group-done.blocks[3]"
+      },
+      {
+        "severity": "warning",
+        "code": "typebot-branching-preserved",
+        "message": "Typebot graph contains branching/conditional/AB-test paths; groups were converted to a linear stage order and the full graph/edges were preserved in extensions.",
+        "path": "edges"
+      }
+    ]
+  }
+}

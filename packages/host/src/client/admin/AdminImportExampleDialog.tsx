@@ -202,7 +202,11 @@ export function AdminImportExampleDialog({
 
   const completeImport = (tree: FormTree, source: string): void => {
     try {
-      const payload: DesignerImportPayload = { tree, source };
+      const payload: DesignerImportPayload = {
+        tree,
+        source,
+        draftId: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      };
       window.sessionStorage.setItem(DESIGNER_IMPORT_STORAGE_KEY, JSON.stringify(payload));
     } catch {
       setDialogError("This browser blocked session storage, so the example could not be opened in the designer.");

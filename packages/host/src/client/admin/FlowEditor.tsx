@@ -11,6 +11,7 @@ import type { FormFlow, FormSection, FormStage } from "@crownforms/core";
 import type { AdminActionConnector } from "../../admin-types";
 import {
   addFlowAction,
+  addFlowBranch,
   addFlowRoute,
   addFlowStage,
   applyFlowLayout,
@@ -97,6 +98,16 @@ export function FlowEditor({
     [flow, onChange, onSelectStage],
   );
 
+  const handleAddBranchFromNode = useCallback(
+    (stageId: string) => {
+      const result = addFlowBranch(flow, stageId);
+      onChange(result.flow);
+      setSelectedEdge(null);
+      onSelectStage(stageId);
+    },
+    [flow, onChange, onSelectStage],
+  );
+
   const handleAddActionFromNode = useCallback(
     (stageId: string) => {
       const result = addFlowAction(flow, stageId);
@@ -114,14 +125,18 @@ export function FlowEditor({
   const selectedRouteExists = Boolean(
     selectedEdge &&
       selectedEdgeSource &&
-      (selectedEdge.routeIndex === undefined
-        ? selectedEdgeSource.next
-        : selectedEdgeSource.routes?.[selectedEdge.routeIndex] !== undefined),
+      (selectedEdge.routeIndex !== undefined
+        ? selectedEdgeSource.routes?.[selectedEdge.routeIndex] !== undefined
+        : selectedEdge.branchIndex !== undefined
+          ? selectedEdgeSource.branches?.[selectedEdge.branchIndex] !== undefined
+          : Boolean(selectedEdgeSource.next)),
   );
   const selectedEdgeKey = selectedEdge
-    ? selectedEdge.routeIndex === undefined
-      ? `default:${selectedEdge.source}`
-      : `route:${selectedEdge.source}:${selectedEdge.routeIndex}`
+    ? selectedEdge.routeIndex !== undefined
+      ? `route:${selectedEdge.source}:${selectedEdge.routeIndex}`
+      : selectedEdge.branchIndex !== undefined
+        ? `branch:${selectedEdge.source}:${selectedEdge.branchIndex}`
+        : `default:${selectedEdge.source}`
     : "";
 
   const nodePosition = (stage: FormStage, index: number): { x: number; y: number } => {
@@ -142,6 +157,7 @@ export function FlowEditor({
           onEditForm: handleEditForm,
           onSelectStage: selectNode,
           onAddRoute: handleAddRouteFromNode,
+          onAddBranch: handleAddBranchFromNode,
           onAddAction: handleAddActionFromNode,
         },
         selected: stage.id === selectedStageId,
@@ -158,6 +174,7 @@ export function FlowEditor({
     handleEditForm,
     selectNode,
     handleAddRouteFromNode,
+    handleAddBranchFromNode,
     handleAddActionFromNode,
     setNodes,
     setEdges,
@@ -182,6 +199,17 @@ export function FlowEditor({
       const source = flow.stages.find((stage) => stage.id === connection.source);
       if (!source || source.type === "confirmation") return;
       const handle = connection.sourceHandle ?? "default";
+      if (handle.startsWith("branch-")) {
+        const index = Number(handle.slice("branch-".length));
+        if (!Number.isInteger(index) || index < 0) return;
+        const branches = [...(source.branches ?? [])];
+        while (branches.length <= index) {
+          branches.push({ id: routeId("branch"), title: `Branch ${branches.length + 1}`, start: connection.target });
+        }
+        branches[index] = { ...branches[index]!, start: connection.target };
+        onChange(patchFlowStage(flow, source.id, { branches }));
+        return;
+      }
       if (handle.startsWith("route-")) {
         const index = Number(handle.slice("route-".length));
         if (!Number.isInteger(index) || index < 0) return;
@@ -220,6 +248,7 @@ export function FlowEditor({
   );
 
   const routeCount = flow.stages.reduce((total, stage) => total + (stage.routes?.length ?? 0), 0);
+  const branchCount = flow.stages.reduce((total, stage) => total + (stage.branches?.length ?? 0), 0);
   const actionCount = flow.stages.reduce((total, stage) => total + (stage.actions?.length ?? 0), 0);
 
   return (
@@ -241,6 +270,9 @@ export function FlowEditor({
               {routeCount} {routeCount === 1 ? "flow route" : "flow routes"}
             </Badge>
             <Badge appearance="tint" color="informative" size="small">
+              {branchCount} parallel {branchCount === 1 ? "branch" : "branches"}
+            </Badge>
+            <Badge appearance="tint" color="informative" size="small">
               {actionCount} {actionCount === 1 ? "flow action" : "flow actions"}
             </Badge>
           </span>
@@ -253,6 +285,9 @@ export function FlowEditor({
             </Button>
             <Button size="small" appearance="secondary" icon={<AddRegular />} onClick={() => addStage("action")}>
               Add action stage
+            </Button>
+            <Button size="small" appearance="secondary" icon={<AddRegular />} onClick={() => addStage("parallel")}>
+              Add parallel stage
             </Button>
             <Button size="small" appearance="secondary" icon={<FlowchartRegular />} onClick={autoLayout}>
               Auto layout
@@ -274,6 +309,7 @@ export function FlowEditor({
             setSelectedEdge({
               source: edge.source,
               ...(edge.data?.kind === "route" ? { routeIndex: edge.data.routeIndex } : {}),
+              ...(edge.data?.kind === "branch" ? { branchIndex: edge.data.branchIndex } : {}),
             });
             onSelectStage(null);
           }}
@@ -302,6 +338,7 @@ export function FlowEditor({
               flow={flow}
               sourceStage={selectedEdgeSource}
               {...(selectedEdge?.routeIndex !== undefined ? { routeIndex: selectedEdge.routeIndex } : {})}
+              {...(selectedEdge?.branchIndex !== undefined ? { branchIndex: selectedEdge.branchIndex } : {})}
               tokens={tokens}
               onChange={onChange}
               onClearSelection={() => setSelectedEdge(null)}

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: crownforms
+description: CrownForms default host (forms API, public UI, admin console, outbox, cases, exports and webhooks)
+type: application
+version: 0.1.0
+appVersion: "2.0.0-alpha.0"

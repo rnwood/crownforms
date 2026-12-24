@@ -1,0 +1,362 @@
+<xh:html xmlns:xh="http://www.w3.org/1999/xhtml"
+         xmlns:xf="http://www.w3.org/2002/xforms"
+         xmlns:xs="http://www.w3.org/2001/XMLSchema"
+         xmlns:xxf="http://orbeon.org/oxf/xml/xforms"
+         xmlns:fr="http://orbeon.org/oxf/xml/form-runner"
+         xmlns:fb="http://orbeon.org/oxf/xml/form-builder">
+  <xh:head>
+    <xh:title>Street works permit</xh:title>
+    <xf:model id="fr-form-model" xxf:expose-xpath-types="true">
+      <xf:instance id="fr-form-instance" xxf:exclude-result-prefixes="#all" xxf:index="id">
+        <form>
+          <section-applicant>
+            <applicant-name>Ada Lovelace</applicant-name>
+            <email/>
+            <contact-method/>
+            <phone/>
+          </section-applicant>
+          <section-works>
+            <works-type/>
+            <start-date/>
+            <duration-days/>
+            <description/>
+            <rich-notes/>
+            <site-plan/>
+            <repeat-people>
+              <person-name/>
+              <person-role/>
+            </repeat-people>
+            <hidden-ref>web</hidden-ref>
+            <total-cost/>
+            <site-details>
+              <location/>
+              <needs-access/>
+            </site-details>
+          </section-works>
+        </form>
+      </xf:instance>
+
+      <xf:bind id="fr-form-binds" ref="instance('fr-form-instance')">
+        <xf:bind id="section-applicant-bind" name="section-applicant" ref="section-applicant">
+          <xf:bind id="applicant-name-bind" name="applicant-name" ref="applicant-name" type="xf:string"
+                   required="true()" constraint="string-length(.) &gt; 1"/>
+          <xf:bind id="email-bind" name="email" ref="email" type="xf:string"
+                   required="true()" constraint="contains(., '@')"/>
+          <xf:bind id="contact-method-bind" name="contact-method" ref="contact-method" type="xf:string"/>
+          <xf:bind id="phone-bind" name="phone" ref="phone" type="xf:string"
+                   relevant="$contact-method = 'phone'"/>
+        </xf:bind>
+        <xf:bind id="section-works-bind" name="section-works" ref="section-works">
+          <xf:bind id="works-type-bind" name="works-type" ref="works-type" type="xf:string" required="true()"/>
+          <xf:bind id="start-date-bind" name="start-date" ref="start-date" type="xf:date" format="d/m/Y"/>
+          <xf:bind id="duration-days-bind" name="duration-days" ref="duration-days" type="xf:integer"
+                   constraint=". &gt; 0 and . &lt;= 90"/>
+          <xf:bind id="description-bind" name="description" ref="description" type="xf:string"/>
+          <xf:bind id="rich-notes-bind" name="rich-notes" ref="rich-notes" type="xf:string"/>
+          <xf:bind id="site-details-bind" name="site-details" ref="site-details">
+            <xf:bind id="location-bind" name="location" ref="location" type="xf:string"/>
+            <xf:bind id="needs-access-bind" name="needs-access" ref="needs-access" type="xf:boolean"/>
+          </xf:bind>
+          <xf:bind id="site-plan-bind" name="site-plan" ref="site-plan" type="xf:base64Binary"/>
+          <xf:bind id="repeat-people-bind" name="repeat-people" ref="repeat-people">
+            <xf:bind id="person-name-bind" name="person-name" ref="person-name" type="xf:string"/>
+            <xf:bind id="person-role-bind" name="person-role" ref="person-role" type="xf:string"/>
+          </xf:bind>
+          <xf:bind id="hidden-ref-bind" name="hidden-ref" ref="hidden-ref" type="xf:string"/>
+          <xf:bind id="total-cost-bind" name="total-cost" ref="total-cost" type="xf:integer"
+                   readonly="true()"
+                   calculate="string-join(('&lt;p&gt;', $duration-days * 10, '&lt;/p&gt;'), ' ')"/>
+        </xf:bind>
+      </xf:bind>
+
+      <xf:instance xxf:readonly="true" id="fr-form-metadata" xxf:exclude-result-prefixes="#all">
+        <metadata>
+          <application-name>highways</application-name>
+          <form-name>street-works-permit</form-name>
+          <title xml:lang="en">Street works permit</title>
+          <description xml:lang="en">Apply for a permit to work on the highway.</description>
+          <wizard>true</wizard>
+          <wizard-mode>strict</wizard-mode>
+        </metadata>
+      </xf:instance>
+
+      <xf:instance id="fr-form-attachments" xxf:exclude-result-prefixes="#all">
+        <attachments/>
+      </xf:instance>
+
+      <xf:instance xxf:readonly="true" id="fr-form-resources" xxf:exclude-result-prefixes="#all">
+        <resources>
+          <resource xml:lang="en">
+            <section-applicant>
+              <label>Your details</label>
+              <hint/>
+            </section-applicant>
+            <applicant-name>
+              <label>Full name</label>
+              <hint>Use your legal name</hint>
+              <alert>Enter your full name</alert>
+            </applicant-name>
+            <email>
+              <label>Email address</label>
+              <hint/>
+              <alert>Enter a valid email address</alert>
+            </email>
+            <contact-method>
+              <label>Preferred contact method</label>
+              <hint/>
+              <item>
+                <label>Email</label>
+                <value>email</value>
+              </item>
+              <item>
+                <label>Phone</label>
+                <value>phone</value>
+              </item>
+            </contact-method>
+            <phone>
+              <label>Phone number</label>
+              <hint>Include the area code</hint>
+            </phone>
+            <section-works>
+              <label>Works details</label>
+              <help>Tell us about the works.</help>
+            </section-works>
+            <works-type>
+              <label>Type of works</label>
+              <hint/>
+              <item>
+                <label>Resurfacing</label>
+                <value>resurfacing</value>
+              </item>
+              <item>
+                <label>Signing and lighting</label>
+                <value>signing</value>
+              </item>
+            </works-type>
+            <start-date>
+              <label>Start date</label>
+              <hint/>
+            </start-date>
+            <duration-days>
+              <label>Duration (days)</label>
+              <hint/>
+            </duration-days>
+            <description>
+              <label>Description of works</label>
+              <hint>Keep it under 500 characters</hint>
+            </description>
+            <rich-notes>
+              <label>Additional notes</label>
+              <hint/>
+            </rich-notes>
+            <site-plan>
+              <label>Site plan</label>
+              <hint>Upload a PDF or image</hint>
+            </site-plan>
+            <repeat-people>
+              <label>People involved</label>
+              <hint/>
+            </repeat-people>
+            <person-name>
+              <label>Person name</label>
+              <hint/>
+            </person-name>
+            <person-role>
+              <label>Role</label>
+              <hint/>
+            </person-role>
+            <hidden-ref>
+              <label>Source</label>
+              <hint/>
+            </hidden-ref>
+            <total-cost>
+              <label>Estimated cost</label>
+              <hint/>
+            </total-cost>
+            <site-details>
+              <label>Site details</label>
+              <hint/>
+            </site-details>
+            <location>
+              <label>Site location</label>
+              <hint/>
+            </location>
+            <needs-access>
+              <label>Access needed?</label>
+              <hint/>
+            </needs-access>
+            <legacy-widget>
+              <label>Legacy widget</label>
+              <hint/>
+            </legacy-widget>
+            <guidance>
+              <label>Read the guidance</label>
+              <text>You can find more information on the council website.</text>
+            </guidance>
+          </resource>
+          <resource xml:lang="fr">
+            <section-applicant>
+              <label>Vos coordonnées</label>
+            </section-applicant>
+            <applicant-name>
+              <label>Nom complet</label>
+            </applicant-name>
+          </resource>
+        </resources>
+      </xf:instance>
+    </xf:model>
+  </xh:head>
+  <xh:body>
+    <fr:view>
+      <fr:body>
+        <fr:section id="section-applicant-section" bind="section-applicant-bind">
+          <xf:label ref="$form-resources/section-applicant/label"/>
+          <fr:grid>
+            <xh:tr>
+              <xh:td>
+                <xf:input id="applicant-name-control" bind="applicant-name-bind">
+                  <xf:label ref="$form-resources/applicant-name/label"/>
+                  <xf:hint ref="$form-resources/applicant-name/hint"/>
+                  <xf:alert ref="$form-resources/applicant-name/alert"/>
+                </xf:input>
+              </xh:td>
+              <xh:td>
+                <xf:input id="email-control" bind="email-bind">
+                  <xf:label ref="$form-resources/email/label"/>
+                  <xf:hint ref="$form-resources/email/hint"/>
+                </xf:input>
+              </xh:td>
+            </xh:tr>
+            <xh:tr>
+              <xh:td>
+                <xf:select1 id="contact-method-control" bind="contact-method-bind">
+                  <xf:label ref="$form-resources/contact-method/label"/>
+                  <xf:itemset ref="$form-resources/contact-method/item">
+                    <xf:label ref="label"/>
+                    <xf:value ref="value"/>
+                  </xf:itemset>
+                </xf:select1>
+              </xh:td>
+              <xh:td>
+                <xf:input id="phone-control" bind="phone-bind">
+                  <xf:label ref="$form-resources/phone/label"/>
+                  <xf:hint ref="$form-resources/phone/hint"/>
+                </xf:input>
+              </xh:td>
+            </xh:tr>
+          </fr:grid>
+        </fr:section>
+        <fr:section id="section-works-section" bind="section-works-bind">
+          <xf:label ref="$form-resources/section-works/label"/>
+          <fr:grid>
+            <xh:tr>
+              <xh:td>
+                <xf:select1 id="works-type-control" bind="works-type-bind" appearance="dropdown">
+                  <xf:label ref="$form-resources/works-type/label"/>
+                  <xf:itemset ref="$form-resources/works-type/item">
+                    <xf:label ref="label"/>
+                    <xf:value ref="value"/>
+                  </xf:itemset>
+                </xf:select1>
+              </xh:td>
+            </xh:tr>
+            <xh:tr>
+              <xh:td>
+                <xf:input id="start-date-control" bind="start-date-bind">
+                  <xf:label ref="$form-resources/start-date/label"/>
+                </xf:input>
+              </xh:td>
+            </xh:tr>
+            <xh:tr>
+              <xh:td>
+                <xf:input id="duration-days-control" bind="duration-days-bind">
+                  <xf:label ref="$form-resources/duration-days/label"/>
+                </xf:input>
+              </xh:td>
+            </xh:tr>
+            <xh:tr>
+              <xh:td>
+                <xf:textarea id="description-control" bind="description-bind">
+                  <xf:label ref="$form-resources/description/label"/>
+                  <xf:hint ref="$form-resources/description/hint"/>
+                </xf:textarea>
+              </xh:td>
+            </xh:tr>
+            <xh:tr>
+              <xh:td>
+                <fr:tinymce id="rich-notes-control" bind="rich-notes-bind">
+                  <xf:label ref="$form-resources/rich-notes/label"/>
+                </fr:tinymce>
+              </xh:td>
+            </xh:tr>
+            <xh:tr>
+              <xh:td>
+                <xf:upload id="site-plan-control" bind="site-plan-bind">
+                  <xf:label ref="$form-resources/site-plan/label"/>
+                  <xf:hint ref="$form-resources/site-plan/hint"/>
+                </xf:upload>
+              </xh:td>
+            </xh:tr>
+            <xh:tr>
+              <xh:td>
+                <fr:repeat id="repeat-people-repeat" bind="repeat-people-bind">
+                  <fr:grid>
+                    <xh:tr>
+                      <xh:td>
+                        <xf:input id="person-name-control" bind="person-name-bind">
+                          <xf:label ref="$form-resources/person-name/label"/>
+                        </xf:input>
+                      </xh:td>
+                      <xh:td>
+                        <xf:input id="person-role-control" bind="person-role-bind">
+                          <xf:label ref="$form-resources/person-role/label"/>
+                        </xf:input>
+                      </xh:td>
+                    </xh:tr>
+                  </fr:grid>
+                  <xf:trigger id="remove-person-trigger">
+                    <xf:label>Remove</xf:label>
+                  </xf:trigger>
+                </fr:repeat>
+              </xh:td>
+            </xh:tr>
+            <xh:tr>
+              <xh:td>
+                <xf:input id="hidden-ref-control" bind="hidden-ref-bind" appearance="xxf:hidden"/>
+              </xh:td>
+            </xh:tr>
+            <xh:tr>
+              <xh:td>
+                <fr:legacy-widget id="legacy-widget-control"/>
+              </xh:td>
+            </xh:tr>
+            <xh:tr>
+              <xh:td>
+                <fr:explanation id="guidance-control">
+                  <xf:label ref="$form-resources/guidance/label"/>
+                </fr:explanation>
+              </xh:td>
+            </xh:tr>
+          </fr:grid>
+          <fr:section id="site-details-section" bind="site-details-bind">
+            <xf:label ref="$form-resources/site-details/label"/>
+            <fr:grid>
+              <xh:tr>
+                <xh:td>
+                  <xf:input id="location-control" bind="location-bind">
+                    <xf:label ref="$form-resources/location/label"/>
+                  </xf:input>
+                </xh:td>
+                <xh:td>
+                  <fr:yesno-input id="needs-access-control" bind="needs-access-bind" appearance="dropdown">
+                    <xf:label ref="$form-resources/needs-access/label"/>
+                  </fr:yesno-input>
+                </xh:td>
+              </xh:tr>
+            </fr:grid>
+          </fr:section>
+        </fr:section>
+      </fr:body>
+    </fr:view>
+  </xh:body>
+</xh:html>

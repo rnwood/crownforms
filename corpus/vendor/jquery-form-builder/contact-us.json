@@ -1,0 +1,120 @@
+{
+  "formName": "Contact us",
+  "confirmationMessage": "Thanks, we received your enquiry.",
+  "formData": [
+    {
+      "type": "header",
+      "subtype": "h2",
+      "label": "Your details"
+    },
+    {
+      "type": "text",
+      "name": "fullName",
+      "label": "Full name",
+      "className": "form-control",
+      "placeholder": "e.g. Ada Lovelace",
+      "required": true,
+      "maxlength": 80,
+      "subtype": "text"
+    },
+    {
+      "type": "text",
+      "name": "email",
+      "label": "Email address",
+      "subtype": "email",
+      "required": true
+    },
+    {
+      "type": "select",
+      "name": "subject",
+      "label": "Subject",
+      "values": [
+        { "label": "Choose a subject", "value": "", "selected": true },
+        { "label": "Bins", "value": "bins" },
+        { "label": "Housing", "value": "housing" }
+      ],
+      "required": true
+    },
+    {
+      "type": "radio-group",
+      "name": "contactMethod",
+      "label": "Preferred contact method",
+      "values": [
+        { "label": "Email", "value": "email" },
+        { "label": "Phone", "value": "phone" }
+      ],
+      "other": true,
+      "otherLabel": "Other method"
+    },
+    {
+      "type": "checkbox-group",
+      "name": "services",
+      "label": "Services affected",
+      "values": [
+        { "label": "Refuse", "value": "refuse", "selected": true },
+        { "label": "Recycling", "value": "recycling" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "name": "consent",
+      "label": "I agree to be contacted",
+      "required": true,
+      "toggle": true
+    },
+    {
+      "type": "textarea",
+      "name": "details",
+      "label": "Tell us more",
+      "rows": 4,
+      "maxlength": 500,
+      "required": true
+    },
+    {
+      "type": "number",
+      "name": "houseNumber",
+      "label": "House number",
+      "min": 1,
+      "max": 9999,
+      "step": 1
+    },
+    {
+      "type": "date",
+      "name": "incidentDate",
+      "label": "Date of incident",
+      "subtype": "date"
+    },
+    {
+      "type": "file",
+      "name": "photo",
+      "label": "Upload a photo",
+      "multiple": true,
+      "accept": ".jpg,.png"
+    },
+    {
+      "type": "paragraph",
+      "name": "privacy",
+      "label": "We use your details to handle your enquiry."
+    },
+    {
+      "type": "button",
+      "name": "submitBtn",
+      "label": "Send enquiry",
+      "subtype": "submit"
+    },
+    {
+      "type": "autocomplete",
+      "name": "ward",
+      "label": "Ward",
+      "values": [
+        { "label": "Central", "value": "central" },
+        { "label": "North", "value": "north" }
+      ]
+    },
+    {
+      "type": "starRating",
+      "name": "mystery",
+      "label": "Mystery widget"
+    }
+  ]
+}

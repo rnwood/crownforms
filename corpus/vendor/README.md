@@ -84,6 +84,51 @@ Power Pages documentation and public ALM exports. Some schema facts from
 `maksii/paqvilo` (AGPL-3.0) were consulted for field names only; no AGPL files
 were copied.
 
+## Drupal Webform (`drupal/webform/`)
+
+`drupal/webform/street-works-permit.yml` is an authored Drupal Webform config
+export fixture (not copied from a live site). It exercises the YAML config shape
+(`id`, `title`, `elements` as a YAML block scalar, `handlers`, `access` and
+`settings`), containers, options, simple `#states`, managed files, computed
+Twig preservation, composite/repeater approximation and unsupported widget
+preservation. See `packages/core/test/cms-importers.test.ts` and `docs/form-format.md`.
+
+## jQuery formBuilder (`jquery-form-builder/`)
+
+`jquery-form-builder/contact-us.json` is an authored jQuery formBuilder /
+formRender `formData` export fixture covering common controls, choice values,
+selected defaults, validation/layout hints and preserved button, autocomplete
+and unknown widget metadata. See `packages/core/test/cms-importers.test.ts`.
+
+## Formidable Forms (`formidable-forms/`)
+
+`formidable-forms/street-works-enquiry.json` is an authored Formidable Forms
+REST API v2 form + fields fixture (form options/actions, keyed fields with
+`field_options`). It covers conditional logic, calculations, unique/lookup
+metadata, repeaters, payment/product approximation, heading/divider/hidden
+fields, CAPTCHA skipping and unsupported widget preservation. See
+`packages/core/test/cms-importers.test.ts` and `docs/form-format.md`.
+
+## Orbeon Forms (`orbeon-forms/`)
+
+`orbeon-forms/street-works-permit.xhtml` is an authored Orbeon Forms XForms
+XHTML fixture (Form Builder model/instance/binds/resources/body). It covers
+sections and nested sections, binds and XPath expressions, resources with two
+languages, choices from itemsets, repeats, yes/no input, hidden fields, bind-only
+calculations, triggers and unsupported control preservation. See
+`packages/core/test/cms-importers.test.ts` and `docs/form-format.md`.
+
+## Typebot (`typebot/`)
+
+`typebot/street-works-chatbot.json` is an authored Typebot v6 JSON export
+fixture (events, groups, blocks, edges, variables, theme, settings). It covers
+conversational bubbles, text/email/phone/number/date/rating/file/payment
+inputs, choices/picture choices/cards, media, branching conditions, set
+variable, code, redirect, wait and unknown blocks. It exercises linear
+section/stage mapping, graph ordering and preservation warnings without
+executing vendor code. See `packages/core/test/cms-importers.test.ts` and
+`docs/form-format.md`.
+
 ## Regenerating converted examples
 
 ```sh
@@ -91,7 +136,14 @@ pnpm --filter @crownforms/core build
 pnpm form:build
 ```
 
-The script converts the 17 public Service Designer forms, both GOSS exports and all
-four Jadu packages into `corpus/converted/` and rewrites
-`corpus/converted/manifest.json`; Power Pages packages produce several forms each.
-It never modifies the source files.
+The script converts the 17 public Service Designer forms, both GOSS exports,
+all four Jadu packages, the Power Pages packages, the Drupal Webform YAML
+fixture, the jQuery formBuilder JSON fixture, the Formidable Forms JSON
+fixture, the Orbeon Forms XForms XHTML fixture and the Typebot JSON fixture
+into `corpus/converted/` and rewrites `corpus/converted/manifest.json`; Power
+Pages packages produce several forms each. It never modifies the source files.
+
+## Service Designer process/case (service-designer/)
+
+service-designer/process-case.json is an authored fixture for Service Designer process/case exports (stages, route conditions, parallel branches, tasks, timers/escalations, case defaults and status mapping). See service-designer/README.md for the covered constructs and tests.
+

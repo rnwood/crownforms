@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { ResolvedTheme } from "@crownforms/core";
 import {
   GOVUK_FOOTER_CROWN_SVG,
   GOVUK_FOOTER_LICENCE_SVG,
@@ -15,19 +16,24 @@ export interface GovUkNavigationItem {
 export interface GovUkHeaderProps {
   homepageUrl?: string;
   productName?: string;
+  theme?: ResolvedTheme;
 }
 
-/** GOV.UK Frontend v6 header (crown + GOV.UK logotype). */
-export function GovUkHeader({ homepageUrl = "https://www.gov.uk/", productName }: GovUkHeaderProps) {
+/** GOV.UK Frontend v6 header (crown + GOV.UK logotype), or a theme-provided logo. */
+export function GovUkHeader({ homepageUrl = "https://www.gov.uk/", productName, theme }: GovUkHeaderProps) {
+  const logoUrl = theme?.tokens.appearance.logoUrl;
+  const logoAlt = theme?.tokens.appearance.logoAlt ?? productName ?? "Home";
   return (
     <div className="govuk-header">
       <div className="govuk-header__container govuk-width-container">
         <div className="govuk-header__logo">
-          <a
-            href={homepageUrl}
-            className="govuk-header__homepage-link"
-            dangerouslySetInnerHTML={{ __html: GOVUK_HEADER_LOGO_SVG }}
-          />
+          <a href={homepageUrl} className="govuk-header__homepage-link">
+            {logoUrl ? (
+              <img className="cf-theme-logo" src={logoUrl} alt={logoAlt} />
+            ) : (
+              <span dangerouslySetInnerHTML={{ __html: GOVUK_HEADER_LOGO_SVG }} />
+            )}
+          </a>
           {productName ? <span className="govuk-header__product-name">{productName}</span> : null}
         </div>
       </div>
@@ -230,6 +236,8 @@ export interface GovUkPageProps {
   footerContentLicence?: ReactNode | null;
   footerCopyright?: ReactNode;
   className?: string;
+  /** Resolved host theme. When omitted the standard GOV.UK chrome is used. */
+  theme?: ResolvedTheme;
 }
 
 /**
@@ -255,27 +263,78 @@ export function GovUkPage({
   footerContentLicence,
   footerCopyright,
   className = "",
+  theme,
 }: GovUkPageProps) {
+  const appearance = theme?.tokens.appearance;
+  const themedServiceName = theme?.text.serviceName || serviceName;
+  const themedProductName = theme ? theme.text.productName || productName : productName;
+  const themedHomepageUrl = theme?.text.homepageUrl || homepageUrl;
+  const themedServiceUrl = theme?.text.serviceUrl || serviceUrl;
+  const themedSkipLinkText = theme?.text.skipLinkText || skipLinkText;
+  const themedPhase = theme
+    ? appearance?.showPhaseBanner === false
+      ? false
+      : theme.text.phase || phase || "alpha"
+    : phase;
+  const themedPhaseText = theme?.text.phaseText || phaseText;
+  const themedFooterLinks =
+    theme && theme.text.footerLinks && theme.text.footerLinks.length > 0
+      ? theme.text.footerLinks
+      : footerMetaLinks;
+  const themedFooterText = theme?.text.footerText || footerMetaText;
+  const themedContentLicence =
+    theme?.text.contentLicence !== undefined ? theme.text.contentLicence : footerContentLicence;
+  const themedCopyright = theme?.text.footerCopyright || footerCopyright;
+  const showHeader = !theme || appearance?.headerStyle !== "hidden";
+  const showServiceNavigation = !theme || appearance?.showServiceNavigation !== false;
+  const showSkipLink = !theme || appearance?.showSkipLink !== false;
+  const showFooter = !theme || appearance?.showFooter !== false;
+  const themeStyle = theme ? theme.css : undefined;
+  const classes = ["govuk-template__body", "cf-page", theme ? "cf-theme" : "", className].filter(Boolean).join(" ");
   return (
-    <div className={`govuk-template__body cf-page ${className}`.trim()}>
-      <a href={`#${mainId}`} className="govuk-skip-link" data-module="govuk-skip-link">
-        {skipLinkText}
-      </a>
-      <header className="govuk-template__header">
-        <GovUkHeader homepageUrl={homepageUrl} productName={productName} />
-        <GovUkServiceNavigation serviceName={serviceName} serviceUrl={serviceUrl} navigation={navigation} />
-      </header>
-      {width === "wide" ? <GovUkPhaseBanner phase={phase || "alpha"} text={phaseText} /> : null}
+    <div
+      className={classes}
+      {...(theme
+        ? {
+            "data-theme-id": theme.id,
+            "data-cf-header-style": appearance?.headerStyle ?? "gds",
+            lang: theme.text.lang,
+            dir: theme.text.direction,
+          }
+        : {})}
+    >
+      {themeStyle ? <style>{themeStyle}</style> : null}
+      {showSkipLink ? (
+        <a href={`#${mainId}`} className="govuk-skip-link" data-module="govuk-skip-link">
+          {themedSkipLinkText}
+        </a>
+      ) : null}
+      {showHeader ? (
+        <header className="govuk-template__header">
+          <GovUkHeader homepageUrl={themedHomepageUrl} productName={themedProductName} theme={theme} />
+          {showServiceNavigation ? (
+            <GovUkServiceNavigation serviceName={themedServiceName} serviceUrl={themedServiceUrl} navigation={navigation} />
+          ) : null}
+        </header>
+      ) : null}
+      {width === "wide" ? <GovUkPhaseBanner phase={themedPhase || "alpha"} text={themedPhaseText} /> : null}
       <div className={`govuk-width-container${width === "wide" ? " govuk-width-container--wide cf-width-wide" : ""}`}>
         {beforeContent}
-        {width !== "wide" && phase !== false ? <GovUkPhaseBanner phase={phase} text={phaseText} /> : null}
+        {width !== "wide" && themedPhase !== false ? <GovUkPhaseBanner phase={themedPhase} text={themedPhaseText} /> : null}
         <main className={`govuk-main-wrapper ${mainClasses}`.trim()} id={mainId}>
           {children}
         </main>
       </div>
-      <footer className="govuk-template__footer">
-        <GovUkFooter metaLinks={footerMetaLinks} metaText={footerMetaText} contentLicence={footerContentLicence} copyright={footerCopyright} />
-      </footer>
+      {showFooter ? (
+        <footer className="govuk-template__footer">
+          <GovUkFooter
+            metaLinks={themedFooterLinks}
+            metaText={themedFooterText}
+            contentLicence={themedContentLicence}
+            copyright={themedCopyright}
+          />
+        </footer>
+      ) : null}
     </div>
   );
 }

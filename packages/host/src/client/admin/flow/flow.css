@@ -249,6 +249,11 @@
   background: #f6fff6;
 }
 
+.cf-flow-stage--parallel {
+  border-top: 5px solid #5c2d91;
+  background: #faf7ff;
+}
+
 .cf-flow-stage__head {
   display: flex;
   align-items: center;
@@ -349,6 +354,14 @@
   background: #fff1e8;
   width: 11px;
   height: 11px;
+}
+
+.cf-flow-handle--branch {
+  border-color: #5c2d91;
+  background: #f3ebff;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
 }
 
 .cf-flow-details {

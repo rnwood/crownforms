@@ -16,6 +16,7 @@ import {
 import { ArrowLeftRegular, KeyRegular } from "@fluentui/react-icons";
 import type { AdminSessionInfo } from "../../admin-types";
 import { adminApi, getErrorMessage } from "../api";
+import { signInWithPasskey } from "../passkey-login";
 import { adminHref } from "../router";
 
 const useStyles = makeStyles({
@@ -100,8 +101,24 @@ export function AdminLogin({
   const [displayName, setDisplayName] = useState("Admin User");
   const [globalAdmin, setGlobalAdmin] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const returnTo = adminHref(basePath, "/");
+
+  const handlePasskeySignIn = async (): Promise<void> => {
+    if (passkeyBusy || submitting) return;
+    setPasskeyBusy(true);
+    setError(null);
+    try {
+      await signInWithPasskey(basePath);
+      const info = await adminApi<AdminSessionInfo>(basePath, "/session");
+      onAuthenticated(info);
+    } catch (reason: unknown) {
+      setError(getErrorMessage(reason));
+    } finally {
+      setPasskeyBusy(false);
+    }
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
@@ -136,6 +153,21 @@ export function AdminLogin({
           <MessageBar intent="error">
             <MessageBarBody>{error}</MessageBarBody>
           </MessageBar>
+        ) : null}
+
+        {sessionInfo.passkeyLogin ? (
+          <div className={styles.providers}>
+            <Button
+              type="button"
+              appearance="secondary"
+              icon={<KeyRegular />}
+              className={styles.fullButton}
+              disabled={passkeyBusy || submitting}
+              onClick={() => void handlePasskeySignIn()}
+            >
+              {passkeyBusy ? "Waiting for passkey." : "Sign in with a passkey"}
+            </Button>
+          </div>
         ) : null}
 
         {externalProviders.length > 0 ? (

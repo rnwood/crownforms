@@ -10,6 +10,7 @@ import {
   HostResourceStore,
   createHostActionExecutor,
   createHostLookupAdapter,
+  evaluateActionExpression,
   executeLookupSource,
   normalizeAliases,
   normalizeResourceId,
@@ -444,7 +445,106 @@ describe("action connectors", () => {
       subject: "Static subject with + and @ signs",
       text: "Literal body text",
     });
+
+    // Payment-triggered email actions render built-in receipt/failure/refund templates when subject/body are omitted.
+    const paidReceipt = executor.previewAction(
+      email,
+      action({
+        type: "email",
+        connector: "email-conn",
+        trigger: "payment.paid",
+        title: "Email notification",
+        valueModes: { to: "expression" },
+        config: { to: "email" },
+      }),
+      { values: { email: "ada@example.gov.uk" }, reference: "PAY-70" },
+    );
+    expect(paidReceipt.preview).toMatchObject({
+      from: "forms@example.gov.uk",
+      to: ["ada@example.gov.uk"],
+      subject: "Payment receipt PAY-70",
+    });
+    const paidText = String((paidReceipt.preview as { text?: string }).text ?? "");
+    expect(paidText).toContain("Payment received");
+    expect(paidText).toContain("Thank you. Your payment has been received.");
+    expect(paidText).toContain("Form: Preview");
+    expect(paidText).toContain("Payment reference: PAY-70");
+    expect(paidText).toContain("Amount paid: GBP 25.00");
+    expect(paidText).toContain("Status: paid");
+    expect(paidText).toContain("Provider: sandbox");
+    expect(paidText).toContain("Keep this email as your receipt.");
+
+    const refundEmail = executor.previewAction(
+      email,
+      action({ connector: "email-conn", trigger: "payment.refunded", config: { to: "ada@example.gov.uk" } }),
+      { reference: "PAY-71" },
+    );
+    expect(refundEmail.preview).toMatchObject({ subject: "Refund confirmation PAY-71" });
+    const refundText = String((refundEmail.preview as { text?: string }).text ?? "");
+    expect(refundText).toContain("Refund processed");
+    expect(refundText).toContain("Amount refunded: GBP 25.00");
+    expect(refundText).toContain("Keep this email as confirmation of your refund.");
+
+    for (const [trigger, subject, heading] of [
+      ["payment.failed", "Payment failed PAY-72", "Payment failed"],
+      ["payment.cancelled", "Payment cancelled PAY-72", "Payment cancelled"],
+    ] as const) {
+      const outcomeEmail = executor.previewAction(
+        email,
+        action({ connector: "email-conn", trigger, config: { to: "ada@example.gov.uk" } }),
+        { reference: "PAY-72" },
+      );
+      expect(outcomeEmail.preview).toMatchObject({ subject });
+      const outcomeText = String((outcomeEmail.preview as { text?: string }).text ?? "");
+      expect(outcomeText).toContain(heading);
+      expect(outcomeText).toContain("No payment was taken.");
+      expect(outcomeText).toContain("You can return to the form to try again.");
+    }
+
+    const customReceipt = executor.previewAction(
+      email,
+      action({
+        connector: "email-conn",
+        trigger: "payment.paid",
+        config: { to: "custom@example.gov.uk", subject: "Custom receipt", body: "Thanks for paying" },
+      }),
+      { reference: "PAY-73" },
+    );
+    expect(customReceipt.preview).toMatchObject({
+      to: ["custom@example.gov.uk"],
+      subject: "Custom receipt",
+      text: "Thanks for paying",
+    });
     db.close();
+  });
+
+  it("exposes payment and event values to action expressions", () => {
+    const context = {
+      ...dispatchContext,
+      payment: {
+        id: "pi_1",
+        provider: "stripe",
+        status: "paid",
+        amount: 3000,
+        amountMajor: 30,
+        currency: "GBP",
+        formattedAmount: "GBP 30.00",
+        reference: "PAY-1",
+        description: "Licence fee",
+        formId: "test",
+        sessionId: "session-1",
+        fieldKey: "fee",
+        testMode: false,
+      },
+      event: { id: "evt_1", type: "payment_intent.succeeded", provider: "stripe", status: "paid" },
+    };
+    expect(
+      evaluateActionExpression("concat(payment.status, ' ', payment.formattedAmount, ' ', payment.reference)", context),
+    ).toBe("paid GBP 30.00 PAY-1");
+    expect(evaluateActionExpression("concat(event.type, ':', payment.fieldKey)", context)).toBe(
+      "payment_intent.succeeded:fee",
+    );
+    expect(evaluateActionExpression("payment.amountMajor * 2", context)).toBe(60);
   });
 
   it("fails clearly for unconfigured, disabled, missing, and mis-phased actions", async () => {
@@ -589,6 +689,7 @@ describe("action connectors", () => {
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     const address = server.address();
     const port = typeof address === "object" && address ? address.port : 0;
+    let db: DatabaseSync | null = null;
     try {
       await sendSmtpMessage({
         host: "127.0.0.1",
@@ -600,14 +701,58 @@ describe("action connectors", () => {
         text: "Name: Alex Example",
         html: "<p>Name: Alex Example</p>",
       });
+      db = new DatabaseSync(":memory:");
+      const store = new HostResourceStore(db);
+      store.saveActionConnector(
+        connectorRecord({
+          id: "local-email",
+          name: "Local email",
+          type: "email",
+          config: { host: "127.0.0.1", port, from: "forms@example.gov.uk" },
+        }),
+        "2026-12-22T12:00:00.000Z",
+      );
+      const executor = createHostActionExecutor({ resources: store });
+      await executor.executeAction(
+        action({
+          connector: "local-email",
+          trigger: "payment.paid",
+          title: "Email notification",
+          config: { to: "payer@example.gov.uk" },
+        }),
+        {
+          ...dispatchContext,
+          payment: {
+            id: "pi_99",
+            provider: "sandbox",
+            status: "paid",
+            amount: 3000,
+            amountMajor: 30,
+            currency: "GBP",
+            formattedAmount: "GBP 30.00",
+            reference: "PAY-99",
+            fieldKey: "fee",
+          },
+          event: { id: "evt_99", type: "payment.succeeded", provider: "sandbox", status: "paid" },
+          view: {},
+        } as never,
+      );
     } finally {
+      db?.close();
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
-    expect(recipients).toEqual(["RCPT TO:<team@example.gov.uk>", "RCPT TO:<cc@example.gov.uk>"]);
-    expect(messages).toHaveLength(1);
+    expect(recipients).toEqual([
+      "RCPT TO:<team@example.gov.uk>",
+      "RCPT TO:<cc@example.gov.uk>",
+      "RCPT TO:<payer@example.gov.uk>",
+    ]);
+    expect(messages).toHaveLength(2);
     expect(messages[0]).toContain("Subject: New submission APP-42");
     expect(messages[0]).toContain("Name: Alex Example");
     expect(messages[0]).toContain("multipart/alternative");
+    expect(messages[1]).toContain("Subject: Payment receipt PAY-99");
+    expect(messages[1]).toContain("Amount paid: GBP 30.00");
+    expect(messages[1]).toContain("Keep this email as your receipt.");
   });
 });
 
@@ -774,6 +919,31 @@ describe("Phase 1 host integration and admin API", () => {
     expect(preview.preview.url).toBe("https://api.example.gov.uk/notify");
     expect(preview.preview.headers.Authorization).toBe("***");
     expect(preview.preview.body).toEqual({ reference: "APP-7" });
+
+    // Trigger passes through the admin dry-run API so receipt defaults can be previewed.
+    const createEmail = await fetch(`${baseUrl}/admin/api/connectors/receipt-email`, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({
+        name: "Receipt email",
+        type: "email",
+        enabled: true,
+        config: { host: "smtp.example.gov.uk", from: "forms@example.gov.uk" },
+      }),
+    });
+    expect(createEmail.status).toBe(200);
+    const receiptDryRun = await fetch(`${baseUrl}/admin/api/connectors/receipt-email/test`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        action: { type: "email", trigger: "payment.paid", config: { to: "ada@example.gov.uk" } },
+        sample: { reference: "PAY-77", values: {} },
+      }),
+    });
+    expect(receiptDryRun.status).toBe(200);
+    const receiptPreview = (await receiptDryRun.json()) as { preview: { subject: string; text: string } };
+    expect(receiptPreview.preview.subject).toBe("Payment receipt PAY-77");
+    expect(receiptPreview.preview.text).toContain("Amount paid: GBP 25.00");
 
     // Invalid configs and IDs are rejected with clear 400s.
     const badConnector = await fetch(`${baseUrl}/admin/api/connectors/bad`, {

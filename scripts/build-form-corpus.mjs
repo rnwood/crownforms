@@ -79,7 +79,9 @@ function summarise(entry, result) {
 
 function main() {
   fs.rmSync(OUT, { recursive: true, force: true });
-  for (const dir of ["achieve", "goss", "jadu", "powerpages"]) fs.mkdirSync(path.join(OUT, dir), { recursive: true });
+  for (const dir of ["achieve", "goss", "jadu", "powerpages", "drupal", "jquery-form-builder", "formidable-forms", "orbeon-forms", "typebot"]) {
+    fs.mkdirSync(path.join(OUT, dir), { recursive: true });
+  }
   const entries = [];
 
   const achieveManifest = JSON.parse(fs.readFileSync(path.join(CORPUS, "manifest.json"), "utf8"));
@@ -217,6 +219,171 @@ function main() {
             raw: `vendor/power-pages/${packageDir}`,
             form: outRel,
             rawSha256: sha256(JSON.stringify(files)),
+            formSha256: sha256(fs.readFileSync(path.join(OUT, outRel))),
+          },
+          result,
+        ),
+      );
+    }
+  }
+
+  // Drupal Webform YAML fixtures (authored for the CMS importer slice).
+  const drupalDir = path.join(CORPUS, "vendor", "drupal", "webform");
+  if (fs.existsSync(drupalDir)) {
+    for (const file of fs.readdirSync(drupalDir).filter((name) => /\.ya?ml$/i.test(name)).sort()) {
+      const rawRel = `vendor/drupal/webform/${file}`;
+      const buffer = fs.readFileSync(path.join(CORPUS, rawRel));
+      const sourceEntry = vendorSourceFor((entry) => entry.file === `drupal/webform/${file}`);
+      const result = convertToForm(buffer.toString("utf8"), {
+        sourceUrl: sourceEntry?.sourceUrl,
+        retrievedAt,
+      });
+      if (result.issues.some((issue) => issue.severity === "error")) {
+        throw new Error(`Drupal Webform fixture ${file} produced conversion errors: ${JSON.stringify(result.issues)}`);
+      }
+      const outRel = `drupal/${file.replace(/\.ya?ml$/i, "")}.form.json`;
+      fs.writeFileSync(path.join(OUT, outRel), `${JSON.stringify(result.form, null, 2)}\n`);
+      entries.push(
+        summarise(
+          {
+            id: `drupal-${file.replace(/\.ya?ml$/i, "").toLowerCase()}`,
+            vendor: "drupalwebform",
+            kind: "authored-vendor-fixture",
+            raw: rawRel,
+            form: outRel,
+            rawSha256: sha256(buffer),
+            formSha256: sha256(fs.readFileSync(path.join(OUT, outRel))),
+          },
+          result,
+        ),
+      );
+    }
+  }
+
+  // jQuery formBuilder JSON fixtures (authored for the CMS importer slice).
+  const formBuilderDir = path.join(CORPUS, "vendor", "jquery-form-builder");
+  if (fs.existsSync(formBuilderDir)) {
+    for (const file of fs.readdirSync(formBuilderDir).filter((name) => name.endsWith(".json")).sort()) {
+      const rawRel = `vendor/jquery-form-builder/${file}`;
+      const buffer = fs.readFileSync(path.join(CORPUS, rawRel));
+      const sourceEntry = vendorSourceFor((entry) => entry.file === `jquery-form-builder/${file}`);
+      const result = convertToForm(JSON.parse(buffer.toString("utf8")), {
+        sourceUrl: sourceEntry?.sourceUrl,
+        retrievedAt,
+      });
+      if (result.issues.some((issue) => issue.severity === "error")) {
+        throw new Error(`jQuery formBuilder fixture ${file} produced conversion errors: ${JSON.stringify(result.issues)}`);
+      }
+      const outRel = `jquery-form-builder/${file.replace(/\.json$/i, "")}.form.json`;
+      fs.writeFileSync(path.join(OUT, outRel), `${JSON.stringify(result.form, null, 2)}\n`);
+      entries.push(
+        summarise(
+          {
+            id: `jquery-form-builder-${file.replace(/\.json$/i, "").toLowerCase()}`,
+            vendor: "jqueryformbuilder",
+            kind: "authored-vendor-fixture",
+            raw: rawRel,
+            form: outRel,
+            rawSha256: sha256(buffer),
+            formSha256: sha256(fs.readFileSync(path.join(OUT, outRel))),
+          },
+          result,
+        ),
+      );
+    }
+  }
+
+  // Formidable Forms JSON fixtures (authored for the CMS importer slice).
+  const formidableDir = path.join(CORPUS, "vendor", "formidable-forms");
+  if (fs.existsSync(formidableDir)) {
+    for (const file of fs.readdirSync(formidableDir).filter((name) => name.endsWith(".json")).sort()) {
+      const rawRel = `vendor/formidable-forms/${file}`;
+      const buffer = fs.readFileSync(path.join(CORPUS, rawRel));
+      const sourceEntry = vendorSourceFor((entry) => entry.file === `formidable-forms/${file}`);
+      const result = convertToForm(JSON.parse(buffer.toString("utf8")), {
+        sourceUrl: sourceEntry?.sourceUrl,
+        retrievedAt,
+      });
+      if (result.issues.some((issue) => issue.severity === "error")) {
+        throw new Error(`Formidable Forms fixture ${file} produced conversion errors: ${JSON.stringify(result.issues)}`);
+      }
+      const outRel = `formidable-forms/${file.replace(/\.json$/i, "")}.form.json`;
+      fs.writeFileSync(path.join(OUT, outRel), `${JSON.stringify(result.form, null, 2)}\n`);
+      entries.push(
+        summarise(
+          {
+            id: `formidable-forms-${file.replace(/\.json$/i, "").toLowerCase()}`,
+            vendor: "formidableforms",
+            kind: "authored-vendor-fixture",
+            raw: rawRel,
+            form: outRel,
+            rawSha256: sha256(buffer),
+            formSha256: sha256(fs.readFileSync(path.join(OUT, outRel))),
+          },
+          result,
+        ),
+      );
+    }
+  }
+
+  // Orbeon Forms XForms XHTML fixtures (authored for the CMS importer slice).
+  const orbeonDir = path.join(CORPUS, "vendor", "orbeon-forms");
+  if (fs.existsSync(orbeonDir)) {
+    for (const file of fs.readdirSync(orbeonDir).filter((name) => /\.(?:xhtml|xml)$/i.test(name)).sort()) {
+      const rawRel = `vendor/orbeon-forms/${file}`;
+      const buffer = fs.readFileSync(path.join(CORPUS, rawRel));
+      const sourceEntry = vendorSourceFor((entry) => entry.file === `orbeon-forms/${file}`);
+      const result = convertToForm(buffer.toString("utf8"), {
+        sourceUrl: sourceEntry?.sourceUrl,
+        retrievedAt,
+      });
+      if (result.issues.some((issue) => issue.severity === "error")) {
+        throw new Error(`Orbeon Forms fixture ${file} produced conversion errors: ${JSON.stringify(result.issues)}`);
+      }
+      const outRel = `orbeon-forms/${file.replace(/\.(?:xhtml|xml)$/i, "")}.form.json`;
+      fs.writeFileSync(path.join(OUT, outRel), `${JSON.stringify(result.form, null, 2)}\n`);
+      entries.push(
+        summarise(
+          {
+            id: `orbeon-forms-${file.replace(/\.(?:xhtml|xml)$/i, "").toLowerCase()}`,
+            vendor: "orbeonforms",
+            kind: "authored-vendor-fixture",
+            raw: rawRel,
+            form: outRel,
+            rawSha256: sha256(buffer),
+            formSha256: sha256(fs.readFileSync(path.join(OUT, outRel))),
+          },
+          result,
+        ),
+      );
+    }
+  }
+
+  // Typebot JSON fixtures (authored for the CMS/long-tail importer slice).
+  const typebotDir = path.join(CORPUS, "vendor", "typebot");
+  if (fs.existsSync(typebotDir)) {
+    for (const file of fs.readdirSync(typebotDir).filter((name) => name.endsWith(".json")).sort()) {
+      const rawRel = `vendor/typebot/${file}`;
+      const buffer = fs.readFileSync(path.join(CORPUS, rawRel));
+      const sourceEntry = vendorSourceFor((entry) => entry.file === `typebot/${file}`);
+      const result = convertToForm(JSON.parse(buffer.toString("utf8")), {
+        sourceUrl: sourceEntry?.sourceUrl,
+        retrievedAt,
+      });
+      if (result.issues.some((issue) => issue.severity === "error")) {
+        throw new Error(`Typebot fixture ${file} produced conversion errors: ${JSON.stringify(result.issues)}`);
+      }
+      const outRel = `typebot/${file.replace(/\.json$/i, "")}.form.json`;
+      fs.writeFileSync(path.join(OUT, outRel), `${JSON.stringify(result.form, null, 2)}\n`);
+      entries.push(
+        summarise(
+          {
+            id: `typebot-${file.replace(/\.json$/i, "").toLowerCase()}`,
+            vendor: "typebot",
+            kind: "authored-vendor-fixture",
+            raw: rawRel,
+            form: outRel,
+            rawSha256: sha256(buffer),
             formSha256: sha256(fs.readFileSync(path.join(OUT, outRel))),
           },
           result,

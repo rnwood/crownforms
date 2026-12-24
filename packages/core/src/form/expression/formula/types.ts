@@ -53,4 +53,6 @@ export interface CrownFormulaContext {
   resolveDisplay?: (path: string) => unknown;
   resolveLabel?: (path: string) => unknown;
   now?: Date;
+  /** IANA time zone for zone-aware date helpers (default UTC). */
+  timeZone?: string;
 }

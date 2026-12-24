@@ -156,15 +156,18 @@ export function AdminOutbox({ basePath }: { basePath: string }) {
                 {event.action.connector
                   ? `Connector: ${connectorName(event.action.connector)}`
                   : "No connector"}
+                {event.action.trigger ? ` - Trigger: ${event.action.trigger}` : ""}
                 {event.action.phase ? ` - Phase: ${event.action.phase}` : ""}
               </div>
               <div>
                 <Badge appearance="outline" size="small">
-                  {event.action.phase === "submit"
-                    ? "Submit (synchronous)"
-                    : event.action.phase === "interactive"
-                      ? "Interactive"
-                      : "After submit"}
+                  {event.action.trigger
+                    ? event.action.trigger
+                    : event.action.phase === "submit"
+                      ? "Submit (synchronous)"
+                      : event.action.phase === "interactive"
+                        ? "Interactive"
+                        : "After submit"}
                 </Badge>
               </div>
             </>

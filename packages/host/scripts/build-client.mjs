@@ -60,3 +60,8 @@ for (const asset of ["crownforms-logo.png", "crownforms-mark.png"]) {
     path.resolve(outdir, asset),
   );
 }
+// Offline PWA service worker (app shell + static assets only).
+fs.copyFileSync(
+  path.resolve(directory, "../src/client/sw.js"),
+  path.resolve(outdir, "sw.js"),
+);

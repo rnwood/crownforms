@@ -2,13 +2,14 @@ import {
   convertToForm,
   type FormAction,
   type FormFlow,
+  type FormParallelBranch,
   type FormRoute,
   type FormSection,
   type FormStage,
   type FormTree,
 } from "@crownforms/core";
 
-export type AddableFlowStageType = "condition" | "redirect" | "action" | "confirmation";
+export type AddableFlowStageType = "condition" | "redirect" | "action" | "confirmation" | "parallel";
 
 function stageTitleForSection(section: FormSection): string {
   return section.title?.trim() || section.id;
@@ -109,6 +110,15 @@ export function reconcileFlowWithSections(flow: FormFlow, sections: FormSection[
       for (const route of stage.routes ?? []) {
         const routeNext = resolveRemovedStageTarget(route.next, removedTargets);
         if (routeNext) route.next = routeNext;
+      }
+      if (stage.branches?.length) {
+        stage.branches = stage.branches
+          .map((branch) => {
+            const start = resolveRemovedStageTarget(branch.start, removedTargets);
+            return start ? { ...branch, start } : null;
+          })
+          .filter((branch): branch is FormParallelBranch => branch !== null);
+        if (stage.branches.length === 0) delete stage.branches;
       }
     }
     const start = resolveRemovedStageTarget(next.start, removedTargets);
@@ -284,6 +294,7 @@ const DEFAULT_STAGE_TITLES: Record<AddableFlowStageType, string> = {
   redirect: "Redirect",
   action: "Action",
   confirmation: "Confirmation",
+  parallel: "Parallel branches",
 };
 
 /** Add a non-form stage, optionally directly after an existing stage and wired into its next link. */
@@ -302,6 +313,7 @@ export function addFlowStage(
     next: null,
   };
   if (type === "condition") stage.condition = "";
+  if (type === "parallel") stage.branches = [];
 
   const targetIndex = options.afterStageId
     ? next.stages.findIndex((candidate) => candidate.id === options.afterStageId)
@@ -347,6 +359,12 @@ export function removeFlowStage(flow: FormFlow, stageId: string): FormFlow {
         .map((route) => (route.next === stageId ? { ...route, next: fallbackStageId! } : route));
       if (candidate.routes.length === 0) delete candidate.routes;
     }
+    if (candidate.branches?.length) {
+      candidate.branches = candidate.branches
+        .filter((branch) => branch.start !== stageId || fallbackStageId !== null)
+        .map((branch) => (branch.start === stageId ? { ...branch, start: fallbackStageId! } : branch));
+      if (candidate.branches.length === 0) delete candidate.branches;
+    }
   }
   if (next.start === stageId) next.start = fallbackStageId ?? next.stages[0]?.id ?? "";
   return next;
@@ -363,7 +381,9 @@ function applyPatch<T extends object>(target: T, patch: Partial<T>): void {
 export function patchFlowStage(
   flow: FormFlow,
   stageId: string,
-  patch: Partial<Pick<FormStage, "title" | "condition" | "next" | "routes" | "actions" | "config" | "sectionId" | "layout">>,
+  patch: Partial<
+    Pick<FormStage, "title" | "condition" | "next" | "routes" | "branches" | "actions" | "config" | "sectionId" | "layout">
+  >,
 ): FormFlow {
   const next = structuredClone(flow);
   const stage = next.stages.find((candidate) => candidate.id === stageId);
@@ -433,6 +453,73 @@ export function moveFlowRoute(flow: FormFlow, stageId: string, routeIndex: numbe
   return next;
 }
 
+/** Add a parallel branch to a parallel stage. Branches are visited in declared order before joining at the stage's next/route target. */
+export function addFlowBranch(
+  flow: FormFlow,
+  stageId: string,
+  startStageId?: string,
+): { flow: FormFlow; branchIndex: number } {
+  const next = structuredClone(flow);
+  const stage = next.stages.find((candidate) => candidate.id === stageId);
+  if (!stage) return { flow: next, branchIndex: -1 };
+  const usedIds = new Set((stage.branches ?? []).map((branch) => branch.id).filter(Boolean) as string[]);
+  const usedStarts = new Set((stage.branches ?? []).map((branch) => branch.start));
+  const fallback =
+    next.stages.find(
+      (candidate) => candidate.id !== stage.id && candidate.id !== stage.next && !usedStarts.has(candidate.id),
+    )?.id ??
+    next.stages.find((candidate) => candidate.id !== stage.id)?.id ??
+    stage.id;
+  const branch: FormParallelBranch = {
+    id: uniqueId("branch", usedIds),
+    title: `Branch ${(stage.branches?.length ?? 0) + 1}`,
+    start: startStageId ?? fallback,
+  };
+  stage.branches = [...(stage.branches ?? []), branch];
+  return { flow: next, branchIndex: stage.branches.length - 1 };
+}
+
+export function patchFlowBranch(
+  flow: FormFlow,
+  stageId: string,
+  branchIndex: number,
+  patch: Partial<Pick<FormParallelBranch, "title" | "start">>,
+): FormFlow {
+  const next = structuredClone(flow);
+  const stage = next.stages.find((candidate) => candidate.id === stageId);
+  const branch = stage?.branches?.[branchIndex];
+  if (!branch) return next;
+  if (patch.title !== undefined) {
+    const title = patch.title.trim();
+    if (title) branch.title = title;
+    else delete branch.title;
+  }
+  if (patch.start !== undefined && patch.start !== "") branch.start = patch.start;
+  return next;
+}
+
+export function removeFlowBranch(flow: FormFlow, stageId: string, branchIndex: number): FormFlow {
+  const next = structuredClone(flow);
+  const stage = next.stages.find((candidate) => candidate.id === stageId);
+  if (!stage?.branches || branchIndex < 0 || branchIndex >= stage.branches.length) return next;
+  stage.branches.splice(branchIndex, 1);
+  if (stage.branches.length === 0) delete stage.branches;
+  return next;
+}
+
+export function moveFlowBranch(flow: FormFlow, stageId: string, branchIndex: number, delta: -1 | 1): FormFlow {
+  const next = structuredClone(flow);
+  const stage = next.stages.find((candidate) => candidate.id === stageId);
+  if (!stage?.branches) return next;
+  const targetIndex = branchIndex + delta;
+  if (branchIndex < 0 || branchIndex >= stage.branches.length || targetIndex < 0 || targetIndex >= stage.branches.length) {
+    return next;
+  }
+  const [branch] = stage.branches.splice(branchIndex, 1);
+  if (branch) stage.branches.splice(targetIndex, 0, branch);
+  return next;
+}
+
 export function addFlowAction(flow: FormFlow, stageId: string): { flow: FormFlow; actionIndex: number } {
   const next = structuredClone(flow);
   const stage = next.stages.find((candidate) => candidate.id === stageId);
@@ -451,7 +538,7 @@ export function patchFlowAction(
   flow: FormFlow,
   stageId: string,
   actionIndex: number,
-  patch: Partial<Pick<FormAction, "type" | "title" | "when" | "connector" | "phase" | "config" | "valueModes">>,
+  patch: Partial<Pick<FormAction, "type" | "title" | "when" | "connector" | "trigger" | "phase" | "config" | "valueModes">>,
 ): FormFlow {
   const next = structuredClone(flow);
   const stage = next.stages.find((candidate) => candidate.id === stageId);

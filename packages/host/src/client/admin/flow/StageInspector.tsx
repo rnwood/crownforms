@@ -13,12 +13,16 @@ import {
   ExpressionEditor,
   ValueOrExpressionField,
   addFlowAction,
+  addFlowBranch,
   addFlowRoute,
+  moveFlowBranch,
   moveFlowRoute,
   patchFlowAction,
+  patchFlowBranch,
   patchFlowRoute,
   patchFlowStage,
   removeFlowAction,
+  removeFlowBranch,
   removeFlowRoute,
   removeFlowStage,
   setFlowStart,
@@ -309,7 +313,7 @@ function ActionCard({
 
   const valueModes = action.valueModes ?? {};
   const patch = (
-    next: Partial<Pick<FormAction, "type" | "title" | "when" | "connector" | "phase" | "config" | "valueModes">>,
+    next: Partial<Pick<FormAction, "type" | "title" | "when" | "connector" | "trigger" | "phase" | "config" | "valueModes">>,
   ): void => {
     onChange(patchFlowAction(flow, stage.id, index, next));
   };
@@ -377,6 +381,17 @@ function ActionCard({
     connector?.type === "submit"
       ? [{ value: "submit", label: "During submission (synchronous, can return reference)" }]
       : [{ value: "afterSubmit", label: "After submission (outbox)" }];
+  const triggerOptions =
+    connector?.type === "submit"
+      ? [{ value: "submit", label: "Normal submission" }]
+      : [
+          { value: "submit", label: "Normal submission" },
+          { value: "payment.paid", label: "Payment paid (webhook / refund outbox)" },
+          { value: "payment.failed", label: "Payment failed" },
+          { value: "payment.cancelled", label: "Payment cancelled" },
+          { value: "payment.refunded", label: "Payment refunded" },
+        ];
+  const actionTrigger = action.trigger ?? "submit";
 
   return (
     <div className="cf-flow-card" role="group" aria-label={`Flow action ${index + 1}`}>
@@ -416,6 +431,7 @@ function ActionCard({
                 connector: chosen.id,
                 type: chosen.type === "email" ? "email" : chosen.type === "submit" ? "integration" : "webhook",
                 phase: chosen.type === "submit" ? "submit" : "afterSubmit",
+                ...(chosen.type === "submit" ? { trigger: undefined } : {}),
               });
             } else {
               patch({ connector: value });
@@ -451,22 +467,39 @@ function ActionCard({
         </Field>
       </div>
 
-      {connector ? (
-        <Field label={`Flow action ${index + 1} phase`}>
+      <div className="cf-flow-row">
+        <Field label={`Flow action ${index + 1} trigger`}>
           <Select
-            value={action.phase ?? (connector.type === "submit" ? "submit" : "afterSubmit")}
-            onChange={(event) =>
-              patch({ phase: event.currentTarget.value as FormAction["phase"] })
-            }
+            value={actionTrigger}
+            onChange={(event) => {
+              const value = event.currentTarget.value;
+              patch({ trigger: value === "submit" ? undefined : (value as FormAction["trigger"]) });
+            }}
           >
-            {phaseOptions.map((option) => (
+            {triggerOptions.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
           </Select>
         </Field>
-      ) : null}
+        {connector && actionTrigger === "submit" ? (
+          <Field label={`Flow action ${index + 1} phase`}>
+            <Select
+              value={action.phase ?? (connector.type === "submit" ? "submit" : "afterSubmit")}
+              onChange={(event) =>
+                patch({ phase: event.currentTarget.value as FormAction["phase"] })
+              }
+            >
+              {phaseOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        ) : null}
+      </div>
 
       {!connector && action.type === "email" ? (
         <ValueOrExpressionField
@@ -716,6 +749,7 @@ export function StageInspector({
   onDeleteStage: (stageId: string) => void;
 }) {
   const routes = stage.routes ?? [];
+  const branches = stage.branches ?? [];
   const actions = stage.actions ?? [];
   const options = flow.stages
     .filter((candidate) => candidate.id !== stage.id)
@@ -796,7 +830,7 @@ export function StageInspector({
         />
       ) : null}
 
-      <Field label={routes.length > 0 ? "Fallback next step" : "Next step"}>
+      <Field label={stage.type === "parallel" ? "Join next step" : routes.length > 0 ? "Fallback next step" : "Next step"}>
         <Select
           value={stage.next ?? ""}
           onChange={(event) => {
@@ -813,7 +847,92 @@ export function StageInspector({
           {nextMissing && stage.next ? <option value={stage.next}>{stage.next} (missing)</option> : null}
         </Select>
       </Field>
-      <p className="cf-flow-help">Used when no conditional route matches. Empty means the flow ends after this step.</p>
+      <p className="cf-flow-help">
+        {stage.type === "parallel"
+          ? "The next stage after all parallel branches have been completed. Empty means the flow ends or shows check answers after the branches."
+          : "Used when no conditional route matches. Empty means the flow ends after this step."}
+      </p>
+
+      {stage.type === "parallel" ? (
+        <>
+          <h3>Parallel branches ({branches.length})</h3>
+          <p className="cf-flow-help">
+            Branches run in the order listed, each following its own stages until they reach this stage&apos;s join
+            next step. Branch stages are regular form steps.
+          </p>
+          {branches.map((branch, index) => (
+            <div
+              className="cf-flow-card"
+              key={branch.id}
+              role="group"
+              aria-label={`Parallel branch ${index + 1}`}
+            >
+              <div className="cf-flow-card-header">
+                <span>Branch {index + 1}</span>
+                <span className="cf-flow-card-actions">
+                  <Button
+                    size="small"
+                    appearance="subtle"
+                    icon={<ArrowUpRegular />}
+                    aria-label={`Move branch ${index + 1} up`}
+                    disabled={index === 0}
+                    onClick={() => onChange(moveFlowBranch(flow, stage.id, index, -1))}
+                  />
+                  <Button
+                    size="small"
+                    appearance="subtle"
+                    icon={<ArrowDownRegular />}
+                    aria-label={`Move branch ${index + 1} down`}
+                    disabled={index === branches.length - 1}
+                    onClick={() => onChange(moveFlowBranch(flow, stage.id, index, 1))}
+                  />
+                  <Button
+                    size="small"
+                    appearance="subtle"
+                    icon={<DeleteRegular />}
+                    aria-label={`Remove branch ${index + 1}`}
+                    onClick={() => onChange(removeFlowBranch(flow, stage.id, index))}
+                  />
+                </span>
+              </div>
+              <Field label={`Branch ${index + 1} title`}>
+                <Input
+                  value={branch.title ?? ""}
+                  onChange={(event) =>
+                    onChange(patchFlowBranch(flow, stage.id, index, { title: event.currentTarget.value }))
+                  }
+                />
+              </Field>
+              <Field label={`Branch ${index + 1} starts at`} required>
+                <Select
+                  value={branch.start}
+                  onChange={(event) =>
+                    onChange(patchFlowBranch(flow, stage.id, index, { start: event.currentTarget.value }))
+                  }
+                >
+                  {flow.stages
+                    .filter((candidate) => candidate.id !== stage.id || candidate.id === branch.start)
+                    .map((candidate) => (
+                      <option key={candidate.id} value={candidate.id}>
+                        {stageOptionLabel(flow, candidate)}
+                      </option>
+                    ))}
+                  {!flow.stages.some((candidate) => candidate.id === branch.start) ? (
+                    <option value={branch.start}>{branch.start} (missing)</option>
+                  ) : null}
+                </Select>
+              </Field>
+            </div>
+          ))}
+          <Button
+            icon={<AddRegular />}
+            appearance="outline"
+            onClick={() => onChange(addFlowBranch(flow, stage.id).flow)}
+          >
+            Add parallel branch
+          </Button>
+        </>
+      ) : null}
 
       <h3>Flow routes ({routes.length})</h3>
       <p className="cf-flow-help">

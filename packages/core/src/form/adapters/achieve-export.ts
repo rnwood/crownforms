@@ -306,7 +306,12 @@ export function formatAchieveExpression(node: CrownFormulaNode, options: Achieve
 const FIELD_TYPE_TO_ACHIEVE: Record<FormFieldType, AchieveFieldType> = {
   text: "text",
   textarea: "textarea",
+  email: "text",
+  phone: "text",
+  url: "text",
+  password: "text",
   number: "number",
+  range: "number",
   date: "date",
   datetime: "datetime",
   time: "time",
@@ -314,7 +319,14 @@ const FIELD_TYPE_TO_ACHIEVE: Record<FormFieldType, AchieveFieldType> = {
   checkboxes: "checkbox",
   checkbox: "checkbox",
   select: "select",
+  ranking: "checkbox",
+  rating: "radio",
+  matrix: "text",
+  address: "text",
+  signature: "upload",
+  payment: "text",
   file: "upload",
+  image: "upload",
   hidden: "hidden",
   html: "html",
   static: "staticText",
@@ -619,6 +631,8 @@ function formFieldToAchieve(
   }
   if (field.layout?.width !== undefined) props.width = field.layout.width;
   if (field.layout?.displayStyle !== undefined) props.displayStyle = field.layout.displayStyle;
+  if (field.dateFormat !== undefined) props.dateFormat = field.dateFormat;
+  if (field.timeFormat !== undefined) props.timeFormat = field.timeFormat;
 
   let type: AchieveFieldType = FIELD_TYPE_TO_ACHIEVE[field.type] ?? "text";
   const originalType =
@@ -884,6 +898,30 @@ export function exportToAchieveTreeWithIssues(form: FormDefinition): AchieveExpo
     ...rawRootProps,
     id: originalFormId,
   } as AchieveForm["props"];
+  const embeddedCaseAutomation = form.metadata?.extensions?.caseAutomation;
+  if (isRecord(embeddedCaseAutomation)) {
+    props.crownFormsCaseAutomation = cloneValue(embeddedCaseAutomation);
+  }
+  const embeddedPdfSummary = form.metadata?.extensions?.pdfSummary;
+  if (isRecord(embeddedPdfSummary)) {
+    props.crownFormsPdfSummary = cloneValue(embeddedPdfSummary);
+  }
+  const embeddedSurvey = form.metadata?.extensions?.survey;
+  if (isRecord(embeddedSurvey)) {
+    props.crownFormsSurvey = cloneValue(embeddedSurvey);
+  }
+  if (form.submission?.confirmationPage) {
+    props.crownFormsConfirmationPage = cloneValue(form.submission.confirmationPage);
+  }
+  if (isRecord(form.metadata?.extensions?.achieveProcess)) {
+    exportContext.issues.push({
+      severity: "warning",
+      code: "achieve-export-process-preserved",
+      message:
+        "Service Designer process/case constructs were converted to CrownForms sections, flow stages and case automation. AchieveForms export contains the form sections/fields only and stores the case automation in root props; use CrownForms to keep the full process flow.",
+      path: "flow",
+    });
+  }
 
   const rawSubmission = isRecord(rawRootProps.submission) ? cloneValue(rawRootProps.submission) : undefined;
   let submission: Record<string, unknown> | undefined = rawSubmission;
@@ -905,6 +943,14 @@ export function exportToAchieveTreeWithIssues(form: FormDefinition): AchieveExpo
   const flowIntegrations: Record<string, unknown>[] = [];
   let flowHasIntegrations = false;
   for (const stage of form.flow?.stages ?? []) {
+    if (stage.type === "parallel" || (stage.branches?.length ?? 0) > 0) {
+      exportContext.issues.push({
+        severity: "warning",
+        code: "achieve-export-parallel-flow-unsupported",
+        message: `Parallel branch stage "${stage.title || stage.id}" is not representable in AchieveForms; its branches were flattened in declaration order.`,
+        path: `flow.stages.${stage.id}`,
+      });
+    }
     for (const action of stage.actions ?? []) {
       const config = isRecord(action.config) ? action.config : undefined;
       if (action.type === "save" || action.id === "achieve-save") {

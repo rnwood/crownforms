@@ -1,0 +1,612 @@
+{
+  "format": "crownforms/form",
+  "version": "1.0",
+  "id": "jqueryformbuilder-contact-us",
+  "name": "Contact us",
+  "title": "Contact us",
+  "sections": [
+    {
+      "id": "form",
+      "title": "Form",
+      "fields": [
+        {
+          "key": "Your_details",
+          "type": "heading",
+          "label": "Your details",
+          "extensions": {
+            "formBuilder": {
+              "type": "header",
+              "subtype": "h2",
+              "raw": {
+                "type": "header",
+                "subtype": "h2",
+                "label": "Your details"
+              }
+            }
+          }
+        },
+        {
+          "key": "fullName",
+          "type": "text",
+          "label": "Full name",
+          "extensions": {
+            "formBuilder": {
+              "type": "text",
+              "subtype": "text",
+              "name": "fullName",
+              "raw": {
+                "type": "text",
+                "name": "fullName",
+                "label": "Full name",
+                "className": "form-control",
+                "placeholder": "e.g. Ada Lovelace",
+                "required": true,
+                "maxlength": 80,
+                "subtype": "text"
+              }
+            }
+          },
+          "placeholder": "e.g. Ada Lovelace",
+          "required": true,
+          "validation": {
+            "maxLength": 80
+          }
+        },
+        {
+          "key": "email",
+          "type": "email",
+          "label": "Email address",
+          "extensions": {
+            "formBuilder": {
+              "type": "text",
+              "subtype": "email",
+              "name": "email",
+              "raw": {
+                "type": "text",
+                "name": "email",
+                "label": "Email address",
+                "subtype": "email",
+                "required": true
+              }
+            }
+          },
+          "required": true
+        },
+        {
+          "key": "subject",
+          "type": "select",
+          "label": "Subject",
+          "extensions": {
+            "formBuilder": {
+              "type": "select",
+              "name": "subject",
+              "raw": {
+                "type": "select",
+                "name": "subject",
+                "label": "Subject",
+                "values": [
+                  {
+                    "label": "Choose a subject",
+                    "value": "",
+                    "selected": true
+                  },
+                  {
+                    "label": "Bins",
+                    "value": "bins"
+                  },
+                  {
+                    "label": "Housing",
+                    "value": "housing"
+                  }
+                ],
+                "required": true
+              },
+              "values": [
+                {
+                  "label": "Choose a subject",
+                  "value": "",
+                  "selected": true
+                },
+                {
+                  "label": "Bins",
+                  "value": "bins"
+                },
+                {
+                  "label": "Housing",
+                  "value": "housing"
+                }
+              ]
+            }
+          },
+          "required": true,
+          "options": [
+            {
+              "label": "Bins",
+              "value": "bins"
+            },
+            {
+              "label": "Housing",
+              "value": "housing"
+            }
+          ],
+          "placeholder": "Choose a subject"
+        },
+        {
+          "key": "contactMethod",
+          "type": "radio",
+          "label": "Preferred contact method",
+          "extensions": {
+            "formBuilder": {
+              "type": "radio-group",
+              "name": "contactMethod",
+              "raw": {
+                "type": "radio-group",
+                "name": "contactMethod",
+                "label": "Preferred contact method",
+                "values": [
+                  {
+                    "label": "Email",
+                    "value": "email"
+                  },
+                  {
+                    "label": "Phone",
+                    "value": "phone"
+                  }
+                ],
+                "other": true,
+                "otherLabel": "Other method"
+              },
+              "values": [
+                {
+                  "label": "Email",
+                  "value": "email"
+                },
+                {
+                  "label": "Phone",
+                  "value": "phone"
+                }
+              ],
+              "other": true
+            }
+          },
+          "options": [
+            {
+              "label": "Email",
+              "value": "email"
+            },
+            {
+              "label": "Phone",
+              "value": "phone"
+            }
+          ],
+          "allowOther": true,
+          "otherLabel": "Other method"
+        },
+        {
+          "key": "services",
+          "type": "checkboxes",
+          "label": "Services affected",
+          "extensions": {
+            "formBuilder": {
+              "type": "checkbox-group",
+              "name": "services",
+              "raw": {
+                "type": "checkbox-group",
+                "name": "services",
+                "label": "Services affected",
+                "values": [
+                  {
+                    "label": "Refuse",
+                    "value": "refuse",
+                    "selected": true
+                  },
+                  {
+                    "label": "Recycling",
+                    "value": "recycling"
+                  }
+                ]
+              },
+              "values": [
+                {
+                  "label": "Refuse",
+                  "value": "refuse",
+                  "selected": true
+                },
+                {
+                  "label": "Recycling",
+                  "value": "recycling"
+                }
+              ]
+            }
+          },
+          "options": [
+            {
+              "label": "Refuse",
+              "value": "refuse"
+            },
+            {
+              "label": "Recycling",
+              "value": "recycling"
+            }
+          ],
+          "multiple": true,
+          "defaultValue": [
+            "refuse"
+          ]
+        },
+        {
+          "key": "consent",
+          "type": "checkbox",
+          "label": "I agree to be contacted",
+          "extensions": {
+            "formBuilder": {
+              "type": "checkbox",
+              "name": "consent",
+              "raw": {
+                "type": "checkbox",
+                "name": "consent",
+                "label": "I agree to be contacted",
+                "required": true,
+                "toggle": true
+              },
+              "toggle": true
+            }
+          },
+          "required": true,
+          "defaultValue": false
+        },
+        {
+          "key": "details",
+          "type": "textarea",
+          "label": "Tell us more",
+          "extensions": {
+            "formBuilder": {
+              "type": "textarea",
+              "name": "details",
+              "raw": {
+                "type": "textarea",
+                "name": "details",
+                "label": "Tell us more",
+                "rows": 4,
+                "maxlength": 500,
+                "required": true
+              }
+            }
+          },
+          "required": true,
+          "validation": {
+            "maxLength": 500
+          },
+          "layout": {
+            "rows": 4
+          }
+        },
+        {
+          "key": "houseNumber",
+          "type": "number",
+          "label": "House number",
+          "extensions": {
+            "formBuilder": {
+              "type": "number",
+              "name": "houseNumber",
+              "raw": {
+                "type": "number",
+                "name": "houseNumber",
+                "label": "House number",
+                "min": 1,
+                "max": 9999,
+                "step": 1
+              }
+            }
+          },
+          "validation": {
+            "min": 1,
+            "max": 9999
+          }
+        },
+        {
+          "key": "incidentDate",
+          "type": "date",
+          "label": "Date of incident",
+          "extensions": {
+            "formBuilder": {
+              "type": "date",
+              "subtype": "date",
+              "name": "incidentDate",
+              "raw": {
+                "type": "date",
+                "name": "incidentDate",
+                "label": "Date of incident",
+                "subtype": "date"
+              }
+            }
+          }
+        },
+        {
+          "key": "photo",
+          "type": "file",
+          "label": "Upload a photo",
+          "extensions": {
+            "formBuilder": {
+              "type": "file",
+              "name": "photo",
+              "raw": {
+                "type": "file",
+                "name": "photo",
+                "label": "Upload a photo",
+                "multiple": true,
+                "accept": ".jpg,.png"
+              }
+            }
+          },
+          "multiple": true,
+          "validation": {
+            "accept": [
+              ".jpg",
+              ".png"
+            ]
+          }
+        },
+        {
+          "key": "privacy",
+          "type": "static",
+          "label": "privacy",
+          "content": "We use your details to handle your enquiry.",
+          "extensions": {
+            "formBuilder": {
+              "type": "paragraph",
+              "name": "privacy",
+              "raw": {
+                "type": "paragraph",
+                "name": "privacy",
+                "label": "We use your details to handle your enquiry."
+              },
+              "paragraph": "We use your details to handle your enquiry."
+            }
+          }
+        },
+        {
+          "key": "submitBtn",
+          "type": "button",
+          "label": "Send enquiry",
+          "extensions": {
+            "formBuilder": {
+              "type": "button",
+              "subtype": "submit",
+              "name": "submitBtn",
+              "raw": {
+                "type": "button",
+                "name": "submitBtn",
+                "label": "Send enquiry",
+                "subtype": "submit"
+              }
+            }
+          }
+        },
+        {
+          "key": "ward",
+          "type": "text",
+          "label": "Ward",
+          "extensions": {
+            "formBuilder": {
+              "type": "autocomplete",
+              "name": "ward",
+              "raw": {
+                "type": "autocomplete",
+                "name": "ward",
+                "label": "Ward",
+                "values": [
+                  {
+                    "label": "Central",
+                    "value": "central"
+                  },
+                  {
+                    "label": "North",
+                    "value": "north"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "key": "mystery",
+          "type": "unknown",
+          "label": "Mystery widget",
+          "extensions": {
+            "formBuilder": {
+              "type": "starRating",
+              "name": "mystery",
+              "raw": {
+                "type": "starRating",
+                "name": "mystery",
+                "label": "Mystery widget"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "submission": {
+    "message": "Thanks, we received your enquiry."
+  },
+  "metadata": {
+    "extensions": {
+      "formBuilder": {
+        "rawItems": [
+          {
+            "type": "header",
+            "subtype": "h2",
+            "label": "Your details"
+          },
+          {
+            "type": "text",
+            "name": "fullName",
+            "label": "Full name",
+            "className": "form-control",
+            "placeholder": "e.g. Ada Lovelace",
+            "required": true,
+            "maxlength": 80,
+            "subtype": "text"
+          },
+          {
+            "type": "text",
+            "name": "email",
+            "label": "Email address",
+            "subtype": "email",
+            "required": true
+          },
+          {
+            "type": "select",
+            "name": "subject",
+            "label": "Subject",
+            "values": [
+              {
+                "label": "Choose a subject",
+                "value": "",
+                "selected": true
+              },
+              {
+                "label": "Bins",
+                "value": "bins"
+              },
+              {
+                "label": "Housing",
+                "value": "housing"
+              }
+            ],
+            "required": true
+          },
+          {
+            "type": "radio-group",
+            "name": "contactMethod",
+            "label": "Preferred contact method",
+            "values": [
+              {
+                "label": "Email",
+                "value": "email"
+              },
+              {
+                "label": "Phone",
+                "value": "phone"
+              }
+            ],
+            "other": true,
+            "otherLabel": "Other method"
+          },
+          {
+            "type": "checkbox-group",
+            "name": "services",
+            "label": "Services affected",
+            "values": [
+              {
+                "label": "Refuse",
+                "value": "refuse",
+                "selected": true
+              },
+              {
+                "label": "Recycling",
+                "value": "recycling"
+              }
+            ]
+          },
+          {
+            "type": "checkbox",
+            "name": "consent",
+            "label": "I agree to be contacted",
+            "required": true,
+            "toggle": true
+          },
+          {
+            "type": "textarea",
+            "name": "details",
+            "label": "Tell us more",
+            "rows": 4,
+            "maxlength": 500,
+            "required": true
+          },
+          {
+            "type": "number",
+            "name": "houseNumber",
+            "label": "House number",
+            "min": 1,
+            "max": 9999,
+            "step": 1
+          },
+          {
+            "type": "date",
+            "name": "incidentDate",
+            "label": "Date of incident",
+            "subtype": "date"
+          },
+          {
+            "type": "file",
+            "name": "photo",
+            "label": "Upload a photo",
+            "multiple": true,
+            "accept": ".jpg,.png"
+          },
+          {
+            "type": "paragraph",
+            "name": "privacy",
+            "label": "We use your details to handle your enquiry."
+          },
+          {
+            "type": "button",
+            "name": "submitBtn",
+            "label": "Send enquiry",
+            "subtype": "submit"
+          },
+          {
+            "type": "autocomplete",
+            "name": "ward",
+            "label": "Ward",
+            "values": [
+              {
+                "label": "Central",
+                "value": "central"
+              },
+              {
+                "label": "North",
+                "value": "north"
+              }
+            ]
+          },
+          {
+            "type": "starRating",
+            "name": "mystery",
+            "label": "Mystery widget"
+          }
+        ]
+      }
+    },
+    "source": {
+      "vendor": "jqueryformbuilder",
+      "formId": "jqueryformbuilder-contact-us",
+      "formName": "Contact us",
+      "sourceUrl": "https://github.com/rnwood/crownforms/tree/master/corpus/vendor/jquery-form-builder/contact-us.json",
+      "retrievedAt": "2026-12-22"
+    },
+    "conversion": [
+      {
+        "severity": "warning",
+        "code": "jqueryformbuilder-button-preserved",
+        "message": "jQuery formBuilder button \"Send enquiry\" was preserved as a button field; configure a host action for its behaviour.",
+        "path": "formData[12]"
+      },
+      {
+        "severity": "warning",
+        "code": "jqueryformbuilder-autocomplete-preserved",
+        "message": "jQuery formBuilder autocomplete field \"Ward\" was converted to a text input; autocomplete values were preserved in extensions.",
+        "path": "formData[13]"
+      },
+      {
+        "severity": "warning",
+        "code": "jqueryformbuilder-field-unsupported",
+        "message": "jQuery formBuilder field type \"starRating\" (\"Mystery widget\") is not supported natively and was preserved as an unknown field.",
+        "path": "formData[14]"
+      }
+    ]
+  }
+}

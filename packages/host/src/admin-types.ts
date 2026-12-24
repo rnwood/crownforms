@@ -1,4 +1,4 @@
-import type { FormDefinition, FormStageType } from "@crownforms/core";
+import type { ConversionIssue, FormDefinition, FormStageType } from "@crownforms/core";
 import type {
   FormAuthorityOutboxEvent,
   FormAuthoritySessionSummary,
@@ -15,11 +15,41 @@ export interface AdminUser {
   permissions: string[];
 }
 
+export interface AdminPasskey {
+  id: string;
+  name: string;
+  deviceType: "singleDevice" | "multiDevice";
+  backedUp: boolean;
+  transports: string[];
+  createdAt: string;
+  lastUsedAt?: string;
+}
+
+export interface AdminMfaStatus {
+  available: boolean;
+  enabled: boolean;
+  enrolled: boolean;
+  confirmed: boolean;
+  required: boolean;
+  verified: boolean;
+  recoveryCodesRemaining?: number;
+  lockedUntil?: string;
+  totpEnrolled?: boolean;
+  totpConfirmed?: boolean;
+  passkeys?: AdminPasskey[];
+  passkeyCount?: number;
+  policy?: {
+    requiredForPermissions: string[];
+    requiredForGlobalAdmin: boolean;
+  };
+}
+
 export interface AdminSessionInfo {
   authenticated: boolean;
   user?: AdminUser;
   fakeLogin: boolean;
   providers?: PublicIdentityProvider[];
+  passkeyLogin?: boolean;
 }
 
 export interface AdminOverview {
@@ -39,6 +69,7 @@ export interface AdminOverview {
   database: {
     path: string;
     sizeBytes: number;
+    driver?: "sqlite" | "postgres";
   };
   node: string;
   uptimeSeconds: number;
@@ -115,6 +146,8 @@ export interface AdminFormListItem {
   anonymousCompletable?: boolean;
   containerId?: string | null;
   containerName?: string;
+  themeId?: string | null;
+  themeName?: string;
 }
 
 export interface AdminFormDetailResponse {
@@ -134,6 +167,8 @@ export interface AdminPublishResponse {
     publishedAt: string;
   };
   form: AdminFormListItem;
+  /** Survey configuration warnings (missing fields, invalid weights, etc.) for the published version. */
+  surveyWarnings?: ConversionIssue[];
 }
 
 export interface AdminSubmissionListItem {
@@ -175,6 +210,7 @@ export interface AdminOutboxActionSummary {
   type?: string;
   title?: string;
   connector?: string;
+  trigger?: string;
   phase?: "submit" | "afterSubmit" | "interactive";
 }
 
@@ -182,7 +218,7 @@ export interface AdminLookupSource {
   id: string;
   name: string;
   description?: string;
-  type: "static" | "sqlite" | "http";
+  type: "static" | "sqlite" | "http" | "ldap";
   aliases: string[];
   config: Record<string, unknown>;
   enabled: boolean;
@@ -215,7 +251,7 @@ export interface AdminActionConnector {
   id: string;
   name: string;
   description?: string;
-  type: "email" | "http" | "submit";
+  type: "email" | "http" | "submit" | "ldap";
   aliases: string[];
   config: Record<string, unknown>;
   enabled: boolean;
@@ -249,6 +285,22 @@ export interface AdminOutboxResponse {
     delivered: number;
     failed: number;
   };
+}
+
+export interface AdminAuditListResponse {
+  items: Array<{
+    id: string;
+    at: string;
+    actorId?: string;
+    actorEmail?: string;
+    action: string;
+    method?: string;
+    path?: string;
+    target?: string;
+    status?: number;
+    metadata: Record<string, unknown>;
+  }>;
+  total: number;
 }
 
 export interface AdminBackupResponse {

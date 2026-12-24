@@ -13,11 +13,12 @@ export const FLOW_ROW_GAP = 100;
 export const FLOW_MARGIN_X = 64;
 export const FLOW_MARGIN_Y = 48;
 
-/** Every outgoing stage of a stage: its default next first, then each conditional route. */
+/** Every outgoing stage of a stage: its default next first, then each conditional route, then parallel branch starts. */
 export function stageTargets(stage: FormStage): string[] {
   const targets: string[] = [];
   if (stage.next) targets.push(stage.next);
   for (const route of stage.routes ?? []) if (route.next) targets.push(route.next);
+  for (const branch of stage.branches ?? []) if (branch.start) targets.push(branch.start);
   return targets;
 }
 

@@ -19,3 +19,4 @@ test-results.json
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+.e2e-uploads/

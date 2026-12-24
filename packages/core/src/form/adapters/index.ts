@@ -2,10 +2,83 @@ import { strFromU8, unzipSync } from "fflate";
 import type { FormTree } from "../../achieve/types";
 import type { ConversionIssue, ConversionResult, ImportFormat, FormDefinition } from "../model/types";
 import { isFormDefinition } from "../model/types";
-import { convertAchieveTree } from "./achieve";
+import { convertAchieveProcess, convertAchieveTree, looksLikeAchieveProcess } from "./achieve";
+import { isRecord } from "./importers/common";
+function isRecordWithContent(value: unknown): boolean {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
 import { convertGossXml, looksLikeGossXml } from "./goss";
 import { convertJaduFiles, looksLikeJaduFiles, looksLikeJaduZip } from "./jadu";
 import { convertPowerPagesFiles, looksLikePowerPagesFiles } from "./powerpages";
+import {
+  convertCognitoForms,
+  convertContactForm7,
+  convertDynamicsCustomerVoice,
+  convertDrupalWebform,
+  convertHubSpotForms,
+  convertFormidableForms,
+  convertFluentForms,
+  convertFormAssembly,
+  convertFormbricks,
+  convertFormIo,
+  convertFormstack,
+  convertGoogleForms,
+  convertGravityForms,
+  convertJiraServiceManagement,
+  convertJotform,
+  convertJQueryFormBuilder,
+  convertJsonForms,
+  convertLimeSurvey,
+  convertFillout,
+  convertMicrosoftForms,
+  convertNinjaForms,
+  convertOpenForms,
+  convertOrbeonForms,
+  convertQualtrics,
+  convertSalesforce,
+  convertServiceNow,
+  convertSurveyJs,
+  convertSurveyMonkey,
+  convertTally,
+  convertTypebot,
+  convertTypeform,
+  convertWpForms,
+  convertXlsForm,
+  looksLikeCognitoForms,
+  looksLikeContactForm7,
+  looksLikeDynamicsCustomerVoice,
+  looksLikeDrupalWebform,
+  looksLikeHubSpotForms,
+  looksLikeFormidableForms,
+  looksLikeFluentForms,
+  looksLikeFillout,
+  looksLikeFormAssembly,
+  looksLikeFormbricks,
+  looksLikeFormIo,
+  looksLikeFormstack,
+  looksLikeGoogleForms,
+  looksLikeGravityForms,
+  looksLikeJiraServiceManagement,
+  looksLikeJotform,
+  looksLikeJQueryFormBuilder,
+  looksLikeJsonForms,
+  looksLikeLimeSurvey,
+  looksLikeMicrosoftForms,
+  looksLikeNinjaForms,
+  looksLikeOpenForms,
+  looksLikeOrbeonForms,
+  looksLikeQualtrics,
+  looksLikeSalesforce,
+  looksLikeServiceNow,
+  looksLikeSurveyJs,
+  looksLikeSurveyMonkey,
+  looksLikeTally,
+  looksLikeTypebot,
+  looksLikeTypeform,
+  looksLikeWpForms,
+  looksLikeXlsForm,
+  looksLikeXlsxWorkbook,
+} from "./importers";
 
 export * from "./achieve";
 export * from "./goss";
@@ -16,6 +89,8 @@ export * from "./powerpages-condition";
 export * from "./export";
 export * from "./goss-export";
 export * from "./jadu-export";
+export * from "./xlsform-export";
+export * from "./importers";
 
 export interface ConvertOptions {
   format?: ImportFormat | "auto";
@@ -43,6 +118,12 @@ export function parseFormZip(value: Uint8Array | ArrayBuffer): Record<string, st
 export function detectFormFormat(value: unknown): ImportFormat {
   if (isFormDefinition(value)) return "crownforms";
   if (looksLikeGossXml(value)) return "goss";
+  if (looksLikeOrbeonForms(value)) return "orbeonforms";
+  if (looksLikeTypebot(value)) return "typebot";
+  if (looksLikeHubSpotForms(value)) return "hubspotforms";
+  if (looksLikeLimeSurvey(value)) return "limesurvey";
+  if (looksLikeXlsForm(value)) return "xlsform";
+  if (looksLikeXlsxWorkbook(value)) return "unknown";
   if (looksLikeJaduZip(value)) {
     try {
       const files = parseFormZip(value);
@@ -54,6 +135,36 @@ export function detectFormFormat(value: unknown): ImportFormat {
   }
   if (looksLikePowerPagesFiles(value)) return "powerpages";
   if (looksLikeJaduFiles(value)) return "jadu";
+  if (looksLikeAchieveProcess(value)) return "achieveforms";
+  if (looksLikeQualtrics(value)) return "qualtrics";
+  if (looksLikeDynamicsCustomerVoice(value)) return "dynamicscustomervoice";
+  if (looksLikeDrupalWebform(value)) return "drupalwebform";
+  if (looksLikeJQueryFormBuilder(value)) return "jqueryformbuilder";
+  if (looksLikeFormidableForms(value)) return "formidableforms";
+  if (looksLikeSurveyMonkey(value)) return "surveymonkey";
+  if (looksLikeFormbricks(value)) return "formbricks";
+  if (looksLikeTally(value)) return "tally";
+  if (looksLikeFillout(value)) return "fillout";
+  if (looksLikeJiraServiceManagement(value)) return "jiraservicemanagement";
+  if (looksLikeCognitoForms(value)) return "cognitoforms";
+  if (looksLikeServiceNow(value)) return "servicenow";
+  if (looksLikeSalesforce(value)) return "salesforce";
+  if (looksLikeFormAssembly(value)) return "formassembly";
+  if (looksLikeFormstack(value)) return "formstack";
+  if (looksLikeSurveyJs(value)) return "surveyjs";
+  if (looksLikeFormIo(value)) return "formio";
+  if (looksLikeTypeform(value)) return "typeform";
+  if (looksLikeJotform(value)) return "jotform";
+  if (looksLikeWpForms(value)) return "wpforms";
+  if (looksLikeGravityForms(value)) return "gravityforms";
+  if (looksLikeJsonForms(value)) return "jsonforms";
+  if (looksLikeGoogleForms(value)) return "googleforms";
+  if (looksLikeOpenForms(value)) return "openforms";
+  if (looksLikeFluentForms(value)) return "fluentforms";
+  if (looksLikeNinjaForms(value)) return "ninjaforms";
+  if (looksLikeMicrosoftForms(value)) return "microsoftforms";
+  if (typeof value === "string" && looksLikeContactForm7(value)) return "contactform7";
+  if (isRecordWithContent(value) && looksLikeContactForm7(value)) return "contactform7";
   if (value && typeof value === "object") {
     const candidate = value as Partial<FormTree> & { root?: unknown; sections?: unknown };
     if (candidate.root && typeof candidate.root === "object" && Array.isArray((candidate.root as { sections?: unknown }).sections)) {
@@ -136,12 +247,84 @@ export function convertToForm(value: unknown, options: ConvertOptions = {}): Con
       return first;
     }
     case "achieveforms": {
+      if (looksLikeAchieveProcess(input)) {
+        const result = convertAchieveProcess(input, { sourceUrl: options.sourceUrl, retrievedAt: options.retrievedAt });
+        return { form: result.form, sourceFormat: "achieveforms", issues: result.issues };
+      }
       const tree = normaliseAchieveTree(input);
       const result = convertAchieveTree(tree);
       return { form: result.form, sourceFormat: "achieveforms", issues: result.issues };
     }
+    case "surveyjs":
+      return convertSurveyJs(input, options);
+    case "formio":
+      return convertFormIo(input, options);
+    case "typeform":
+      return convertTypeform(input, options);
+    case "jotform":
+      return convertJotform(input, options);
+    case "googleforms":
+      return convertGoogleForms(input, options);
+    case "jsonforms":
+      return convertJsonForms(input, options);
+    case "wpforms":
+      return convertWpForms(input, options);
+    case "gravityforms":
+      return convertGravityForms(input, options);
+    case "openforms":
+      return convertOpenForms(input, options);
+    case "microsoftforms":
+      return convertMicrosoftForms(input, options);
+    case "ninjaforms":
+      return convertNinjaForms(input, options);
+    case "fluentforms":
+      return convertFluentForms(input, options);
+    case "qualtrics":
+      return convertQualtrics(input, options);
+    case "surveymonkey":
+      return convertSurveyMonkey(input, options);
+    case "formbricks":
+      return convertFormbricks(input, options);
+    case "limesurvey":
+      return convertLimeSurvey(input, options);
+    case "tally":
+      return convertTally(input, options);
+    case "fillout":
+      return convertFillout(input, options);
+    case "cognitoforms":
+      return convertCognitoForms(input, options);
+    case "servicenow":
+      return convertServiceNow(input, options);
+    case "salesforce":
+      return convertSalesforce(input, options);
+    case "formassembly":
+      return convertFormAssembly(input, options);
+    case "formstack":
+      return convertFormstack(input, options);
+    case "jiraservicemanagement":
+      return convertJiraServiceManagement(input, options);
+    case "dynamicscustomervoice":
+      return convertDynamicsCustomerVoice(input, options);
+    case "drupalwebform":
+      return convertDrupalWebform(input, options);
+    case "jqueryformbuilder":
+      return convertJQueryFormBuilder(input, options);
+    case "formidableforms":
+      return convertFormidableForms(input, options);
+    case "orbeonforms":
+      return convertOrbeonForms(input, options);
+    case "typebot":
+      return convertTypebot(input, options);
+    case "contactform7":
+      return convertContactForm7(input, options);
+    case "hubspotforms":
+      return convertHubSpotForms(input, options);
+    case "xlsform":
+      return convertXlsForm(input, options);
     default:
-      throw new Error("Unrecognised form definition. Expected crownforms/form JSON, a Service Designer tree, GOSS iCM XML, or an unpacked Jadu XFP package.");
+      throw new Error(
+        "Unrecognised form definition. Expected crownforms/form JSON, a Service Designer tree or process/case JSON, GOSS iCM XML, a Jadu/Power Pages package, or a supported builder JSON export (SurveyJS, Form.io, Typeform, Jotform, Google Forms, JSON Schema/JSON Forms, WPForms, Gravity Forms, Open Forms, Microsoft Forms, Ninja Forms, Fluent Forms, Qualtrics QSF, SurveyMonkey, Formbricks, Tally, Fillout, Cognito Forms, ServiceNow catalog/flow, Salesforce Flow/OmniScript, FormAssembly XML/JSON, Formstack API JSON, Jira Service Management request type/ProForma JSON, Dynamics 365 Customer Voice JSON, Drupal Webform YAML, jQuery formBuilder JSON, Formidable Forms JSON, Orbeon Forms XForms XHTML/XML, Typebot JSON, Contact Form 7 template text, HubSpot Forms JSON, LimeSurvey .lss XML, XLSForm .xlsx/JSON, ODK XForm XML).",
+      );
   }
 }
 

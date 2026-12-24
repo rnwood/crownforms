@@ -1,0 +1,113 @@
+langcode: en
+status: open
+dependencies:
+  module:
+    - options
+id: street-works-permit
+title: 'Street works permit'
+description: 'Apply for a permit to work on the highway.'
+category: 'Highways'
+elements: |
+  applicant_name:
+    '#type': textfield
+    '#title': 'Full name'
+    '#required': true
+    '#maxlength': 100
+    '#placeholder': 'e.g. Ada Lovelace'
+  email:
+    '#type': email
+    '#title': 'Email address'
+    '#required': true
+  contact_method:
+    '#type': radios
+    '#title': 'Preferred contact method'
+    '#options':
+      email: Email
+      phone: Phone
+  phone:
+    '#type': tel
+    '#title': 'Phone number'
+    '#states':
+      visible:
+        - ':input[name="contact_method"]':
+            value: phone
+      required:
+        - ':input[name="contact_method"]':
+            value: phone
+  works_details:
+    '#type': details
+    '#title': 'Works details'
+    '#description': 'Tell us about the works.'
+    work_type:
+      '#type': select
+      '#title': 'Type of works'
+      '#options':
+        '': 'Choose a type'
+        resurfacing: Resurfacing
+        signing: Signing and lighting
+      '#required': true
+    start_date:
+      '#type': date
+      '#title': 'Start date'
+      '#date_date_format': 'd/m/Y'
+    duration_days:
+      '#type': number
+      '#title': 'Duration (days)'
+      '#min': 1
+      '#max': 90
+    description:
+      '#type': textarea
+      '#title': 'Description of works'
+      '#maxlength': 500
+    plan:
+      '#type': managed_file
+      '#title': 'Site plan'
+      '#multiple': false
+      '#upload_validators': 'pdf png jpg'
+  agree:
+    '#type': checkbox
+    '#title': 'I confirm the information is correct'
+    '#required': true
+  notes:
+    '#type': webform_computed_twig
+    '#title': 'Internal score'
+    '#value': '0'
+  signature:
+    '#type': signature
+    '#title': 'Signature'
+  legacy_widget:
+    '#type': webform_custom_composite
+    '#title': 'Legacy addresses'
+    '#min_items': 1
+    '#max_items': 3
+    address_line:
+      '#type': textfield
+      '#title': 'Address line'
+  custom_unknown:
+    '#type': fancy_widget
+    '#title': 'Fancy widget'
+  actions:
+    '#type': webform_actions
+    '#title': 'Submit button(s)'
+    '#submit__label': 'Send permit application'
+handlers:
+  email_notification:
+    id: email
+    handler_id: email
+    label: 'Email notification'
+    status: true
+    settings:
+      to_mail: 'permits@example.gov.uk'
+  remote_crm:
+    id: remote_post
+    handler_id: remote_post
+    status: false
+access:
+  create:
+    roles:
+      - anonymous
+settings:
+  confirmation_type: page
+  confirmation_title: 'Permit request received'
+  confirmation_message: '<p>Thanks, your reference is [webform_submission:values]</p>'
+  confirmation_url: ''

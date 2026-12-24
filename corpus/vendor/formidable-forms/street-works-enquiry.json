@@ -1,0 +1,292 @@
+{
+  "form": {
+    "id": "86",
+    "form_key": "streetworks",
+    "name": "Street works enquiry",
+    "description": "Report a problem with street works.",
+    "status": "published",
+    "parent_form_id": "0",
+    "logged_in": "0",
+    "is_template": "0",
+    "created_at": "2026-12-24 09:00:00",
+    "options": {
+      "submit_value": "Send enquiry",
+      "success_action": "message",
+      "success_msg": "<p>Thanks, we received your street works enquiry.</p>",
+      "show_form": 0,
+      "akismet": "",
+      "no_save": 0,
+      "ajax_load": 0,
+      "form_class": ""
+    },
+    "actions": [
+      {
+        "id": "email-notification",
+        "name": "Email notification",
+        "action": "email",
+        "settings": {
+          "to": "streetworks@example.gov.uk"
+        }
+      }
+    ]
+  },
+  "fields": {
+    "fullname": {
+      "id": "101",
+      "field_key": "fullname",
+      "name": "Full name",
+      "description": "",
+      "type": "text",
+      "default_value": "",
+      "options": "",
+      "field_order": "1",
+      "required": "1",
+      "field_options": {
+        "placeholder": "e.g. Ada Lovelace",
+        "max": 80,
+        "size": "",
+        "blank": "Please enter your full name."
+      }
+    },
+    "email": {
+      "id": "102",
+      "field_key": "email",
+      "name": "Email address",
+      "description": "We will use this to contact you.",
+      "type": "email",
+      "default_value": "",
+      "options": "",
+      "field_order": "2",
+      "required": "1",
+      "field_options": {
+        "unique": 1,
+        "unique_msg": "That email is already registered."
+      }
+    },
+    "enquiry_type": {
+      "id": "103",
+      "field_key": "enquiry_type",
+      "name": "Enquiry type",
+      "description": "",
+      "type": "select",
+      "default_value": "",
+      "options": [
+        { "label": "", "value": "" },
+        { "label": "Roadworks", "value": "roadworks" },
+        { "label": "Street lighting", "value": "lighting" }
+      ],
+      "field_order": "3",
+      "required": "1",
+      "field_options": {
+        "placeholder": "Choose an enquiry type",
+        "multiple": 0
+      }
+    },
+    "contact_method": {
+      "id": "104",
+      "field_key": "contact_method",
+      "name": "Preferred contact method",
+      "type": "radio",
+      "options": [
+        { "label": "Email", "value": "email" },
+        { "label": "Phone", "value": "phone" }
+      ],
+      "field_order": "4",
+      "required": "0",
+      "field_options": {}
+    },
+    "phone": {
+      "id": "105",
+      "field_key": "phone",
+      "name": "Phone number",
+      "type": "phone",
+      "default_value": "",
+      "options": "",
+      "field_order": "5",
+      "required": "0",
+      "field_options": {
+        "placeholder": "07700 900123",
+        "hide_field": ["104"],
+        "hide_field_cond": ["=="],
+        "hide_opt": ["phone"],
+        "any_all": "any",
+        "show_hide": "show"
+      }
+    },
+    "services": {
+      "id": "106",
+      "field_key": "services",
+      "name": "Services affected",
+      "type": "checkbox",
+      "options": [
+        { "label": "Refuse", "value": "refuse" },
+        { "label": "Recycling", "value": "recycling" },
+        { "label": "Other", "value": "other" }
+      ],
+      "field_order": "6",
+      "required": "0",
+      "field_options": {
+        "other": "1",
+        "other_label": "Another service"
+      }
+    },
+    "consent": {
+      "id": "107",
+      "field_key": "consent",
+      "name": "I agree to be contacted about this enquiry",
+      "type": "single_checkbox",
+      "default_value": "",
+      "options": "",
+      "field_order": "7",
+      "required": "1",
+      "field_options": {}
+    },
+    "details": {
+      "id": "108",
+      "field_key": "details",
+      "name": "Tell us more",
+      "description": "Include any reference numbers or landmarks.",
+      "type": "textarea",
+      "default_value": "",
+      "options": "",
+      "field_order": "8",
+      "required": "1",
+      "field_options": {
+        "rows": 4,
+        "maxlength": 500,
+        "placeholder": "Tell us what happened"
+      }
+    },
+    "location": {
+      "id": "109",
+      "field_key": "location",
+      "name": "Location",
+      "type": "address",
+      "field_order": "9",
+      "required": "0",
+      "field_options": {}
+    },
+    "photo": {
+      "id": "110",
+      "field_key": "photo",
+      "name": "Upload a photo",
+      "type": "file",
+      "field_order": "10",
+      "required": "0",
+      "field_options": {
+        "multiple": 1,
+        "ftypes": "jpg,jpeg,png,pdf"
+      }
+    },
+    "severity": {
+      "id": "111",
+      "field_key": "severity",
+      "name": "Severity",
+      "type": "range",
+      "default_value": "5",
+      "field_order": "11",
+      "required": "0",
+      "field_options": {
+        "minnum": 1,
+        "maxnum": 10,
+        "step": 1
+      }
+    },
+    "rating": {
+      "id": "112",
+      "field_key": "rating",
+      "name": "How urgent is it?",
+      "type": "star",
+      "field_order": "12",
+      "required": "0",
+      "field_options": {
+        "star": 5
+      }
+    },
+    "date_seen": {
+      "id": "113",
+      "field_key": "date_seen",
+      "name": "Date you saw the problem",
+      "type": "date",
+      "field_order": "13",
+      "required": "0",
+      "field_options": {
+        "format": "d/m/Y"
+      }
+    },
+    "total_cost": {
+      "id": "114",
+      "field_key": "total_cost",
+      "name": "Estimated cost",
+      "type": "total",
+      "default_value": "",
+      "options": "",
+      "field_order": "14",
+      "required": "0",
+      "field_options": {
+        "use_calc": 1,
+        "calc": "[111]*10"
+      }
+    },
+    "repeater_people": {
+      "id": "115",
+      "field_key": "repeater_people",
+      "name": "People involved",
+      "type": "repeater",
+      "field_order": "15",
+      "required": "0",
+      "fields": [
+        {
+          "id": "1151",
+          "field_key": "person_name",
+          "name": "Person name",
+          "type": "text",
+          "field_order": "1",
+          "required": "0",
+          "field_options": {}
+        }
+      ],
+      "field_options": {
+        "min": 1,
+        "max": 3
+      }
+    },
+    "captcha": {
+      "id": "116",
+      "field_key": "captcha",
+      "name": "CAPTCHA",
+      "type": "captcha",
+      "field_order": "16",
+      "required": "0",
+      "field_options": {}
+    },
+    "legacy_widget": {
+      "id": "117",
+      "field_key": "legacy_widget",
+      "name": "Legacy widget",
+      "type": "fancy_widget",
+      "field_order": "17",
+      "required": "0",
+      "field_options": {}
+    },
+    "heading_one": {
+      "id": "118",
+      "field_key": "heading_one",
+      "name": "More about you",
+      "type": "heading",
+      "field_order": "18",
+      "required": "0",
+      "field_options": {}
+    },
+    "hidden_ref": {
+      "id": "119",
+      "field_key": "hidden_ref",
+      "name": "Source",
+      "type": "hidden",
+      "default_value": "web",
+      "field_order": "19",
+      "required": "0",
+      "field_options": {}
+    }
+  }
+}

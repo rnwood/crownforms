@@ -14,7 +14,19 @@ import type {
   FormStage,
   FormValidation,
 } from "../model/types";
-import { OTHER_CHOICE_VALUE, fieldOtherLabel, otherFieldKey, walkFormFields } from "../model/types";
+import { applyFormLocale, isValidTimeZone, translateMessage } from "../i18n";
+import {
+  OTHER_CHOICE_VALUE,
+  fieldAddressFields,
+  fieldMatrixConfig,
+  fieldOtherLabel,
+  fieldRangeConfig,
+  fieldRatingConfig,
+  isFileFieldType,
+  otherFieldKey,
+  walkFormFields,
+} from "../model/types";
+import { resolvePaymentFieldConfig } from "../payment";
 
 export interface FormValidationError {
   key: string;
@@ -58,6 +70,10 @@ export interface FormEngineOptions {
   lookupAdapter?: FormLookupAdapter;
   /** Extra functions available to Crown Expression formulas in this engine. */
   functions?: Record<string, CrownFormulaFunction>;
+  /** Display/validation locale; applies the form's matching translation pack. */
+  locale?: string;
+  /** IANA time zone for zone-aware helpers and display hints. */
+  timeZone?: string;
 }
 
 /** Runtime overrides applied by a script/API on top of a field's declarative definition. */
@@ -97,7 +113,22 @@ export interface FormSubmitPayload {
   reference?: string;
   /** Actions along the active flow path when the form defines a flow. */
   actions?: FormAction[];
-  flow?: { path: string[] };
+  flow?: {
+    path: string[];
+    /** Active parallel branches in declared order (stage paths exclude the join stage). */
+    branches?: Array<{ stageId: string; branchId: string; title?: string; path: string[] }>;
+  };
+}
+
+export interface FormFlowBranchProgress {
+  parallelStageId: string;
+  branchId: string;
+  title?: string;
+  startStageId: string;
+  /** All stage ids on this branch path in order (excludes the parallel stage and join stage). */
+  path: string[];
+  /** Visible form stage ids on this branch path. */
+  formStageIds: string[];
 }
 
 export interface FormFlowProgress {
@@ -105,6 +136,7 @@ export interface FormFlowProgress {
   total: number;
   stageId: string;
   formStageIds: string[];
+  parallelBranches?: FormFlowBranchProgress[];
 }
 
 /** Serializable runtime state used by authoritative servers to persist sessions. */
@@ -145,7 +177,20 @@ export function isEmptyFieldValue(value: unknown): boolean {
   if (value === null || value === undefined) return true;
   if (typeof value === "string") return value.trim() === "";
   if (Array.isArray(value)) return value.length === 0;
+  if (typeof value === "object") return Object.keys(value as Record<string, unknown>).length === 0;
   return false;
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_PATTERN = /^\+?[0-9()\-.\s]{7,24}$/;
+
+function isValidWebUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (url.protocol === "http:" || url.protocol === "https:") && url.hostname.length > 0;
+  } catch {
+    return false;
+  }
 }
 
 /** True for choice fields supporting an `allowOther` free-text choice. */
@@ -204,11 +249,21 @@ export class FormEngine {
   private readonly variables = new Map<string, unknown>();
   private readonly customFunctions: Record<string, CrownFormulaFunction>;
   private readonly fieldScopes = new Map<string, string[]>();
+  /** Active locale used for translated messages and labels. */
+  readonly locale: string;
+  /** Active IANA time zone (defaults to the form setting, then UTC). */
+  readonly timeZone: string;
   private initialValues: Record<string, unknown>;
   private version = 0;
 
   constructor(form: FormDefinition, options: FormEngineOptions = {}) {
+    const requestedLocale = options.locale ?? form.i18n?.locale;
+    const baseForm = requestedLocale ? applyFormLocale(form, requestedLocale) : form;
+    form = baseForm;
     this.form = form;
+    this.locale = requestedLocale ?? "en";
+    const requestedZone = options.timeZone ?? form.i18n?.timeZone ?? "UTC";
+    this.timeZone = isValidTimeZone(requestedZone) ? requestedZone : "UTC";
     this.tokens = { ...(options.tokens ?? {}) };
     this.query = { ...(options.query ?? {}) };
     this.now = options.now instanceof Date ? options.now : options.now ? new Date(options.now) : new Date();
@@ -366,10 +421,11 @@ export class FormEngine {
   private literalFieldDefault(field: FormField): unknown {
     if (field.defaultValue !== undefined) return cloneValue(field.defaultValue);
     if (field.type === "checkbox") return field.allowOther ? [] : false;
-    if (field.type === "checkboxes") return [];
-    if (field.type === "file") return [];
+    if (field.type === "checkboxes" || field.type === "ranking") return [];
+    if (isFileFieldType(field.type)) return [];
     if (field.type === "group") return undefined;
     if (field.type === "repeater") return [];
+    if (field.type === "matrix" || field.type === "address") return {};
     return undefined;
   }
 
@@ -710,6 +766,7 @@ export class FormEngine {
         ...this.customFunctions,
       },
       now: this.now,
+      timeZone: this.timeZone,
       resolveToken: (name: string) => {
         const trimmed = String(name ?? "").trim();
         const queryMatch = /^querystring:(.+)$/i.exec(trimmed);
@@ -1087,12 +1144,33 @@ export class FormEngine {
     return messages;
   }
 
+  private message(key: string, fallback: string, params?: Record<string, string | number>): string {
+    const messages = this.form.metadata?.messages;
+    return translateMessage(
+      messages && typeof messages === "object" ? (messages as Record<string, unknown>) : undefined,
+      key,
+      fallback,
+      params,
+    );
+  }
+
   private requiredMessage(field: FormField): string {
-    if (field.requiredMessage && field.requiredMessage.trim() !== "") return field.requiredMessage;
-    if (field.type === "checkbox" && !field.allowOther) return `Select ${field.label || field.key} to continue`;
-    if (["radio", "checkboxes", "select"].includes(field.type) || field.allowOther) return `Select ${field.label || field.key}`;
-    if (field.type === "file") return `Upload ${field.label || field.key}`;
-    return `Enter ${field.label || field.key}`;
+    const label = field.label || field.key;
+    if (field.requiredMessage && field.requiredMessage.trim() !== "") {
+      return field.requiredMessage;
+    }
+    if (field.type === "checkbox" && !field.allowOther) {
+      return this.message("validation.required.checkbox", `Select ${label} to continue`, { label });
+    }
+    if (["radio", "checkboxes", "select", "ranking"].includes(field.type) || field.allowOther) {
+      return this.message("validation.required.select", `Select ${label}`, { label });
+    }
+    if (isFileFieldType(field.type)) return this.message("validation.required.upload", `Upload ${label}`, { label });
+    if (field.type === "signature") return this.message("validation.required.signature", `Sign ${label}`, { label });
+    if (field.type === "rating") return this.message("validation.required.rating", `Choose a rating for ${label}`, { label });
+    if (field.type === "matrix") return this.message("validation.required.matrix", `Complete ${label}`, { label });
+    if (field.type === "address") return this.message("validation.required.address", `Enter ${label}`, { label });
+    return this.message("validation.required", `Enter ${label}`, { label });
   }
 
   private evaluateValidationBound(expression: string | undefined, fallback: number | string | undefined, scope?: SectionScope): number | undefined {
@@ -1122,13 +1200,19 @@ export class FormEngine {
     if (isAllowOtherField(field) && isOtherSelected(field, value)) {
       const otherText = this.getValue(otherFieldKey(field.key), scope);
       const hasOtherText = typeof otherText === "string" && otherText.trim() !== "";
-      if (!hasOtherText && required) return otherRequiredMessage(field);
+      if (!hasOtherText && required) {
+        return this.message(
+          "validation.required.other",
+          otherRequiredMessage(field),
+          { label: fieldOtherLabel(field) },
+        );
+      }
     }
     const rules: FormValidation = field.validation ?? {};
 
     if (rules.custom) {
       if (!this.evaluateCondition(rules.custom, scope)) {
-        return rules.customMessage || "Enter a valid value";
+        return this.message("validation.custom", rules.customMessage || "Enter a valid value");
       }
     }
     const text = value === null || value === undefined ? "" : String(value);
@@ -1136,17 +1220,97 @@ export class FormEngine {
       try {
         const flags = (rules.patternFlags ?? "").replace(/[gy]/g, "");
         if (!new RegExp(rules.pattern, flags).test(text)) {
-          return rules.patternMessage || "Enter a value in the correct format";
+          return this.message("validation.pattern", rules.patternMessage || "Enter a value in the correct format");
         }
       } catch {
         // An invalid configured pattern is a definition problem; do not block submission.
       }
     }
     if (rules.minLength !== undefined && text.length < rules.minLength) {
-      return rules.minLengthMessage || `Enter at least ${rules.minLength} characters`;
+      return this.message("validation.minLength", rules.minLengthMessage || `Enter at least ${rules.minLength} characters`, {
+        min: rules.minLength,
+      });
     }
     if (rules.maxLength !== undefined && text.length > rules.maxLength) {
-      return rules.maxLengthMessage || `Enter no more than ${rules.maxLength} characters`;
+      return this.message("validation.maxLength", rules.maxLengthMessage || `Enter no more than ${rules.maxLength} characters`, {
+        max: rules.maxLength,
+      });
+    }
+    if (field.type === "email" && !rules.pattern && !EMAIL_PATTERN.test(text)) {
+      return this.message(
+        "validation.email",
+        rules.patternMessage || "Enter an email address in the correct format, like name@example.com",
+      );
+    }
+    if (field.type === "phone" && !rules.pattern && !PHONE_PATTERN.test(text)) {
+      return this.message(
+        "validation.phone",
+        rules.patternMessage || "Enter a telephone number in the correct format",
+      );
+    }
+    if (field.type === "url" && !rules.pattern && !isValidWebUrl(text)) {
+      return this.message(
+        "validation.url",
+        rules.patternMessage || "Enter a web address in the correct format, like https://example.com",
+      );
+    }
+    if (field.type === "rating") {
+      const rating = fieldRatingConfig(field);
+      const numericRating = Number(text);
+      if (!Number.isFinite(numericRating) || !Number.isInteger(numericRating) || numericRating < rating.min || numericRating > rating.max) {
+        return this.message(
+          "validation.rating",
+          rules.ratingMessage || `Choose a rating between ${rating.min} and ${rating.max}`,
+          { min: rating.min, max: rating.max },
+        );
+      }
+    }
+    if (field.type === "matrix") {
+      const matrix = fieldMatrixConfig(field);
+      if (matrix.rows.length > 0 && matrix.columns.length > 0) {
+        const answers = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+        for (const row of matrix.rows) {
+          const answer = answers[row.value];
+          if (isEmptyFieldValue(answer)) {
+            return this.message(
+              "validation.matrix",
+              rules.matrixMessage || `Choose an answer for "${row.label}"`,
+              { row: row.label },
+            );
+          }
+        }
+      }
+    }
+    if (field.type === "address") {
+      const address = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+      for (const subfield of fieldAddressFields(field)) {
+        if (subfield.required === false) continue;
+        if ((subfield.required === true || ["line1", "town", "postcode"].includes(subfield.key)) && isEmptyFieldValue(address[subfield.key])) {
+          return this.message(
+            "validation.address",
+            rules.addressMessage || `Enter ${subfield.label.toLowerCase()}`,
+            { label: subfield.label.toLowerCase() },
+          );
+        }
+      }
+    }
+    if (field.type === "signature" && typeof value !== "string") {
+      return this.message("validation.signature", rules.signatureMessage || "Sign using the signature pad");
+    }
+    if (field.type === "payment" && typeof value !== "string") {
+      return this.message("validation.payment", rules.paymentMessage || "Complete the payment");
+    }
+    if (field.type === "range" && field.range?.step !== undefined) {
+      const numericRange = Number(text);
+      const range = fieldRangeConfig(field);
+      if (Number.isFinite(numericRange) && range.step > 0) {
+        const steps = (numericRange - range.min) / range.step;
+        if (Math.abs(steps - Math.round(steps)) > 1e-6) {
+          return this.message("validation.step", rules.stepMessage || `Enter a value in steps of ${range.step}`, {
+            step: range.step,
+          });
+        }
+      }
     }
     if (rules.min !== undefined || rules.max !== undefined || rules.minExpression !== undefined || rules.maxExpression !== undefined) {
       const numeric = Number(text);
@@ -1154,10 +1318,10 @@ export class FormEngine {
         const min = this.evaluateValidationBound(rules.minExpression, rules.min, scope);
         const max = this.evaluateValidationBound(rules.maxExpression, rules.max, scope);
         if (min !== undefined && numeric < min) {
-          return rules.minMessage || `Enter a value of ${min} or more`;
+          return this.message("validation.min", rules.minMessage || `Enter a value of ${min} or more`, { min });
         }
         if (max !== undefined && numeric > max) {
-          return rules.maxMessage || `Enter a value of ${max} or less`;
+          return this.message("validation.max", rules.maxMessage || `Enter a value of ${max} or less`, { max });
         }
       }
     }
@@ -1165,24 +1329,38 @@ export class FormEngine {
       const selected = Array.isArray(value) ? value.length : 0;
       if (Array.isArray(value)) {
         if (rules.minSelected !== undefined && selected < rules.minSelected) {
-          return rules.minSelectedMessage || `Select at least ${rules.minSelected} options`;
+          return this.message(
+            "validation.minSelected",
+            rules.minSelectedMessage || `Select at least ${rules.minSelected} options`,
+            { min: rules.minSelected },
+          );
         }
         if (rules.maxSelected !== undefined && selected > rules.maxSelected) {
-          return rules.maxSelectedMessage || `Select no more than ${rules.maxSelected} options`;
+          return this.message(
+            "validation.maxSelected",
+            rules.maxSelectedMessage || `Select no more than ${rules.maxSelected} options`,
+            { max: rules.maxSelected },
+          );
         }
       }
     }
-    if (field.type === "file") {
+    if (isFileFieldType(field.type)) {
       const files = arrayFiles(value);
       if (rules.maxFiles !== undefined && files.length > rules.maxFiles) {
         return rules.maxFilesMessage || `You can upload a maximum of ${rules.maxFiles} files`;
       }
-      if (rules.accept?.length) {
-        const accept = rules.accept.map((entry) => entry.trim().toLowerCase());
+      const acceptRule = rules.accept?.length ? rules.accept : field.type === "image" ? ["image/*"] : [];
+      if (acceptRule.length) {
+        const accept = acceptRule.map((entry) => entry.trim().toLowerCase());
         for (const file of files) {
           const name = (file.name ?? "").toLowerCase();
           const type = (file.type ?? "").toLowerCase();
-          const allowed = accept.some((entry) => (entry.startsWith(".") ? name.endsWith(entry) : entry.endsWith("/*") ? type.startsWith(entry.slice(0, -1)) : type === entry));
+          const allowed = accept.some(
+            (entry) =>
+              (entry.startsWith(".") && name.endsWith(entry)) ||
+              (entry.endsWith("/*") && type.startsWith(entry.slice(0, -1))) ||
+              type === entry,
+          );
           if (!allowed) return rules.fileTypeMessage || "Choose a file in the correct format";
         }
       }
@@ -1298,48 +1476,99 @@ export class FormEngine {
     return stage.next ?? null;
   }
 
-  /** Follow the active flow path from a start stage (defaults to `flow.start`). */
+  private appendFlowPath(
+    startStageId: string | null,
+    path: FormStage[],
+    visited: Set<string>,
+    options: { stopBeforeStageId?: string | null; depth?: number } = {},
+  ): void {
+    const stopBefore = options.stopBeforeStageId ?? null;
+    const depth = options.depth ?? 0;
+    let current: string | null = startStageId;
+    const localSeen = new Set<string>();
+    while (current && path.length < 256 && !localSeen.has(current)) {
+      if (stopBefore && current === stopBefore && depth > 0) break;
+      if (visited.has(current)) break;
+      const stage = this.getStage(current);
+      if (!stage) break;
+      localSeen.add(current);
+      visited.add(current);
+      path.push(stage);
+      if (stage.type === "parallel" && (stage.branches?.length ?? 0) > 0 && depth < 8) {
+        const joinId = this.getNextStageId(stage.id);
+        for (const branch of stage.branches ?? []) {
+          if (!branch || typeof branch.start !== "string" || !branch.start) continue;
+          this.appendFlowPath(branch.start, path, visited, { stopBeforeStageId: joinId, depth: depth + 1 });
+        }
+        current = joinId;
+        continue;
+      }
+      current = this.getNextStageId(stage.id);
+    }
+  }
+
+  /** Follow the active flow path from a start stage (defaults to `flow.start`), expanding parallel branches in declared order. */
   resolveFlowPath(startStageId?: string): FormStage[] {
     const flow = this.form.flow;
     if (!flow) return [];
     const path: FormStage[] = [];
-    const seen = new Set<string>();
-    let current: string | null = startStageId ?? flow.start;
-    while (current && !seen.has(current) && path.length < 128) {
-      const stage = this.getStage(current);
-      if (!stage) break;
-      seen.add(current);
-      path.push(stage);
-      current = this.getNextStageId(stage.id);
-    }
+    this.appendFlowPath(startStageId ?? flow.start, path, new Set<string>(), { depth: 0 });
     return path;
   }
 
-  private isVisibleFormStage(stage: FormStage | undefined): stage is FormStage {
+  private collectParallelBranchProgress(path: FormStage[]): FormFlowBranchProgress[] {
+    const activeIds = new Set(path.map((stage) => stage.id));
+    const progress: FormFlowBranchProgress[] = [];
+    for (const stage of path) {
+      if (stage.type !== "parallel" || !stage.branches?.length) continue;
+      const joinId = this.getNextStageId(stage.id);
+      for (const branch of stage.branches) {
+        if (!branch || typeof branch.start !== "string" || !branch.start) continue;
+        const branchStages: FormStage[] = [];
+        this.appendFlowPath(branch.start, branchStages, new Set<string>(), {
+          stopBeforeStageId: joinId,
+          depth: 1,
+        });
+        const activeBranchStages = branchStages.filter((candidate) => activeIds.has(candidate.id));
+        progress.push({
+          parallelStageId: stage.id,
+          branchId: branch.id,
+          ...(branch.title ? { title: branch.title } : {}),
+          startStageId: branch.start,
+          path: activeBranchStages.map((candidate) => candidate.id),
+          formStageIds: activeBranchStages.filter((candidate) => this.isVisibleFormStage(candidate)).map((candidate) => candidate.id),
+        });
+      }
+    }
+    return progress;
+  }
+
+  private isVisibleFormStage(stage: FormStage | undefined): boolean {
     if (!stage || stage.type !== "form" || !stage.sectionId) return false;
     const section = this.getSection(stage.sectionId);
     return Boolean(section && this.isSectionVisible(section));
   }
 
-  /** First displayable form stage on the active path, skipping condition/action stages. */
+  /** First displayable form stage on the active path, skipping condition/action/parallel stages and expanding branches. */
   getInitialFormStageId(): string | null {
-    const flow = this.form.flow;
-    if (!flow) return null;
-    const seen = new Set<string>();
-    let current: string | null = flow.start;
-    while (current && !seen.has(current) && seen.size < 128) {
-      seen.add(current);
-      const stage = this.getStage(current);
-      if (!stage) return null;
-      if (stage.type === "form") return this.isVisibleFormStage(stage) ? stage.id : null;
-      if (stage.type === "confirmation" || stage.type === "redirect") return null;
-      current = this.getNextStageId(stage.id);
-    }
-    return null;
+    if (!this.form.flow) return null;
+    const path = this.resolveFlowPath();
+    const first = path.find((stage) => this.isVisibleFormStage(stage));
+    return first?.id ?? null;
   }
 
-  /** Next displayable form stage, skipping condition/action stages; null means check answers/end. */
+  /** Next displayable form stage, skipping non-form stages and walking parallel branches in order; null means check answers/end. */
   getNextFormStageId(afterStageId: string): string | null {
+    const path = this.resolveFlowPath();
+    const index = path.findIndex((stage) => stage.id === afterStageId);
+    if (index >= 0) {
+      for (let cursor = index + 1; cursor < path.length; cursor += 1) {
+        const stage = path[cursor]!;
+        if (this.isVisibleFormStage(stage)) return stage.id;
+        if (stage.type === "confirmation" || stage.type === "redirect") return null;
+      }
+      return null;
+    }
     const seen = new Set<string>();
     let current = this.getNextStageId(afterStageId);
     while (current && !seen.has(current) && seen.size < 128) {
@@ -1374,11 +1603,33 @@ export class FormEngine {
     }
     const current = stageId ?? this.getInitialFormStageId() ?? formStageIds[0] ?? "";
     const index = formStageIds.indexOf(current);
+    const parallelBranches = this.collectParallelBranchProgress(path).filter((branch) => branch.formStageIds.length > 0);
     return {
       step: index >= 0 ? index + 1 : 1,
       total: Math.max(formStageIds.length, 1),
       stageId: current,
       formStageIds,
+      ...(parallelBranches.length > 0 ? { parallelBranches } : {}),
+    };
+  }
+
+  /** Serializable summary of the active path (linearised branch stages) and active parallel branches. */
+  getFlowSummary(): NonNullable<FormSubmitPayload["flow"]> | undefined {
+    if (!this.form.flow) return undefined;
+    const resolvedPath = this.resolveFlowPath();
+    const branches = this.collectParallelBranchProgress(resolvedPath);
+    return {
+      path: resolvedPath.map((stage) => stage.id),
+      ...(branches.length > 0
+        ? {
+            branches: branches.map((branch) => ({
+              stageId: branch.parallelStageId,
+              branchId: branch.branchId,
+              ...(branch.title ? { title: branch.title } : {}),
+              path: branch.path,
+            })),
+          }
+        : {}),
     };
   }
 
@@ -1437,7 +1688,39 @@ export class FormEngine {
   displayValue(field: FormField, scope?: SectionScope): string {
     const value = this.getValue(field.key, scope);
     if (isEmptyFieldValue(value)) return "";
+    if (field.type === "password") return "••••••••";
+    if (field.type === "signature") return "Signed";
     if (field.type === "checkbox" && !field.allowOther) return value === true ? "Yes" : "No";
+    if (field.type === "rating") return `${String(value)} / ${fieldRatingConfig(field).max}`;
+    if (field.type === "matrix") {
+      const matrix = fieldMatrixConfig(field);
+      const answers = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+      return matrix.rows
+        .map((row) => {
+          const raw = answers[row.value];
+          const values = Array.isArray(raw) ? raw.map(String) : raw !== undefined && raw !== null ? [String(raw)] : [];
+          const labels = values
+            .map((item) => matrix.columns.find((column) => column.value === item)?.label ?? item)
+            .filter(Boolean);
+          return labels.length > 0 ? `${row.label}: ${labels.join(", ")}` : "";
+        })
+        .filter(Boolean)
+        .join("; ");
+    }
+    if (field.type === "address") {
+      const address = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+      return fieldAddressFields(field)
+        .map((subfield) => {
+          const raw = address[subfield.key];
+          return typeof raw === "string" ? raw.trim() : raw !== undefined && raw !== null ? String(raw).trim() : "";
+        })
+        .filter(Boolean)
+        .join(", ");
+    }
+    if (field.type === "payment") {
+      const payment = resolvePaymentFieldConfig(field.payment, (expression) => this.evaluateValue(expression, scope));
+      return payment.amount ? `${payment.currency} ${payment.amount} paid` : "Paid";
+    }
     const choices = this.getFieldChoices(field);
     if (choices.length) {
       const otherTextRaw = isAllowOtherField(field) ? this.getValue(otherFieldKey(field.key), scope) : undefined;
@@ -1507,7 +1790,7 @@ export class FormEngine {
   }
 
   buildPayload(valid = true, reference?: string): FormSubmitPayload {
-    const flow = this.form.flow ? { path: this.resolveFlowPath().map((stage) => stage.id) } : undefined;
+    const flow = this.getFlowSummary();
     const actions = this.getActiveFlowActions();
     const values = this.getResolvedValues();
     return {

@@ -1,0 +1,923 @@
+{
+  "version": 1,
+  "updated": "2026-12-24",
+  "howToRefresh": "Run `pnpm screenshots` against a seeded default host for the core admin/public captures, `pnpm screenshots:expression` for expression editor captures, and `pnpm screenshots:guide` for the dedicated user-guide captures (themes, white-label confirmation, map/WYSIWYG, survey quotas, protocol data sources/connectors, SOAP WS-Security/WS-Addressing dry-run preview, Contact Form 7 import issues, PII, dead-letter delivery bulk actions, MFA). Then run `pnpm docs:gallery`.",
+  "groups": [
+    {
+      "id": "public",
+      "title": "Public forms, GDS rendering and case journeys",
+      "description": "Server-authoritative public journeys rendered through ServerFormRenderer: GDS form steps, check-your-answers, confirmation, lookup-backed examples and case tracking.",
+      "screenshots": [
+        {
+          "file": "27-host-public-form.png",
+          "title": "Public form (GDS default)",
+          "focus": "GOV.UK chrome, form heading, fields and hints, Continue action and Save and come back later.",
+          "covers": [
+            "ServerFormRenderer",
+            "GDS default",
+            "public forms",
+            "save and resume"
+          ]
+        },
+        {
+          "file": "28b-host-public-check-answers.png",
+          "title": "Check your answers",
+          "focus": "Read-only summary rows before submission.",
+          "covers": [
+            "check answers",
+            "summary"
+          ]
+        },
+        {
+          "file": "28-host-public-confirmation.png",
+          "title": "Default confirmation page",
+          "focus": "GDS confirmation panel, reference number and submission message.",
+          "covers": [
+            "confirmation",
+            "reference number"
+          ]
+        },
+        {
+          "file": "68-example-bin-collection-public-start.png",
+          "title": "Imported example: public start",
+          "focus": "Converted example form start step.",
+          "covers": [
+            "imported examples",
+            "GDS rendering"
+          ]
+        },
+        {
+          "file": "69-example-bin-collection-public-lookup.png",
+          "title": "Lookup-backed public field",
+          "focus": "Lookup values generated from mock data sources.",
+          "covers": [
+            "lookups",
+            "mock data sources"
+          ]
+        },
+        {
+          "file": "70-example-bin-collection-check-answers.png",
+          "title": "Imported example: check answers",
+          "focus": "Summary of lookup-backed answers.",
+          "covers": [
+            "check answers",
+            "lookups"
+          ]
+        },
+        {
+          "file": "71-example-bin-collection-confirmation.png",
+          "title": "Imported example: confirmation",
+          "focus": "Completion panel for the imported example.",
+          "covers": [
+            "confirmation",
+            "imported examples"
+          ]
+        },
+        {
+          "file": "72-example-blue-badge-public.png",
+          "title": "Jadu Blue Badge public form",
+          "focus": "Converted Jadu form rendered in the public host.",
+          "covers": [
+            "Jadu import",
+            "public forms"
+          ]
+        },
+        {
+          "file": "73-example-blue-badge-check-answers.png",
+          "title": "Blue Badge check your answers",
+          "focus": "Converted sections and summary rows.",
+          "covers": [
+            "Jadu import",
+            "summary"
+          ]
+        },
+        {
+          "file": "74-example-blue-badge-confirmation.png",
+          "title": "Blue Badge confirmation",
+          "focus": "Completed journey confirmation.",
+          "covers": [
+            "Jadu import",
+            "confirmation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "presentation",
+      "title": "Presentation, theming, confirmation templates and white-label",
+      "description": "Flexible GDS-default theming, optional non-GDS/white-label shell, custom confirmation page templates, accessible map fields and WYSIWYG rich text. Captured with `pnpm screenshots:guide`.",
+      "screenshots": [
+        {
+          "file": "80-admin-themes-white-label-renderer.png",
+          "title": "Admin Themes: white-label renderer style",
+          "focus": "Theme editing dialog with the Renderer style selector set to White label / non-GDS, alongside header style, placeholders and branding tokens.",
+          "covers": [
+            "flexible theming",
+            "rendererStyle",
+            "white-label",
+            "theme placeholders"
+          ],
+          "highlights": [
+            {
+              "x": 42.6,
+              "y": 73.4,
+              "w": 14.3,
+              "h": 2,
+              "label": "Renderer style: GDS or white-label"
+            },
+            {
+              "x": 27.5,
+              "y": 19.2,
+              "w": 45.2,
+              "h": 29.5,
+              "label": "Placeholders and brand text"
+            }
+          ]
+        },
+        {
+          "file": "81-admin-designer-confirmation-template.png",
+          "title": "Designer: confirmation page template editor",
+          "focus": "Form details tab with the validated JSON confirmation page template (title, reference label, panel style, messages, sections, next steps, actions and footer).",
+          "covers": [
+            "confirmation page template",
+            "form designer",
+            "form details"
+          ],
+          "highlights": [
+            {
+              "x": 79.6,
+              "y": 14.8,
+              "w": 19.2,
+              "h": 14.5,
+              "label": "Confirmation template JSON"
+            }
+          ]
+        },
+        {
+          "file": "82-public-white-label-custom-confirmation.png",
+          "title": "White-label custom confirmation page",
+          "focus": "Neutral white-label shell with a plain confirmation panel, reference label, case reference and Track your case link, templated messages, sections, next steps, primary/secondary actions and footer placeholders.",
+          "covers": [
+            "white-label renderer",
+            "confirmation template",
+            "placeholders",
+            "case status portal"
+          ],
+          "highlights": [
+            {
+              "x": 17.4,
+              "y": 7.4,
+              "w": 64.8,
+              "h": 13.6,
+              "label": "Templated title and reference panel"
+            },
+            {
+              "x": 17.4,
+              "y": 22.5,
+              "w": 64.8,
+              "h": 30.5,
+              "label": "Case details, messages, body and sections"
+            },
+            {
+              "x": 17.4,
+              "y": 60.6,
+              "w": 36,
+              "h": 4.9,
+              "label": "Configured actions"
+            },
+            {
+              "x": 17.4,
+              "y": 66.8,
+              "w": 35,
+              "h": 2.8,
+              "label": "Footer with reference/year placeholders"
+            }
+          ]
+        },
+        {
+          "file": "83-public-map-rich-text-white-label.png",
+          "title": "Accessible map field and WYSIWYG rich text",
+          "focus": "Native keyboard/pointer map picker with coordinates and geocode fallback, plus the sanitised WYSIWYG editor with formatting toolbar and live preview, in the white-label theme.",
+          "covers": [
+            "map field",
+            "geocode adapter fallback",
+            "WYSIWYG rich text",
+            "white-label"
+          ],
+          "highlights": [
+            {
+              "x": 17.6,
+              "y": 29,
+              "w": 44.6,
+              "h": 14.6,
+              "label": "Map picker"
+            },
+            {
+              "x": 17.6,
+              "y": 66.8,
+              "w": 65.3,
+              "h": 24.4,
+              "label": "Formatting toolbar, editor and preview"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "designer",
+      "title": "Form editor, flow editor and authoring tools",
+      "description": "Services & flows list, designer tabs, flow editor, conditions and visual expression builder, lookup/action editors, static/fx property authoring and operator-only expression fields.",
+      "screenshots": [
+        {
+          "file": "31b-host-admin-import-example.png",
+          "title": "Import example dialog",
+          "focus": "Importing bundled examples into the editor.",
+          "covers": [
+            "import examples",
+            "designer"
+          ]
+        },
+        {
+          "file": "66-host-admin-import-mock-sources.png",
+          "title": "Suggested mock data sources",
+          "focus": "Generating lookup sources while importing an example.",
+          "covers": [
+            "imports",
+            "mock lookups"
+          ]
+        },
+        {
+          "file": "32-host-admin-form-designer.png",
+          "title": "Form editor and live preview",
+          "focus": "Visual form tree, property inspector and live preview.",
+          "covers": [
+            "form editor",
+            "live preview"
+          ]
+        },
+        {
+          "file": "32a-host-admin-flow-editor.png",
+          "title": "Flow editor opens first",
+          "focus": "Stage canvas for multi-step services.",
+          "covers": [
+            "flow editor"
+          ]
+        },
+        {
+          "file": "32e-host-admin-flow-step-editor.png",
+          "title": "Flow step inspector",
+          "focus": "Editing stage titles, sections and transitions.",
+          "covers": [
+            "flow editor",
+            "stages"
+          ]
+        },
+        {
+          "file": "54-host-admin-flow-action-connector.png",
+          "title": "Connector-backed flow action",
+          "focus": "Action configuration on a flow stage.",
+          "covers": [
+            "flow actions",
+            "connectors"
+          ]
+        },
+        {
+          "file": "55-host-admin-lookup-editor.png",
+          "title": "Lookup field editor and test",
+          "focus": "Lookup mapping and test results in the designer.",
+          "covers": [
+            "lookup fields",
+            "lookup editor"
+          ]
+        },
+        {
+          "file": "32b-host-admin-form-designer-field.png",
+          "title": "Selected field highlighted",
+          "focus": "Tree selection synced with preview scroll/highlight.",
+          "covers": [
+            "form editor",
+            "selection"
+          ]
+        },
+        {
+          "file": "32c-host-admin-designer-structure.png",
+          "title": "Structure overlay",
+          "focus": "Section and field structure shown over the preview.",
+          "covers": [
+            "form editor",
+            "structure overlay"
+          ]
+        },
+        {
+          "file": "33-host-admin-designer-conditions.png",
+          "title": "Conditions summary",
+          "focus": "Visible condition expressions on the selected field.",
+          "covers": [
+            "conditions",
+            "validation"
+          ]
+        },
+        {
+          "file": "34-host-admin-designer-condition-dialog.png",
+          "title": "Condition dialog",
+          "focus": "Guided condition builder.",
+          "covers": [
+            "conditions",
+            "validation"
+          ]
+        },
+        {
+          "file": "35-host-admin-designer-visual-builder.png",
+          "title": "Visual expression builder",
+          "focus": "Building Crown Expression formulas without leaving the property panel.",
+          "covers": [
+            "Crown Expression",
+            "visual builder"
+          ]
+        },
+        {
+          "file": "37-host-admin-form-details.png",
+          "title": "Form details tab",
+          "focus": "Form identity, description and publish metadata.",
+          "covers": [
+            "form details",
+            "publishing"
+          ]
+        },
+        {
+          "file": "37d-host-admin-form-versions.png",
+          "title": "Versions tab",
+          "focus": "Published versions and activation controls.",
+          "covers": [
+            "versions",
+            "publishing"
+          ]
+        },
+        {
+          "file": "37b-host-admin-designer-embed.png",
+          "title": "Embed tab",
+          "focus": "Embed snippet and web-component configuration.",
+          "covers": [
+            "embed",
+            "web component"
+          ]
+        },
+        {
+          "file": "37c-host-admin-designer-access.png",
+          "title": "Access & settings tab",
+          "focus": "Service theme, placeholders, container and access settings.",
+          "covers": [
+            "access settings",
+            "theme assignment",
+            "containers"
+          ]
+        },
+        {
+          "file": "46-expression-field-completion.png",
+          "title": "Expression field completion",
+          "focus": "Field path autocomplete in the expression editor.",
+          "covers": [
+            "Crown Expression",
+            "editor completion"
+          ]
+        },
+        {
+          "file": "47-expression-function-completion.png",
+          "title": "Expression function completion",
+          "focus": "Built-in function autocomplete.",
+          "covers": [
+            "Crown Expression",
+            "functions"
+          ]
+        },
+        {
+          "file": "48-expression-signature-help.png",
+          "title": "Expression signature help",
+          "focus": "Function argument hints.",
+          "covers": [
+            "Crown Expression",
+            "signature help"
+          ]
+        },
+        {
+          "file": "49-expression-caret-help.png",
+          "title": "Expression caret help",
+          "focus": "Diagnostics and help at the caret.",
+          "covers": [
+            "Crown Expression",
+            "diagnostics"
+          ]
+        },
+        {
+          "file": "50-expression-operator-completion.png",
+          "title": "Operator completion",
+          "focus": "Operator suggestions while typing.",
+          "covers": [
+            "Crown Expression",
+            "operators"
+          ]
+        },
+        {
+          "file": "51-expression-field-caret-help.png",
+          "title": "Field caret help",
+          "focus": "Type and field information at the caret.",
+          "covers": [
+            "Crown Expression",
+            "field help"
+          ]
+        },
+        {
+          "file": "56-property-static-text.png",
+          "title": "Static text property",
+          "focus": "Default plain property value before switching to expression mode.",
+          "covers": [
+            "static/fx properties"
+          ]
+        },
+        {
+          "file": "57-property-static-select.png",
+          "title": "Static select property",
+          "focus": "Plain select control for static values.",
+          "covers": [
+            "static/fx properties"
+          ]
+        },
+        {
+          "file": "58-property-static-switches.png",
+          "title": "Combined switch and fx controls",
+          "focus": "Static switch values with expression toggle.",
+          "covers": [
+            "static/fx properties",
+            "conditions"
+          ]
+        },
+        {
+          "file": "59-property-static-with-fx.png",
+          "title": "Static value with fx button",
+          "focus": "Split static/fx control in static mode.",
+          "covers": [
+            "static/fx properties"
+          ]
+        },
+        {
+          "file": "60-property-fx-expression.png",
+          "title": "Property in fx expression mode",
+          "focus": "Highlighted fx mode with expression editor.",
+          "covers": [
+            "static/fx properties",
+            "Crown Expression"
+          ]
+        },
+        {
+          "file": "61-property-number-bound-static-and-fx.png",
+          "title": "Static and fx number bounds",
+          "focus": "Number validation bounds in both modes.",
+          "covers": [
+            "validation",
+            "static/fx properties"
+          ]
+        },
+        {
+          "file": "62-property-condition-fx-only.png",
+          "title": "Condition-only property",
+          "focus": "Expression-only condition control.",
+          "covers": [
+            "conditions",
+            "Crown Expression"
+          ]
+        },
+        {
+          "file": "63-property-condition-editor-fx.png",
+          "title": "Condition editor formula mode",
+          "focus": "Editing a condition as a Crown Expression.",
+          "covers": [
+            "conditions",
+            "Crown Expression"
+          ]
+        },
+        {
+          "file": "64-property-lookup-inputs-static-and-fx.png",
+          "title": "Lookup inputs static and fx",
+          "focus": "Static or expression-driven lookup arguments.",
+          "covers": [
+            "lookups",
+            "static/fx properties"
+          ]
+        },
+        {
+          "file": "65-property-action-static-and-fx.png",
+          "title": "Flow action static and fx fields",
+          "focus": "Static or expression values in action config.",
+          "covers": [
+            "flow actions",
+            "static/fx properties"
+          ]
+        },
+        {
+          "file": "91-guide-designer-import-contact-form7-issues.png",
+          "title": "Designer: Contact Form 7 import with preserved conversion issues",
+          "focus": "Form editor after importing a Contact Form 7 .txt template: the notice reports the detected format and 3 conversion issues (quiz, reCAPTCHA and an unknown shortcode), while the supported fields render in live preview.",
+          "covers": [
+            "importers",
+            "Contact Form 7",
+            "conversion issues",
+            "form editor",
+            "live preview"
+          ],
+          "highlights": [
+            {
+              "x": 17,
+              "y": 7.1,
+              "w": 80.9,
+              "h": 4.5,
+              "label": "Import notice with conversion issue count"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "title": "Host administration, operations and security",
+      "description": "Default host admin console: authentication, services, submissions, outbox, sessions, maintenance, permissions, identity, data sources, connectors, cases, analytics, event subscriptions, PII/audit, MFA and process/flow operations.",
+      "screenshots": [
+        {
+          "file": "29-host-admin-login.png",
+          "title": "Admin sign-in",
+          "focus": "Fake development sign-in or configured identity provider.",
+          "covers": [
+            "admin login"
+          ]
+        },
+        {
+          "file": "30-host-admin-overview.png",
+          "title": "Admin overview",
+          "focus": "Operational summary cards and navigation.",
+          "covers": [
+            "overview",
+            "admin console"
+          ]
+        },
+        {
+          "file": "31-host-admin-forms-containers.png",
+          "title": "Services & flows tree grid",
+          "focus": "Forms, groups/containers, status and actions.",
+          "covers": [
+            "services",
+            "containers",
+            "groups"
+          ]
+        },
+        {
+          "file": "31c-host-admin-row-actions.png",
+          "title": "Row actions menu",
+          "focus": "Publish, edit, duplicate, move and related row actions.",
+          "covers": [
+            "services",
+            "row actions"
+          ]
+        },
+        {
+          "file": "31d-host-admin-sidebar-collapsed.png",
+          "title": "Collapsed navigation rail",
+          "focus": "Compact icon rail with tooltips.",
+          "covers": [
+            "admin navigation"
+          ]
+        },
+        {
+          "file": "38-host-admin-submissions.png",
+          "title": "Submissions list",
+          "focus": "Searchable, permission-scoped submission records.",
+          "covers": [
+            "submissions"
+          ]
+        },
+        {
+          "file": "39-host-admin-submission-detail.png",
+          "title": "Submission detail",
+          "focus": "Answers, attachment links, summary/PDF actions and audit metadata.",
+          "covers": [
+            "submissions",
+            "printable summary",
+            "PDF summary"
+          ]
+        },
+        {
+          "file": "40-host-admin-outbox.png",
+          "title": "Outbox monitor",
+          "focus": "Pending/processing/failed action events with retry.",
+          "covers": [
+            "outbox",
+            "actions"
+          ]
+        },
+        {
+          "file": "41-host-admin-sessions.png",
+          "title": "Sessions monitor",
+          "focus": "Draft and submitted sessions.",
+          "covers": [
+            "sessions",
+            "save and resume"
+          ]
+        },
+        {
+          "file": "42-host-admin-maintenance.png",
+          "title": "Maintenance: backup and retention",
+          "focus": "Backups, session retention, outbox processing and exports.",
+          "covers": [
+            "maintenance",
+            "backups",
+            "retention"
+          ]
+        },
+        {
+          "file": "43-host-admin-permissions.png",
+          "title": "Permissions & access",
+          "focus": "Scoped grants for users, teams and anonymous access.",
+          "covers": [
+            "permissions",
+            "access control"
+          ]
+        },
+        {
+          "file": "44-host-admin-people-teams.png",
+          "title": "People & teams",
+          "focus": "Staff directory and team membership.",
+          "covers": [
+            "people",
+            "teams"
+          ]
+        },
+        {
+          "file": "44b-host-admin-teams.png",
+          "title": "Teams and implicit membership",
+          "focus": "Team editing and identity-provider claims.",
+          "covers": [
+            "teams",
+            "identity providers"
+          ]
+        },
+        {
+          "file": "45-host-admin-identity-providers.png",
+          "title": "Identity providers",
+          "focus": "OIDC/SAML provider configuration and discovery.",
+          "covers": [
+            "identity providers",
+            "OIDC",
+            "SAML"
+          ]
+        },
+        {
+          "file": "52-host-admin-data-sources.png",
+          "title": "Data sources",
+          "focus": "Static/SQLite/HTTP/GraphQL/OData/SOAP/LDAP lookup sources and aliases.",
+          "covers": [
+            "lookups",
+            "data sources"
+          ]
+        },
+        {
+          "file": "52b-host-admin-data-source-test.png",
+          "title": "Data source test",
+          "focus": "Dry-run lookup results.",
+          "covers": [
+            "lookups",
+            "testing"
+          ]
+        },
+        {
+          "file": "53-host-admin-connectors.png",
+          "title": "Action connectors",
+          "focus": "Email, HTTP, webhook and submit connectors.",
+          "covers": [
+            "connectors",
+            "integrations"
+          ]
+        },
+        {
+          "file": "53b-host-admin-connector-dry-run.png",
+          "title": "Connector dry-run",
+          "focus": "Previewing action payloads without side effects.",
+          "covers": [
+            "connectors",
+            "dry-run"
+          ]
+        },
+        {
+          "file": "67-example-demo-bin-collection-mock-sources.png",
+          "title": "Generated mock lookup sources",
+          "focus": "Data sources created for an imported example.",
+          "covers": [
+            "imports",
+            "mock lookups"
+          ]
+        },
+        {
+          "file": "75-admin-analytics-queue-dashboard.png",
+          "title": "Analytics: call-centre queue dashboard",
+          "focus": "Open/unassigned/SLA-overdue cards and queue table.",
+          "covers": [
+            "analytics",
+            "queues",
+            "SLA"
+          ]
+        },
+        {
+          "file": "79-admin-analytics-queue-tables.png",
+          "title": "Analytics: queue and assignee tables",
+          "focus": "Queue SLA/priority breakdown and queue/assignee workload.",
+          "covers": [
+            "analytics",
+            "queues",
+            "assignees",
+            "SLA"
+          ]
+        },
+        {
+          "file": "76-admin-analytics-sla-assignee-workload.png",
+          "title": "Analytics: SLA, priority and assignee workload",
+          "focus": "SLA/priority counts and next due/SLA deadlines per assignee.",
+          "covers": [
+            "analytics",
+            "SLA",
+            "assignment"
+          ]
+        },
+        {
+          "file": "77-admin-flow-editor-parallel-branches.png",
+          "title": "Flow editor: parallel branches",
+          "focus": "Parallel branch stage, branch connectors and branch inspector.",
+          "covers": [
+            "flow editor",
+            "parallel branches",
+            "process conversion"
+          ]
+        },
+        {
+          "file": "78-admin-case-detail-process-tasks.png",
+          "title": "Case detail: process tasks and SLA",
+          "focus": "Queue, priority, SLA, generated tasks and timeline.",
+          "covers": [
+            "cases",
+            "tasks",
+            "SLA",
+            "process automation"
+          ]
+        },
+        {
+          "file": "84-admin-maintenance-pii-policies.png",
+          "title": "Maintenance: PII redaction policies",
+          "focus": "Global/per-form policy scope, default strategy, export redaction toggle, free-text scan patterns and field rules for exports, audit exports and privacy reports.",
+          "covers": [
+            "PII redaction",
+            "audit export",
+            "privacy report",
+            "maintenance"
+          ],
+          "highlights": [
+            {
+              "x": 18,
+              "y": 47.2,
+              "w": 80.3,
+              "h": 50.5,
+              "label": "PII redaction policy editor"
+            }
+          ]
+        },
+        {
+          "file": "85-admin-events-dead-letter-bulk.png",
+          "title": "Event subscriptions: dead-letter bulk actions",
+          "focus": "Failed webhook deliveries can be selected individually or all at once, retried in bulk, or deleted; single-delivery Retry remains available and delivered rows stay visible.",
+          "covers": [
+            "event subscriptions",
+            "webhooks",
+            "dead-letter",
+            "bulk retry",
+            "bulk delete"
+          ],
+          "highlights": [
+            {
+              "x": 18.8,
+              "y": 52.1,
+              "w": 37.2,
+              "h": 3.9,
+              "label": "Select all / retry selected / retry all / delete selected"
+            },
+            {
+              "x": 18.8,
+              "y": 60.1,
+              "w": 78.2,
+              "h": 37.5,
+              "label": "Failed delivery rows with selection checkboxes"
+            }
+          ]
+        },
+        {
+          "file": "86-admin-security-mfa.png",
+          "title": "MFA & security",
+          "focus": "TOTP MFA enrollment/status, passkeys and step-up policy state for the signed-in administrator.",
+          "covers": [
+            "MFA",
+            "passkeys",
+            "step-up"
+          ],
+          "highlights": [
+            {
+              "x": 18,
+              "y": 5.2,
+              "w": 80.2,
+              "h": 37,
+              "label": "MFA, passkey and step-up status"
+            }
+          ]
+        },
+        {
+          "file": "87-admin-designer-survey-quotas.png",
+          "title": "Designer: survey quotas and operator authoring",
+          "focus": "Grouped quota operators (value matching, presence, numeric comparison), adaptive value labels/help, numeric-only weight-field options, duplicate-ID checks and inline range/value validation.",
+          "covers": [
+            "survey",
+            "quotas",
+            "weighted quotas",
+            "designer"
+          ],
+          "highlights": [
+            {
+              "x": 17.8,
+              "y": 59,
+              "w": 80.9,
+              "h": 39.1,
+              "label": "Quota editor: grouped operators and adaptive value help"
+            }
+          ]
+        },
+        {
+          "file": "88-guide-admin-data-sources-protocols.png",
+          "title": "Admin Data sources: GraphQL, OData, SOAP and LDAP sources",
+          "focus": "Data source catalogue showing GraphQL and OData HTTP sources plus SOAP and LDAP directory sources ready for lookup mapping and dry-run testing.",
+          "covers": [
+            "data sources",
+            "GraphQL",
+            "OData",
+            "SOAP",
+            "LDAP",
+            "lookup recipes"
+          ],
+          "highlights": [
+            {
+              "x": 18,
+              "y": 6.5,
+              "w": 79.6,
+              "h": 26.4,
+              "label": "Protocol-backed lookup sources"
+            }
+          ]
+        },
+        {
+          "file": "89-guide-admin-connectors-auth-protocols.png",
+          "title": "Admin Connectors: OAuth2, AWS SigV4, SOAP and LDAP profiles",
+          "focus": "Action connector catalogue with OAuth2 case API, AWS SigV4 S3 evidence bucket, SOAP submit and LDAP directory write connectors configured and enabled.",
+          "covers": [
+            "action connectors",
+            "OAuth2",
+            "AWS SigV4",
+            "SOAP",
+            "LDAP",
+            "auth profiles"
+          ],
+          "highlights": [
+            {
+              "x": 18,
+              "y": 6.5,
+              "w": 79.6,
+              "h": 25.3,
+              "label": "Configured action connectors"
+            }
+          ]
+        },
+        {
+          "file": "90-guide-connector-dry-run-soap-ws.png",
+          "title": "SOAP connector dry-run with WS-Addressing and redacted WS-Security",
+          "focus": "Dry-run preview of a SOAP 1.2 action connector: resolved URL/headers, WS-Addressing headers (To, Action, MessageID, ReplyTo), UsernameToken/Timestamp with the password shown as ***, and the rendered body without sending it.",
+          "covers": [
+            "SOAP",
+            "WS-Addressing",
+            "WS-Security",
+            "dry-run preview",
+            "secret redaction"
+          ],
+          "highlights": [
+            {
+              "x": 27.4,
+              "y": 57.8,
+              "w": 44.9,
+              "h": 27.5,
+              "label": "Rendered SOAP preview (secrets redacted)"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

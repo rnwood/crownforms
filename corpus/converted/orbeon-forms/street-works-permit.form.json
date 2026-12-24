@@ -1,0 +1,1939 @@
+{
+  "format": "crownforms/form",
+  "version": "1.0",
+  "id": "orbeonforms-street-works-permit",
+  "name": "Street works permit",
+  "title": "Street works permit",
+  "description": "Apply for a permit to work on the highway.",
+  "sections": [
+    {
+      "id": "section-section-applicant",
+      "title": "Your details",
+      "fields": [
+        {
+          "key": "applicant_name",
+          "type": "text",
+          "label": "Full name",
+          "hint": "Use your legal name",
+          "extensions": {
+            "orbeonForms": {
+              "control": "input",
+              "controlId": "applicant-name-control",
+              "controlAttrs": {
+                "id": "applicant-name-control",
+                "bind": "applicant-name-bind"
+              },
+              "bindId": "applicant-name-bind",
+              "bindName": "applicant-name",
+              "bindRef": "applicant-name",
+              "resourceKey": "applicant-name",
+              "resourceRaw": {
+                "name": "applicant-name",
+                "local": "applicant-name",
+                "attrs": {},
+                "children": [
+                  {
+                    "name": "label",
+                    "local": "label",
+                    "attrs": {},
+                    "children": [
+                      "Full name"
+                    ]
+                  },
+                  {
+                    "name": "hint",
+                    "local": "hint",
+                    "attrs": {},
+                    "children": [
+                      "Use your legal name"
+                    ]
+                  },
+                  {
+                    "name": "alert",
+                    "local": "alert",
+                    "attrs": {},
+                    "children": [
+                      "Enter your full name"
+                    ]
+                  }
+                ]
+              },
+              "bindAttrs": {
+                "id": "applicant-name-bind",
+                "name": "applicant-name",
+                "ref": "applicant-name",
+                "type": "xf:string",
+                "required": "true()",
+                "constraint": "string-length(.) > 1"
+              },
+              "constraint": "string-length(.) > 1",
+              "required": "true()"
+            }
+          },
+          "defaultValue": "Ada Lovelace",
+          "required": true,
+          "requiredMessage": "Enter your full name",
+          "validation": {
+            "custom": "length(applicant_name) > 1",
+            "customMessage": "Enter your full name"
+          }
+        },
+        {
+          "key": "email",
+          "type": "text",
+          "label": "Email address",
+          "extensions": {
+            "orbeonForms": {
+              "control": "input",
+              "controlId": "email-control",
+              "controlAttrs": {
+                "id": "email-control",
+                "bind": "email-bind"
+              },
+              "bindId": "email-bind",
+              "bindName": "email",
+              "bindRef": "email",
+              "resourceKey": "email",
+              "resourceRaw": {
+                "name": "email",
+                "local": "email",
+                "attrs": {},
+                "children": [
+                  {
+                    "name": "label",
+                    "local": "label",
+                    "attrs": {},
+                    "children": [
+                      "Email address"
+                    ]
+                  },
+                  {
+                    "name": "hint",
+                    "local": "hint",
+                    "attrs": {},
+                    "children": []
+                  },
+                  {
+                    "name": "alert",
+                    "local": "alert",
+                    "attrs": {},
+                    "children": [
+                      "Enter a valid email address"
+                    ]
+                  }
+                ]
+              },
+              "bindAttrs": {
+                "id": "email-bind",
+                "name": "email",
+                "ref": "email",
+                "type": "xf:string",
+                "required": "true()",
+                "constraint": "contains(., '@')"
+              },
+              "constraint": "contains(., '@')",
+              "required": "true()"
+            }
+          },
+          "required": true,
+          "requiredMessage": "Enter a valid email address",
+          "validation": {
+            "custom": "contains(email, \"@\")",
+            "customMessage": "Enter a valid email address"
+          }
+        },
+        {
+          "key": "contact_method",
+          "type": "radio",
+          "label": "Preferred contact method",
+          "options": [
+            {
+              "label": "Email",
+              "value": "email"
+            },
+            {
+              "label": "Phone",
+              "value": "phone"
+            }
+          ],
+          "extensions": {
+            "orbeonForms": {
+              "control": "select1",
+              "controlId": "contact-method-control",
+              "controlAttrs": {
+                "id": "contact-method-control",
+                "bind": "contact-method-bind"
+              },
+              "bindId": "contact-method-bind",
+              "bindName": "contact-method",
+              "bindRef": "contact-method",
+              "resourceKey": "contact-method",
+              "resourceRaw": {
+                "name": "contact-method",
+                "local": "contact-method",
+                "attrs": {},
+                "children": [
+                  {
+                    "name": "label",
+                    "local": "label",
+                    "attrs": {},
+                    "children": [
+                      "Preferred contact method"
+                    ]
+                  },
+                  {
+                    "name": "hint",
+                    "local": "hint",
+                    "attrs": {},
+                    "children": []
+                  },
+                  {
+                    "name": "item",
+                    "local": "item",
+                    "attrs": {},
+                    "children": [
+                      {
+                        "name": "label",
+                        "local": "label",
+                        "attrs": {},
+                        "children": [
+                          "Email"
+                        ]
+                      },
+                      {
+                        "name": "value",
+                        "local": "value",
+                        "attrs": {},
+                        "children": [
+                          "email"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "item",
+                    "local": "item",
+                    "attrs": {},
+                    "children": [
+                      {
+                        "name": "label",
+                        "local": "label",
+                        "attrs": {},
+                        "children": [
+                          "Phone"
+                        ]
+                      },
+                      {
+                        "name": "value",
+                        "local": "value",
+                        "attrs": {},
+                        "children": [
+                          "phone"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "bindAttrs": {
+                "id": "contact-method-bind",
+                "name": "contact-method",
+                "ref": "contact-method",
+                "type": "xf:string"
+              }
+            }
+          }
+        },
+        {
+          "key": "phone",
+          "type": "text",
+          "label": "Phone number",
+          "hint": "Include the area code",
+          "extensions": {
+            "orbeonForms": {
+              "control": "input",
+              "controlId": "phone-control",
+              "controlAttrs": {
+                "id": "phone-control",
+                "bind": "phone-bind"
+              },
+              "bindId": "phone-bind",
+              "bindName": "phone",
+              "bindRef": "phone",
+              "resourceKey": "phone",
+              "resourceRaw": {
+                "name": "phone",
+                "local": "phone",
+                "attrs": {},
+                "children": [
+                  {
+                    "name": "label",
+                    "local": "label",
+                    "attrs": {},
+                    "children": [
+                      "Phone number"
+                    ]
+                  },
+                  {
+                    "name": "hint",
+                    "local": "hint",
+                    "attrs": {},
+                    "children": [
+                      "Include the area code"
+                    ]
+                  }
+                ]
+              },
+              "bindAttrs": {
+                "id": "phone-bind",
+                "name": "phone",
+                "ref": "phone",
+                "type": "xf:string",
+                "relevant": "$contact-method = 'phone'"
+              },
+              "relevant": "$contact-method = 'phone'"
+            }
+          },
+          "visibleWhen": "contact_method == \"phone\""
+        }
+      ]
+    },
+    {
+      "id": "section-section-works",
+      "title": "Works details",
+      "fields": [
+        {
+          "key": "works_type",
+          "type": "select",
+          "label": "Type of works",
+          "options": [
+            {
+              "label": "Resurfacing",
+              "value": "resurfacing"
+            },
+            {
+              "label": "Signing and lighting",
+              "value": "signing"
+            }
+          ],
+          "extensions": {
+            "orbeonForms": {
+              "control": "select1",
+              "controlId": "works-type-control",
+              "controlAttrs": {
+                "id": "works-type-control",
+                "bind": "works-type-bind",
+                "appearance": "dropdown"
+              },
+              "bindId": "works-type-bind",
+              "bindName": "works-type",
+              "bindRef": "works-type",
+              "resourceKey": "works-type",
+              "resourceRaw": {
+                "name": "works-type",
+                "local": "works-type",
+                "attrs": {},
+                "children": [
+                  {
+                    "name": "label",
+                    "local": "label",
+                    "attrs": {},
+                    "children": [
+                      "Type of works"
+                    ]
+                  },
+                  {
+                    "name": "hint",
+                    "local": "hint",
+                    "attrs": {},
+                    "children": []
+                  },
+                  {
+                    "name": "item",
+                    "local": "item",
+                    "attrs": {},
+                    "children": [
+                      {
+                        "name": "label",
+                        "local": "label",
+                        "attrs": {},
+                        "children": [
+                          "Resurfacing"
+                        ]
+                      },
+                      {
+                        "name": "value",
+                        "local": "value",
+                        "attrs": {},
+                        "children": [
+                          "resurfacing"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "item",
+                    "local": "item",
+                    "attrs": {},
+                    "children": [
+                      {
+                        "name": "label",
+                        "local": "label",
+                        "attrs": {},
+                        "children": [
+                          "Signing and lighting"
+                        ]
+                      },
+                      {
+                        "name": "value",
+                        "local": "value",
+                        "attrs": {},
+                        "children": [
+                          "signing"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "bindAttrs": {
+                "id": "works-type-bind",
+                "name": "works-type",
+                "ref": "works-type",
+                "type": "xf:string",
+                "required": "true()"
+              },
+              "required": "true()"
+            }
+          },
+          "required": true
+        },
+        {
+          "key": "start_date",
+          "type": "date",
+          "label": "Start date",
+          "extensions": {
+            "orbeonForms": {
+              "control": "input",
+              "controlId": "start-date-control",
+              "controlAttrs": {
+                "id": "start-date-control",
+                "bind": "start-date-bind"
+              },
+              "bindId": "start-date-bind",
+              "bindName": "start-date",
+              "bindRef": "start-date",
+              "resourceKey": "start-date",
+              "resourceRaw": {
+                "name": "start-date",
+                "local": "start-date",
+                "attrs": {},
+                "children": [
+                  {
+                    "name": "label",
+                    "local": "label",
+                    "attrs": {},
+                    "children": [
+                      "Start date"
+                    ]
+                  },
+                  {
+                    "name": "hint",
+                    "local": "hint",
+                    "attrs": {},
+                    "children": []
+                  }
+                ]
+              },
+              "bindAttrs": {
+                "id": "start-date-bind",
+                "name": "start-date",
+                "ref": "start-date",
+                "type": "xf:date",
+                "format": "d/m/Y"
+              }
+            }
+          },
+          "dateFormat": "d/m/Y"
+        },
+        {
+          "key": "duration_days",
+          "type": "number",
+          "label": "Duration (days)",
+          "extensions": {
+            "orbeonForms": {
+              "control": "input",
+              "controlId": "duration-days-control",
+              "controlAttrs": {
+                "id": "duration-days-control",
+                "bind": "duration-days-bind"
+              },
+              "bindId": "duration-days-bind",
+              "bindName": "duration-days",
+              "bindRef": "duration-days",
+              "resourceKey": "duration-days",
+              "resourceRaw": {
+                "name": "duration-days",
+                "local": "duration-days",
+                "attrs": {},
+                "children": [
+                  {
+                    "name": "label",
+                    "local": "label",
+                    "attrs": {},
+                    "children": [
+                      "Duration (days)"
+                    ]
+                  },
+                  {
+                    "name": "hint",
+                    "local": "hint",
+                    "attrs": {},
+                    "children": []
+                  }
+                ]
+              },
+              "bindAttrs": {
+                "id": "duration-days-bind",
+                "name": "duration-days",
+                "ref": "duration-days",
+                "type": "xf:integer",
+                "constraint": ". > 0 and . <= 90"
+              },
+              "constraint": ". > 0 and . <= 90"
+            }
+          },
+          "validation": {
+            "custom": "duration_days > 0 and duration_days <= 90"
+          }
+        },
+        {
+          "key": "description",
+          "type": "textarea",
+          "label": "Description of works",
+          "hint": "Keep it under 500 characters",
+          "extensions": {
+            "orbeonForms": {
+              "control": "textarea",
+              "controlId": "description-control",
+              "controlAttrs": {
+                "id": "description-control",
+                "bind": "description-bind"
+              },
+              "bindId": "description-bind",
+              "bindName": "description",
+              "bindRef": "description",
+              "resourceKey": "description",
+              "resourceRaw": {
+                "name": "description",
+                "local": "description",
+                "attrs": {},
+                "children": [
+                  {
+                    "name": "label",
+                    "local": "label",
+                    "attrs": {},
+                    "children": [
+                      "Description of works"
+                    ]
+                  },
+                  {
+                    "name": "hint",
+                    "local": "hint",
+                    "attrs": {},
+                    "children": [
+                      "Keep it under 500 characters"
+                    ]
+                  }
+                ]
+              },
+              "bindAttrs": {
+                "id": "description-bind",
+                "name": "description",
+                "ref": "description",
+                "type": "xf:string"
+              }
+            }
+          }
+        },
+        {
+          "key": "rich_notes",
+          "type": "richText",
+          "label": "Additional notes",
+          "extensions": {
+            "orbeonForms": {
+              "control": "tinymce",
+              "controlId": "rich-notes-control",
+              "controlAttrs": {
+                "id": "rich-notes-control",
+                "bind": "rich-notes-bind"
+              },
+              "bindId": "rich-notes-bind",
+              "bindName": "rich-notes",
+              "bindRef": "rich-notes",
+              "resourceKey": "rich-notes",
+              "resourceRaw": {
+                "name": "rich-notes",
+                "local": "rich-notes",
+                "attrs": {},
+                "children": [
+                  {
+                    "name": "label",
+                    "local": "label",
+                    "attrs": {},
+                    "children": [
+                      "Additional notes"
+                    ]
+                  },
+                  {
+                    "name": "hint",
+                    "local": "hint",
+                    "attrs": {},
+                    "children": []
+                  }
+                ]
+              },
+              "bindAttrs": {
+                "id": "rich-notes-bind",
+                "name": "rich-notes",
+                "ref": "rich-notes",
+                "type": "xf:string"
+              }
+            }
+          },
+          "richText": {
+            "editor": "plain"
+          }
+        },
+        {
+          "key": "site_plan",
+          "type": "file",
+          "label": "Site plan",
+          "hint": "Upload a PDF or image",
+          "extensions": {
+            "orbeonForms": {
+              "control": "upload",
+              "controlId": "site-plan-control",
+              "controlAttrs": {
+                "id": "site-plan-control",
+                "bind": "site-plan-bind"
+              },
+              "bindId": "site-plan-bind",
+              "bindName": "site-plan",
+              "bindRef": "site-plan",
+              "resourceKey": "site-plan",
+              "resourceRaw": {
+                "name": "site-plan",
+                "local": "site-plan",
+                "attrs": {},
+                "children": [
+                  {
+                    "name": "label",
+                    "local": "label",
+                    "attrs": {},
+                    "children": [
+                      "Site plan"
+                    ]
+                  },
+                  {
+                    "name": "hint",
+                    "local": "hint",
+                    "attrs": {},
+                    "children": [
+                      "Upload a PDF or image"
+                    ]
+                  }
+                ]
+              },
+              "bindAttrs": {
+                "id": "site-plan-bind",
+                "name": "site-plan",
+                "ref": "site-plan",
+                "type": "xf:base64Binary"
+              }
+            }
+          }
+        },
+        {
+          "key": "repeat_people",
+          "type": "repeater",
+          "label": "People involved",
+          "children": [
+            {
+              "key": "person_name",
+              "type": "text",
+              "label": "Person name",
+              "extensions": {
+                "orbeonForms": {
+                  "control": "input",
+                  "controlId": "person-name-control",
+                  "controlAttrs": {
+                    "id": "person-name-control",
+                    "bind": "person-name-bind"
+                  },
+                  "bindId": "person-name-bind",
+                  "bindName": "person-name",
+                  "bindRef": "person-name",
+                  "resourceKey": "person-name",
+                  "resourceRaw": {
+                    "name": "person-name",
+                    "local": "person-name",
+                    "attrs": {},
+                    "children": [
+                      {
+                        "name": "label",
+                        "local": "label",
+                        "attrs": {},
+                        "children": [
+                          "Person name"
+                        ]
+                      },
+                      {
+                        "name": "hint",
+                        "local": "hint",
+                        "attrs": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  "bindAttrs": {
+                    "id": "person-name-bind",
+                    "name": "person-name",
+                    "ref": "person-name",
+                    "type": "xf:string"
+                  }
+                }
+              }
+            },
+            {
+              "key": "person_role",
+              "type": "text",
+              "label": "Role",
+              "extensions": {
+                "orbeonForms": {
+                  "control": "input",
+                  "controlId": "person-role-control",
+                  "controlAttrs": {
+                    "id": "person-role-control",
+                    "bind": "person-role-bind"
+                  },
+                  "bindId": "person-role-bind",
+                  "bindName": "person-role",
+                  "bindRef": "person-role",
+                  "resourceKey": "person-role",
+                  "resourceRaw": {
+                    "name": "person-role",
+                    "local": "person-role",
+                    "attrs": {},
+                    "children": [
+                      {
+                        "name": "label",
+                        "local": "label",
+                        "attrs": {},
+                        "children": [
+                          "Role"
+                        ]
+                      },
+                      {
+                        "name": "hint",
+                        "local": "hint",
+                        "attrs": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  "bindAttrs": {
+                    "id": "person-role-bind",
+                    "name": "person-role",
+                    "ref": "person-role",
+                    "type": "xf:string"
+                  }
+                }
+              }
+            }
+          ],
+          "extensions": {
+            "orbeonForms": {
+              "control": "repeat",
+              "controlId": "repeat-people-repeat",
+              "controlAttrs": {
+                "id": "repeat-people-repeat",
+                "bind": "repeat-people-bind"
+              },
+              "bindId": "repeat-people-bind",
+              "bindName": "repeat-people"
+            }
+          }
+        },
+        {
+          "key": "hidden_ref",
+          "type": "hidden",
+          "label": "Source",
+          "extensions": {
+            "orbeonForms": {
+              "control": "input",
+              "controlId": "hidden-ref-control",
+              "controlAttrs": {
+                "id": "hidden-ref-control",
+                "bind": "hidden-ref-bind",
+                "appearance": "xxf:hidden"
+              },
+              "bindId": "hidden-ref-bind",
+              "bindName": "hidden-ref",
+              "bindRef": "hidden-ref",
+              "resourceKey": "hidden-ref",
+              "resourceRaw": {
+                "name": "hidden-ref",
+                "local": "hidden-ref",
+                "attrs": {},
+                "children": [
+                  {
+                    "name": "label",
+                    "local": "label",
+                    "attrs": {},
+                    "children": [
+                      "Source"
+                    ]
+                  },
+                  {
+                    "name": "hint",
+                    "local": "hint",
+                    "attrs": {},
+                    "children": []
+                  }
+                ]
+              },
+              "bindAttrs": {
+                "id": "hidden-ref-bind",
+                "name": "hidden-ref",
+                "ref": "hidden-ref",
+                "type": "xf:string"
+              }
+            }
+          },
+          "defaultValue": "web"
+        },
+        {
+          "key": "legacy_widget",
+          "type": "unknown",
+          "label": "Legacy widget",
+          "extensions": {
+            "orbeonForms": {
+              "control": "legacy-widget",
+              "controlId": "legacy-widget-control",
+              "controlAttrs": {
+                "id": "legacy-widget-control"
+              },
+              "resourceKey": "legacy-widget"
+            }
+          }
+        },
+        {
+          "key": "guidance",
+          "type": "html",
+          "label": "",
+          "content": "Read the guidance<br>You can find more information on the council website.",
+          "extensions": {
+            "orbeonForms": {
+              "control": "explanation",
+              "controlId": "guidance-control",
+              "controlAttrs": {
+                "id": "guidance-control"
+              },
+              "resourceKey": "guidance",
+              "raw": {
+                "children": [
+                  {
+                    "name": "xf:label",
+                    "local": "label",
+                    "attrs": {
+                      "ref": "$form-resources/guidance/label"
+                    },
+                    "children": []
+                  }
+                ],
+                "attrs": {
+                  "id": "guidance-control"
+                },
+                "name": "fr:explanation"
+              }
+            }
+          }
+        },
+        {
+          "key": "site_details",
+          "type": "group",
+          "label": "Site details",
+          "children": [
+            {
+              "key": "location",
+              "type": "text",
+              "label": "Site location",
+              "extensions": {
+                "orbeonForms": {
+                  "control": "input",
+                  "controlId": "location-control",
+                  "controlAttrs": {
+                    "id": "location-control",
+                    "bind": "location-bind"
+                  },
+                  "bindId": "location-bind",
+                  "bindName": "location",
+                  "bindRef": "location",
+                  "resourceKey": "location",
+                  "resourceRaw": {
+                    "name": "location",
+                    "local": "location",
+                    "attrs": {},
+                    "children": [
+                      {
+                        "name": "label",
+                        "local": "label",
+                        "attrs": {},
+                        "children": [
+                          "Site location"
+                        ]
+                      },
+                      {
+                        "name": "hint",
+                        "local": "hint",
+                        "attrs": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  "bindAttrs": {
+                    "id": "location-bind",
+                    "name": "location",
+                    "ref": "location",
+                    "type": "xf:string"
+                  }
+                }
+              }
+            },
+            {
+              "key": "needs_access",
+              "type": "select",
+              "label": "Access needed?",
+              "options": [
+                {
+                  "label": "Yes",
+                  "value": "true"
+                },
+                {
+                  "label": "No",
+                  "value": "false"
+                }
+              ],
+              "extensions": {
+                "orbeonForms": {
+                  "control": "yesno-input",
+                  "controlId": "needs-access-control",
+                  "controlAttrs": {
+                    "id": "needs-access-control",
+                    "bind": "needs-access-bind",
+                    "appearance": "dropdown"
+                  },
+                  "bindId": "needs-access-bind",
+                  "bindName": "needs-access",
+                  "bindRef": "needs-access",
+                  "resourceKey": "needs-access",
+                  "resourceRaw": {
+                    "name": "needs-access",
+                    "local": "needs-access",
+                    "attrs": {},
+                    "children": [
+                      {
+                        "name": "label",
+                        "local": "label",
+                        "attrs": {},
+                        "children": [
+                          "Access needed?"
+                        ]
+                      },
+                      {
+                        "name": "hint",
+                        "local": "hint",
+                        "attrs": {},
+                        "children": []
+                      }
+                    ]
+                  },
+                  "bindAttrs": {
+                    "id": "needs-access-bind",
+                    "name": "needs-access",
+                    "ref": "needs-access",
+                    "type": "xf:boolean"
+                  }
+                }
+              }
+            }
+          ],
+          "extensions": {
+            "orbeonForms": {
+              "control": "section",
+              "controlId": "site-details-section",
+              "controlAttrs": {
+                "id": "site-details-section",
+                "bind": "site-details-bind"
+              },
+              "bindId": "site-details-bind",
+              "bindName": "site-details"
+            }
+          }
+        },
+        {
+          "key": "total_cost",
+          "type": "number",
+          "label": "Estimated cost",
+          "readOnly": true,
+          "extensions": {
+            "orbeonForms": {
+              "bindId": "total-cost-bind",
+              "bindName": "total-cost",
+              "bindRef": "total-cost",
+              "bindAttrs": {
+                "id": "total-cost-bind",
+                "name": "total-cost",
+                "ref": "total-cost",
+                "type": "xf:integer",
+                "readonly": "true()",
+                "calculate": "string-join(('<p>', $duration-days * 10, '</p>'), ' ')"
+              },
+              "bindOnly": true,
+              "calculate": "string-join(('<p>', $duration-days * 10, '</p>'), ' ')"
+            }
+          }
+        }
+      ],
+      "description": "Tell us about the works."
+    }
+  ],
+  "metadata": {
+    "extensions": {
+      "orbeonForms": {
+        "formName": "street-works-permit",
+        "applicationName": "highways",
+        "language": "en",
+        "languages": [
+          "en",
+          "fr"
+        ],
+        "metadata": {
+          "application-name": "highways",
+          "form-name": "street-works-permit",
+          "title": "Street works permit",
+          "description": "Apply for a permit to work on the highway.",
+          "wizard": "true",
+          "wizard-mode": "strict"
+        },
+        "resources": [
+          {
+            "lang": "en",
+            "raw": {
+              "name": "resource",
+              "local": "resource",
+              "attrs": {
+                "xml:lang": "en"
+              },
+              "children": [
+                {
+                  "name": "section-applicant",
+                  "local": "section-applicant",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Your details"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "applicant-name",
+                  "local": "applicant-name",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Full name"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": [
+                        "Use your legal name"
+                      ]
+                    },
+                    {
+                      "name": "alert",
+                      "local": "alert",
+                      "attrs": {},
+                      "children": [
+                        "Enter your full name"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "email",
+                  "local": "email",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Email address"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    },
+                    {
+                      "name": "alert",
+                      "local": "alert",
+                      "attrs": {},
+                      "children": [
+                        "Enter a valid email address"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "contact-method",
+                  "local": "contact-method",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Preferred contact method"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    },
+                    {
+                      "name": "item",
+                      "local": "item",
+                      "attrs": {},
+                      "children": [
+                        {
+                          "name": "label",
+                          "local": "label",
+                          "attrs": {},
+                          "children": [
+                            "Email"
+                          ]
+                        },
+                        {
+                          "name": "value",
+                          "local": "value",
+                          "attrs": {},
+                          "children": [
+                            "email"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "item",
+                      "local": "item",
+                      "attrs": {},
+                      "children": [
+                        {
+                          "name": "label",
+                          "local": "label",
+                          "attrs": {},
+                          "children": [
+                            "Phone"
+                          ]
+                        },
+                        {
+                          "name": "value",
+                          "local": "value",
+                          "attrs": {},
+                          "children": [
+                            "phone"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "phone",
+                  "local": "phone",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Phone number"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": [
+                        "Include the area code"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "section-works",
+                  "local": "section-works",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Works details"
+                      ]
+                    },
+                    {
+                      "name": "help",
+                      "local": "help",
+                      "attrs": {},
+                      "children": [
+                        "Tell us about the works."
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "works-type",
+                  "local": "works-type",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Type of works"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    },
+                    {
+                      "name": "item",
+                      "local": "item",
+                      "attrs": {},
+                      "children": [
+                        {
+                          "name": "label",
+                          "local": "label",
+                          "attrs": {},
+                          "children": [
+                            "Resurfacing"
+                          ]
+                        },
+                        {
+                          "name": "value",
+                          "local": "value",
+                          "attrs": {},
+                          "children": [
+                            "resurfacing"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "item",
+                      "local": "item",
+                      "attrs": {},
+                      "children": [
+                        {
+                          "name": "label",
+                          "local": "label",
+                          "attrs": {},
+                          "children": [
+                            "Signing and lighting"
+                          ]
+                        },
+                        {
+                          "name": "value",
+                          "local": "value",
+                          "attrs": {},
+                          "children": [
+                            "signing"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "start-date",
+                  "local": "start-date",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Start date"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "duration-days",
+                  "local": "duration-days",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Duration (days)"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "description",
+                  "local": "description",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Description of works"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": [
+                        "Keep it under 500 characters"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "rich-notes",
+                  "local": "rich-notes",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Additional notes"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "site-plan",
+                  "local": "site-plan",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Site plan"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": [
+                        "Upload a PDF or image"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "repeat-people",
+                  "local": "repeat-people",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "People involved"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "person-name",
+                  "local": "person-name",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Person name"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "person-role",
+                  "local": "person-role",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Role"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "hidden-ref",
+                  "local": "hidden-ref",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Source"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "total-cost",
+                  "local": "total-cost",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Estimated cost"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "site-details",
+                  "local": "site-details",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Site details"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "location",
+                  "local": "location",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Site location"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "needs-access",
+                  "local": "needs-access",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Access needed?"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "legacy-widget",
+                  "local": "legacy-widget",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Legacy widget"
+                      ]
+                    },
+                    {
+                      "name": "hint",
+                      "local": "hint",
+                      "attrs": {},
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "name": "guidance",
+                  "local": "guidance",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Read the guidance"
+                      ]
+                    },
+                    {
+                      "name": "text",
+                      "local": "text",
+                      "attrs": {},
+                      "children": [
+                        "You can find more information on the council website."
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "lang": "fr",
+            "raw": {
+              "name": "resource",
+              "local": "resource",
+              "attrs": {
+                "xml:lang": "fr"
+              },
+              "children": [
+                {
+                  "name": "section-applicant",
+                  "local": "section-applicant",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Vos coordonnées"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "applicant-name",
+                  "local": "applicant-name",
+                  "attrs": {},
+                  "children": [
+                    {
+                      "name": "label",
+                      "local": "label",
+                      "attrs": {},
+                      "children": [
+                        "Nom complet"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "binds": [
+          {
+            "id": "section-applicant-bind",
+            "name": "section-applicant",
+            "ref": "section-applicant",
+            "attrs": {
+              "id": "section-applicant-bind",
+              "name": "section-applicant",
+              "ref": "section-applicant"
+            }
+          },
+          {
+            "id": "applicant-name-bind",
+            "name": "applicant-name",
+            "ref": "applicant-name",
+            "attrs": {
+              "id": "applicant-name-bind",
+              "name": "applicant-name",
+              "ref": "applicant-name",
+              "type": "xf:string",
+              "required": "true()",
+              "constraint": "string-length(.) > 1"
+            }
+          },
+          {
+            "id": "email-bind",
+            "name": "email",
+            "ref": "email",
+            "attrs": {
+              "id": "email-bind",
+              "name": "email",
+              "ref": "email",
+              "type": "xf:string",
+              "required": "true()",
+              "constraint": "contains(., '@')"
+            }
+          },
+          {
+            "id": "contact-method-bind",
+            "name": "contact-method",
+            "ref": "contact-method",
+            "attrs": {
+              "id": "contact-method-bind",
+              "name": "contact-method",
+              "ref": "contact-method",
+              "type": "xf:string"
+            }
+          },
+          {
+            "id": "phone-bind",
+            "name": "phone",
+            "ref": "phone",
+            "attrs": {
+              "id": "phone-bind",
+              "name": "phone",
+              "ref": "phone",
+              "type": "xf:string",
+              "relevant": "$contact-method = 'phone'"
+            }
+          },
+          {
+            "id": "section-works-bind",
+            "name": "section-works",
+            "ref": "section-works",
+            "attrs": {
+              "id": "section-works-bind",
+              "name": "section-works",
+              "ref": "section-works"
+            }
+          },
+          {
+            "id": "works-type-bind",
+            "name": "works-type",
+            "ref": "works-type",
+            "attrs": {
+              "id": "works-type-bind",
+              "name": "works-type",
+              "ref": "works-type",
+              "type": "xf:string",
+              "required": "true()"
+            }
+          },
+          {
+            "id": "start-date-bind",
+            "name": "start-date",
+            "ref": "start-date",
+            "attrs": {
+              "id": "start-date-bind",
+              "name": "start-date",
+              "ref": "start-date",
+              "type": "xf:date",
+              "format": "d/m/Y"
+            }
+          },
+          {
+            "id": "duration-days-bind",
+            "name": "duration-days",
+            "ref": "duration-days",
+            "attrs": {
+              "id": "duration-days-bind",
+              "name": "duration-days",
+              "ref": "duration-days",
+              "type": "xf:integer",
+              "constraint": ". > 0 and . <= 90"
+            }
+          },
+          {
+            "id": "description-bind",
+            "name": "description",
+            "ref": "description",
+            "attrs": {
+              "id": "description-bind",
+              "name": "description",
+              "ref": "description",
+              "type": "xf:string"
+            }
+          },
+          {
+            "id": "rich-notes-bind",
+            "name": "rich-notes",
+            "ref": "rich-notes",
+            "attrs": {
+              "id": "rich-notes-bind",
+              "name": "rich-notes",
+              "ref": "rich-notes",
+              "type": "xf:string"
+            }
+          },
+          {
+            "id": "site-details-bind",
+            "name": "site-details",
+            "ref": "site-details",
+            "attrs": {
+              "id": "site-details-bind",
+              "name": "site-details",
+              "ref": "site-details"
+            }
+          },
+          {
+            "id": "location-bind",
+            "name": "location",
+            "ref": "location",
+            "attrs": {
+              "id": "location-bind",
+              "name": "location",
+              "ref": "location",
+              "type": "xf:string"
+            }
+          },
+          {
+            "id": "needs-access-bind",
+            "name": "needs-access",
+            "ref": "needs-access",
+            "attrs": {
+              "id": "needs-access-bind",
+              "name": "needs-access",
+              "ref": "needs-access",
+              "type": "xf:boolean"
+            }
+          },
+          {
+            "id": "site-plan-bind",
+            "name": "site-plan",
+            "ref": "site-plan",
+            "attrs": {
+              "id": "site-plan-bind",
+              "name": "site-plan",
+              "ref": "site-plan",
+              "type": "xf:base64Binary"
+            }
+          },
+          {
+            "id": "repeat-people-bind",
+            "name": "repeat-people",
+            "ref": "repeat-people",
+            "attrs": {
+              "id": "repeat-people-bind",
+              "name": "repeat-people",
+              "ref": "repeat-people"
+            }
+          },
+          {
+            "id": "person-name-bind",
+            "name": "person-name",
+            "ref": "person-name",
+            "attrs": {
+              "id": "person-name-bind",
+              "name": "person-name",
+              "ref": "person-name",
+              "type": "xf:string"
+            }
+          },
+          {
+            "id": "person-role-bind",
+            "name": "person-role",
+            "ref": "person-role",
+            "attrs": {
+              "id": "person-role-bind",
+              "name": "person-role",
+              "ref": "person-role",
+              "type": "xf:string"
+            }
+          },
+          {
+            "id": "hidden-ref-bind",
+            "name": "hidden-ref",
+            "ref": "hidden-ref",
+            "attrs": {
+              "id": "hidden-ref-bind",
+              "name": "hidden-ref",
+              "ref": "hidden-ref",
+              "type": "xf:string"
+            }
+          },
+          {
+            "id": "total-cost-bind",
+            "name": "total-cost",
+            "ref": "total-cost",
+            "attrs": {
+              "id": "total-cost-bind",
+              "name": "total-cost",
+              "ref": "total-cost",
+              "type": "xf:integer",
+              "readonly": "true()",
+              "calculate": "string-join(('<p>', $duration-days * 10, '</p>'), ' ')"
+            }
+          }
+        ],
+        "instanceDefaults": {
+          "applicant-name": "Ada Lovelace",
+          "hidden-ref": "web"
+        },
+        "wizard": "true",
+        "wizardMode": "strict",
+        "source": "<xh:html xmlns:xh=\"http://www.w3.org/1999/xhtml\"\n         xmlns:xf=\"http://www.w3.org/2002/xforms\"\n         xmlns:xs=\"http://www.w3.org/2001/XMLSchema\"\n         xmlns:xxf=\"http://orbeon.org/oxf/xml/xforms\"\n         xmlns:fr=\"http://orbeon.org/oxf/xml/form-runner\"\n         xmlns:fb=\"http://orbeon.org/oxf/xml/form-builder\">\n  <xh:head>\n    <xh:title>Street works permit</xh:title>\n    <xf:model id=\"fr-form-model\" xxf:expose-xpath-types=\"true\">\n      <xf:instance id=\"fr-form-instance\" xxf:exclude-result-prefixes=\"#all\" xxf:index=\"id\">\n        <form>\n          <section-applicant>\n            <applicant-name>Ada Lovelace</applicant-name>\n            <email/>\n            <contact-method/>\n            <phone/>\n          </section-applicant>\n          <section-works>\n            <works-type/>\n            <start-date/>\n            <duration-days/>\n            <description/>\n            <rich-notes/>\n            <site-plan/>\n            <repeat-people>\n              <person-name/>\n              <person-role/>\n            </repeat-people>\n            <hidden-ref>web</hidden-ref>\n            <total-cost/>\n            <site-details>\n              <location/>\n              <needs-access/>\n            </site-details>\n          </section-works>\n        </form>\n      </xf:instance>\n\n      <xf:bind id=\"fr-form-binds\" ref=\"instance('fr-form-instance')\">\n        <xf:bind id=\"section-applicant-bind\" name=\"section-applicant\" ref=\"section-applicant\">\n          <xf:bind id=\"applicant-name-bind\" name=\"applicant-name\" ref=\"applicant-name\" type=\"xf:string\"\n                   required=\"true()\" constraint=\"string-length(.) &gt; 1\"/>\n          <xf:bind id=\"email-bind\" name=\"email\" ref=\"email\" type=\"xf:string\"\n                   required=\"true()\" constraint=\"contains(., '@')\"/>\n          <xf:bind id=\"contact-method-bind\" name=\"contact-method\" ref=\"contact-method\" type=\"xf:string\"/>\n          <xf:bind id=\"phone-bind\" name=\"phone\" ref=\"phone\" type=\"xf:string\"\n                   relevant=\"$contact-method = 'phone'\"/>\n        </xf:bind>\n        <xf:bind id=\"section-works-bind\" name=\"section-works\" ref=\"section-works\">\n          <xf:bind id=\"works-type-bind\" name=\"works-type\" ref=\"works-type\" type=\"xf:string\" required=\"true()\"/>\n          <xf:bind id=\"start-date-bind\" name=\"start-date\" ref=\"start-date\" type=\"xf:date\" format=\"d/m/Y\"/>\n          <xf:bind id=\"duration-days-bind\" name=\"duration-days\" ref=\"duration-days\" type=\"xf:integer\"\n                   constraint=\". &gt; 0 and . &lt;= 90\"/>\n          <xf:bind id=\"description-bind\" name=\"description\" ref=\"description\" type=\"xf:string\"/>\n          <xf:bind id=\"rich-notes-bind\" name=\"rich-notes\" ref=\"rich-notes\" type=\"xf:string\"/>\n          <xf:bind id=\"site-details-bind\" name=\"site-details\" ref=\"site-details\">\n            <xf:bind id=\"location-bind\" name=\"location\" ref=\"location\" type=\"xf:string\"/>\n            <xf:bind id=\"needs-access-bind\" name=\"needs-access\" ref=\"needs-access\" type=\"xf:boolean\"/>\n          </xf:bind>\n          <xf:bind id=\"site-plan-bind\" name=\"site-plan\" ref=\"site-plan\" type=\"xf:base64Binary\"/>\n          <xf:bind id=\"repeat-people-bind\" name=\"repeat-people\" ref=\"repeat-people\">\n            <xf:bind id=\"person-name-bind\" name=\"person-name\" ref=\"person-name\" type=\"xf:string\"/>\n            <xf:bind id=\"person-role-bind\" name=\"person-role\" ref=\"person-role\" type=\"xf:string\"/>\n          </xf:bind>\n          <xf:bind id=\"hidden-ref-bind\" name=\"hidden-ref\" ref=\"hidden-ref\" type=\"xf:string\"/>\n          <xf:bind id=\"total-cost-bind\" name=\"total-cost\" ref=\"total-cost\" type=\"xf:integer\"\n                   readonly=\"true()\"\n                   calculate=\"string-join(('&lt;p&gt;', $duration-days * 10, '&lt;/p&gt;'), ' ')\"/>\n        </xf:bind>\n      </xf:bind>\n\n      <xf:instance xxf:readonly=\"true\" id=\"fr-form-metadata\" xxf:exclude-result-prefixes=\"#all\">\n        <metadata>\n          <application-name>highways</application-name>\n          <form-name>street-works-permit</form-name>\n          <title xml:lang=\"en\">Street works permit</title>\n          <description xml:lang=\"en\">Apply for a permit to work on the highway.</description>\n          <wizard>true</wizard>\n          <wizard-mode>strict</wizard-mode>\n        </metadata>\n      </xf:instance>\n\n      <xf:instance id=\"fr-form-attachments\" xxf:exclude-result-prefixes=\"#all\">\n        <attachments/>\n      </xf:instance>\n\n      <xf:instance xxf:readonly=\"true\" id=\"fr-form-resources\" xxf:exclude-result-prefixes=\"#all\">\n        <resources>\n          <resource xml:lang=\"en\">\n            <section-applicant>\n              <label>Your details</label>\n              <hint/>\n            </section-applicant>\n            <applicant-name>\n              <label>Full name</label>\n              <hint>Use your legal name</hint>\n              <alert>Enter your full name</alert>\n            </applicant-name>\n            <email>\n              <label>Email address</label>\n              <hint/>\n              <alert>Enter a valid email address</alert>\n            </email>\n            <contact-method>\n              <label>Preferred contact method</label>\n              <hint/>\n              <item>\n                <label>Email</label>\n                <value>email</value>\n              </item>\n              <item>\n                <label>Phone</label>\n                <value>phone</value>\n              </item>\n            </contact-method>\n            <phone>\n              <label>Phone number</label>\n              <hint>Include the area code</hint>\n            </phone>\n            <section-works>\n              <label>Works details</label>\n              <help>Tell us about the works.</help>\n            </section-works>\n            <works-type>\n              <label>Type of works</label>\n              <hint/>\n              <item>\n                <label>Resurfacing</label>\n                <value>resurfacing</value>\n              </item>\n              <item>\n                <label>Signing and lighting</label>\n                <value>signing</value>\n              </item>\n            </works-type>\n            <start-date>\n              <label>Start date</label>\n              <hint/>\n            </start-date>\n            <duration-days>\n              <label>Duration (days)</label>\n              <hint/>\n            </duration-days>\n            <description>\n              <label>Description of works</label>\n              <hint>Keep it under 500 characters</hint>\n            </description>\n            <rich-notes>\n              <label>Additional notes</label>\n              <hint/>\n            </rich-notes>\n            <site-plan>\n              <label>Site plan</label>\n              <hint>Upload a PDF or image</hint>\n            </site-plan>\n            <repeat-people>\n              <label>People involved</label>\n              <hint/>\n            </repeat-people>\n            <person-name>\n              <label>Person name</label>\n              <hint/>\n            </person-name>\n            <person-role>\n              <label>Role</label>\n              <hint/>\n            </person-role>\n            <hidden-ref>\n              <label>Source</label>\n              <hint/>\n            </hidden-ref>\n            <total-cost>\n              <label>Estimated cost</label>\n              <hint/>\n            </total-cost>\n            <site-details>\n              <label>Site details</label>\n              <hint/>\n            </site-details>\n            <location>\n              <label>Site location</label>\n              <hint/>\n            </location>\n            <needs-access>\n              <label>Access needed?</label>\n              <hint/>\n            </needs-access>\n            <legacy-widget>\n              <label>Legacy widget</label>\n              <hint/>\n            </legacy-widget>\n            <guidance>\n              <label>Read the guidance</label>\n              <text>You can find more information on the council website.</text>\n            </guidance>\n          </resource>\n          <resource xml:lang=\"fr\">\n            <section-applicant>\n              <label>Vos coordonnées</label>\n            </section-applicant>\n            <applicant-name>\n              <label>Nom complet</label>\n            </applicant-name>\n          </resource>\n        </resources>\n      </xf:instance>\n    </xf:model>\n  </xh:head>\n  <xh:body>\n    <fr:view>\n      <fr:body>\n        <fr:section id=\"section-applicant-section\" bind=\"section-applicant-bind\">\n          <xf:label ref=\"$form-resources/section-applicant/label\"/>\n          <fr:grid>\n            <xh:tr>\n              <xh:td>\n                <xf:input id=\"applicant-name-control\" bind=\"applicant-name-bind\">\n                  <xf:label ref=\"$form-resources/applicant-name/label\"/>\n                  <xf:hint ref=\"$form-resources/applicant-name/hint\"/>\n                  <xf:alert ref=\"$form-resources/applicant-name/alert\"/>\n                </xf:input>\n              </xh:td>\n              <xh:td>\n                <xf:input id=\"email-control\" bind=\"email-bind\">\n                  <xf:label ref=\"$form-resources/email/label\"/>\n                  <xf:hint ref=\"$form-resources/email/hint\"/>\n                </xf:input>\n              </xh:td>\n            </xh:tr>\n            <xh:tr>\n              <xh:td>\n                <xf:select1 id=\"contact-method-control\" bind=\"contact-method-bind\">\n                  <xf:label ref=\"$form-resources/contact-method/label\"/>\n                  <xf:itemset ref=\"$form-resources/contact-method/item\">\n                    <xf:label ref=\"label\"/>\n                    <xf:value ref=\"value\"/>\n                  </xf:itemset>\n                </xf:select1>\n              </xh:td>\n              <xh:td>\n                <xf:input id=\"phone-control\" bind=\"phone-bind\">\n                  <xf:label ref=\"$form-resources/phone/label\"/>\n                  <xf:hint ref=\"$form-resources/phone/hint\"/>\n                </xf:input>\n              </xh:td>\n            </xh:tr>\n          </fr:grid>\n        </fr:section>\n        <fr:section id=\"section-works-section\" bind=\"section-works-bind\">\n          <xf:label ref=\"$form-resources/section-works/label\"/>\n          <fr:grid>\n            <xh:tr>\n              <xh:td>\n                <xf:select1 id=\"works-type-control\" bind=\"works-type-bind\" appearance=\"dropdown\">\n                  <xf:label ref=\"$form-resources/works-type/label\"/>\n                  <xf:itemset ref=\"$form-resources/works-type/item\">\n                    <xf:label ref=\"label\"/>\n                    <xf:value ref=\"value\"/>\n                  </xf:itemset>\n                </xf:select1>\n              </xh:td>\n            </xh:tr>\n            <xh:tr>\n              <xh:td>\n                <xf:input id=\"start-date-control\" bind=\"start-date-bind\">\n                  <xf:label ref=\"$form-resources/start-date/label\"/>\n                </xf:input>\n              </xh:td>\n            </xh:tr>\n            <xh:tr>\n              <xh:td>\n                <xf:input id=\"duration-days-control\" bind=\"duration-days-bind\">\n                  <xf:label ref=\"$form-resources/duration-days/label\"/>\n                </xf:input>\n              </xh:td>\n            </xh:tr>\n            <xh:tr>\n              <xh:td>\n                <xf:textarea id=\"description-control\" bind=\"description-bind\">\n                  <xf:label ref=\"$form-resources/description/label\"/>\n                  <xf:hint ref=\"$form-resources/description/hint\"/>\n                </xf:textarea>\n              </xh:td>\n            </xh:tr>\n            <xh:tr>\n              <xh:td>\n                <fr:tinymce id=\"rich-notes-control\" bind=\"rich-notes-bind\">\n                  <xf:label ref=\"$form-resources/rich-notes/label\"/>\n                </fr:tinymce>\n              </xh:td>\n            </xh:tr>\n            <xh:tr>\n              <xh:td>\n                <xf:upload id=\"site-plan-control\" bind=\"site-plan-bind\">\n                  <xf:label ref=\"$form-resources/site-plan/label\"/>\n                  <xf:hint ref=\"$form-resources/site-plan/hint\"/>\n                </xf:upload>\n              </xh:td>\n            </xh:tr>\n            <xh:tr>\n              <xh:td>\n                <fr:repeat id=\"repeat-people-repeat\" bind=\"repeat-people-bind\">\n                  <fr:grid>\n                    <xh:tr>\n                      <xh:td>\n                        <xf:input id=\"person-name-control\" bind=\"person-name-bind\">\n                          <xf:label ref=\"$form-resources/person-name/label\"/>\n                        </xf:input>\n                      </xh:td>\n                      <xh:td>\n                        <xf:input id=\"person-role-control\" bind=\"person-role-bind\">\n                          <xf:label ref=\"$form-resources/person-role/label\"/>\n                        </xf:input>\n                      </xh:td>\n                    </xh:tr>\n                  </fr:grid>\n                  <xf:trigger id=\"remove-person-trigger\">\n                    <xf:label>Remove</xf:label>\n                  </xf:trigger>\n                </fr:repeat>\n              </xh:td>\n            </xh:tr>\n            <xh:tr>\n              <xh:td>\n                <xf:input id=\"hidden-ref-control\" bind=\"hidden-ref-bind\" appearance=\"xxf:hidden\"/>\n              </xh:td>\n            </xh:tr>\n            <xh:tr>\n              <xh:td>\n                <fr:legacy-widget id=\"legacy-widget-control\"/>\n              </xh:td>\n            </xh:tr>\n            <xh:tr>\n              <xh:td>\n                <fr:explanation id=\"guidance-control\">\n                  <xf:label ref=\"$form-resources/guidance/label\"/>\n                </fr:explanation>\n              </xh:td>\n            </xh:tr>\n          </fr:grid>\n          <fr:section id=\"site-details-section\" bind=\"site-details-bind\">\n            <xf:label ref=\"$form-resources/site-details/label\"/>\n            <fr:grid>\n              <xh:tr>\n                <xh:td>\n                  <xf:input id=\"location-control\" bind=\"location-bind\">\n                    <xf:label ref=\"$form-resources/location/label\"/>\n                  </xf:input>\n                </xh:td>\n                <xh:td>\n                  <fr:yesno-input id=\"needs-access-control\" bind=\"needs-access-bind\" appearance=\"dropdown\">\n                    <xf:label ref=\"$form-resources/needs-access/label\"/>\n                  </fr:yesno-input>\n                </xh:td>\n              </xh:tr>\n            </fr:grid>\n          </fr:section>\n        </fr:section>\n      </fr:body>\n    </fr:view>\n  </xh:body>\n</xh:html>"
+      }
+    },
+    "source": {
+      "vendor": "orbeonforms",
+      "formId": "street-works-permit",
+      "formName": "Street works permit",
+      "sourceUrl": "https://github.com/rnwood/crownforms/tree/master/corpus/vendor/orbeon-forms/street-works-permit.xhtml",
+      "retrievedAt": "2026-12-22"
+    },
+    "conversion": [
+      {
+        "severity": "warning",
+        "code": "orbeonforms-translations-preserved",
+        "message": "Orbeon form contains 2 resource languages (en, fr); labels from \"en\" were used and all translations were preserved in extensions.",
+        "path": "fr-form-resources"
+      },
+      {
+        "severity": "warning",
+        "code": "orbeonforms-trigger-skipped",
+        "message": "Orbeon trigger \"remove-person-trigger\" was skipped; use CrownForms submission/actions for buttons.",
+        "path": "body.view.body.section.grid.tr.td.repeat.trigger"
+      },
+      {
+        "severity": "warning",
+        "code": "orbeonforms-control-unsupported",
+        "message": "Orbeon control <fr:legacy-widget> (\"Legacy widget\") is not supported natively and was preserved as an unknown field.",
+        "path": "body.view.body.section.grid.tr.td.legacy-widget"
+      },
+      {
+        "severity": "warning",
+        "code": "orbeonforms-calculation-preserved",
+        "message": "Orbeon calculated bind \"Estimated cost\" has no body control and its expression was preserved in extensions; recreate it with a Crown Expression.",
+        "path": "bind.total-cost-bind"
+      }
+    ]
+  }
+}

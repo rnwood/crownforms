@@ -465,8 +465,18 @@ describe("FormEngine", () => {
       totals: { forms: number; fields: number; formulas: number; formulaErrors: number; byVendor: Record<string, number> };
       entries: Array<{ id: string; vendor: string; form: string; fields: number; formulas: number; formSha256: string }>;
     };
-    expect(manifest.totals.forms).toBe(28);
-    expect(manifest.totals.byVendor).toEqual({ achieveforms: 17, goss: 2, jadu: 4, powerpages: 5 });
+    expect(manifest.totals.forms).toBe(33);
+    expect(manifest.totals.byVendor).toEqual({
+      achieveforms: 17,
+      goss: 2,
+      jadu: 4,
+      powerpages: 5,
+      drupalwebform: 1,
+      jqueryformbuilder: 1,
+      formidableforms: 1,
+      orbeonforms: 1,
+      typebot: 1,
+    });
     expect(manifest.totals.formulaErrors).toBe(0);
     expect(manifest.totals.fields).toBeGreaterThanOrEqual(3000);
     for (const entry of manifest.entries) {

@@ -1,3 +1,7 @@
+import type { FormTranslations, FormI18nOptions } from "../i18n";
+
+export type { FormTranslations, FormI18nOptions } from "../i18n";
+
 /**
  * CrownForms common form model (crownforms/form v1).
  *
@@ -19,7 +23,12 @@ export const FORM_VERSION = "1.0" as const;
 export type FormFieldType =
   | "text"
   | "textarea"
+  | "email"
+  | "phone"
+  | "url"
+  | "password"
   | "number"
+  | "range"
   | "date"
   | "datetime"
   | "time"
@@ -27,7 +36,14 @@ export type FormFieldType =
   | "checkboxes"
   | "checkbox"
   | "select"
+  | "ranking"
+  | "rating"
+  | "matrix"
+  | "address"
+  | "signature"
+  | "payment"
   | "file"
+  | "image"
   | "hidden"
   | "html"
   | "static"
@@ -112,6 +128,51 @@ export interface FormValidation {
   fileTypeMessage?: string;
   maxFilesMessage?: string;
   maxFileSizeMessage?: string;
+  /** Range/rating/step-specific message overrides. */
+  stepMessage?: string;
+  ratingMessage?: string;
+  matrixMessage?: string;
+  addressMessage?: string;
+  signatureMessage?: string;
+  paymentMessage?: string;
+}
+
+export interface FormMapCenter {
+  lat: number;
+  lng: number;
+}
+
+export interface FormMapConfig {
+  /** Initial map centre (default UK centre 54.0, -2.0). */
+  center?: FormMapCenter;
+  /** Initial zoom 1-20 (default 10); controls the span shown by the native map picker. */
+  zoom?: number;
+  /** Map picker height in pixels (160-600, default 260). */
+  height?: number;
+  /** Keyboard/button coordinate step in degrees (default 0.0005). */
+  step?: number;
+  /** Accessible label for the address/postcode geocoding search, when a host geocode adapter is supplied. */
+  geocodeLabel?: string;
+  [key: string]: unknown;
+}
+
+export type FormRichTextToolbarCommand =
+  | "bold"
+  | "italic"
+  | "underline"
+  | "bulletList"
+  | "numberList"
+  | "clear";
+
+export interface FormRichTextConfig {
+  /** `plain` keeps the accessible textarea (default); `wysiwyg` shows the formatting toolbar and preview. */
+  editor?: "plain" | "wysiwyg";
+  /** Enabled formatting commands when `editor` is `wysiwyg`. */
+  toolbar?: FormRichTextToolbarCommand[];
+  /** Maximum plain-text characters (optional; non-destructive hint for authors). */
+  maxLength?: number;
+  /** Sanitise HTML (always enforced; retained for explicit authoring config). */
+  sanitize?: boolean;
 }
 
 export interface FormField {
@@ -121,6 +182,10 @@ export interface FormField {
   label: string;
   hint?: string;
   placeholder?: string;
+  /** Display/input format hint for date fields (for example "dd/MM/yyyy"). */
+  dateFormat?: string;
+  /** Display/input format hint for time fields (for example "HH:mm"). */
+  timeFormat?: string;
   defaultValue?: unknown;
   /** Converted Crown Expression for an expression-based default value. */
   defaultValueExpression?: string;
@@ -144,6 +209,34 @@ export interface FormField {
   summaryExpression?: string;
   options?: FormChoice[];
   multiple?: boolean;
+  /** Native range/slider configuration. Bounds fall back to validation min/max. */
+  range?: { min?: number; max?: number; step?: number; showValue?: boolean; suffix?: string };
+  /** Star/number rating or scale configuration. */
+  rating?: { min?: number; max?: number; icon?: "star" | "heart" | "number"; labels?: string[] };
+  /** Matrix/grid row and column configuration. */
+  matrix?: { rows: FormChoice[]; columns: FormChoice[]; multiple?: boolean };
+  /** Address subfields; values are stored as a map keyed by subfield key. */
+  address?: {
+    fields?: Array<{ key: string; label: string; placeholder?: string; required?: boolean; autocomplete?: string }>;
+    lookup?: FormLookup;
+  };
+  /** Signature pad configuration; signature values are image data URLs. */
+  signature?: { height?: number; penColor?: string; backgroundColor?: string };
+  /** Payment presentation/configuration for a payment field. Amount may use an expression. */
+  payment?: {
+    provider?: string;
+    amount?: number | string;
+    amountExpression?: string;
+    currency?: string;
+    description?: string;
+    testMode?: boolean;
+  };
+  /** Image upload configuration (single or multiple images). */
+  image?: { multiple?: boolean; camera?: boolean; accept?: string; maxBytes?: number };
+  /** Native accessible map picker configuration; values remain `"latitude, longitude"` strings. */
+  map?: FormMapConfig;
+  /** Rich-text input presentation; `editor: "wysiwyg"` enables the accessible formatting toolbar and sanitised HTML value. */
+  richText?: FormRichTextConfig;
   allowOther?: boolean;
   /** Label for the generated "Other" choice when `allowOther` is true (default "Other"). */
   otherLabel?: string;
@@ -211,6 +304,44 @@ export interface FormSection {
   extensions?: Record<string, unknown>;
 }
 
+export interface FormConfirmationAction {
+  label: string;
+  /** Link target (supports confirmation placeholders); relative or http(s)/mailto/# URLs. */
+  href?: string;
+  /** `link` (default) or `backToStart` to invoke the host back/start callback. */
+  action?: "link" | "backToStart";
+  appearance?: "primary" | "secondary" | "link";
+}
+
+export interface FormConfirmationSection {
+  heading?: string;
+  /** Supports placeholders and safe HTML markup. */
+  content?: string;
+  items?: string[];
+}
+
+/** Customisable post-submission confirmation page template (GDS defaults apply when omitted). */
+export interface FormConfirmationPageTemplate {
+  title?: string;
+  referenceLabel?: string;
+  showReference?: boolean;
+  /** `confirmation` (GDS coloured panel, default), `plain` (neutral panel) or `none` (heading only). */
+  panelStyle?: "confirmation" | "plain" | "none";
+  /** Overrides the confirmation message (placeholders supported). */
+  message?: string;
+  /** Content below the panel/reference/messages (plain text or safe HTML, placeholders supported). */
+  body?: string;
+  sections?: FormConfirmationSection[];
+  nextSteps?: string[];
+  nextStepsHeading?: string;
+  actions?: FormConfirmationAction[];
+  showSubmittedAt?: boolean;
+  submittedAtLabel?: string;
+  /** Show host case reference/status link when present (default true). */
+  showCaseDetails?: boolean;
+  footer?: string;
+}
+
 export interface FormSubmissionConfig {
   /** Confirmation message shown after a successful submission. */
   message?: string;
@@ -219,9 +350,19 @@ export interface FormSubmissionConfig {
   api?: string;
   emailRecipients?: string[];
   replyTo?: string;
+  /** Optional custom confirmation page template. */
+  confirmationPage?: FormConfirmationPageTemplate;
 }
 
-export type FormStageType = "form" | "condition" | "redirect" | "action" | "confirmation";
+export type FormStageType = "form" | "condition" | "redirect" | "action" | "confirmation" | "parallel";
+
+/** One branch of a parallel stage. Branches are visited in declared order before joining at the parallel stage's next/routes target. */
+export interface FormParallelBranch {
+  id: string;
+  title?: string;
+  /** First stage of this branch (must not be the parallel stage itself). */
+  start: string;
+}
 
 export interface FormRoute {
   id?: string;
@@ -245,6 +386,14 @@ export type FormActionType =
   | "custom"
   | (string & {});
 
+export type PaymentActionTrigger =
+  | "payment.paid"
+  | "payment.failed"
+  | "payment.cancelled"
+  | "payment.refunded";
+
+export type FormActionTrigger = "submit" | PaymentActionTrigger;
+
 export interface FormAction {
   id?: string;
   type: FormActionType;
@@ -253,7 +402,9 @@ export interface FormAction {
   when?: string;
   /** Optional host action connector ID (email/http/submit). */
   connector?: string;
-  /** When this action runs relative to submission. Defaults to afterSubmit (or submit for submit connectors). */
+  /** When this action runs: normal submission (default) or a payment lifecycle event from a webhook/refund. */
+  trigger?: FormActionTrigger;
+  /** When this action runs relative to submission. Defaults to afterSubmit (or submit for submit connectors). Ignored for payment triggers. */
   phase?: "submit" | "afterSubmit" | "interactive";
   config?: Record<string, unknown>;
   /**
@@ -277,6 +428,12 @@ export interface FormStage {
   condition?: string;
   /** Evaluated in order; the first matching route wins; a route without `when` is the default. */
   routes?: FormRoute[];
+  /**
+   * For `parallel` stages: branches whose stages are all active before the
+   * flow converges at this stage's `next`/route target. Branch stages are
+   * linearised in declared branch order for rendering, validation and actions.
+   */
+  branches?: FormParallelBranch[];
   /** Default next stage when no route matches. Null/absent is terminal. */
   next?: string | null;
   actions?: FormAction[];
@@ -306,9 +463,52 @@ export interface FormDefinition {
   submission?: FormSubmissionConfig;
   /** Multi-stage service/flow (forms, conditions, redirects, actions). */
   flow?: FormFlow;
+  /** Localisation defaults (locale, IANA time zone, date/time format hints). */
+  i18n?: FormI18nOptions;
+  /** Translation packs keyed by locale; apply with `applyFormLocale`. */
+  translations?: FormTranslations;
   metadata?: {
     source?: {
-      vendor: "crownforms" | "achieveforms" | "jadu" | "goss" | "powerpages" | "unknown";
+      vendor:
+        | "crownforms"
+        | "achieveforms"
+        | "jadu"
+        | "goss"
+        | "powerpages"
+        | "surveyjs"
+        | "formio"
+        | "typeform"
+        | "jotform"
+        | "googleforms"
+        | "jsonforms"
+        | "wpforms"
+        | "gravityforms"
+        | "openforms"
+        | "microsoftforms"
+        | "ninjaforms"
+        | "fluentforms"
+        | "qualtrics"
+        | "surveymonkey"
+        | "formbricks"
+        | "limesurvey"
+        | "tally"
+        | "fillout"
+        | "cognitoforms"
+        | "servicenow"
+        | "salesforce"
+        | "formassembly"
+        | "formstack"
+        | "jiraservicemanagement"
+        | "dynamicscustomervoice"
+        | "drupalwebform"
+        | "jqueryformbuilder"
+        | "formidableforms"
+        | "orbeonforms"
+        | "typebot"
+        | "contactform7"
+        | "hubspotforms"
+        | "xlsform"
+        | "unknown";
       formId?: string;
       formName?: string;
       version?: string;
@@ -325,7 +525,46 @@ export interface FormDefinition {
   };
 }
 
-export type ImportFormat = "crownforms" | "achieveforms" | "jadu" | "goss" | "powerpages" | "unknown";
+export type ImportFormat =
+  | "crownforms"
+  | "achieveforms"
+  | "jadu"
+  | "goss"
+  | "powerpages"
+  | "surveyjs"
+  | "formio"
+  | "typeform"
+  | "jotform"
+  | "googleforms"
+  | "jsonforms"
+  | "wpforms"
+  | "gravityforms"
+  | "openforms"
+  | "microsoftforms"
+  | "ninjaforms"
+  | "fluentforms"
+  | "qualtrics"
+  | "surveymonkey"
+  | "formbricks"
+  | "limesurvey"
+  | "tally"
+  | "fillout"
+  | "cognitoforms"
+  | "servicenow"
+  | "salesforce"
+  | "formassembly"
+  | "formstack"
+  | "jiraservicemanagement"
+  | "dynamicscustomervoice"
+  | "drupalwebform"
+  | "jqueryformbuilder"
+  | "formidableforms"
+  | "orbeonforms"
+  | "typebot"
+  | "contactform7"
+  | "hubspotforms"
+  | "xlsform"
+  | "unknown";
 
 export interface ConversionIssue {
   severity: "warning" | "error";
@@ -376,6 +615,185 @@ export function uniqueFieldIdentifier(raw: string, used: Set<string>, fallback =
 }
 
 /** Walk all fields in a converted form (depth-first, including container children). */
+export interface AddressSubfield {
+  key: string;
+  label: string;
+  placeholder?: string;
+  required?: boolean;
+  autocomplete?: string;
+}
+
+export const DEFAULT_ADDRESS_FIELDS: readonly AddressSubfield[] = [
+  { key: "line1", label: "Address line 1", required: true, autocomplete: "address-line1" },
+  { key: "line2", label: "Address line 2", autocomplete: "address-line2" },
+  { key: "town", label: "Town or city", required: true, autocomplete: "address-level2" },
+  { key: "postcode", label: "Postcode", required: true, autocomplete: "postal-code" },
+  { key: "country", label: "Country", autocomplete: "country-name" },
+];
+
+export const DEFAULT_MAP_CENTER: FormMapCenter = { lat: 54.0, lng: -2.0 };
+
+/** Parse a `"latitude, longitude"` value into finite WGS84 coordinates. */
+export function parseMapCoordinates(value: unknown): FormMapCenter | undefined {
+  if (typeof value !== "string" && typeof value !== "number") return undefined;
+  const match = /^\s*(-?\d+(?:\.\d+)?)\s*(?:,|\s)\s*(-?\d+(?:\.\d+)?)\s*$/.exec(String(value));
+  if (!match) return undefined;
+  const lat = Number(match[1]);
+  const lng = Number(match[2]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    return undefined;
+  }
+  return { lat, lng };
+}
+
+/** Format coordinates as a stable `"latitude, longitude"` string. */
+export function formatMapCoordinates(center: FormMapCenter, precision = 6): string {
+  const lat = Number(center.lat.toFixed(precision));
+  const lng = Number(center.lng.toFixed(precision));
+  return `${lat === 0 ? 0 : lat}, ${lng === 0 ? 0 : lng}`;
+}
+
+export function fieldMapConfig(field: FormField): {
+  center: FormMapCenter;
+  zoom: number;
+  height: number;
+  step: number;
+  geocodeLabel?: string;
+} {
+  const rawCenter = field.map?.center;
+  const center =
+    rawCenter &&
+    Number.isFinite(rawCenter.lat) &&
+    Number.isFinite(rawCenter.lng) &&
+    rawCenter.lat >= -90 &&
+    rawCenter.lat <= 90 &&
+    rawCenter.lng >= -180 &&
+    rawCenter.lng <= 180
+      ? { lat: rawCenter.lat, lng: rawCenter.lng }
+      : { ...DEFAULT_MAP_CENTER };
+  const zoomRaw = field.map?.zoom;
+  const zoom = typeof zoomRaw === "number" && Number.isFinite(zoomRaw) ? Math.min(20, Math.max(1, zoomRaw)) : 10;
+  const heightRaw = field.map?.height;
+  const height = typeof heightRaw === "number" && Number.isFinite(heightRaw) ? Math.min(600, Math.max(160, heightRaw)) : 260;
+  const stepRaw = field.map?.step;
+  const step = typeof stepRaw === "number" && Number.isFinite(stepRaw) && stepRaw > 0 ? Math.min(10, stepRaw) : 0.0005;
+  return {
+    center,
+    zoom,
+    height,
+    step,
+    ...(typeof field.map?.geocodeLabel === "string" && field.map.geocodeLabel.trim()
+      ? { geocodeLabel: field.map.geocodeLabel.trim() }
+      : {}),
+  };
+}
+
+export const DEFAULT_RICH_TEXT_TOOLBAR: readonly FormRichTextToolbarCommand[] = [
+  "bold",
+  "italic",
+  "underline",
+  "bulletList",
+  "numberList",
+  "clear",
+];
+
+export function fieldRichTextConfig(field: FormField): {
+  editor: "plain" | "wysiwyg";
+  toolbar: FormRichTextToolbarCommand[];
+  maxLength?: number;
+  sanitize: boolean;
+} {
+  const editor = field.richText?.editor === "wysiwyg" ? "wysiwyg" : "plain";
+  const allowed = new Set<string>(DEFAULT_RICH_TEXT_TOOLBAR);
+  const configured = Array.isArray(field.richText?.toolbar)
+    ? field.richText.toolbar.filter((command): command is FormRichTextToolbarCommand => allowed.has(command))
+    : [];
+  const toolbar = configured.length > 0 ? [...new Set(configured)] : [...DEFAULT_RICH_TEXT_TOOLBAR];
+  const maxLengthRaw = field.richText?.maxLength;
+  const maxLength =
+    typeof maxLengthRaw === "number" && Number.isFinite(maxLengthRaw) && maxLengthRaw > 0
+      ? Math.floor(maxLengthRaw)
+      : undefined;
+  return {
+    editor,
+    toolbar,
+    ...(maxLength !== undefined ? { maxLength } : {}),
+    sanitize: field.richText?.sanitize !== false,
+  };
+}
+
+export function fieldAddressFields(field: FormField): AddressSubfield[] {
+  const configured = field.address?.fields;
+  if (configured && configured.length > 0) return configured.map((item) => ({ ...item }));
+  return DEFAULT_ADDRESS_FIELDS.map((item) => ({ ...item }));
+}
+
+export function fieldRangeConfig(field: FormField): {
+  min: number;
+  max: number;
+  step: number;
+  showValue: boolean;
+  suffix: string;
+} {
+  const validation = field.validation ?? {};
+  const rawMin = field.range?.min ?? (typeof validation.min === "number" ? validation.min : undefined) ?? 0;
+  const rawMax = field.range?.max ?? (typeof validation.max === "number" ? validation.max : undefined) ?? 100;
+  const rawStep = field.range?.step ?? 1;
+  return {
+    min: Number.isFinite(rawMin) ? rawMin : 0,
+    max: Number.isFinite(rawMax) && rawMax > (Number.isFinite(rawMin) ? rawMin : 0) ? rawMax : (Number.isFinite(rawMin) ? rawMin : 0) + 100,
+    step: Number.isFinite(rawStep) && rawStep > 0 ? rawStep : 1,
+    showValue: field.range?.showValue !== false,
+    suffix: field.range?.suffix ?? "",
+  };
+}
+
+export function fieldRatingConfig(field: FormField): {
+  min: number;
+  max: number;
+  icon: "star" | "heart" | "number";
+  labels: string[];
+} {
+  const min = Number.isFinite(field.rating?.min) ? Math.trunc(field.rating!.min!) : 1;
+  const maxRaw = Number.isFinite(field.rating?.max) ? Math.trunc(field.rating!.max!) : 5;
+  const max = maxRaw >= min ? maxRaw : min + 4;
+  const icon: "star" | "heart" | "number" =
+    field.rating?.icon === "heart" || field.rating?.icon === "star" || field.rating?.icon === "number"
+      ? field.rating.icon
+      : "star";
+  return { min, max, icon, labels: field.rating?.labels ?? [] };
+}
+
+export function fieldMatrixConfig(field: FormField): {
+  rows: FormChoice[];
+  columns: FormChoice[];
+  multiple: boolean;
+} {
+  return {
+    rows: field.matrix?.rows ?? [],
+    columns: field.matrix?.columns ?? [],
+    multiple: field.matrix?.multiple === true,
+  };
+}
+
+export function isFileFieldType(type: FormFieldType): boolean {
+  return type === "file" || type === "image";
+}
+
+export function isInputFieldType(type: FormFieldType): boolean {
+  return ![
+    "hidden",
+    "html",
+    "static",
+    "heading",
+    "divider",
+    "calculated",
+    "group",
+    "repeater",
+    "unknown",
+  ].includes(type);
+}
+
 export function walkFormFields(
   fields: FormField[],
   visit: (field: FormField, parents: FormField[]) => void,

@@ -78,13 +78,22 @@ const NAV_GROUPS: NavGroupDef[] = [
         icon: "connectors",
         isActive: (route) => route.startsWith("/connectors"),
       },
+      {
+        path: "/themes",
+        label: "Themes",
+        icon: "themes",
+        isActive: (route) => route.startsWith("/themes"),
+      },
     ],
   },
   {
     id: "operate",
     label: "Operate",
     items: [
+      { path: "/analytics", label: "Analytics", icon: "submissions", isActive: (route) => route.startsWith("/analytics") },
       { path: "/submissions", label: "Submissions", icon: "submissions", isActive: (route) => route.startsWith("/submissions") },
+      { path: "/cases", label: "Cases", icon: "submissions", isActive: (route) => route.startsWith("/cases") },
+      { path: "/webhooks", label: "Event subscriptions", icon: "connectors", isActive: (route) => route.startsWith("/webhooks") || route.startsWith("/events") },
       { path: "/outbox", label: "Outbox", icon: "outbox", isActive: (route) => route.startsWith("/outbox") },
       { path: "/sessions", label: "Sessions", icon: "sessions", isActive: (route) => route.startsWith("/sessions") },
     ],
@@ -96,6 +105,12 @@ const NAV_GROUPS: NavGroupDef[] = [
       { path: "/access", label: "Permissions", icon: "roles", isActive: (route) => route.startsWith("/access") || route.startsWith("/roles") },
       { path: "/people", label: "People & teams", icon: "people", isActive: (route) => route.startsWith("/people") },
       { path: "/providers", label: "Identity providers", icon: "providers", isActive: (route) => route.startsWith("/providers") },
+      {
+        path: "/security",
+        label: "MFA & security",
+        icon: "shield",
+        isActive: (route) => route.startsWith("/security") || route.startsWith("/mfa"),
+      },
     ],
   },
   {

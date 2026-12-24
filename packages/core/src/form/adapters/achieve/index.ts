@@ -12,6 +12,23 @@ import { buildAchieveFlow } from "./flow";
 import { rewriteAchieveAliases } from "./aliases";
 import { mapAchieveActionScript } from "../achieve-script";
 import type { ScriptPlan } from "../../script";
+import {
+  convertAchieveProcessWithConverter,
+  looksLikeAchieveProcess,
+  parseProcessDurationMinutes,
+  type AchieveProcessConvertOptions,
+} from "./process";
+
+export { looksLikeAchieveProcess, parseProcessDurationMinutes };
+export type { AchieveProcessConvertOptions };
+
+/** Convert a Service Designer process/case export into a form with flow stages and case automation metadata. */
+export function convertAchieveProcess(
+  value: unknown,
+  options: AchieveProcessConvertOptions = {},
+): { form: FormDefinition; issues: ConversionIssue[] } {
+  return convertAchieveProcessWithConverter(value, options, convertAchieveTree);
+}
 
 /** Convert one AchieveForms tree (root + referenced subforms) to the converted CrownForms model. */
 export function convertAchieveTree(tree: FormTree): { form: FormDefinition; issues: ConversionIssue[] } {
@@ -77,6 +94,53 @@ export function convertAchieveTree(tree: FormTree): { form: FormDefinition; issu
   const achieveMetadata = (form.metadata.extensions as Record<string, unknown>).achieve as Record<string, unknown>;
   if (Object.keys(aliases).length > 0) achieveMetadata.fieldAliases = aliases;
   if (Object.keys(ctx.tokenPaths).length > 0) achieveMetadata.tokenPaths = ctx.tokenPaths;
+  const embeddedCaseAutomation = root.props?.crownFormsCaseAutomation;
+  if (embeddedCaseAutomation && typeof embeddedCaseAutomation === "object" && !Array.isArray(embeddedCaseAutomation)) {
+    try {
+      (form.metadata.extensions as Record<string, unknown>).caseAutomation = JSON.parse(
+        JSON.stringify(embeddedCaseAutomation),
+      ) as Record<string, unknown>;
+    } catch {
+      // Ignore malformed embedded automation; raw props remain preserved.
+    }
+  }
+  const embeddedPdfSummary = root.props?.crownFormsPdfSummary;
+  if (embeddedPdfSummary && typeof embeddedPdfSummary === "object" && !Array.isArray(embeddedPdfSummary)) {
+    try {
+      (form.metadata.extensions as Record<string, unknown>).pdfSummary = JSON.parse(
+        JSON.stringify(embeddedPdfSummary),
+      ) as Record<string, unknown>;
+    } catch {
+      // Ignore malformed embedded template; raw props remain preserved.
+    }
+  }
+  const embeddedSurvey = root.props?.crownFormsSurvey;
+  if (embeddedSurvey && typeof embeddedSurvey === "object" && !Array.isArray(embeddedSurvey)) {
+    try {
+      (form.metadata.extensions as Record<string, unknown>).survey = JSON.parse(
+        JSON.stringify(embeddedSurvey),
+      ) as Record<string, unknown>;
+    } catch {
+      // Ignore malformed embedded survey configuration; raw props remain preserved.
+    }
+  }
+  const embeddedConfirmationPage = root.props?.crownFormsConfirmationPage;
+  if (
+    embeddedConfirmationPage &&
+    typeof embeddedConfirmationPage === "object" &&
+    !Array.isArray(embeddedConfirmationPage)
+  ) {
+    try {
+      form.submission = {
+        ...(form.submission ?? {}),
+        confirmationPage: JSON.parse(JSON.stringify(embeddedConfirmationPage)) as NonNullable<
+          FormDefinition["submission"]
+        >["confirmationPage"],
+      };
+    } catch {
+      // Ignore malformed embedded confirmation page; raw props remain preserved.
+    }
+  }
   form.flow = buildAchieveFlow(sections, root, form);
   rewriteAchieveAliases(form, aliases);
   applyAchieveSelectConditions(sections, ctx);

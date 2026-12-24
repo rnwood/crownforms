@@ -32,6 +32,7 @@ export const BUILTIN_PROVIDER_IDS = [
   "entra-id",
   "apple",
   "oidc",
+  "saml",
 ] as const;
 
 export const DEFAULT_PROVIDER_SEEDS: readonly IdentityProviderRecord[] = [
@@ -93,6 +94,14 @@ export const DEFAULT_PROVIDER_SEEDS: readonly IdentityProviderRecord[] = [
     sortOrder: 50,
     system: true,
   },
+  {
+    id: "saml",
+    type: "saml",
+    label: "SAML 2.0",
+    enabled: false,
+    sortOrder: 60,
+    system: true,
+  },
 ];
 
 export function isIdentityProviderType(value: unknown): value is IdentityProviderType {
@@ -102,7 +111,8 @@ export function isIdentityProviderType(value: unknown): value is IdentityProvide
     value === "google" ||
     value === "microsoft-consumer" ||
     value === "entra-id" ||
-    value === "apple"
+    value === "apple" ||
+    value === "saml"
   );
 }
 
@@ -172,8 +182,8 @@ export async function resolveProviderEndpoints(
 ): Promise<ResolvedProviderEndpoints> {
   const scopes = providerScopes(provider);
   const responseMode = provider.responseMode ?? "query";
-  if (provider.type === "fake") {
-    throw new Error("The fake provider does not use OIDC endpoints.");
+  if (provider.type === "fake" || provider.type === "saml") {
+    throw new Error(provider.type === "saml" ? "SAML providers use the SAML 2.0 sign-in flow." : "The fake provider does not use OIDC endpoints.");
   }
   const issuer = providerIssuer(provider);
   if (!issuer) {

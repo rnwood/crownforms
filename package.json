@@ -16,13 +16,19 @@
     "test": "pnpm --filter @crownforms/core test && pnpm --filter @crownforms/server test && pnpm --filter @crownforms/renderer test && pnpm --filter @crownforms/designer test && pnpm --filter @crownforms/host test",
     "test:corpus": "pnpm --filter @crownforms/core test:corpus",
     "test:e2e": "pnpm --filter @crownforms/host test:e2e",
+    "test:visual": "pnpm --filter @crownforms/host exec playwright test e2e/visual.spec.ts",
+    "load:soak": "node scripts/load-soak.mjs",
     "test:all": "pnpm test && pnpm build && pnpm test:e2e",
     "matrix": "node scripts/generate-matrix.mjs",
     "form:build": "pnpm --filter @crownforms/core build && node scripts/build-form-corpus.mjs",
     "corpus:refresh": "node scripts/refresh-corpus.mjs",
     "screenshots": "node packages/host/scripts/capture-host-screenshots.mjs",
     "screenshots:expression": "node packages/host/scripts/capture-expression-screenshots.mjs",
+    "screenshots:guide": "node packages/host/scripts/capture-user-guide-screenshots.mjs",
+    "docs:gallery": "node scripts/build-screenshot-gallery.mjs",
     "demo:authority": "node scripts/run-authority-demo.mjs",
+    "postgres:migrate": "node scripts/migrate-sqlite-to-postgres.mjs",
+    "postgres:migrate-host": "node scripts/migrate-host-sqlite-to-postgres.mjs",
     "screenshots:host": "node packages/host/scripts/capture-host-screenshots.mjs"
   }
 }

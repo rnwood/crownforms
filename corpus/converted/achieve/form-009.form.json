@@ -17,11 +17,46 @@
           "extensions": {
             "achieve": {
               "type": "staticText",
-              "sourceName": "statictext2"
+              "sourceName": "statictext2",
+              "sourcePath": "statictext2",
+              "properties": {
+                "label": "staticText 2",
+                "dataName": "statictext2",
+                "displayName": "",
+                "content": "<p><span style=\"font-size: 12pt;\">You will be asked to provide some personal information (such as name, address) in order to fulfil your request.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\">The information you provide will be held securely in accordance with the <span style=\"text-decoration: underline;\"><span style=\"color: #0000ff;\"><a href=\"https://ico.org.uk/for-organisations/guide-to-the-general-data-protection-regulation-gdpr/\" target=\"_blank\" style=\"color: #0000ff; text-decoration: underline;\" rel=\"noopener\">General Data Protection Regulation</a></span></span>.&nbsp;</span><span style=\"font-size: 12pt;\">The data we are collecting is necessary to provide this&nbsp;service.</span><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<p><span style=\"font-size: 12pt;\"><br /></span><span style=\"font-size: 12pt;\">Further information can be found in our <a href=\"https://www.cheshirewestandchester.gov.uk/system-pages/privacy-policy.aspx\" target=\"_blank\" rel=\"noopener\"><span style=\"text-decoration: underline; color: #0000ff;\">Privacy notice</span><span style=\"color: #0000ff;\">. </span></a><span style=\"color: #0000ff;\">&nbsp;</span></span></p>",
+                "outerClass": null,
+                "width": null,
+                "showInSummary": null,
+                "displayCondition": null
+              },
+              "id": "AF-Field-55badb3b-7f41-48c4-87d0-28bc897fd6e3",
+              "conditionInputs": []
             }
           }
         }
       ],
+      "extensions": {
+        "achieve": {
+          "id": "AF-Section-fedaf9a8-12f0-43d2-a929-7b5c6100d73c",
+          "url": "Your-data.html",
+          "name": "Your data",
+          "properties": {
+            "hideCancel": false,
+            "conditionInputs": "",
+            "displayCondition": "",
+            "validationInputs": "",
+            "validation": "",
+            "validationMessage": "This Section is Invalid",
+            "validationLookup": {
+              "enableLookup": false,
+              "lookupID": "",
+              "lookupName": "",
+              "lookupValidation": "",
+              "lookupOperator": ""
+            }
+          }
+        }
+      },
       "validationMessage": "This Section is Invalid"
     },
     {
@@ -55,15 +90,64 @@
                 "achieve": {
                   "lookup": "586d0ddb3653f",
                   "listSource": "lookup",
+                  "defaultType": "specific",
+                  "defaultValueText": null,
                   "type": "select",
-                  "sourceName": "Title"
+                  "sourceName": "Title",
+                  "sourcePath": "landlordDetails/Title",
+                  "properties": {
+                    "minimumChoices": "",
+                    "maximumChoices": "",
+                    "minimumChoicesMessage": "Please select at least _min_value_ choices",
+                    "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+                    "label": "Title",
+                    "dataName": "Title",
+                    "labelPosition": "alignLeft",
+                    "defaultType": "specific",
+                    "defaultValue": null,
+                    "defaultValueText": null,
+                    "listSource": "lookup",
+                    "helpText": "",
+                    "readOnly": false,
+                    "allowOther": false,
+                    "summaryField": false,
+                    "lookup": "586d0ddb3653f",
+                    "lookupCondition": "onDisplay",
+                    "lookupButton": null,
+                    "preventRunningOnInitialisation": false,
+                    "noResultsMessage": "",
+                    "tokenName": null,
+                    "listOfValues": null,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "width": "10",
+                    "selectLabel": "Select...",
+                    "allowMultiple": false,
+                    "hideWhenBlank": false,
+                    "hidden": false,
+                    "enableFilter": false,
+                    "displayCondition": "",
+                    "selectCondition": "",
+                    "mandatoryCondition": "",
+                    "readonlyCondition": "",
+                    "mandatory": true,
+                    "mandatoryMessage": "This field is required"
+                  },
+                  "id": "AF-Field-d44ce066-e371-4116-89a9-27d304fbbeea"
                 }
               },
               "lookup": {
                 "source": "586d0ddb3653f",
                 "parameters": {
                   "listSource": "lookup",
-                  "lookupCondition": "onDisplay"
+                  "lookupCondition": "onDisplay",
+                  "lookupButton": null,
+                  "noResultsMessage": "",
+                  "preventRunningOnInitialisation": false,
+                  "enableFilter": false,
+                  "tokenName": null
                 }
               }
             },
@@ -80,7 +164,67 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "pleaseSpecify"
+                  "sourceName": "pleaseSpecify",
+                  "sourcePath": "landlordDetails/pleaseSpecify",
+                  "properties": {
+                    "label": "Please specify",
+                    "dataName": "pleaseSpecify",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "10",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": "{Title} is 'Other'",
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": false,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-b58210ae-3635-45bd-9d63-7b9951e61496",
+                  "conditionInputs": [
+                    {
+                      "element": "select",
+                      "value": "Title",
+                      "type": [
+                        "fields"
+                      ]
+                    },
+                    {
+                      "element": "select",
+                      "value": "is",
+                      "type": [
+                        "_select"
+                      ]
+                    },
+                    {
+                      "element": "select",
+                      "value": "Other",
+                      "type": [
+                        "list"
+                      ]
+                    }
+                  ]
                 }
               }
             },
@@ -97,7 +241,44 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "First_Name"
+                  "sourceName": "First_Name",
+                  "sourcePath": "landlordDetails/First_Name",
+                  "properties": {
+                    "label": "First name",
+                    "dataName": "First_Name",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "15",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": "",
+                    "mandatoryCondition": "",
+                    "readonlyCondition": "",
+                    "mandatory": true,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-bff24735-1185-4c67-9722-f45e718ac651"
                 }
               }
             },
@@ -114,7 +295,44 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "Surname"
+                  "sourceName": "Surname",
+                  "sourcePath": "landlordDetails/Surname",
+                  "properties": {
+                    "label": "Last name",
+                    "dataName": "Surname",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "15",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": "",
+                    "mandatoryCondition": "",
+                    "readonlyCondition": "",
+                    "mandatory": true,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-5ddb7f0a-35c6-49ef-a57b-a8b31c7e2b47"
                 }
               }
             },
@@ -130,7 +348,45 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "businessName"
+                  "sourceName": "businessName",
+                  "sourcePath": "landlordDetails/businessName",
+                  "properties": {
+                    "label": "Business name",
+                    "dataName": "businessName",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "20",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": false,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-fe51b32b-ad94-4763-9415-bad4c6fe23b4",
+                  "conditionInputs": []
                 }
               }
             },
@@ -152,7 +408,45 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "Email_Address"
+                  "sourceName": "Email_Address",
+                  "sourcePath": "landlordDetails/Email_Address",
+                  "properties": {
+                    "label": "Email address",
+                    "dataName": "Email_Address",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "15",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "/^[-a-z0-9~!$%^&*#_=+}{\\'?]+(\\.[-a-z0-9~!$%^&*#_=+}{\\'?]+)*@[a-z0-9][-a-z0-9_]*(\\.[-a-z0-9_]+)(\\.[a-z0-9]+)*$/gim",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Email Address"
+                  },
+                  "id": "AF-Field-6b89340b-cc64-493a-9b38-884aec962609",
+                  "conditionInputs": []
                 }
               }
             },
@@ -174,7 +468,45 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "Phone_Number"
+                  "sourceName": "Phone_Number",
+                  "sourcePath": "landlordDetails/Phone_Number",
+                  "properties": {
+                    "label": "Phone number",
+                    "dataName": "Phone_Number",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "15",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": "",
+                    "mandatoryCondition": "",
+                    "readonlyCondition": "",
+                    "mandatory": true,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "/^\\(?(?:(?:0(?:0|11)\\)?[\\s-]?\\(?|\\+)?44\\)?[\\s-]?\\(?(?:0\\)?[\\s-]?\\(?)?|0)(?:\\d{5}\\)?[\\s-]?\\d{4,5}|\\d{4}\\)?[\\s-]?(?:\\d{5}|\\d{3}[\\s-]?\\d{3})|\\d{3}\\)?[\\s-]?\\d{3}[\\s-]?\\d{3,4}|\\d{2}\\)?[\\s-]?\\d{4}[\\s-]?\\d{4}|8(?:00[\\s-]?11[\\s-]?11|45[\\s-]?46[\\s-]?4\\d))(?:(?:[\\s-]?(?:x|ext\\.?\\s?|\\#)\\d+)?)$/gim",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "UK Phones"
+                  },
+                  "id": "AF-Field-5ecd22ce-cd88-44bc-8eef-f93894165df8",
+                  "conditionInputs": []
                 }
               }
             },
@@ -182,7 +514,7 @@
               "key": "postcode_search",
               "type": "text",
               "label": "Please enter your postcode",
-              "visibleWhen": "text(postcode) == text('')",
+              "visibleWhen": "empty(postcode)",
               "requiredMessage": "This field is required",
               "validation": {
                 "pattern": "^(GIR 0AA)|(((A[BL]|B[ABDHLNRSTX]?|C[ABFHMORTVW]|D[ADEGHLNTY]|E[HNX]?|F[KY]|G[LUY]?|H[ADGPRSUX]|I[GMPV]|JE|K[ATWY]|L[ADELNSU]?|M[EKL]?|N[EGNPRW]?|O[LX]|P[AEHLOR]|R[GHM]|S[AEGKLMNOPRSTY]?|T[ADFNQRSW]|UB|W[ADFNRSV]|YO|ZE)[1-9]?[0-9]|((E|N|NW|SE|SW|W)1|EC[1-4]|WC[12])[A-HJKMNPR-Y]|(SW|W)([2-9]|[1-9][0-9])|EC[1-9][0-9])\\s?[0-9][ABD-HJLNP-UW-Z]{2})$",
@@ -196,7 +528,60 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "postcode_search"
+                  "sourceName": "postcode_search",
+                  "sourcePath": "landlordDetails/postcode_search",
+                  "properties": {
+                    "label": "Please enter your postcode",
+                    "dataName": "postcode_search",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "10",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": "{postcode} is ''",
+                    "mandatoryCondition": "",
+                    "readonlyCondition": "",
+                    "mandatory": false,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "/^(GIR 0AA)|(((A[BL]|B[ABDHLNRSTX]?|C[ABFHMORTVW]|D[ADEGHLNTY]|E[HNX]?|F[KY]|G[LUY]?|H[ADGPRSUX]|I[GMPV]|JE|K[ATWY]|L[ADELNSU]?|M[EKL]?|N[EGNPRW]?|O[LX]|P[AEHLOR]|R[GHM]|S[AEGKLMNOPRSTY]?|T[ADFNQRSW]|UB|W[ADFNRSV]|YO|ZE)[1-9]?[0-9]|((E|N|NW|SE|SW|W)1|EC[1-4]|WC[12])[A-HJKMNPR-Y]|(SW|W)([2-9]|[1-9][0-9])|EC[1-9][0-9])\\s?[0-9][ABD-HJLNP-UW-Z]{2})$/gim",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "UK Postcode"
+                  },
+                  "id": "AF-Field-c6f75212-c3f9-4d6f-b8f7-0c96eac26d74",
+                  "conditionInputs": [
+                    {
+                      "element": "select",
+                      "value": "postcode",
+                      "type": [
+                        "fields"
+                      ]
+                    },
+                    {
+                      "element": "select",
+                      "value": "is ''",
+                      "type": [
+                        "_core"
+                      ]
+                    }
+                  ]
                 }
               }
             },
@@ -204,7 +589,7 @@
               "key": "Choose_Address",
               "type": "select",
               "label": "Select your address",
-              "visibleWhen": "text(postcode) == text('')",
+              "visibleWhen": "empty(postcode)",
               "requiredMessage": "This field is required",
               "layout": {
                 "width": "15",
@@ -216,15 +601,82 @@
                 "achieve": {
                   "lookup": "580f214c7f5b5",
                   "listSource": "lookup",
+                  "defaultType": "specific",
+                  "defaultValueText": null,
                   "type": "select",
-                  "sourceName": "Choose_Address"
+                  "sourceName": "Choose_Address",
+                  "sourcePath": "landlordDetails/Choose_Address",
+                  "properties": {
+                    "minimumChoices": "",
+                    "maximumChoices": "",
+                    "minimumChoicesMessage": "Please select at least _min_value_ choices",
+                    "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+                    "label": "Select your address",
+                    "dataName": "Choose_Address",
+                    "labelPosition": "alignLeft",
+                    "defaultType": "specific",
+                    "defaultValue": null,
+                    "defaultValueText": null,
+                    "listSource": "lookup",
+                    "helpText": "",
+                    "readOnly": false,
+                    "allowOther": false,
+                    "summaryField": false,
+                    "lookup": "580f214c7f5b5",
+                    "lookupCondition": "onDisplayInputChange",
+                    "lookupButton": null,
+                    "preventRunningOnInitialisation": false,
+                    "noResultsMessage": "",
+                    "tokenName": null,
+                    "listOfValues": null,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "width": "15",
+                    "selectLabel": "Select...",
+                    "allowMultiple": false,
+                    "hideWhenBlank": false,
+                    "hidden": false,
+                    "enableFilter": false,
+                    "displayCondition": "{postcode} is ''",
+                    "selectCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": false,
+                    "mandatoryMessage": "This field is required",
+                    "disableEmptyValue": false
+                  },
+                  "id": "AF-Field-65381141-401f-4dd2-83fd-b18793d6ec59",
+                  "conditionInputs": [
+                    {
+                      "element": "select",
+                      "value": "postcode",
+                      "type": [
+                        "fields"
+                      ]
+                    },
+                    {
+                      "element": "select",
+                      "value": "is ''",
+                      "type": [
+                        "_core"
+                      ]
+                    }
+                  ]
                 }
               },
               "lookup": {
                 "source": "580f214c7f5b5",
                 "parameters": {
                   "listSource": "lookup",
-                  "lookupCondition": "onDisplayInputChange"
+                  "lookupCondition": "onDisplayInputChange",
+                  "lookupButton": null,
+                  "noResultsMessage": "",
+                  "preventRunningOnInitialisation": false,
+                  "enableFilter": false,
+                  "disableEmptyValue": false,
+                  "tokenName": null
                 }
               }
             },
@@ -242,7 +694,57 @@
                 "achieve": {
                   "type": "checkbox",
                   "tickedValue": "not found",
-                  "sourceName": "pleaseTickIfAddre"
+                  "originalChoiceLabel": "Please tick if address not found",
+                  "defaultType": "specific",
+                  "defaultValueText": null,
+                  "sourceName": "pleaseTickIfAddre",
+                  "sourcePath": "landlordDetails/pleaseTickIfAddre",
+                  "properties": {
+                    "minimumChoices": "",
+                    "maximumChoices": "",
+                    "minimumChoicesMessage": "Please select at least _min_value_ choices",
+                    "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+                    "label": "Please tick if address not found",
+                    "dataName": "pleaseTickIfAddre",
+                    "labelPosition": "hideLabel",
+                    "defaultType": "specific",
+                    "defaultValue": null,
+                    "defaultValueText": null,
+                    "listSource": "one-time-list",
+                    "helpText": "",
+                    "readOnly": false,
+                    "allowOther": false,
+                    "summaryField": false,
+                    "lookup": null,
+                    "lookupCondition": null,
+                    "lookupButton": null,
+                    "preventRunningOnInitialisation": null,
+                    "noResultsMessage": null,
+                    "tokenName": null,
+                    "listOfValues": [
+                      {
+                        "label": "Please tick if address not found",
+                        "value": "not found"
+                      }
+                    ],
+                    "displayName": true,
+                    "outerClass": null,
+                    "labelClass": null,
+                    "inputClass": null,
+                    "width": null,
+                    "displayStyle": "horizontal",
+                    "styleAsButton": null,
+                    "hideWhenBlank": null,
+                    "hidden": null,
+                    "displayCondition": null,
+                    "selectCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": false,
+                    "mandatoryMessage": "This field is required"
+                  },
+                  "id": "AF-Field-483420d5-1852-4e3d-b48d-4ef43843745d",
+                  "conditionInputs": []
                 }
               }
             },
@@ -258,7 +760,61 @@
               "extensions": {
                 "achieve": {
                   "type": "textarea",
-                  "sourceName": "addressIfNotFound"
+                  "sourceName": "addressIfNotFound",
+                  "sourcePath": "landlordDetails/addressIfNotFound",
+                  "properties": {
+                    "label": "Address",
+                    "dataName": "addressIfNotFound",
+                    "labelPosition": "alignAbove",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": true,
+                    "outerClass": null,
+                    "labelClass": null,
+                    "inputClass": null,
+                    "width": null,
+                    "lengthCount": null,
+                    "hideWhenBlank": null,
+                    "displayCondition": "{pleaseTickIfAddre} icontains 'not found'",
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": false,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-0341510d-627f-4879-a735-0344423216d1",
+                  "conditionInputs": [
+                    {
+                      "element": "select",
+                      "value": "pleaseTickIfAddre",
+                      "type": [
+                        "fields"
+                      ]
+                    },
+                    {
+                      "element": "select",
+                      "value": "icontains",
+                      "type": [
+                        "_select"
+                      ]
+                    },
+                    {
+                      "element": "select",
+                      "value": "not found",
+                      "type": [
+                        "list"
+                      ]
+                    }
+                  ]
                 }
               }
             },
@@ -271,13 +827,32 @@
                   "type": "autoLookup",
                   "lookup": "580f22042a39a",
                   "lookupCondition": "onDisplayInputChange",
-                  "sourceName": "searchButton"
+                  "sourceName": "searchButton",
+                  "sourcePath": "landlordDetails/searchButton",
+                  "properties": {
+                    "label": "Search button",
+                    "dataName": "searchButton",
+                    "lookup": "580f22042a39a",
+                    "lookupCondition": "onDisplayInputChange",
+                    "lookupButton": null,
+                    "noResultsMessage": "",
+                    "noRetryOnIntegrationFailure": false,
+                    "preventRunningOnInitialisation": false,
+                    "displayName": "",
+                    "displayCondition": ""
+                  },
+                  "id": "AF-Field-f5d57a5b-6388-484a-8b0d-1f943f3efc78",
+                  "conditionInputs": []
                 }
               },
               "lookup": {
                 "source": "580f22042a39a",
                 "parameters": {
-                  "lookupCondition": "onDisplayInputChange"
+                  "lookupCondition": "onDisplayInputChange",
+                  "lookupButton": null,
+                  "noResultsMessage": "",
+                  "preventRunningOnInitialisation": false,
+                  "noRetryOnIntegrationFailure": false
                 }
               }
             },
@@ -286,7 +861,7 @@
               "type": "text",
               "label": "Flat number",
               "readOnly": true,
-              "visibleWhen": "text(flat) == text(not '')",
+              "visibleWhen": "notEmpty(flat)",
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
@@ -294,7 +869,44 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "flat"
+                  "sourceName": "flat",
+                  "sourcePath": "landlordDetails/flat",
+                  "properties": {
+                    "label": "Flat number",
+                    "dataName": "flat",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": true,
+                    "summaryField": false,
+                    "displayName": true,
+                    "outerClass": null,
+                    "labelClass": null,
+                    "inputClass": null,
+                    "outputFormat": "normal",
+                    "currencyPrefix": null,
+                    "width": null,
+                    "inputMask": null,
+                    "inputMaskPlaceholder": null,
+                    "lengthCount": null,
+                    "hideWhenBlank": null,
+                    "displayCondition": "{flat} is not ''",
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": false,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-65aee36b-5034-4d36-9367-08f2be83980e"
                 }
               }
             },
@@ -303,7 +915,7 @@
               "type": "text",
               "label": "House number",
               "readOnly": true,
-              "visibleWhen": "text(house) == text(not '')",
+              "visibleWhen": "notEmpty(house)",
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
@@ -311,7 +923,44 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "house"
+                  "sourceName": "house",
+                  "sourcePath": "landlordDetails/house",
+                  "properties": {
+                    "label": "House number",
+                    "dataName": "house",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": true,
+                    "summaryField": false,
+                    "displayName": true,
+                    "outerClass": null,
+                    "labelClass": null,
+                    "inputClass": null,
+                    "outputFormat": "normal",
+                    "currencyPrefix": null,
+                    "width": null,
+                    "inputMask": null,
+                    "inputMaskPlaceholder": null,
+                    "lengthCount": null,
+                    "hideWhenBlank": null,
+                    "displayCondition": "{house} is not ''",
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": false,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-ac48ea8d-a5c8-43c2-adbf-940d70a36046"
                 }
               }
             },
@@ -320,7 +969,7 @@
               "type": "text",
               "label": "Street",
               "readOnly": true,
-              "visibleWhen": "text(street) == text(not '')",
+              "visibleWhen": "notEmpty(street)",
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
@@ -328,7 +977,44 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "street"
+                  "sourceName": "street",
+                  "sourcePath": "landlordDetails/street",
+                  "properties": {
+                    "label": "Street",
+                    "dataName": "street",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": true,
+                    "summaryField": false,
+                    "displayName": true,
+                    "outerClass": null,
+                    "labelClass": null,
+                    "inputClass": null,
+                    "outputFormat": "normal",
+                    "currencyPrefix": null,
+                    "width": null,
+                    "inputMask": null,
+                    "inputMaskPlaceholder": null,
+                    "lengthCount": null,
+                    "hideWhenBlank": null,
+                    "displayCondition": "{street} is not ''",
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": false,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-d2bbc521-90ab-4fd3-a27a-e3fd87d94ff0"
                 }
               }
             },
@@ -337,7 +1023,7 @@
               "type": "text",
               "label": "Town",
               "readOnly": true,
-              "visibleWhen": "text(town) == text(not '')",
+              "visibleWhen": "notEmpty(town)",
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
@@ -345,7 +1031,44 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "town"
+                  "sourceName": "town",
+                  "sourcePath": "landlordDetails/town",
+                  "properties": {
+                    "label": "Town",
+                    "dataName": "town",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": true,
+                    "summaryField": false,
+                    "displayName": true,
+                    "outerClass": null,
+                    "labelClass": null,
+                    "inputClass": null,
+                    "outputFormat": "normal",
+                    "currencyPrefix": null,
+                    "width": null,
+                    "inputMask": null,
+                    "inputMaskPlaceholder": null,
+                    "lengthCount": null,
+                    "hideWhenBlank": null,
+                    "displayCondition": "{town} is not ''",
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": false,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-8fda530b-ee47-4d39-a3d0-543d8bbb1692"
                 }
               }
             },
@@ -354,7 +1077,7 @@
               "type": "text",
               "label": "County",
               "readOnly": true,
-              "visibleWhen": "text(town) == text(not '')",
+              "visibleWhen": "notEmpty(town)",
               "requiredMessage": "This field is required",
               "layout": {
                 "labelPosition": "inline"
@@ -362,7 +1085,44 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "county"
+                  "sourceName": "county",
+                  "sourcePath": "landlordDetails/county",
+                  "properties": {
+                    "label": "County",
+                    "dataName": "county",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": true,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": "{town} is not ''",
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": false,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-6dd525e2-7c07-4d0d-a349-6d1ab265373a"
                 }
               }
             },
@@ -371,7 +1131,7 @@
               "type": "text",
               "label": "Postcode",
               "readOnly": true,
-              "visibleWhen": "text(postcode) == text(not '')",
+              "visibleWhen": "notEmpty(postcode)",
               "requiredMessage": "This field is required",
               "validation": {
                 "pattern": "^(GIR 0AA)|(((A[BL]|B[ABDHLNRSTX]?|C[ABFHMORTVW]|D[ADEGHLNTY]|E[HNX]?|F[KY]|G[LUY]?|H[ADGPRSUX]|I[GMPV]|JE|K[ATWY]|L[ADELNSU]?|M[EKL]?|N[EGNPRW]?|O[LX]|P[AEHLOR]|R[GHM]|S[AEGKLMNOPRSTY]?|T[ADFNQRSW]|UB|W[ADFNRSV]|YO|ZE)[1-9]?[0-9]|((E|N|NW|SE|SW|W)1|EC[1-4]|WC[12])[A-HJKMNPR-Y]|(SW|W)([2-9]|[1-9][0-9])|EC[1-9][0-9])\\s?[0-9][ABD-HJLNP-UW-Z]{2})$",
@@ -384,7 +1144,44 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "postcode"
+                  "sourceName": "postcode",
+                  "sourcePath": "landlordDetails/postcode",
+                  "properties": {
+                    "label": "Postcode",
+                    "dataName": "postcode",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": true,
+                    "summaryField": false,
+                    "displayName": true,
+                    "outerClass": null,
+                    "labelClass": null,
+                    "inputClass": null,
+                    "outputFormat": "normal",
+                    "currencyPrefix": null,
+                    "width": null,
+                    "inputMask": null,
+                    "inputMaskPlaceholder": null,
+                    "lengthCount": null,
+                    "hideWhenBlank": null,
+                    "displayCondition": "{postcode} is not ''",
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": false,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "/^(GIR 0AA)|(((A[BL]|B[ABDHLNRSTX]?|C[ABFHMORTVW]|D[ADEGHLNTY]|E[HNX]?|F[KY]|G[LUY]?|H[ADGPRSUX]|I[GMPV]|JE|K[ATWY]|L[ADELNSU]?|M[EKL]?|N[EGNPRW]?|O[LX]|P[AEHLOR]|R[GHM]|S[AEGKLMNOPRSTY]?|T[ADFNQRSW]|UB|W[ADFNRSV]|YO|ZE)[1-9]?[0-9]|((E|N|NW|SE|SW|W)1|EC[1-4]|WC[12])[A-HJKMNPR-Y]|(SW|W)([2-9]|[1-9][0-9])|EC[1-9][0-9])\\s?[0-9][ABD-HJLNP-UW-Z]{2})$/gim",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "UK Postcode"
+                  },
+                  "id": "AF-Field-1cd44014-741c-46e2-b847-8e8205f8d012"
                 }
               }
             },
@@ -400,15 +1197,194 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "uprn"
+                  "sourceName": "uprn",
+                  "sourcePath": "landlordDetails/uprn",
+                  "properties": {
+                    "label": "UPRN",
+                    "dataName": "uprn",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": true,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": true,
+                    "outerClass": null,
+                    "labelClass": null,
+                    "inputClass": null,
+                    "outputFormat": "normal",
+                    "currencyPrefix": null,
+                    "width": null,
+                    "inputMask": null,
+                    "inputMaskPlaceholder": null,
+                    "lengthCount": null,
+                    "hideWhenBlank": null,
+                    "displayCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": false,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-d4bced04-2ec1-47a1-a00b-01c4b5216bf5",
+                  "conditionInputs": []
                 }
               }
             }
           ],
           "extensions": {
             "achieve": {
+              "formId": "AF-Form-308f50ae-b244-4eea-a41c-549df483508d",
+              "formName": "SF Landlord details (MASTER)",
+              "formDescription": "",
+              "subformProperties": {
+                "id": "AF-Form-308f50ae-b244-4eea-a41c-549df483508d",
+                "category": "AF-Category-93b9de3b-28f3-493d-99cc-9bbe1a1dfd49",
+                "saveSubmissionData": true,
+                "usePHPIntregration": false,
+                "serverSideLookupValidation": false,
+                "tags": "",
+                "navigateAwayWarning": "Are you sure you want to navigate away? All progress in this form will be lost.",
+                "navigateAwayWarn": true,
+                "validateOnInit": true,
+                "stopOnFailure": false,
+                "stickyError": false,
+                "showFormReference": false,
+                "mustBeValid": true,
+                "hideHeader": false,
+                "isPublished": false,
+                "isSubform": true,
+                "integrations": [],
+                "notes": false,
+                "submission": {
+                  "message": "<p>Your reference number is {summary_ref}.</p><p>Thank you for submitting {form_name}</p><p>{visiblesummary}</p>",
+                  "api": "/form/submit/",
+                  "download": "Download PDF",
+                  "cancel_redirect": null,
+                  "continue": "Continue",
+                  "conditionInputs": "",
+                  "showDownload": true,
+                  "showMessage": true,
+                  "serverSubmit": false,
+                  "redirect": null,
+                  "condition": "",
+                  "printableIntegrationId": "",
+                  "newPaymentMethod": false
+                },
+                "save": {
+                  "lim": "3f07ecf4-0dfa-11e2-b0b9-12313b03ed59",
+                  "displayCondition": "",
+                  "conditionInputs": "",
+                  "redirect": null,
+                  "allow": false,
+                  "fromName": "",
+                  "message": "",
+                  "subject": "",
+                  "mail": false,
+                  "from": "",
+                  "disableSaveNotify": false
+                },
+                "hideSaveUrl": false,
+                "secureField": [],
+                "usePHPIntegrations": true
+              },
+              "sections": [
+                "Section 1"
+              ],
+              "subformSections": [
+                {
+                  "name": "Section 1",
+                  "id": "AF-Section-304d54d3-2a4f-491d-ac57-ed613b055e4f",
+                  "url": "Section-1.html",
+                  "props": {
+                    "hideCancel": false,
+                    "conditionInputs": "",
+                    "displayCondition": "",
+                    "validationInputs": "",
+                    "validation": "",
+                    "validationMessage": "This Section is Invalid",
+                    "validationLookup": {
+                      "enableLookup": false,
+                      "lookupID": "",
+                      "lookupName": "",
+                      "lookupValidation": "",
+                      "lookupOperator": ""
+                    }
+                  },
+                  "fieldNames": [
+                    "Title",
+                    "pleaseSpecify",
+                    "First_Name",
+                    "Surname",
+                    "businessName",
+                    "Email_Address",
+                    "Phone_Number",
+                    "postcode_search",
+                    "Choose_Address",
+                    "pleaseTickIfAddre",
+                    "addressIfNotFound",
+                    "searchButton",
+                    "flat",
+                    "house",
+                    "street",
+                    "town",
+                    "county",
+                    "postcode",
+                    "uprn"
+                  ]
+                }
+              ],
               "type": "subform",
-              "sourceName": "landlordDetails"
+              "sourceName": "landlordDetails",
+              "sourcePath": "landlordDetails",
+              "properties": {
+                "label": "landlordDetails",
+                "dataName": "landlordDetails",
+                "labelPosition": "hideLabel",
+                "formName": "SF Landlord details (MASTER)",
+                "form": "AF-Form-308f50ae-b244-4eea-a41c-549df483508d",
+                "displayStyle": "summary",
+                "lookup": "",
+                "lookupCondition": "once",
+                "preventRunningOnInitialisation": false,
+                "lookupButton": null,
+                "noResultsMessage": "",
+                "hidden": false,
+                "readOnly": false,
+                "repeatable": false,
+                "displayName": true,
+                "outerClass": null,
+                "labelClass": null,
+                "inputClass": null,
+                "buttonText": "Add Record",
+                "popupTitle": null,
+                "totalColumn": null,
+                "tablePosition": "top",
+                "disableAdd": null,
+                "disableEdit": null,
+                "disableDelete": null,
+                "disableAddOnCalculations": null,
+                "displayCondition": null,
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": true,
+                "minimumRepeats": "1",
+                "maximumRepeats": null,
+                "mandatoryMessage": "This field is required",
+                "minimumRepeatsMessage": "Not enough entries",
+                "maximumRepeatsMessage": "Too many entries",
+                "formId": "AF-Form-308f50ae-b244-4eea-a41c-549df483508d"
+              },
+              "id": "AF-Field-3e9767c6-a9cf-4fa0-b220-611605c95ce0",
+              "conditionInputs": []
             }
           }
         },
@@ -418,6 +1394,7 @@
           "label": "Are there any other persons that need to be included on the membership, which is different from your last application?",
           "required": true,
           "requiredMessage": "This field is required",
+          "defaultValue": "",
           "layout": {
             "labelPosition": "above",
             "displayStyle": "horizontal"
@@ -434,8 +1411,57 @@
           ],
           "extensions": {
             "achieve": {
+              "defaultType": "specific",
+              "defaultValueText": null,
               "type": "radio",
-              "sourceName": "areThereAnyOther"
+              "sourceName": "areThereAnyOther",
+              "sourcePath": "areThereAnyOther",
+              "properties": {
+                "label": "Are there any other persons that need to be included on the membership, which is different from your last application?",
+                "dataName": "areThereAnyOther",
+                "labelPosition": "alignAbove",
+                "defaultType": "specific",
+                "defaultValue": "",
+                "defaultValueText": null,
+                "listSource": "one-time-list",
+                "helpText": "",
+                "readOnly": false,
+                "allowOther": false,
+                "summaryField": false,
+                "lookup": null,
+                "lookupCondition": null,
+                "lookupButton": null,
+                "preventRunningOnInitialisation": null,
+                "noResultsMessage": null,
+                "tokenName": null,
+                "listOfValues": [
+                  {
+                    "label": "Yes",
+                    "value": "yes"
+                  },
+                  {
+                    "label": "No",
+                    "value": "no"
+                  }
+                ],
+                "displayName": "true",
+                "outerClass": "",
+                "labelClass": "",
+                "inputClass": "",
+                "width": "",
+                "displayStyle": "horizontal",
+                "styleAsButton": false,
+                "hideWhenBlank": false,
+                "hidden": false,
+                "displayCondition": "",
+                "selectCondition": null,
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": true,
+                "mandatoryMessage": "This field is required"
+              },
+              "id": "AF-Field-38245245-f826-4184-8de0-fab09966d2c4",
+              "conditionInputs": []
             }
           }
         },
@@ -448,7 +1474,42 @@
           "extensions": {
             "achieve": {
               "type": "staticText",
-              "sourceName": "statictext5"
+              "sourceName": "statictext5",
+              "sourcePath": "statictext5",
+              "properties": {
+                "label": "staticText 5",
+                "dataName": "statictext5",
+                "displayName": "",
+                "content": "<div>\n<p><span style=\"font-size: 12pt;\">If you need to add further details, select 'Add details' and the details will show above.</span></p>\n</div>",
+                "outerClass": null,
+                "width": null,
+                "showInSummary": null,
+                "displayCondition": "{areThereAnyOther} icontains 'yes'"
+              },
+              "id": "AF-Field-3c807ac7-f1da-4baa-813a-c8c1bee5100c",
+              "conditionInputs": [
+                {
+                  "element": "select",
+                  "value": "areThereAnyOther",
+                  "type": [
+                    "fields"
+                  ]
+                },
+                {
+                  "element": "select",
+                  "value": "icontains",
+                  "type": [
+                    "_select"
+                  ]
+                },
+                {
+                  "element": "select",
+                  "value": "yes",
+                  "type": [
+                    "list"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -483,15 +1544,66 @@
                 "achieve": {
                   "lookup": "586d0ddb3653f",
                   "listSource": "lookup",
+                  "defaultType": "specific",
+                  "defaultValueText": null,
                   "type": "select",
-                  "sourceName": "Title"
+                  "sourceName": "Title",
+                  "sourcePath": "jointOwner/Title",
+                  "properties": {
+                    "minimumChoices": "",
+                    "maximumChoices": "",
+                    "minimumChoicesMessage": "Please select at least _min_value_ choices",
+                    "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+                    "label": "Title",
+                    "dataName": "Title",
+                    "labelPosition": "alignLeft",
+                    "defaultType": "specific",
+                    "defaultValue": null,
+                    "defaultValueText": null,
+                    "listSource": "lookup",
+                    "helpText": "",
+                    "readOnly": false,
+                    "allowOther": false,
+                    "summaryField": false,
+                    "lookup": "586d0ddb3653f",
+                    "lookupCondition": "onDisplay",
+                    "lookupButton": null,
+                    "preventRunningOnInitialisation": false,
+                    "noResultsMessage": "",
+                    "tokenName": null,
+                    "listOfValues": null,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "width": "10",
+                    "selectLabel": "Select...",
+                    "allowMultiple": false,
+                    "hideWhenBlank": false,
+                    "hidden": false,
+                    "enableFilter": false,
+                    "displayCondition": "",
+                    "selectCondition": "",
+                    "mandatoryCondition": "",
+                    "readonlyCondition": "",
+                    "mandatory": true,
+                    "mandatoryMessage": "This field is required",
+                    "disableEmptyValue": false
+                  },
+                  "id": "AF-Field-fef868fb-38ec-40b9-b0ce-7806a7c97778"
                 }
               },
               "lookup": {
                 "source": "586d0ddb3653f",
                 "parameters": {
                   "listSource": "lookup",
-                  "lookupCondition": "onDisplay"
+                  "lookupCondition": "onDisplay",
+                  "lookupButton": null,
+                  "noResultsMessage": "",
+                  "preventRunningOnInitialisation": false,
+                  "enableFilter": false,
+                  "disableEmptyValue": false,
+                  "tokenName": null
                 }
               }
             },
@@ -509,7 +1621,44 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "pleaseSpecify"
+                  "sourceName": "pleaseSpecify",
+                  "sourcePath": "jointOwner/pleaseSpecify",
+                  "properties": {
+                    "label": "Please specify",
+                    "dataName": "pleaseSpecify",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "10",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": "{Title} is 'Other'",
+                    "mandatoryCondition": "{Title} is 'Other'",
+                    "readonlyCondition": "",
+                    "mandatory": false,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-1d62a9ac-8e7c-4c97-be6a-5ce4d91d91e1"
                 }
               }
             },
@@ -526,7 +1675,44 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "First_Name"
+                  "sourceName": "First_Name",
+                  "sourcePath": "jointOwner/First_Name",
+                  "properties": {
+                    "label": "First name",
+                    "dataName": "First_Name",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "15",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": "",
+                    "mandatoryCondition": "",
+                    "readonlyCondition": "",
+                    "mandatory": true,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-d4401b2b-97b5-4512-a523-30afb19fdaba"
                 }
               }
             },
@@ -543,7 +1729,44 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "Surname"
+                  "sourceName": "Surname",
+                  "sourcePath": "jointOwner/Surname",
+                  "properties": {
+                    "label": "Last name",
+                    "dataName": "Surname",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "15",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": "",
+                    "mandatoryCondition": "",
+                    "readonlyCondition": "",
+                    "mandatory": true,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-42e8ebb8-e417-4683-bd2d-c18ca3afc76a"
                 }
               }
             },
@@ -559,15 +1782,195 @@
               "extensions": {
                 "achieve": {
                   "type": "textarea",
-                  "sourceName": "address"
+                  "sourceName": "address",
+                  "sourcePath": "jointOwner/address",
+                  "properties": {
+                    "label": "Address",
+                    "dataName": "address",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": true,
+                    "outerClass": null,
+                    "labelClass": null,
+                    "inputClass": null,
+                    "width": null,
+                    "lengthCount": null,
+                    "hideWhenBlank": null,
+                    "displayCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "minimumLength": null,
+                    "maximumLength": null,
+                    "validationMask": null,
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_"
+                  },
+                  "id": "AF-Field-1ff716d2-f1b5-4e1e-954c-03321a1a9d34",
+                  "conditionInputs": []
                 }
               }
             }
           ],
           "extensions": {
             "achieve": {
+              "formId": "AF-Form-8efdbfb7-5aa0-48ee-bc1c-8e6657c553d2",
+              "formName": "SF Joint owner details (MASTER)",
+              "formDescription": "",
+              "subformProperties": {
+                "id": "AF-Form-8efdbfb7-5aa0-48ee-bc1c-8e6657c553d2",
+                "category": "AF-Category-93b9de3b-28f3-493d-99cc-9bbe1a1dfd49",
+                "saveSubmissionData": true,
+                "usePHPIntregration": false,
+                "serverSideLookupValidation": false,
+                "tags": "",
+                "navigateAwayWarning": "Are you sure you want to navigate away? All progress in this form will be lost.",
+                "navigateAwayWarn": true,
+                "validateOnInit": true,
+                "stopOnFailure": false,
+                "stickyError": false,
+                "showFormReference": false,
+                "mustBeValid": true,
+                "hideHeader": false,
+                "isPublished": true,
+                "isSubform": true,
+                "integrations": [],
+                "notes": false,
+                "submission": {
+                  "message": "<p>Your reference number is {summary_ref}.</p><p>Thank you for submitting {form_name}</p><p>{visiblesummary}</p>",
+                  "api": "/form/submit/",
+                  "download": "Download PDF",
+                  "cancel_redirect": null,
+                  "continue": "Continue",
+                  "conditionInputs": "",
+                  "showDownload": true,
+                  "showMessage": true,
+                  "serverSubmit": false,
+                  "redirect": null,
+                  "condition": "",
+                  "printableIntegrationId": "",
+                  "newPaymentMethod": false
+                },
+                "save": {
+                  "lim": "3f07ecf4-0dfa-11e2-b0b9-12313b03ed59",
+                  "displayCondition": "",
+                  "conditionInputs": "",
+                  "redirect": null,
+                  "allow": false,
+                  "fromName": "",
+                  "message": "",
+                  "subject": "",
+                  "mail": false,
+                  "from": "",
+                  "disableSaveNotify": false
+                },
+                "secureField": [],
+                "hideSaveUrl": false,
+                "usePHPIntegrations": true
+              },
+              "sections": [
+                "Customer Details"
+              ],
+              "subformSections": [
+                {
+                  "name": "Customer Details",
+                  "id": "AF-Section-9eaf961e-202a-488b-8245-320fc3101913",
+                  "url": "Customer-Details.html",
+                  "props": {
+                    "hideCancel": false,
+                    "conditionInputs": "",
+                    "displayCondition": "",
+                    "validationInputs": "",
+                    "validation": "",
+                    "validationMessage": "This Section is Invalid",
+                    "validationLookup": {
+                      "enableLookup": false,
+                      "lookupID": "",
+                      "lookupName": "",
+                      "lookupValidation": "",
+                      "lookupOperator": ""
+                    }
+                  },
+                  "fieldNames": [
+                    "Title",
+                    "pleaseSpecify",
+                    "First_Name",
+                    "Surname",
+                    "address"
+                  ]
+                }
+              ],
               "type": "subform",
-              "sourceName": "jointOwner"
+              "sourceName": "jointOwner",
+              "sourcePath": "jointOwner",
+              "properties": {
+                "label": "jointOwner",
+                "dataName": "jointOwner",
+                "labelPosition": "hideLabel",
+                "formName": "SF Joint owner details (MASTER)",
+                "form": "AF-Form-8efdbfb7-5aa0-48ee-bc1c-8e6657c553d2",
+                "displayStyle": "collapse",
+                "lookup": "",
+                "lookupCondition": "once",
+                "preventRunningOnInitialisation": false,
+                "lookupButton": null,
+                "noResultsMessage": "",
+                "hidden": false,
+                "readOnly": false,
+                "repeatable": true,
+                "displayName": "true",
+                "outerClass": "",
+                "labelClass": "",
+                "inputClass": "",
+                "buttonText": "Add details",
+                "popupTitle": "",
+                "totalColumn": null,
+                "tablePosition": "top",
+                "disableAdd": false,
+                "disableEdit": false,
+                "disableDelete": false,
+                "disableAddOnCalculations": false,
+                "displayCondition": "{areThereAnyOther} icontains 'yes'",
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": false,
+                "minimumRepeats": "1",
+                "maximumRepeats": "",
+                "mandatoryMessage": "This field is required",
+                "minimumRepeatsMessage": "Not enough entries",
+                "maximumRepeatsMessage": "Too many entries",
+                "formId": "AF-Form-8efdbfb7-5aa0-48ee-bc1c-8e6657c553d2"
+              },
+              "id": "AF-Field-e0b11232-5b0d-4af3-af05-5f6a9f621a44",
+              "conditionInputs": [
+                {
+                  "element": "select",
+                  "value": "areThereAnyOther",
+                  "type": [
+                    "fields"
+                  ]
+                },
+                {
+                  "element": "select",
+                  "value": "icontains",
+                  "type": [
+                    "_select"
+                  ]
+                },
+                {
+                  "element": "select",
+                  "value": "yes",
+                  "type": [
+                    "list"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -577,6 +1980,7 @@
           "label": "Do you have a managing agent?",
           "required": true,
           "requiredMessage": "This field is required",
+          "defaultValue": "",
           "layout": {
             "labelPosition": "inline",
             "displayStyle": "horizontal"
@@ -593,8 +1997,57 @@
           ],
           "extensions": {
             "achieve": {
+              "defaultType": "specific",
+              "defaultValueText": null,
               "type": "radio",
-              "sourceName": "doYouHaveAManagi"
+              "sourceName": "doYouHaveAManagi",
+              "sourcePath": "doYouHaveAManagi",
+              "properties": {
+                "label": "Do you have a managing agent?",
+                "dataName": "doYouHaveAManagi",
+                "labelPosition": "alignLeft",
+                "defaultType": "specific",
+                "defaultValue": "",
+                "defaultValueText": null,
+                "listSource": "one-time-list",
+                "helpText": "",
+                "readOnly": false,
+                "allowOther": false,
+                "summaryField": false,
+                "lookup": null,
+                "lookupCondition": null,
+                "lookupButton": null,
+                "preventRunningOnInitialisation": null,
+                "noResultsMessage": null,
+                "tokenName": null,
+                "listOfValues": [
+                  {
+                    "label": "Yes",
+                    "value": "yes"
+                  },
+                  {
+                    "label": "No",
+                    "value": "no"
+                  }
+                ],
+                "displayName": true,
+                "outerClass": null,
+                "labelClass": null,
+                "inputClass": null,
+                "width": null,
+                "displayStyle": "horizontal",
+                "styleAsButton": null,
+                "hideWhenBlank": null,
+                "hidden": null,
+                "displayCondition": null,
+                "selectCondition": null,
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": true,
+                "mandatoryMessage": "This field is required"
+              },
+              "id": "AF-Field-ba0d9ee3-6aea-4c53-a39e-6934a585bb59",
+              "conditionInputs": []
             }
           }
         },
@@ -623,7 +2076,45 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "companyName"
+                  "sourceName": "companyName",
+                  "sourcePath": "managingAgentDetai/companyName",
+                  "properties": {
+                    "label": "Company name",
+                    "dataName": "companyName",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "25",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-4d4b0947-8e19-448f-a2fb-995c66f6de5d",
+                  "conditionInputs": []
                 }
               }
             },
@@ -640,7 +2131,45 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "specificContact"
+                  "sourceName": "specificContact",
+                  "sourcePath": "managingAgentDetai/specificContact",
+                  "properties": {
+                    "label": "Contact name",
+                    "dataName": "specificContact",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "15",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-400725be-427c-408a-98ee-e966073660dd",
+                  "conditionInputs": []
                 }
               }
             },
@@ -662,7 +2191,45 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "emailAddress"
+                  "sourceName": "emailAddress",
+                  "sourcePath": "managingAgentDetai/emailAddress",
+                  "properties": {
+                    "label": "Email address",
+                    "dataName": "emailAddress",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "15",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "/^[-a-z0-9~!$%^&*#_=+}{\\'?]+(\\.[-a-z0-9~!$%^&*#_=+}{\\'?]+)*@[a-z0-9][-a-z0-9_]*(\\.[-a-z0-9_]+)(\\.[a-z0-9]+)*$/gim",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "Email Address"
+                  },
+                  "id": "AF-Field-6dcb701c-9013-4873-bebd-3566a3861fea",
+                  "conditionInputs": []
                 }
               }
             },
@@ -684,7 +2251,45 @@
               "extensions": {
                 "achieve": {
                   "type": "text",
-                  "sourceName": "telephoneNumber"
+                  "sourceName": "telephoneNumber",
+                  "sourcePath": "managingAgentDetai/telephoneNumber",
+                  "properties": {
+                    "label": "Telephone number",
+                    "dataName": "telephoneNumber",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "outputFormat": "normal",
+                    "currencyPrefix": "",
+                    "width": "15",
+                    "inputMask": "",
+                    "inputMaskPlaceholder": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": "",
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationCondition": "",
+                    "validationMask": "/^\\(?(?:(?:0(?:0|11)\\)?[\\s-]?\\(?|\\+)?44\\)?[\\s-]?\\(?(?:0\\)?[\\s-]?\\(?)?|0)(?:\\d{5}\\)?[\\s-]?\\d{4,5}|\\d{4}\\)?[\\s-]?(?:\\d{5}|\\d{3}[\\s-]?\\d{3})|\\d{3}\\)?[\\s-]?\\d{3}[\\s-]?\\d{3,4}|\\d{2}\\)?[\\s-]?\\d{4}[\\s-]?\\d{4}|8(?:00[\\s-]?11[\\s-]?11|45[\\s-]?46[\\s-]?4\\d))(?:(?:[\\s-]?(?:x|ext\\.?\\s?|\\#)\\d+)?)$/gim",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationConditionMessage": "This field is invalid",
+                    "validationMaskMessageValue": "UK Phones"
+                  },
+                  "id": "AF-Field-2ef6b305-8c4b-4ea9-9e6f-206e8943e112",
+                  "conditionInputs": []
                 }
               }
             },
@@ -700,7 +2305,39 @@
               "extensions": {
                 "achieve": {
                   "type": "textarea",
-                  "sourceName": "address"
+                  "sourceName": "address",
+                  "sourcePath": "managingAgentDetai/address",
+                  "properties": {
+                    "label": "Address",
+                    "dataName": "address",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "width": "",
+                    "lengthCount": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-4d8f4570-ca49-4c93-a992-2a1976efe0ad",
+                  "conditionInputs": []
                 }
               }
             },
@@ -734,20 +2371,252 @@
               ],
               "extensions": {
                 "achieve": {
+                  "defaultType": "specific",
+                  "defaultValueText": null,
                   "type": "checkbox",
-                  "sourceName": "rEDRESSSchemeMembe"
+                  "sourceName": "rEDRESSSchemeMembe",
+                  "sourcePath": "managingAgentDetai/rEDRESSSchemeMembe",
+                  "properties": {
+                    "minimumChoices": "",
+                    "maximumChoices": "",
+                    "minimumChoicesMessage": "Please select at least _min_value_ choices",
+                    "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+                    "label": "REDRESS Scheme membership",
+                    "dataName": "rEDRESSSchemeMembe",
+                    "labelPosition": "alignAbove",
+                    "defaultType": "specific",
+                    "defaultValue": null,
+                    "defaultValueText": null,
+                    "listSource": "one-time-list",
+                    "helpText": "",
+                    "readOnly": false,
+                    "allowOther": false,
+                    "summaryField": false,
+                    "lookup": null,
+                    "lookupCondition": null,
+                    "lookupButton": null,
+                    "preventRunningOnInitialisation": null,
+                    "noResultsMessage": null,
+                    "tokenName": null,
+                    "listOfValues": [
+                      {
+                        "label": "The Property Ombudsman Ltd",
+                        "value": "The Property Ombudsman Ltd"
+                      },
+                      {
+                        "label": "Ombudsman Services",
+                        "value": "Ombudsman Services"
+                      },
+                      {
+                        "label": "Property Redress Scheme",
+                        "value": "Property Redress Scheme"
+                      },
+                      {
+                        "label": "N/A",
+                        "value": "N/A"
+                      }
+                    ],
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "width": "",
+                    "displayStyle": "horizontal",
+                    "styleAsButton": false,
+                    "hideWhenBlank": false,
+                    "hidden": false,
+                    "displayCondition": null,
+                    "selectCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "mandatoryMessage": "This field is required"
+                  },
+                  "id": "AF-Field-10084cab-6f19-4a5d-81f5-3f38d1507faa",
+                  "conditionInputs": []
                 }
               }
             }
           ],
           "extensions": {
             "achieve": {
+              "formId": "AF-Form-e0c56b15-0e95-4497-bce3-fc2934f28a97",
+              "formName": "SF Managing agent (MASTER)",
+              "formDescription": "",
+              "subformProperties": {
+                "id": "AF-Form-e0c56b15-0e95-4497-bce3-fc2934f28a97",
+                "category": "AF-Category-93b9de3b-28f3-493d-99cc-9bbe1a1dfd49",
+                "saveSubmissionData": true,
+                "usePHPIntregration": false,
+                "serverSideLookupValidation": false,
+                "tags": "",
+                "navigateAwayWarning": "Are you sure you want to navigate away? All progress in this form will be lost.",
+                "navigateAwayWarn": true,
+                "validateOnInit": true,
+                "stopOnFailure": false,
+                "stickyError": false,
+                "showFormReference": false,
+                "mustBeValid": true,
+                "hideHeader": false,
+                "isPublished": false,
+                "isSubform": true,
+                "integrations": [],
+                "notes": false,
+                "submission": {
+                  "message": "<p>Your reference number is {summary_ref}.</p><p>Thank you for submitting {form_name}</p><p>{visiblesummary}</p>",
+                  "api": "/form/submit/",
+                  "download": "Download PDF",
+                  "cancel_redirect": null,
+                  "continue": "Continue",
+                  "conditionInputs": "",
+                  "showDownload": true,
+                  "showMessage": true,
+                  "serverSubmit": false,
+                  "redirect": null,
+                  "condition": "",
+                  "printableIntegrationId": "",
+                  "newPaymentMethod": false
+                },
+                "save": {
+                  "lim": "3f07ecf4-0dfa-11e2-b0b9-12313b03ed59",
+                  "displayCondition": "",
+                  "conditionInputs": "",
+                  "redirect": null,
+                  "allow": false,
+                  "fromName": "",
+                  "message": "",
+                  "subject": "",
+                  "mail": false,
+                  "from": "",
+                  "disableSaveNotify": false
+                },
+                "hideSaveUrl": false,
+                "usePHPIntegrations": true
+              },
+              "sections": [
+                "Section 1"
+              ],
+              "subformSections": [
+                {
+                  "name": "Section 1",
+                  "id": "AF-Section-f95a5386-d63f-41ae-b7c8-2d719285d9cc",
+                  "url": "Section-1.html",
+                  "props": {
+                    "hideCancel": false,
+                    "conditionInputs": "",
+                    "displayCondition": "",
+                    "validationInputs": "",
+                    "validation": "",
+                    "validationMessage": "This Section is Invalid",
+                    "validationLookup": {
+                      "enableLookup": false,
+                      "lookupID": "",
+                      "lookupName": "",
+                      "lookupValidation": "",
+                      "lookupOperator": ""
+                    }
+                  },
+                  "fieldNames": [
+                    "companyName",
+                    "specificContact",
+                    "emailAddress",
+                    "telephoneNumber",
+                    "address",
+                    "rEDRESSSchemeMembe"
+                  ]
+                }
+              ],
               "type": "subform",
-              "sourceName": "managingAgentDetai"
+              "sourceName": "managingAgentDetai",
+              "sourcePath": "managingAgentDetai",
+              "properties": {
+                "label": "Managing agent details",
+                "dataName": "managingAgentDetai",
+                "labelPosition": "alignLeft",
+                "formName": "SF Managing agent (MASTER)",
+                "form": "AF-Form-e0c56b15-0e95-4497-bce3-fc2934f28a97",
+                "displayStyle": "summary",
+                "lookup": "",
+                "lookupCondition": "once",
+                "preventRunningOnInitialisation": false,
+                "lookupButton": null,
+                "noResultsMessage": "",
+                "hidden": false,
+                "readOnly": false,
+                "repeatable": false,
+                "displayName": true,
+                "outerClass": null,
+                "labelClass": null,
+                "inputClass": null,
+                "buttonText": "Add Record",
+                "popupTitle": null,
+                "totalColumn": null,
+                "tablePosition": "top",
+                "disableAdd": null,
+                "disableEdit": null,
+                "disableDelete": null,
+                "disableAddOnCalculations": null,
+                "displayCondition": "{doYouHaveAManagi} icontains 'yes'",
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": true,
+                "minimumRepeats": "1",
+                "maximumRepeats": null,
+                "mandatoryMessage": "This field is required",
+                "minimumRepeatsMessage": "Not enough entries",
+                "maximumRepeatsMessage": "Too many entries",
+                "formId": "AF-Form-e0c56b15-0e95-4497-bce3-fc2934f28a97"
+              },
+              "id": "AF-Field-141cc7cb-5f27-4fa5-9026-ec721fe9dfd2",
+              "conditionInputs": [
+                {
+                  "element": "select",
+                  "value": "doYouHaveAManagi",
+                  "type": [
+                    "fields"
+                  ]
+                },
+                {
+                  "element": "select",
+                  "value": "icontains",
+                  "type": [
+                    "_select"
+                  ]
+                },
+                {
+                  "element": "select",
+                  "value": "yes",
+                  "type": [
+                    "list"
+                  ]
+                }
+              ]
             }
           }
         }
       ],
+      "extensions": {
+        "achieve": {
+          "id": "AF-Section-f77349bb-2bdc-4c79-8755-36106c646027",
+          "url": "Landlord-details.html",
+          "name": "Landlord details",
+          "properties": {
+            "hideCancel": false,
+            "conditionInputs": "",
+            "displayCondition": "",
+            "validationInputs": "",
+            "validation": "",
+            "validationMessage": "This Section is Invalid",
+            "validationLookup": {
+              "enableLookup": false,
+              "lookupID": "",
+              "lookupName": "",
+              "lookupValidation": "",
+              "lookupOperator": ""
+            }
+          }
+        }
+      },
       "validationMessage": "This Section is Invalid"
     },
     {
@@ -771,7 +2640,41 @@
           "extensions": {
             "achieve": {
               "type": "number",
-              "sourceName": "pleaseConfirmTheT"
+              "sourceName": "pleaseConfirmTheT",
+              "sourcePath": "pleaseConfirmTheT",
+              "properties": {
+                "label": "Please confirm the total number of properties in your portfolio in Cheshire West and Chester",
+                "dataName": "pleaseConfirmTheT",
+                "labelPosition": "alignAbove",
+                "defaultValue": "",
+                "helpText": "",
+                "hidden": false,
+                "readOnly": false,
+                "summaryField": false,
+                "displayName": "true",
+                "outerClass": "",
+                "labelClass": "",
+                "inputClass": "",
+                "prefix": "",
+                "suffix": "",
+                "width": "5",
+                "decimalPlaces": "",
+                "numberToText": false,
+                "hideWhenBlank": false,
+                "displayCondition": null,
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": true,
+                "minimumValue": "1",
+                "maximumValue": "",
+                "validationCondition": "",
+                "mandatoryMessage": "This field is required",
+                "minimumValueMessage": "Please input _min_value_ or more",
+                "maximumValueMessage": "Please input _max_value_ or less",
+                "validationConditionMessage": "This field is invalid"
+              },
+              "id": "AF-Field-620b06f3-92e8-42ad-937b-793e1e60d419",
+              "conditionInputs": []
             }
           }
         },
@@ -781,6 +2684,7 @@
           "label": "Have you increased your property portfolio in the last 5 years, since you became a member of the scheme?",
           "required": true,
           "requiredMessage": "This field is required",
+          "defaultValue": "",
           "layout": {
             "labelPosition": "above",
             "displayStyle": "horizontal"
@@ -797,8 +2701,57 @@
           ],
           "extensions": {
             "achieve": {
+              "defaultType": "specific",
+              "defaultValueText": null,
               "type": "radio",
-              "sourceName": "haveYouIncreasedY"
+              "sourceName": "haveYouIncreasedY",
+              "sourcePath": "haveYouIncreasedY",
+              "properties": {
+                "label": "Have you increased your property portfolio in the last 5 years, since you became a member of the scheme?",
+                "dataName": "haveYouIncreasedY",
+                "labelPosition": "alignAbove",
+                "defaultType": "specific",
+                "defaultValue": "",
+                "defaultValueText": null,
+                "listSource": "one-time-list",
+                "helpText": "",
+                "readOnly": false,
+                "allowOther": false,
+                "summaryField": false,
+                "lookup": null,
+                "lookupCondition": null,
+                "lookupButton": null,
+                "preventRunningOnInitialisation": null,
+                "noResultsMessage": null,
+                "tokenName": null,
+                "listOfValues": [
+                  {
+                    "label": "Yes",
+                    "value": "yes"
+                  },
+                  {
+                    "label": "No",
+                    "value": "no"
+                  }
+                ],
+                "displayName": true,
+                "outerClass": null,
+                "labelClass": null,
+                "inputClass": null,
+                "width": null,
+                "displayStyle": "horizontal",
+                "styleAsButton": null,
+                "hideWhenBlank": null,
+                "hidden": null,
+                "displayCondition": null,
+                "selectCondition": null,
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": true,
+                "mandatoryMessage": "This field is required"
+              },
+              "id": "AF-Field-c557e31b-8d2d-4d51-abcc-e661a18e153d",
+              "conditionInputs": []
             }
           }
         },
@@ -831,7 +2784,38 @@
               "extensions": {
                 "achieve": {
                   "type": "textarea",
-                  "sourceName": "address"
+                  "sourceName": "address",
+                  "sourcePath": "propertyDetails/address",
+                  "properties": {
+                    "label": "Address",
+                    "dataName": "address",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": true,
+                    "displayName": true,
+                    "outerClass": null,
+                    "labelClass": null,
+                    "inputClass": null,
+                    "width": null,
+                    "lengthCount": null,
+                    "hideWhenBlank": null,
+                    "displayCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "minimumLength": null,
+                    "maximumLength": null,
+                    "validationMask": null,
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_"
+                  },
+                  "id": "AF-Field-6e216709-b655-4955-afbe-6ae8068fbb99",
+                  "conditionInputs": []
                 }
               }
             },
@@ -870,8 +2854,73 @@
               ],
               "extensions": {
                 "achieve": {
+                  "defaultType": "specific",
+                  "defaultValueText": null,
                   "type": "checkbox",
-                  "sourceName": "typeOfAccomodation"
+                  "sourceName": "typeOfAccomodation",
+                  "sourcePath": "propertyDetails/typeOfAccomodation",
+                  "properties": {
+                    "minimumChoices": null,
+                    "maximumChoices": null,
+                    "minimumChoicesMessage": "Please select at least _min_value_ choices",
+                    "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+                    "label": "Type of accomodation (Select all that apply)",
+                    "dataName": "typeOfAccomodation",
+                    "labelPosition": "alignLeft",
+                    "defaultType": "specific",
+                    "defaultValue": null,
+                    "defaultValueText": null,
+                    "listSource": "one-time-list",
+                    "helpText": "",
+                    "readOnly": false,
+                    "allowOther": false,
+                    "summaryField": true,
+                    "lookup": null,
+                    "lookupCondition": null,
+                    "lookupButton": null,
+                    "preventRunningOnInitialisation": null,
+                    "noResultsMessage": null,
+                    "tokenName": null,
+                    "listOfValues": [
+                      {
+                        "label": "Single household",
+                        "value": "Single household"
+                      },
+                      {
+                        "label": "HMO",
+                        "value": "HMO"
+                      },
+                      {
+                        "label": "Licensable HMO",
+                        "value": "Licensable HMO"
+                      },
+                      {
+                        "label": "Student HMO",
+                        "value": "Student HMO"
+                      },
+                      {
+                        "label": "Licensable student HMO",
+                        "value": "Licensable student HMO"
+                      }
+                    ],
+                    "displayName": true,
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "width": "",
+                    "displayStyle": "vertical",
+                    "styleAsButton": false,
+                    "hideWhenBlank": false,
+                    "hidden": false,
+                    "displayCondition": null,
+                    "selectCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "mandatoryMessage": "This field is required"
+                  },
+                  "id": "AF-Field-d8dde4b0-804a-4759-8b60-a00b69930c82",
+                  "conditionInputs": []
                 }
               }
             },
@@ -882,6 +2931,7 @@
               "summary": true,
               "required": true,
               "requiredMessage": "This field is required",
+              "defaultValue": "",
               "layout": {
                 "labelPosition": "inline",
                 "displayStyle": "vertical"
@@ -910,8 +2960,69 @@
               ],
               "extensions": {
                 "achieve": {
+                  "defaultType": "specific",
+                  "defaultValueText": null,
                   "type": "radio",
-                  "sourceName": "propertyType"
+                  "sourceName": "propertyType",
+                  "sourcePath": "propertyDetails/propertyType",
+                  "properties": {
+                    "label": "Property type",
+                    "dataName": "propertyType",
+                    "labelPosition": "alignLeft",
+                    "defaultType": "specific",
+                    "defaultValue": "",
+                    "defaultValueText": null,
+                    "listSource": "one-time-list",
+                    "helpText": "",
+                    "readOnly": false,
+                    "allowOther": false,
+                    "summaryField": true,
+                    "lookup": null,
+                    "lookupCondition": null,
+                    "lookupButton": null,
+                    "preventRunningOnInitialisation": null,
+                    "noResultsMessage": null,
+                    "tokenName": null,
+                    "listOfValues": [
+                      {
+                        "label": "Terrace",
+                        "value": "Terrace"
+                      },
+                      {
+                        "label": "Semi-detached",
+                        "value": "Semi-detached"
+                      },
+                      {
+                        "label": "Detached",
+                        "value": "Detached"
+                      },
+                      {
+                        "label": "Bungalow",
+                        "value": "Bungalow"
+                      },
+                      {
+                        "label": "Flat",
+                        "value": "Flat"
+                      }
+                    ],
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "width": "",
+                    "displayStyle": "vertical",
+                    "styleAsButton": false,
+                    "hideWhenBlank": false,
+                    "hidden": false,
+                    "displayCondition": "",
+                    "selectCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "mandatoryMessage": "This field is required"
+                  },
+                  "id": "AF-Field-cbde9887-22ae-428d-8eda-5c34dbb368d5",
+                  "conditionInputs": []
                 }
               }
             },
@@ -933,7 +3044,41 @@
               "extensions": {
                 "achieve": {
                   "type": "number",
-                  "sourceName": "numberOfFloors"
+                  "sourceName": "numberOfFloors",
+                  "sourcePath": "propertyDetails/numberOfFloors",
+                  "properties": {
+                    "label": "Number of floors",
+                    "dataName": "numberOfFloors",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": true,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "prefix": "",
+                    "suffix": "",
+                    "width": "10",
+                    "decimalPlaces": "",
+                    "numberToText": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "minimumValue": "0",
+                    "maximumValue": "",
+                    "validationCondition": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumValueMessage": "Please input _min_value_ or more",
+                    "maximumValueMessage": "Please input _max_value_ or less",
+                    "validationConditionMessage": "This field is invalid"
+                  },
+                  "id": "AF-Field-27bc3651-c246-4596-808d-3e0533ea1517",
+                  "conditionInputs": []
                 }
               }
             },
@@ -944,6 +3089,7 @@
               "summary": true,
               "required": true,
               "requiredMessage": "This field is required",
+              "defaultValue": "",
               "layout": {
                 "labelPosition": "inline",
                 "displayStyle": "horizontal"
@@ -960,8 +3106,57 @@
               ],
               "extensions": {
                 "achieve": {
+                  "defaultType": "specific",
+                  "defaultValueText": null,
                   "type": "radio",
-                  "sourceName": "isThePropertyFurn"
+                  "sourceName": "isThePropertyFurn",
+                  "sourcePath": "propertyDetails/isThePropertyFurn",
+                  "properties": {
+                    "label": "Is the property furnished?",
+                    "dataName": "isThePropertyFurn",
+                    "labelPosition": "alignLeft",
+                    "defaultType": "specific",
+                    "defaultValue": "",
+                    "defaultValueText": null,
+                    "listSource": "one-time-list",
+                    "helpText": "",
+                    "readOnly": false,
+                    "allowOther": false,
+                    "summaryField": true,
+                    "lookup": null,
+                    "lookupCondition": null,
+                    "lookupButton": null,
+                    "preventRunningOnInitialisation": null,
+                    "noResultsMessage": null,
+                    "tokenName": null,
+                    "listOfValues": [
+                      {
+                        "label": "Yes",
+                        "value": "yes"
+                      },
+                      {
+                        "label": "No",
+                        "value": "no"
+                      }
+                    ],
+                    "displayName": true,
+                    "outerClass": null,
+                    "labelClass": null,
+                    "inputClass": null,
+                    "width": null,
+                    "displayStyle": "horizontal",
+                    "styleAsButton": null,
+                    "hideWhenBlank": null,
+                    "hidden": null,
+                    "displayCondition": null,
+                    "selectCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "mandatoryMessage": "This field is required"
+                  },
+                  "id": "AF-Field-7ac005d8-ff51-4438-b0be-7067ee3c00fa",
+                  "conditionInputs": []
                 }
               }
             },
@@ -972,6 +3167,7 @@
               "summary": true,
               "required": true,
               "requiredMessage": "This field is required",
+              "defaultValue": "",
               "layout": {
                 "labelPosition": "inline",
                 "displayStyle": "horizontal"
@@ -988,8 +3184,57 @@
               ],
               "extensions": {
                 "achieve": {
+                  "defaultType": "specific",
+                  "defaultValueText": null,
                   "type": "radio",
-                  "sourceName": "gasInstallation"
+                  "sourceName": "gasInstallation",
+                  "sourcePath": "propertyDetails/gasInstallation",
+                  "properties": {
+                    "label": "Gas installation",
+                    "dataName": "gasInstallation",
+                    "labelPosition": "alignLeft",
+                    "defaultType": "specific",
+                    "defaultValue": "",
+                    "defaultValueText": null,
+                    "listSource": "one-time-list",
+                    "helpText": "",
+                    "readOnly": false,
+                    "allowOther": false,
+                    "summaryField": true,
+                    "lookup": null,
+                    "lookupCondition": null,
+                    "lookupButton": null,
+                    "preventRunningOnInitialisation": null,
+                    "noResultsMessage": null,
+                    "tokenName": null,
+                    "listOfValues": [
+                      {
+                        "label": "Yes",
+                        "value": "yes"
+                      },
+                      {
+                        "label": "No",
+                        "value": "no"
+                      }
+                    ],
+                    "displayName": true,
+                    "outerClass": null,
+                    "labelClass": null,
+                    "inputClass": null,
+                    "width": null,
+                    "displayStyle": "horizontal",
+                    "styleAsButton": null,
+                    "hideWhenBlank": null,
+                    "hidden": null,
+                    "displayCondition": null,
+                    "selectCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "mandatoryMessage": "This field is required"
+                  },
+                  "id": "AF-Field-7ef7e626-30a4-49c7-9a32-26914b3d9096",
+                  "conditionInputs": []
                 }
               }
             },
@@ -1011,7 +3256,41 @@
               "extensions": {
                 "achieve": {
                   "type": "number",
-                  "sourceName": "numberOfLettingsA"
+                  "sourceName": "numberOfLettingsA",
+                  "sourcePath": "propertyDetails/numberOfLettingsA",
+                  "properties": {
+                    "label": "Number of lettings at the property",
+                    "dataName": "numberOfLettingsA",
+                    "labelPosition": "alignLeft",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": true,
+                    "displayName": "true",
+                    "outerClass": "",
+                    "labelClass": "",
+                    "inputClass": "",
+                    "prefix": "",
+                    "suffix": "",
+                    "width": "10",
+                    "decimalPlaces": "",
+                    "numberToText": false,
+                    "hideWhenBlank": false,
+                    "displayCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "minimumValue": "0",
+                    "maximumValue": "",
+                    "validationCondition": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumValueMessage": "Please input _min_value_ or more",
+                    "maximumValueMessage": "Please input _max_value_ or less",
+                    "validationConditionMessage": "This field is invalid"
+                  },
+                  "id": "AF-Field-7fa595b9-fa24-43a3-96da-8f4af7942366",
+                  "conditionInputs": []
                 }
               }
             },
@@ -1023,15 +3302,179 @@
               "extensions": {
                 "achieve": {
                   "type": "staticText",
-                  "sourceName": "statictext1"
+                  "sourceName": "statictext1",
+                  "sourcePath": "propertyDetails/statictext1",
+                  "properties": {
+                    "label": "staticText 1",
+                    "dataName": "statictext1",
+                    "displayName": "",
+                    "content": "<div>\n<p><span style=\"font-size: 12pt;\">To add another property select '<strong>Add property</strong>', this record will be added and you can add further properties by repeating this process.</span></p>\n</div>",
+                    "outerClass": null,
+                    "width": null,
+                    "showInSummary": null,
+                    "displayCondition": null
+                  },
+                  "id": "AF-Field-c1baaf71-65e4-4493-9cf2-4e0fb26b997a",
+                  "conditionInputs": []
                 }
               }
             }
           ],
           "extensions": {
             "achieve": {
+              "formId": "AF-Form-a186d24d-74b4-4dd6-95b9-ca78a27d1852",
+              "formName": "SF Property details (Master)",
+              "formDescription": "",
+              "subformProperties": {
+                "id": "AF-Form-a186d24d-74b4-4dd6-95b9-ca78a27d1852",
+                "category": "AF-Category-93b9de3b-28f3-493d-99cc-9bbe1a1dfd49",
+                "saveSubmissionData": true,
+                "usePHPIntregration": false,
+                "serverSideLookupValidation": false,
+                "tags": "",
+                "navigateAwayWarning": "Are you sure you want to navigate away? All progress in this form will be lost.",
+                "navigateAwayWarn": true,
+                "validateOnInit": true,
+                "stopOnFailure": false,
+                "stickyError": false,
+                "showFormReference": false,
+                "mustBeValid": true,
+                "hideHeader": false,
+                "isPublished": false,
+                "isSubform": true,
+                "integrations": [],
+                "notes": false,
+                "submission": {
+                  "message": "<p>Your reference number is {summary_ref}.</p><p>Thank you for submitting {form_name}</p><p>{visiblesummary}</p>",
+                  "api": "/form/submit/",
+                  "download": "Download PDF",
+                  "cancel_redirect": null,
+                  "continue": "Continue",
+                  "conditionInputs": "",
+                  "showDownload": true,
+                  "showMessage": true,
+                  "serverSubmit": false,
+                  "redirect": null,
+                  "condition": "",
+                  "printableIntegrationId": "",
+                  "newPaymentMethod": false
+                },
+                "save": {
+                  "lim": "3f07ecf4-0dfa-11e2-b0b9-12313b03ed59",
+                  "displayCondition": "",
+                  "conditionInputs": "",
+                  "redirect": null,
+                  "allow": false,
+                  "fromName": "",
+                  "message": "",
+                  "subject": "",
+                  "mail": false,
+                  "from": "",
+                  "disableSaveNotify": false
+                },
+                "hideSaveUrl": false,
+                "usePHPIntegrations": true
+              },
+              "sections": [
+                "Section 1"
+              ],
+              "subformSections": [
+                {
+                  "name": "Section 1",
+                  "id": "AF-Section-f3fe2066-a774-4ebc-ae8d-d206ca9df695",
+                  "url": "Section-1.html",
+                  "props": {
+                    "hideCancel": false,
+                    "conditionInputs": "",
+                    "displayCondition": "",
+                    "validationInputs": "",
+                    "validation": "",
+                    "validationMessage": "This Section is Invalid",
+                    "validationLookup": {
+                      "enableLookup": false,
+                      "lookupID": "",
+                      "lookupName": "",
+                      "lookupValidation": "",
+                      "lookupOperator": ""
+                    }
+                  },
+                  "fieldNames": [
+                    "address",
+                    "typeOfAccomodation",
+                    "propertyType",
+                    "numberOfFloors",
+                    "isThePropertyFurn",
+                    "gasInstallation",
+                    "numberOfLettingsA",
+                    "statictext1"
+                  ]
+                }
+              ],
               "type": "subform",
-              "sourceName": "propertyDetails"
+              "sourceName": "propertyDetails",
+              "sourcePath": "propertyDetails",
+              "properties": {
+                "label": "propertyDetails",
+                "dataName": "propertyDetails",
+                "labelPosition": "hideLabel",
+                "formName": "SF Property details (Master)",
+                "form": "AF-Form-a186d24d-74b4-4dd6-95b9-ca78a27d1852",
+                "displayStyle": "collapse",
+                "lookup": "",
+                "lookupCondition": "once",
+                "preventRunningOnInitialisation": false,
+                "lookupButton": null,
+                "noResultsMessage": "",
+                "hidden": false,
+                "readOnly": false,
+                "repeatable": true,
+                "displayName": "true",
+                "outerClass": "",
+                "labelClass": "",
+                "inputClass": "",
+                "buttonText": "Add property",
+                "popupTitle": "",
+                "totalColumn": null,
+                "tablePosition": "top",
+                "disableAdd": false,
+                "disableEdit": false,
+                "disableDelete": false,
+                "disableAddOnCalculations": false,
+                "displayCondition": "{haveYouIncreasedY} icontains 'yes'",
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": true,
+                "minimumRepeats": "1",
+                "maximumRepeats": "",
+                "mandatoryMessage": "This field is required",
+                "minimumRepeatsMessage": "Not enough entries",
+                "maximumRepeatsMessage": "Too many entries",
+                "formId": "AF-Form-a186d24d-74b4-4dd6-95b9-ca78a27d1852"
+              },
+              "id": "AF-Field-2e863ffa-b686-43da-9dab-a78033fee15e",
+              "conditionInputs": [
+                {
+                  "element": "select",
+                  "value": "haveYouIncreasedY",
+                  "type": [
+                    "fields"
+                  ]
+                },
+                {
+                  "element": "select",
+                  "value": "icontains",
+                  "type": [
+                    "_select"
+                  ]
+                },
+                {
+                  "element": "select",
+                  "value": "yes",
+                  "type": [
+                    "list"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -1041,6 +3484,7 @@
           "label": "Have you sold any properties in your portfolio in the last 3 years?",
           "required": true,
           "requiredMessage": "This field is required",
+          "defaultValue": "",
           "layout": {
             "labelPosition": "above",
             "displayStyle": "horizontal"
@@ -1057,8 +3501,57 @@
           ],
           "extensions": {
             "achieve": {
+              "defaultType": "specific",
+              "defaultValueText": null,
               "type": "radio",
-              "sourceName": "haveYouSoldAnyPr"
+              "sourceName": "haveYouSoldAnyPr",
+              "sourcePath": "haveYouSoldAnyPr",
+              "properties": {
+                "label": "Have you sold any properties in your portfolio in the last 3 years?",
+                "dataName": "haveYouSoldAnyPr",
+                "labelPosition": "alignAbove",
+                "defaultType": "specific",
+                "defaultValue": "",
+                "defaultValueText": null,
+                "listSource": "one-time-list",
+                "helpText": "",
+                "readOnly": false,
+                "allowOther": false,
+                "summaryField": false,
+                "lookup": null,
+                "lookupCondition": null,
+                "lookupButton": null,
+                "preventRunningOnInitialisation": null,
+                "noResultsMessage": null,
+                "tokenName": null,
+                "listOfValues": [
+                  {
+                    "label": "Yes",
+                    "value": "yes"
+                  },
+                  {
+                    "label": "No",
+                    "value": "no"
+                  }
+                ],
+                "displayName": true,
+                "outerClass": null,
+                "labelClass": null,
+                "inputClass": null,
+                "width": null,
+                "displayStyle": "horizontal",
+                "styleAsButton": null,
+                "hideWhenBlank": null,
+                "hidden": null,
+                "displayCondition": null,
+                "selectCondition": null,
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": true,
+                "mandatoryMessage": "This field is required"
+              },
+              "id": "AF-Field-ff27f8fe-379d-445d-bb8f-75ad75ed3bc7",
+              "conditionInputs": []
             }
           }
         },
@@ -1090,7 +3583,39 @@
               "extensions": {
                 "achieve": {
                   "type": "textarea",
-                  "sourceName": "propertyAddress"
+                  "sourceName": "propertyAddress",
+                  "sourcePath": "propertyAddress/propertyAddress",
+                  "properties": {
+                    "label": "Property address",
+                    "dataName": "propertyAddress",
+                    "labelPosition": "alignAbove",
+                    "defaultValue": "",
+                    "helpText": "",
+                    "hidden": false,
+                    "readOnly": false,
+                    "summaryField": false,
+                    "displayName": true,
+                    "outerClass": null,
+                    "labelClass": null,
+                    "inputClass": null,
+                    "width": null,
+                    "lengthCount": null,
+                    "hideWhenBlank": null,
+                    "displayCondition": null,
+                    "mandatoryCondition": null,
+                    "readonlyCondition": null,
+                    "mandatory": true,
+                    "minimumLength": "",
+                    "maximumLength": "",
+                    "validationMask": "",
+                    "mandatoryMessage": "This field is required",
+                    "minimumLengthMessage": "Please input at least _min_value_ characters",
+                    "maximumLengthMessage": "Please input no more than _max_value_ characters",
+                    "validationMaskMessage": "Please input text of the format: _validation_mask_",
+                    "validationMaskMessageValue": "Select..."
+                  },
+                  "id": "AF-Field-9f6ca6f6-b1fa-4285-8c3c-20cc8455b994",
+                  "conditionInputs": []
                 }
               }
             },
@@ -1102,19 +3627,199 @@
               "extensions": {
                 "achieve": {
                   "type": "staticText",
-                  "sourceName": "statictext1"
+                  "sourceName": "statictext1",
+                  "sourcePath": "propertyAddress/statictext1",
+                  "properties": {
+                    "label": "staticText 1",
+                    "dataName": "statictext1",
+                    "displayName": "",
+                    "content": "<div>\n<p><span style=\"font-size: 12pt;\">To add another property select 'Add property', this record will then be added and you can add further properties by repeating this process.</span></p>\n</div>",
+                    "outerClass": "",
+                    "width": "",
+                    "showInSummary": false,
+                    "displayCondition": null
+                  },
+                  "id": "AF-Field-ff1f444e-bf28-4b44-9eb9-4e442c336336",
+                  "conditionInputs": []
                 }
               }
             }
           ],
           "extensions": {
             "achieve": {
+              "formId": "AF-Form-127e3e4a-2b1c-4761-9119-ec94108ef2a1",
+              "formName": "SF Properties sold (Master)",
+              "formDescription": "",
+              "subformProperties": {
+                "id": "AF-Form-127e3e4a-2b1c-4761-9119-ec94108ef2a1",
+                "category": "AF-Category-93b9de3b-28f3-493d-99cc-9bbe1a1dfd49",
+                "saveSubmissionData": true,
+                "usePHPIntregration": false,
+                "serverSideLookupValidation": false,
+                "tags": "",
+                "navigateAwayWarning": "Are you sure you want to navigate away? All progress in this form will be lost.",
+                "navigateAwayWarn": true,
+                "validateOnInit": true,
+                "stopOnFailure": false,
+                "stickyError": false,
+                "showFormReference": false,
+                "mustBeValid": true,
+                "hideHeader": false,
+                "isPublished": false,
+                "isSubform": true,
+                "integrations": [],
+                "notes": false,
+                "submission": {
+                  "message": "<p>Your reference number is {summary_ref}.</p><p>Thank you for submitting {form_name}</p><p>{visiblesummary}</p>",
+                  "api": "/form/submit/",
+                  "download": "Download PDF",
+                  "cancel_redirect": null,
+                  "continue": "Continue",
+                  "conditionInputs": "",
+                  "showDownload": true,
+                  "showMessage": true,
+                  "serverSubmit": false,
+                  "redirect": null,
+                  "condition": "",
+                  "printableIntegrationId": "",
+                  "newPaymentMethod": false
+                },
+                "save": {
+                  "lim": "3f07ecf4-0dfa-11e2-b0b9-12313b03ed59",
+                  "displayCondition": "",
+                  "conditionInputs": "",
+                  "redirect": null,
+                  "allow": false,
+                  "fromName": "",
+                  "message": "",
+                  "subject": "",
+                  "mail": false,
+                  "from": "",
+                  "disableSaveNotify": false
+                },
+                "hideSaveUrl": false,
+                "usePHPIntegrations": true
+              },
+              "sections": [
+                "Section 1"
+              ],
+              "subformSections": [
+                {
+                  "name": "Section 1",
+                  "id": "AF-Section-c94c9403-475e-4b15-9b4e-7a9a5ac16171",
+                  "url": "Section-1.html",
+                  "props": {
+                    "hideCancel": false,
+                    "conditionInputs": "",
+                    "displayCondition": "",
+                    "validationInputs": "",
+                    "validation": "",
+                    "validationMessage": "This Section is Invalid",
+                    "validationLookup": {
+                      "enableLookup": false,
+                      "lookupID": "",
+                      "lookupName": "",
+                      "lookupValidation": "",
+                      "lookupOperator": ""
+                    }
+                  },
+                  "fieldNames": [
+                    "propertyAddress",
+                    "statictext1"
+                  ]
+                }
+              ],
               "type": "subform",
-              "sourceName": "propertyAddress"
+              "sourceName": "propertyAddress",
+              "sourcePath": "propertyAddress",
+              "properties": {
+                "label": "propertyAddress",
+                "dataName": "propertyAddress",
+                "labelPosition": "hideLabel",
+                "formName": "SF Properties sold (Master)",
+                "form": "AF-Form-127e3e4a-2b1c-4761-9119-ec94108ef2a1",
+                "displayStyle": "summary",
+                "lookup": "",
+                "lookupCondition": "once",
+                "preventRunningOnInitialisation": false,
+                "lookupButton": null,
+                "noResultsMessage": "",
+                "hidden": false,
+                "readOnly": false,
+                "repeatable": true,
+                "displayName": true,
+                "outerClass": null,
+                "labelClass": null,
+                "inputClass": null,
+                "buttonText": "Add Record",
+                "popupTitle": null,
+                "totalColumn": null,
+                "tablePosition": "top",
+                "disableAdd": null,
+                "disableEdit": null,
+                "disableDelete": null,
+                "disableAddOnCalculations": null,
+                "displayCondition": "{haveYouSoldAnyPr} icontains 'yes'",
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": true,
+                "minimumRepeats": "1",
+                "maximumRepeats": null,
+                "mandatoryMessage": "This field is required",
+                "minimumRepeatsMessage": "Not enough entries",
+                "maximumRepeatsMessage": "Too many entries",
+                "formId": "AF-Form-127e3e4a-2b1c-4761-9119-ec94108ef2a1"
+              },
+              "id": "AF-Field-a4da74d8-8029-4911-b56a-ada3a8701d6f",
+              "conditionInputs": [
+                {
+                  "element": "select",
+                  "value": "haveYouSoldAnyPr",
+                  "type": [
+                    "fields"
+                  ]
+                },
+                {
+                  "element": "select",
+                  "value": "icontains",
+                  "type": [
+                    "_select"
+                  ]
+                },
+                {
+                  "element": "select",
+                  "value": "yes",
+                  "type": [
+                    "list"
+                  ]
+                }
+              ]
             }
           }
         }
       ],
+      "extensions": {
+        "achieve": {
+          "id": "AF-Section-efd1a814-27cf-451f-9039-a1a11742d76f",
+          "url": "Property-details.html",
+          "name": "Property details",
+          "properties": {
+            "hideCancel": false,
+            "conditionInputs": "",
+            "displayCondition": "",
+            "validationInputs": "",
+            "validation": "",
+            "validationMessage": "This Section is Invalid",
+            "validationLookup": {
+              "enableLookup": false,
+              "lookupID": "",
+              "lookupName": "",
+              "lookupValidation": "",
+              "lookupOperator": ""
+            }
+          }
+        }
+      },
       "validationMessage": "This Section is Invalid"
     },
     {
@@ -1129,7 +3834,20 @@
           "extensions": {
             "achieve": {
               "type": "staticText",
-              "sourceName": "statictext1"
+              "sourceName": "statictext1",
+              "sourcePath": "statictext1",
+              "properties": {
+                "label": "staticText 1",
+                "dataName": "statictext1",
+                "displayName": "",
+                "content": "<div>\n<p><span style=\"font-size: 12pt;\">As owner(s) of private rented properties let within the boundaries of Cheshire West and Chester, I hereby declare to the best of my knowledge that the following statements are true:</span></p>\n<p><span style=\"font-size: 12pt;\">&nbsp;</span></p>\n<ul>\n<li><span style=\"font-size: 12pt;\">I have not had a conviction for illegal eviction or harassment of tenants and/or violence towards any persons in the last seven years.<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I have not had a conviction for mortgage, Housing Benefit or Council Tax fraud or breach of grant conditions within the last three years.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I have not intentionally failed to comply with any statutory notice either for an individual dwelling or House in Multiple Occupation in the last three years, and works in default relating to such notices have only been completed through prior agreement with the relevant Council.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I have not knowingly failed to comply with the requirements of the Furniture and Furnishings (Fire) (Safety) Regulations 1988 in the last three years.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I have not had a conviction for non-compliance with a Planning Enforcement Notice relating to residential property within the last three years.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I do not have any other convictions that may make me unsuitable as an applicant to the Scheme.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I am not aware that any of the managing agent detailed on the application has failed to comply with the above criteria. (Applicable/Not applicable).&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I understand that if a false statement is made about any of the above, membership of the Cheshire Landlord Accreditation Scheme may be refused or withdrawn by the Scheme Operators.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I agree to undertake landlord development training, arranged by the Scheme Operators within 12 months of membership.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I comply with the property and management standards required by the Scheme or agree to reach such standards within a timeframe specified by the Scheme Operators.<br /><br /></span></li>\n<li><span style=\"font-size: 12pt;\">I recognise the authority of the Scheme Operators (Cheshire West and Chester Council, Cheshire East Council and Warrington Borough Council) through the Landlord Accreditation Scheme Steering Group and give per mission for appropriate records to be checked to confirm the statements made above.<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I acknowledge the Scheme Operators&rsquo; rights over the use of Accreditation Logo and for my part authorise the public disclosure of my membership of the scheme as an individual, but reserve the right to provide written authorisation for the release of any other information I may supply to the Scheme Operators. Note. All members of the Scheme will be included on a published list, which will include the landlords name and membership number, no contact details will be listed.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I authorise the Scheme Operators to share information for the purposes of processing my application and carrying out administration of the scheme.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I declare that to the best of my knowledge the information provided on this form is full and correct.&nbsp;<br /><br /></span></li>\n</ul>\n<ul>\n<li><span style=\"font-size: 12pt;\">I declare that I have read and understood the documentation provided in the application pack, and agree to abide by the Terms and Conditions of the Cheshire Landlord Accreditation Scheme. If I should contravene any of the conditions of membership, I understand that I can be suspended or removed from the Cheshire Landlord Accreditation Scheme.</span></li>\n</ul>\n</div>",
+                "outerClass": null,
+                "width": null,
+                "showInSummary": null,
+                "displayCondition": null
+              },
+              "id": "AF-Field-f05ad5d2-451e-4746-a3b5-5fced4e55c6c",
+              "conditionInputs": []
             }
           }
         },
@@ -1148,7 +3866,57 @@
             "achieve": {
               "type": "checkbox",
               "tickedValue": "I agree",
-              "sourceName": "declaration"
+              "originalChoiceLabel": "I agree",
+              "defaultType": "specific",
+              "defaultValueText": null,
+              "sourceName": "declaration",
+              "sourcePath": "declaration",
+              "properties": {
+                "minimumChoices": null,
+                "maximumChoices": null,
+                "minimumChoicesMessage": "Please select at least _min_value_ choices",
+                "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+                "label": "declaration",
+                "dataName": "declaration",
+                "labelPosition": "hideLabel",
+                "defaultType": "specific",
+                "defaultValue": null,
+                "defaultValueText": null,
+                "listSource": "one-time-list",
+                "helpText": "",
+                "readOnly": false,
+                "allowOther": false,
+                "summaryField": false,
+                "lookup": null,
+                "lookupCondition": null,
+                "lookupButton": null,
+                "preventRunningOnInitialisation": null,
+                "noResultsMessage": null,
+                "tokenName": null,
+                "listOfValues": [
+                  {
+                    "label": "I agree",
+                    "value": "I agree"
+                  }
+                ],
+                "displayName": true,
+                "outerClass": null,
+                "labelClass": null,
+                "inputClass": null,
+                "width": null,
+                "displayStyle": "horizontal",
+                "styleAsButton": null,
+                "hideWhenBlank": null,
+                "hidden": null,
+                "displayCondition": null,
+                "selectCondition": null,
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": true,
+                "mandatoryMessage": "This field is required"
+              },
+              "id": "AF-Field-9019d0a9-6b87-4d58-93a2-34af34da55c2",
+              "conditionInputs": []
             }
           }
         },
@@ -1160,7 +3928,20 @@
           "extensions": {
             "achieve": {
               "type": "staticText",
-              "sourceName": "statictext4"
+              "sourceName": "statictext4",
+              "sourcePath": "statictext4",
+              "properties": {
+                "label": "staticText 4",
+                "dataName": "statictext4",
+                "displayName": "",
+                "content": "<div>\n<p><span style=\"font-size: 12pt;\">I understand the importance of continued professional development and will endeavour to attended events and training provided by the Scheme Operators and keep up to date with changes in legislation and best practice.</span></p>\n</div>",
+                "outerClass": null,
+                "width": null,
+                "showInSummary": null,
+                "displayCondition": null
+              },
+              "id": "AF-Field-7503b2fc-2aa1-4a29-b145-5e7e0da7ab43",
+              "conditionInputs": []
             }
           }
         },
@@ -1179,11 +3960,83 @@
             "achieve": {
               "type": "checkbox",
               "tickedValue": "I agree",
-              "sourceName": "ProfessionalDevelopment"
+              "originalChoiceLabel": "I agree",
+              "defaultType": "specific",
+              "defaultValueText": null,
+              "sourceName": "ProfessionalDevelopment",
+              "sourcePath": "ProfessionalDevelopment",
+              "properties": {
+                "minimumChoices": null,
+                "maximumChoices": null,
+                "minimumChoicesMessage": "Please select at least _min_value_ choices",
+                "maximumChoicesMessage": "Please select no more than _max_value_ choices",
+                "label": "Professional Development",
+                "dataName": "ProfessionalDevelopment",
+                "labelPosition": "hideLabel",
+                "defaultType": "specific",
+                "defaultValue": null,
+                "defaultValueText": null,
+                "listSource": "one-time-list",
+                "helpText": "",
+                "readOnly": false,
+                "allowOther": false,
+                "summaryField": false,
+                "lookup": null,
+                "lookupCondition": null,
+                "lookupButton": null,
+                "preventRunningOnInitialisation": null,
+                "noResultsMessage": null,
+                "tokenName": null,
+                "listOfValues": [
+                  {
+                    "label": "I agree",
+                    "value": "I agree"
+                  }
+                ],
+                "displayName": true,
+                "outerClass": null,
+                "labelClass": null,
+                "inputClass": null,
+                "width": null,
+                "displayStyle": "horizontal",
+                "styleAsButton": null,
+                "hideWhenBlank": null,
+                "hidden": null,
+                "displayCondition": null,
+                "selectCondition": null,
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": true,
+                "mandatoryMessage": "This field is required"
+              },
+              "id": "AF-Field-ddc24ae3-fea7-43b3-8990-fb64bf9dfce9",
+              "conditionInputs": []
             }
           }
         }
       ],
+      "extensions": {
+        "achieve": {
+          "id": "AF-Section-9f20847f-f553-4e6f-9ce2-7c6a7043dea2",
+          "url": "Declaration.html",
+          "name": "Declaration",
+          "properties": {
+            "hideCancel": false,
+            "conditionInputs": "",
+            "displayCondition": "",
+            "validationInputs": "",
+            "validation": "",
+            "validationMessage": "This Section is Invalid",
+            "validationLookup": {
+              "enableLookup": false,
+              "lookupID": "",
+              "lookupName": "",
+              "lookupValidation": "",
+              "lookupOperator": ""
+            }
+          }
+        }
+      },
       "validationMessage": "This Section is Invalid"
     },
     {
@@ -1198,7 +4051,20 @@
           "extensions": {
             "achieve": {
               "type": "staticText",
-              "sourceName": "statictext3"
+              "sourceName": "statictext3",
+              "sourcePath": "statictext3",
+              "properties": {
+                "label": "staticText 3",
+                "dataName": "statictext3",
+                "displayName": "",
+                "content": "<div><span style=\"font-size: 12pt;\">Please provide the following documents for all properties.</span></div>",
+                "outerClass": null,
+                "width": null,
+                "showInSummary": null,
+                "displayCondition": null
+              },
+              "id": "AF-Field-1485abe0-89eb-4996-9642-c47b37e7d602",
+              "conditionInputs": []
             }
           }
         },
@@ -1221,7 +4087,39 @@
           "extensions": {
             "achieve": {
               "type": "upload",
-              "sourceName": "currentGasSafetyC"
+              "sourceName": "currentGasSafetyC",
+              "sourcePath": "currentGasSafetyC",
+              "properties": {
+                "label": "Current gas safety certificates",
+                "dataName": "currentGasSafetyC",
+                "labelPosition": "alignAbove",
+                "helpText": "",
+                "readOnly": false,
+                "summaryField": false,
+                "displayName": true,
+                "outerClass": null,
+                "labelClass": null,
+                "inputClass": null,
+                "width": null,
+                "buttonText": "upload",
+                "launchCamera": true,
+                "hideWhenBlank": null,
+                "displayCondition": null,
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": true,
+                "maximumNumberOfFiles": "3",
+                "maximumFileSize": "5120",
+                "fileType": [],
+                "otherExtensions": "",
+                "fileTypeMessage": "Sorry, you can only upload files of type _file_type_. Please choose a different file.",
+                "mandatoryMessage": "This field is required",
+                "maximumFileSizeMessage": "_file_name_ is _file_size_ and too large. Please upload files less than _max_size_.",
+                "maximumNumberOfFilesMessage": "You can upload a maximum of _max_files_ files.",
+                "fileTypeHelpText": ""
+              },
+              "id": "AF-Field-f1dcc830-d26f-4658-9dab-64978783df9d",
+              "conditionInputs": []
             }
           }
         },
@@ -1244,11 +4142,65 @@
           "extensions": {
             "achieve": {
               "type": "upload",
-              "sourceName": "electricalInstallat"
+              "sourceName": "electricalInstallat",
+              "sourcePath": "electricalInstallat",
+              "properties": {
+                "label": "Electrical installation condition reports",
+                "dataName": "electricalInstallat",
+                "labelPosition": "alignAbove",
+                "helpText": "",
+                "readOnly": false,
+                "summaryField": false,
+                "displayName": true,
+                "outerClass": null,
+                "labelClass": null,
+                "inputClass": null,
+                "width": null,
+                "buttonText": "upload",
+                "launchCamera": true,
+                "hideWhenBlank": null,
+                "displayCondition": null,
+                "mandatoryCondition": null,
+                "readonlyCondition": null,
+                "mandatory": true,
+                "maximumNumberOfFiles": "3",
+                "maximumFileSize": "5120",
+                "fileType": [],
+                "otherExtensions": "",
+                "fileTypeMessage": "Sorry, you can only upload files of type _file_type_. Please choose a different file.",
+                "mandatoryMessage": "This field is required",
+                "maximumFileSizeMessage": "_file_name_ is _file_size_ and too large. Please upload files less than _max_size_.",
+                "maximumNumberOfFilesMessage": "You can upload a maximum of _max_files_ files.",
+                "fileTypeHelpText": ""
+              },
+              "id": "AF-Field-0e1c5814-7dc7-49bb-8592-2669caa1c52b",
+              "conditionInputs": []
             }
           }
         }
       ],
+      "extensions": {
+        "achieve": {
+          "id": "AF-Section-7d1794ee-33fe-4b35-987e-f66301c5d39c",
+          "url": "Documentation.html",
+          "name": "Documentation",
+          "properties": {
+            "hideCancel": false,
+            "conditionInputs": "",
+            "displayCondition": "",
+            "validationInputs": "",
+            "validation": "",
+            "validationMessage": "This Section is Invalid",
+            "validationLookup": {
+              "enableLookup": false,
+              "lookupID": "",
+              "lookupName": "",
+              "lookupValidation": "",
+              "lookupOperator": ""
+            }
+          }
+        }
+      },
       "validationMessage": "This Section is Invalid"
     }
   ],
@@ -1344,6 +4296,8 @@
           }
         ],
         "fieldAliases": {
+          "statictext2": "statictext2",
+          "landlordDetails": "landlordDetails",
           "landlordDetails_Title": "Title",
           "landlordDetails_pleaseSpecify": "pleaseSpecify",
           "landlordDetails_First_Name": "First_Name",
@@ -1363,17 +4317,25 @@
           "landlordDetails_county": "county",
           "landlordDetails_postcode": "postcode",
           "landlordDetails_uprn": "uprn",
+          "areThereAnyOther": "areThereAnyOther",
+          "statictext5": "statictext5",
+          "jointOwner": "jointOwner",
           "jointOwner_Title": "Title_2",
           "jointOwner_pleaseSpecify": "pleaseSpecify_2",
           "jointOwner_First_Name": "First_Name_2",
           "jointOwner_Surname": "Surname_2",
           "jointOwner_address": "address",
+          "doYouHaveAManagi": "doYouHaveAManagi",
+          "managingAgentDetai": "managingAgentDetai",
           "managingAgentDetai_companyName": "companyName",
           "managingAgentDetai_specificContact": "specificContact",
           "managingAgentDetai_emailAddress": "emailAddress",
           "managingAgentDetai_telephoneNumber": "telephoneNumber",
           "managingAgentDetai_address": "address_2",
           "managingAgentDetai_rEDRESSSchemeMembe": "rEDRESSSchemeMembe",
+          "pleaseConfirmTheT": "pleaseConfirmTheT",
+          "haveYouIncreasedY": "haveYouIncreasedY",
+          "propertyDetails": "propertyDetails",
           "propertyDetails_address": "address_3",
           "propertyDetails_typeOfAccomodation": "typeOfAccomodation",
           "propertyDetails_propertyType": "propertyType",
@@ -1382,8 +4344,17 @@
           "propertyDetails_gasInstallation": "gasInstallation",
           "propertyDetails_numberOfLettingsA": "numberOfLettingsA",
           "propertyDetails_statictext1": "statictext1_2",
+          "haveYouSoldAnyPr": "haveYouSoldAnyPr",
+          "propertyAddress": "propertyAddress",
           "propertyAddress_propertyAddress": "propertyAddress_2",
-          "propertyAddress_statictext1": "statictext1_3"
+          "propertyAddress_statictext1": "statictext1_3",
+          "statictext1": "statictext1",
+          "declaration": "declaration",
+          "statictext4": "statictext4",
+          "ProfessionalDevelopment": "ProfessionalDevelopment",
+          "statictext3": "statictext3",
+          "currentGasSafetyC": "currentGasSafetyC",
+          "electricalInstallat": "electricalInstallat"
         }
       }
     },
@@ -1391,19 +4362,19 @@
       {
         "severity": "warning",
         "code": "achieve-dynamic-choices",
-        "message": "Choices for \"Title\" come from an AchieveForms lookup (586d0ddb3653f); options must be supplied by a converted data source.",
+        "message": "Choices for \"Title\" come from a Service Designer lookup (586d0ddb3653f); options must be supplied by a converted data source.",
         "path": "AF_Section_f77349bb_2bdc_4c79_8755_36106c646027.Title"
       },
       {
         "severity": "warning",
         "code": "achieve-dynamic-choices",
-        "message": "Choices for \"Select your address\" come from an AchieveForms lookup (580f214c7f5b5); options must be supplied by a converted data source.",
+        "message": "Choices for \"Select your address\" come from a Service Designer lookup (580f214c7f5b5); options must be supplied by a converted data source.",
         "path": "AF_Section_f77349bb_2bdc_4c79_8755_36106c646027.Choose_Address"
       },
       {
         "severity": "warning",
         "code": "achieve-dynamic-choices",
-        "message": "Choices for \"Title\" come from an AchieveForms lookup (586d0ddb3653f); options must be supplied by a converted data source.",
+        "message": "Choices for \"Title\" come from a Service Designer lookup (586d0ddb3653f); options must be supplied by a converted data source.",
         "path": "AF_Section_f77349bb_2bdc_4c79_8755_36106c646027.Title_2"
       }
     ]

@@ -94,6 +94,12 @@ export interface FormAuthorityDeleteSessionsOptions {
   status?: AuthoritativeSessionRecord["status"];
 }
 
+export interface FormAuthorityRetentionRollup {
+  day: string;
+  formId: string;
+  count: number;
+}
+
 export interface FormAuthorityAdminCounts {
   forms: number;
   sessionsTotal: number;
@@ -189,6 +195,8 @@ export interface FormAuthorityStore {
   ): Promise<boolean | void> | boolean | void;
   getSubmission?(sessionId: string): Promise<FormAuthoritySubmissionRecord | undefined> | FormAuthoritySubmissionRecord | undefined;
   claimOutboxEvents?(options: FormAuthorityOutboxClaimOptions): Promise<FormAuthorityOutboxEvent[]> | FormAuthorityOutboxEvent[];
+  /** Enqueue a standalone event (for example a webhook-driven payment action). Duplicate explicit IDs are idempotent. */
+  enqueueOutboxEvent?(input: FormAuthorityOutboxEventInput, now: string): Promise<FormAuthorityOutboxEvent> | FormAuthorityOutboxEvent;
   completeOutboxEvent?(eventId: string, now: string): Promise<void> | void;
   failOutboxEvent?(eventId: string, failure: FormAuthorityOutboxFailure): Promise<void> | void;
   /** Delete sessions last updated before the ISO cutoff. Returns the number removed. */
@@ -196,6 +204,15 @@ export interface FormAuthorityStore {
     cutoff: string,
     options?: FormAuthorityDeleteSessionsOptions,
   ): Promise<number> | number;
+  /**
+   * Summarise raw submissions older than cutoff by submitted day and form,
+   * used to record retention rollups before submissions are pruned.
+   */
+  summarizeSubmissionsBefore?(
+    cutoff: string,
+  ): Promise<FormAuthorityRetentionRollup[]> | FormAuthorityRetentionRollup[];
+  /** Delete raw submission records submitted before the ISO cutoff. Returns the number removed. */
+  deleteSubmissionsBefore?(cutoff: string): Promise<number> | number;
 
   /* ---- Optional host administration queries ---- */
 
@@ -334,6 +351,15 @@ export class MemoryFormAuthorityStore implements FormAuthorityStore {
     return record ? clone(record) : undefined;
   }
 
+  enqueueOutboxEvent(input: FormAuthorityOutboxEventInput, now: string): FormAuthorityOutboxEvent {
+    const id = input.id ?? crypto.randomUUID();
+    const existing = this.outbox.get(id);
+    if (existing) return clone(existing);
+    const event = buildOutboxEvent({ ...input, id }, now);
+    this.outbox.set(event.id, event);
+    return clone(event);
+  }
+
   claimOutboxEvents(options: FormAuthorityOutboxClaimOptions): FormAuthorityOutboxEvent[] {
     const nowMs = Date.parse(options.now);
     const leaseCutoff = nowMs - options.leaseMs;
@@ -376,6 +402,32 @@ export class MemoryFormAuthorityStore implements FormAuthorityStore {
       event.status = "pending";
       event.availableAt = failure.availableAt;
     }
+  }
+
+  summarizeSubmissionsBefore(cutoff: string): FormAuthorityRetentionRollup[] {
+    const cutoffMs = Date.parse(cutoff);
+    const buckets = new Map<string, FormAuthorityRetentionRollup>();
+    for (const submission of this.submissions.values()) {
+      if (Date.parse(submission.submittedAt) >= cutoffMs) continue;
+      const day = submission.submittedAt.slice(0, 10);
+      const key = `${day}::${submission.formId}`;
+      const existing = buckets.get(key);
+      if (existing) existing.count += 1;
+      else buckets.set(key, { day, formId: submission.formId, count: 1 });
+    }
+    return [...buckets.values()];
+  }
+
+  deleteSubmissionsBefore(cutoff: string): number {
+    const cutoffMs = Date.parse(cutoff);
+    let removed = 0;
+    for (const [sessionId, submission] of this.submissions) {
+      if (Date.parse(submission.submittedAt) < cutoffMs) {
+        this.submissions.delete(sessionId);
+        removed += 1;
+      }
+    }
+    return removed;
   }
 
   deleteSessionsBefore(cutoff: string, options: FormAuthorityDeleteSessionsOptions = {}): number {

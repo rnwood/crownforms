@@ -226,6 +226,16 @@ function resolveNextStep(stage: FormStage | undefined, stepIds: Map<string, stri
 function exportPowerPagesAdvancedForm(form: FormDefinition, issues: ConversionIssue[], schema: PowerPagesExportSchema): Record<string, string> {
   const files: Record<string, string> = {};
   const flow = form.flow!;
+  for (const stage of flow.stages) {
+    if (stage.type === "parallel" || (stage.branches?.length ?? 0) > 0) {
+      issues.push({
+        severity: "warning",
+        code: "powerpages-export-parallel-unsupported",
+        message: `Parallel branch stage "${stage.title || stage.id}" is not representable in Power Pages advanced forms; its branches were flattened in declaration order.`,
+        path: `flow.stages.${stage.id}`,
+      });
+    }
+  }
   const slug = fileSlug(form.name || form.id, "form");
   const webFormId = deterministicGuid(`${form.id}:advancedform`);
   const entityName = `crownforms_${toFieldIdentifier(form.id || form.name, "service")}`;

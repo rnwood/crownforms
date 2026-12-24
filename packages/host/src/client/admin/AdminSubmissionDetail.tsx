@@ -7,7 +7,7 @@ import {
   makeStyles,
   tokens,
 } from "@fluentui/react-components";
-import { ArrowClockwiseRegular, ArrowLeftRegular } from "@fluentui/react-icons";
+import { ArrowClockwiseRegular, ArrowLeftRegular, PrintRegular } from "@fluentui/react-icons";
 import type { AdminSubmissionDetailResponse } from "../../admin-types";
 import { adminApi } from "../api";
 import { useLoader } from "../hooks";
@@ -100,6 +100,25 @@ export function AdminSubmissionDetail({ basePath, sessionId }: { basePath: strin
         back={backLink}
         actions={
           <Toolbar aria-label="Submission actions">
+            <ToolbarButton
+              icon={<PrintRegular />}
+              onClick={() => {
+                window.open(
+                  `${basePath}/admin/api/submissions/${encodeURIComponent(sessionId)}/summary`,
+                  "_blank",
+                  "noopener,noreferrer",
+                );
+              }}
+            >
+              Print summary
+            </ToolbarButton>
+            <ToolbarButton
+              onClick={() => {
+                window.location.href = `${basePath}/admin/api/submissions/${encodeURIComponent(sessionId)}/pdf`;
+              }}
+            >
+              Download PDF
+            </ToolbarButton>
             <ToolbarButton icon={<ArrowClockwiseRegular />} onClick={reload} disabled={loading}>
               Refresh
             </ToolbarButton>

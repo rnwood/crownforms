@@ -1,0 +1,268 @@
+{
+  "product": "Service Designer",
+  "kind": "process",
+  "forms": {
+    "blue-badge-intake": {
+      "formName": "Blue Badge intake",
+      "sections": [
+        {
+          "id": "intake",
+          "name": "Applicant details",
+          "fields": [
+            { "type": "text", "props": { "label": "Full name", "dataName": "FullName", "mandatory": true } },
+            { "type": "text", "props": { "label": "Email address", "dataName": "Email", "mandatory": true } },
+            {
+              "type": "radio",
+              "props": {
+                "label": "Do you need assistance completing the form?",
+                "dataName": "NeedsAssistance",
+                "mandatory": true,
+                "listOfValues": [
+                  { "label": "Yes", "value": "Yes" },
+                  { "label": "No", "value": "No" }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "process": {
+    "processId": "AF-Process-blue-badge-0001",
+    "processName": "Blue Badge application process",
+    "description": "Authored Service Designer process fixture with routing, parallel checks, case tasks and SLA escalations.",
+    "startStage": "AF-Stage-intake",
+    "integrations": [
+      { "id": "submit-api", "type": "http", "method": "POST", "url": "https://example.gov.uk/blue-badge/api" }
+    ],
+    "scripts": {
+      "onSubmit": "function onSubmit() { return true; }"
+    },
+    "case": {
+      "caseType": "BlueBadge",
+      "queue": "blue-badge-team",
+      "priority": "normal",
+      "slaMinutes": 2880,
+      "statuses": [
+        { "name": "New", "hostStatus": "received" },
+        { "name": "In review" },
+        { "name": "Awaiting info", "hostStatus": "awaiting_information" },
+        { "name": "Decision" },
+        { "name": "Completed" },
+        { "name": "Withdrawn", "hostStatus": "closed" }
+      ],
+      "tasks": [
+        {
+          "id": "eligibility-check",
+          "title": "Check eligibility evidence",
+          "description": "Review the uploaded evidence and eligibility declarations.",
+          "assignedTo": "benefits@example.gov.uk",
+          "queue": "blue-badge-team",
+          "dueInMinutes": 1440,
+          "priority": "normal"
+        }
+      ],
+      "escalations": [
+        {
+          "id": "reminder",
+          "label": "SLA reminder",
+          "beforeMinutes": 60,
+          "note": "SLA due in one hour; review the case.",
+          "createTask": {
+            "title": "Review case before deadline",
+            "assignedTo": "blue-badge-team@example.gov.uk"
+          }
+        },
+        {
+          "id": "breach",
+          "label": "SLA breach",
+          "dueOffsetMinutes": 0,
+          "priority": "urgent",
+          "queue": "escalations-team",
+          "email": "escalations@example.gov.uk",
+          "note": "SLA expired; escalate to the duty officer.",
+          "createTask": {
+            "title": "Escalated review",
+            "assignedTo": "duty-officer@example.gov.uk",
+            "dueOffsetMinutes": 120
+          }
+        }
+      ]
+    },
+    "tasks": [
+      {
+        "id": "send-decision-letter",
+        "title": "Send decision letter",
+        "assignedTo": "benefits@example.gov.uk",
+        "queue": "blue-badge-team",
+        "dueOffsetMinutes": 3000,
+        "escalation": {
+          "id": "letter-overdue",
+          "afterMinutes": 1440,
+          "priority": "high",
+          "note": "Decision letter overdue.",
+          "createTask": {
+            "title": "Chase decision letter",
+            "assignedTo": "team-leader@example.gov.uk"
+          }
+        }
+      }
+    ],
+    "stages": [
+      {
+        "id": "AF-Stage-intake",
+        "name": "Your details",
+        "type": "form",
+        "formId": "blue-badge-intake",
+        "next": "AF-Stage-evidence"
+      },
+      {
+        "id": "AF-Stage-evidence",
+        "name": "Evidence",
+        "type": "form",
+        "form": {
+          "formName": "Evidence",
+          "sections": [
+            {
+              "id": "evidence",
+              "name": "Evidence and declaration",
+              "fields": [
+                {
+                  "type": "upload",
+                  "props": {
+                    "label": "Upload evidence",
+                    "dataName": "EvidenceUpload",
+                    "fileType": ["pdf", "jpg", "png"],
+                    "maximumNumberOfFiles": 3
+                  }
+                },
+                { "type": "checkbox", "props": { "label": "I confirm the information is correct", "dataName": "Declaration" } }
+              ]
+            }
+          ]
+        },
+        "routes": [
+          { "when": "{NeedsAssistance} is 'Yes'", "next": "AF-Stage-assistance", "label": "Needs assistance" },
+          { "next": "AF-Stage-check", "label": "Default" }
+        ]
+      },
+      {
+        "id": "AF-Stage-assistance",
+        "name": "Assistance",
+        "type": "form",
+        "sections": [
+          {
+            "id": "assistance",
+            "name": "Assistance details",
+            "fields": [
+              { "type": "textarea", "props": { "label": "What help do you need?", "dataName": "AssistanceDetails" } }
+            ]
+          }
+        ],
+        "next": "AF-Stage-check"
+      },
+      {
+        "id": "AF-Stage-check",
+        "name": "Route check",
+        "type": "condition",
+        "condition": "{NeedsAssistance} is 'Yes'",
+        "routes": [
+          { "when": "{NeedsAssistance} is 'Yes'", "next": "AF-Stage-parallel", "label": "Assisted route" },
+          { "next": "AF-Stage-review", "label": "Standard route" }
+        ]
+      },
+      {
+        "id": "AF-Stage-parallel",
+        "name": "Parallel checks",
+        "type": "parallel",
+        "branches": [
+          { "id": "finance", "title": "Financial check", "start": "AF-Stage-finance" },
+          { "id": "residency", "title": "Residency check", "start": "AF-Stage-residency" }
+        ],
+        "next": "AF-Stage-review"
+      },
+      {
+        "id": "AF-Stage-finance",
+        "name": "Financial check",
+        "type": "form",
+        "sections": [
+          {
+            "id": "finance",
+            "name": "Financial details",
+            "fields": [
+              { "type": "text", "props": { "label": "Full name (finance record)", "dataName": "FullName" } },
+              { "type": "textarea", "props": { "label": "Finance notes", "dataName": "FinanceNotes" } }
+            ]
+          }
+        ],
+        "next": "AF-Stage-review"
+      },
+      {
+        "id": "AF-Stage-residency",
+        "name": "Residency check",
+        "type": "form",
+        "sections": [
+          {
+            "id": "residency",
+            "name": "Residency details",
+            "fields": [
+              { "type": "number", "props": { "label": "Years resident in the area", "dataName": "ResidencyYears" } }
+            ]
+          }
+        ],
+        "next": "AF-Stage-review"
+      },
+      {
+        "id": "AF-Stage-review",
+        "name": "Case review",
+        "type": "task",
+        "setsStatus": "In review",
+        "task": {
+          "id": "case-review",
+          "title": "Review case",
+          "description": "Check the application and parallel check results.",
+          "assignedTo": "blue-badge-team@example.gov.uk",
+          "dueInMinutes": 1440,
+          "priority": "normal",
+          "status": "assigned"
+        },
+        "next": "AF-Stage-timer"
+      },
+      {
+        "id": "AF-Stage-timer",
+        "name": "Chase timer",
+        "type": "timer",
+        "timer": {
+          "id": "chase-timer",
+          "label": "Chase applicant",
+          "afterCreatedMinutes": 1440,
+          "notify": false,
+          "note": "Chase the applicant if evidence is outstanding.",
+          "createTask": {
+            "title": "Chase applicant for evidence",
+            "assignedTo": "blue-badge-team@example.gov.uk"
+          }
+        },
+        "next": "AF-Stage-integration"
+      },
+      {
+        "id": "AF-Stage-integration",
+        "name": "Notify back office",
+        "type": "integration",
+        "integration": {
+          "type": "http",
+          "method": "POST",
+          "url": "https://example.gov.uk/blue-badge/notification"
+        },
+        "next": "AF-Stage-done"
+      },
+      {
+        "id": "AF-Stage-done",
+        "name": "Application received",
+        "type": "confirmation",
+        "setsStatus": "Completed"
+      }
+    ]
+  }
+}

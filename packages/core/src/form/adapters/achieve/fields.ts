@@ -1,6 +1,6 @@
 import type { AchieveChoice, AchieveField, AchieveFieldProps, AchieveSection } from "../../../achieve/types";
 import type { FormChoice, FormField, FormFieldType, FormSection, FormValidation } from "../../model/types";
-import { toFieldIdentifier, uniqueFieldIdentifier } from "../../model/types";
+import { parseMapCoordinates, toFieldIdentifier, uniqueFieldIdentifier } from "../../model/types";
 import {
   assignModelKeys,
   booleanProp,
@@ -242,6 +242,22 @@ export function convertField(
   if (prefix !== undefined) converted.prefix = prefix;
   const suffix = textProp(props.suffix);
   if (suffix !== undefined) converted.suffix = suffix;
+  const dateFormatHint = textProp(props.dateFormat) ?? textProp(props.dateFormatString);
+  const timeFormatHint = textProp(props.timeFormat) ?? textProp(props.timeFormatString);
+  if (dateFormatHint) {
+    converted.dateFormat = dateFormatHint;
+    converted.extensions = {
+      ...(converted.extensions ?? {}),
+      achieve: { ...(converted.extensions?.achieve as Record<string, unknown> | undefined), dateFormat: dateFormatHint },
+    };
+  }
+  if (timeFormatHint) {
+    converted.timeFormat = timeFormatHint;
+    converted.extensions = {
+      ...(converted.extensions ?? {}),
+      achieve: { ...(converted.extensions?.achieve as Record<string, unknown> | undefined), timeFormat: timeFormatHint },
+    };
+  }
 
   switch (field.type) {
     case "html":
@@ -262,7 +278,7 @@ export function convertField(
       }
       break;
     case "password":
-      converted.type = "text";
+      converted.type = "password";
       converted.extensions = { achieve: { type: "password" } };
       break;
     case "hidden":
@@ -270,9 +286,10 @@ export function convertField(
       converted.hidden = true;
       break;
     case "range": {
-      converted.type = "number";
+      converted.type = "range";
       const min = numberProp(props.minimum);
       const max = numberProp(props.maximum);
+      const step = numberProp(props.stepValue);
       const rangeMessage = textProp(props.rangeMessage);
       const existing = converted.validation ?? {};
       if (min !== undefined) existing.min = min;
@@ -282,6 +299,13 @@ export function convertField(
         if (max !== undefined) existing.maxMessage = rangeMessage;
       }
       if (Object.keys(existing).length) converted.validation = existing;
+      converted.range = {
+        ...(min !== undefined ? { min } : {}),
+        ...(max !== undefined ? { max } : {}),
+        ...(step !== undefined && step > 0 ? { step } : {}),
+        ...(booleanProp(props.showValue) !== undefined ? { showValue: booleanProp(props.showValue) } : {}),
+        ...(suffix ? { suffix } : {}),
+      };
       converted.extensions = {
         achieve: {
           type: "range",
@@ -297,6 +321,9 @@ export function convertField(
       break;
     case "richText":
       converted.type = "richText";
+      if (typeof props.richMode === "string" && /html|full|rich/i.test(props.richMode)) {
+        converted.richText = { editor: "wysiwyg" };
+      }
       break;
     case "autoLookup":
       converted.type = "lookup";
@@ -306,6 +333,19 @@ export function convertField(
     case "mapMultiple":
       converted.type = "map";
       if (field.type === "mapMultiple") converted.multiple = true;
+      {
+        const center = parseMapCoordinates(props.initialViewCentre);
+        const zoom = numberProp(props.initialZoom);
+        const height = numberProp(props.height);
+        converted.map = {
+          ...(center ? { center } : {}),
+          ...(zoom !== undefined ? { zoom } : {}),
+          ...(height !== undefined ? { height } : {}),
+          ...(typeof props.mapTileService === "string" && props.mapTileService.trim()
+            ? { tileService: props.mapTileService.trim() }
+            : {}),
+        };
+      }
       break;
     case "upload":
       converted.type = "file";

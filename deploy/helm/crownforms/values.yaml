@@ -1,0 +1,117 @@
+replicaCount: 1
+
+image:
+  repository: crownforms/host
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  fsGroup: 1000
+
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: false
+
+service:
+  type: ClusterIP
+  port: 3000
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: crownforms.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
+
+persistence:
+  enabled: true
+  existingClaim: ""
+  storageClass: ""
+  accessModes:
+    - ReadWriteOnce
+  size: 5Gi
+  annotations: {}
+
+# PostgreSQL connection. Leave both url and existingSecret empty for the
+# single-replica SQLite default (requires persistence.enabled=true).
+# For multiple replicas set a PostgreSQL URL via database.url or an existing
+# Kubernetes Secret (preferred). Example:
+#   database:
+#     existingSecret: crownforms-database
+#     existingSecretKey: database-url
+database:
+  url: ""
+  existingSecret: ""
+  existingSecretKey: database-url
+
+config:
+  basePath: ""
+  formsDirectory: /app/forms
+  uploadsDirectory: /data/uploads
+  scheduledExportsDirectory: /data/exports
+  globalAdminEmails: ""
+  # Optional extra environment variables placed in the ConfigMap.
+  extraEnv: {}
+
+# Additional raw environment entries appended to the container (supports valueFrom).
+extraEnv: []
+# Additional envFrom sources (Secrets/ConfigMaps containing CROWN_FORMS_* values).
+extraEnvFrom: []
+
+probes:
+  liveness:
+    path: /healthz
+    initialDelaySeconds: 20
+    periodSeconds: 30
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readiness:
+    path: /readyz
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

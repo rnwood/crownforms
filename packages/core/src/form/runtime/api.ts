@@ -300,8 +300,11 @@ export class FormApi {
     if (!field) return false;
     if (field.type === "repeater") return this.engine.setFieldValue(fieldKey, [], instance);
     if (field.type === "checkbox") return this.engine.setFieldValue(fieldKey, field.defaultValue ?? false, instance);
-    if (field.type === "checkboxes" || field.type === "file") {
+    if (field.type === "checkboxes" || field.type === "ranking" || field.type === "file" || field.type === "image") {
       return this.engine.setFieldValue(fieldKey, field.defaultValue ?? [], instance);
+    }
+    if (field.type === "matrix" || field.type === "address") {
+      return this.engine.setFieldValue(fieldKey, field.defaultValue ?? {}, instance);
     }
     return this.engine.setFieldValue(fieldKey, field.defaultValue, instance);
   }

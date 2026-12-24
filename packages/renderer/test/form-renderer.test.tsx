@@ -463,6 +463,71 @@ describe("FormRenderer", () => {
     expect(plain.textContent).not.toContain("<p>");
   });
 
+  it("walks parallel flow branches in order, joins once and submits branch paths", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn(async (_context: FormSubmitContext) => ({ reference: "PAR-1" }));
+    const form: FormDefinition = {
+      format: "crownforms/form",
+      version: "1.0",
+      id: "parallel-render",
+      name: "parallel-render",
+      title: "Parallel application",
+      sections: [
+        { id: "a", title: "Team A", fields: [{ key: "a", type: "text", label: "A value" }] },
+        { id: "b", title: "Team B", fields: [{ key: "b", type: "text", label: "B value" }] },
+        { id: "join", title: "Join", fields: [{ key: "joined", type: "text", label: "Joined" }] },
+      ],
+      flow: {
+        start: "parallel",
+        stages: [
+          {
+            id: "parallel",
+            title: "Both teams",
+            type: "parallel",
+            branches: [
+              { id: "ba", title: "Branch A", start: "sa" },
+              { id: "bb", title: "Branch B", start: "sb" },
+            ],
+            next: "sjoin",
+          },
+          { id: "sa", title: "Team A", type: "form", sectionId: "a", next: "sjoin" },
+          { id: "sb", title: "Team B", type: "form", sectionId: "b", next: "sjoin" },
+          { id: "sjoin", title: "Join", type: "form", sectionId: "join", next: "confirmation" },
+          { id: "confirmation", title: "Confirmation", type: "confirmation", next: null },
+        ],
+      },
+      submission: { message: "Application complete" },
+    };
+    render(<FormRenderer form={form} chrome={false} onSubmit={onSubmit} />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Team A");
+    expect(screen.getByText("Step 1 of 3")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("A value"), "alpha");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Team B");
+    expect(screen.getByText("Step 2 of 3")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("B value"), "beta");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Join");
+    expect(screen.getByText("Step 3 of 3")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Joined"), "both");
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Check your answers");
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Application complete" })).toBeInTheDocument());
+    const payload = onSubmit.mock.calls[0]![0].payload;
+    expect(payload.flow).toEqual({
+      path: ["parallel", "sa", "sb", "sjoin", "confirmation"],
+      branches: [
+        { stageId: "parallel", branchId: "ba", title: "Branch A", path: ["sa"] },
+        { stageId: "parallel", branchId: "bb", title: "Branch B", path: ["sb"] },
+      ],
+    });
+    expect(payload.values).toMatchObject({ a: "alpha", b: "beta", joined: "both" });
+  });
+
   it("supports server rendering without browser globals and suppresses chrome when requested", () => {
     const form = loadJaduForm();
     const html = renderToStaticMarkup(<FormRenderer form={form} chrome={false} />);

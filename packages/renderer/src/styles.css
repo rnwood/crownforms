@@ -587,3 +587,58 @@ body {
   background-color: #f3f8fd;
   border-radius: 2px;
 }
+
+/* Extended common-format fields: range, rating, ranking, matrix, address, signature, payment. */
+.cf-range { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.cf-range input[type="range"] { flex: 1 1 240px; min-width: 180px; accent-color: var(--cf-color-brand, #1d70b8); }
+.cf-range__value { min-width: 56px; font-weight: 700; }
+.cf-rating { align-items: center; row-gap: 8px; }
+.cf-rating .govuk-radios__item { margin-bottom: 0; }
+.cf-ranking { display: flex; flex-direction: column; row-gap: 8px; }
+.cf-ranking__item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border: 1px solid #b1b4b6; border-radius: 4px; background: #ffffff; }
+.cf-ranking__actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+.cf-ranking__actions .govuk-button { margin-bottom: 0; }
+.cf-matrix th, .cf-matrix td { vertical-align: middle; text-align: center; }
+.cf-matrix th:first-child, .cf-matrix td:first-child { text-align: left; }
+.cf-matrix .govuk-radios__item, .cf-matrix .govuk-checkboxes__item { min-height: 0; padding: 0; margin: 0; }
+.cf-matrix .govuk-radios__label, .cf-matrix .govuk-checkboxes__label { padding: 8px; margin: 0; }
+.cf-signature__canvas { display: block; max-width: 100%; border-radius: 4px; touch-action: none; cursor: crosshair; }
+.cf-payment { display: flex; flex-direction: column; row-gap: 8px; align-items: flex-start; }
+.cf-payment__amount { font-weight: 700; margin-bottom: 0; }
+.cf-payment__status { color: #00703c; font-weight: 700; }
+.cf-payment__error { margin-bottom: 0; }
+.cf-payment__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cf-payment__unavailable { margin-bottom: 0; }
+.cf-payment__clear { background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+
+/* Native accessible map picker and WYSIWYG rich-text editor */
+.cf-map__viewport { display: block; width: 100%; max-width: 640px; border: 2px solid #0b0c0c; background: #eef3f6; touch-action: manipulation; cursor: crosshair; }
+.cf-map__viewport:focus-visible { outline: 3px solid #ffdd00; outline-offset: 2px; }
+.cf-map__surface { fill: #eaf1f5; }
+.cf-map__grid line { stroke: #c7d2d9; stroke-width: 0.4; }
+.cf-map__marker circle { fill: #d4351c; stroke: #ffffff; stroke-width: 0.8; }
+.cf-map__marker-dot { fill: #ffffff; }
+.cf-map__readout { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; }
+.cf-map__controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 8px; }
+.cf-map__search { flex: 1 1 280px; }
+.cf-map__search-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cf-map__search-input { flex: 1 1 180px; }
+.cf-map__button { margin-bottom: 0 !important; }
+.cf-map__status { min-height: 20px; margin: 4px 0 8px; }
+.cf-richtext__toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.cf-richtext__button { margin-bottom: 0 !important; min-height: 36px; padding: 6px 10px; font-size: 14px; }
+.cf-richtext__editor { min-height: 140px; background: #ffffff; overflow: auto; }
+.cf-richtext__editor:empty:before { content: attr(data-placeholder); color: #505a5f; }
+.cf-richtext__preview-wrap { margin-top: 10px; border: 1px dashed #b1b4b6; padding: 10px; background: #fafafa; }
+.cf-richtext__preview { margin-top: 4px; }
+
+/* Custom confirmation page and optional non-GDS/white-label shell */
+.cf-confirmation-panel { background: #f3f2f1; border-left: 6px solid #1d70b8; padding: 24px; margin-bottom: 20px; }
+.cf-confirmation-panel h1 { margin-top: 0; }
+.cf-confirmation-panel--plain { border-left-color: #1d70b8; }
+.cf-confirmation-reference p:first-child { margin-bottom: 4px; }
+.cf-confirmation-actions { align-items: center; margin-top: 16px; }
+.cf-wl__text { margin: 0 0 16px; }
+.cf-wl__heading { margin: 20px 0 8px; font-size: 22px; line-height: 1.2; }
+.cf-wl__confirmation { max-width: 100%; }
+.cf-wl__header--plain { background-color: var(--cf-color-surface, #f3f2f1); color: var(--cf-color-text, #0b0c0c); border-bottom: 1px solid var(--cf-color-border, #b1b4b6); }

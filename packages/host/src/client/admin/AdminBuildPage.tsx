@@ -255,7 +255,12 @@ export function AdminBuildPage({
   const [embedForm, setEmbedForm] = useState<{ id: string; title: string } | null>(null);
   const [versionsForm, setVersionsForm] = useState<{ id: string; title: string } | null>(null);
   const [editingContainer, setEditingContainer] = useState<AdminContainer | "new" | null>(null);
-  const [containerForm, setContainerForm] = useState({ name: "", description: "" });
+  const [containerForm, setContainerForm] = useState({
+    name: "",
+    description: "",
+    themeId: "",
+    themePlaceholdersText: "{}",
+  });
   const [permissionsContainerId, setPermissionsContainerId] = useState<string | null>(() => {
     try {
       return new URLSearchParams(window.location.search).get("containerPermissions");
@@ -361,15 +366,40 @@ export function AdminBuildPage({
   };
 
   const openNewContainer = (): void => {
-    setContainerForm({ name: "", description: "" });
+    setContainerForm({ name: "", description: "", themeId: "", themePlaceholdersText: "{}" });
     setFormError(null);
     setEditingContainer("new");
   };
 
   const openEditContainer = (container: AdminContainer): void => {
-    setContainerForm({ name: container.name, description: container.description });
+    setContainerForm({
+      name: container.name,
+      description: container.description,
+      themeId: container.themeId ?? "",
+      themePlaceholdersText: JSON.stringify(container.themePlaceholders ?? {}, null, 2),
+    });
     setFormError(null);
     setEditingContainer(container);
+  };
+
+  const parseThemePlaceholders = (rawText: string): Record<string, string> => {
+    const placeholderOutput: Record<string, string> = {};
+    const raw = rawText.trim();
+    if (raw === "") return placeholderOutput;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new Error('Group theme placeholders must be valid JSON, for example {"organisationName": "Example Council"}.');
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("Group theme placeholders must be a JSON object of placeholder names to text values.");
+    }
+    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof value !== "string") throw new Error(`Theme placeholder "${key}" must be a string.`);
+      placeholderOutput[key] = value;
+    }
+    return placeholderOutput;
   };
 
   const saveContainer = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
@@ -379,12 +409,18 @@ export function AdminBuildPage({
     setFormError(null);
     try {
       const isNew = editingContainer === "new";
+      const themePlaceholders = parseThemePlaceholders(containerForm.themePlaceholdersText);
       const response = await adminApi<{ container: AdminContainer }>(
         basePath,
         isNew ? "/containers" : `/containers/${encodeURIComponent(editingContainer.id)}`,
         {
           method: isNew ? "POST" : "PATCH",
-          json: { name: containerForm.name, description: containerForm.description },
+          json: {
+            name: containerForm.name,
+            description: containerForm.description,
+            themeId: containerForm.themeId || null,
+            themePlaceholders,
+          },
         },
       );
       setEditingContainer(null);
@@ -682,7 +718,7 @@ export function AdminBuildPage({
       <AdminModal
         open={editingContainer !== null}
         title={editingContainer === "new" ? "New container" : `Edit ${containerForm.name || "container"}`}
-        subtitle="Containers group forms for scoped permission grants. Assign forms to containers by dragging them onto the container row or using Move."
+        subtitle="Containers group forms for scoped permission grants and theme inheritance. Assign forms to containers by dragging them onto the container row or using Move."
         onClose={() => setEditingContainer(null)}
         footer={
           <>
@@ -713,6 +749,37 @@ export function AdminBuildPage({
               rows={2}
               value={containerForm.description}
               onChange={(event) => setContainerForm({ ...containerForm, description: event.currentTarget.value })}
+            />
+          </Field>
+          <Field
+            label="Group theme"
+            hint="Services in this group inherit this theme unless they choose their own. Default: GDS."
+          >
+            <Select
+              aria-label="Group theme"
+              value={containerForm.themeId}
+              onChange={(event) => setContainerForm({ ...containerForm, themeId: event.currentTarget.value })}
+            >
+              <option value="">GDS default (inherit)</option>
+              {(data?.meta.themes ?? []).map((theme) => (
+                <option key={theme.id} value={theme.id}>
+                  {theme.name}
+                  {theme.builtIn ? " (default)" : ""}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field
+            label="Group theme placeholders (JSON)"
+            hint={'Values for {{placeholders}} in themes for all services in this group, e.g. {"organisationName": "Example Council"}. A service\'s own placeholder values override these.'}
+          >
+            <Textarea
+              aria-label="Group theme placeholders (JSON)"
+              rows={2}
+              value={containerForm.themePlaceholdersText}
+              onChange={(event) =>
+                setContainerForm({ ...containerForm, themePlaceholdersText: event.currentTarget.value })
+              }
             />
           </Field>
         </form>
